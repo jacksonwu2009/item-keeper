@@ -413,8 +413,8 @@ function ExpirySection({
   );
 }
 
-/** 提醒行的高度（ReminderRow：两行字加上下留白），列表占位的行照这个高度 */
-const REMINDER_ROW_HEIGHT = 62;
+/** 提醒行的高度（ReminderRow：两行字加上下留白，安卓模拟器上量的是 64），列表占位的行照这个高度 */
+const REMINDER_ROW_HEIGHT = 64;
 
 const useDashStyles = makeStyles((colors) => ({
   date: { fontSize: font.small, color: colors.muted, fontWeight: '500' },
@@ -455,7 +455,7 @@ const useDashStyles = makeStyles((colors) => ({
   // 「下次提醒」一行的占位：和那行字一样高（lineHeight 19）
   nextPlaceholder: { height: 19, justifyContent: 'center' },
   // 分组小标题的占位：位置、高度照 SectionTitle（上面多留 8、贴着下面的卡片）
-  sectionPlaceholder: { height: 18, justifyContent: 'center', paddingHorizontal: 4, marginTop: 8, marginBottom: -8 },
+  sectionPlaceholder: { height: 20, justifyContent: 'center', paddingHorizontal: 4, marginTop: 8, marginBottom: -8 },
   allGood: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   allGoodText: { flex: 1, fontSize: font.small, color: colors.muted, lineHeight: 20 },
 }));
