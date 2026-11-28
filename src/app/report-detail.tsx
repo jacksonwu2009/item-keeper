@@ -8,13 +8,13 @@ import { Text } from '../components/Text';
 import { ListPlaceholder } from '../components/ListPlaceholder';
 import { ChoiceChips, Empty, LIST_PRESS_DELAY, SearchField, Segmented } from '../components/ui';
 import { loadDetailPage } from '../db/reportOverview';
+import { detailBase, detailQueryOf, peekReportDetail, readDetailFirstPage, type DetailOpenParams } from '../lib/reportDetailOpen';
 import { getSettings } from '../db/settings';
 import { useOffice } from '../hooks/useOffice';
 import { useOpenTransition } from '../hooks/useOpenTransition';
 import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
-import { todayStr } from '../lib/dates';
-import { PERIOD_OPTIONS, periodRange, type ReportPeriodKey } from '../lib/report';
+import { PERIOD_OPTIONS, type ReportPeriodKey } from '../lib/report';
 import {
   DETAIL_PAGE_SIZE,
   DETAIL_TITLE,
@@ -27,7 +27,7 @@ import {
   type DetailRowView,
   type DeviceStatusFilter,
   type ReportDetailItem,
-  type ReportDetailQuery,
+  type ReportDetailPage,
 } from '../lib/reportOverview';
 import { KIND_LABEL, type StockKind } from '../lib/stock';
 import { font } from '../theme';
@@ -77,7 +77,9 @@ const renderRow: ListRenderItem<DetailRowView> = ({ item }) => <DetailRow row={i
 /**
  * 报表明细：从首页各块的「更多」（或点大数字）进来，kind 决定列什么；办公点、时间段照首页带过来的。
  * 一页 40 条，滑到底再取下一页（列表只画看得见的几行）；上面固定一排筛选：大类、分类（设备是类别和借出、保修状态），
- * 搜索框停止输入 300 毫秒后才查。一打开就读库，打开动画结束后才把第一页画出来，先显示筛选和加载状态。
+ * 搜索框停止输入 300 毫秒后才查。
+ * 第一页：报表首页手指按下「更多」、大数字时就开始读（lib/reportDetailOpen），打开时已经读好就直接画，不放灰色占位；
+ * 没读好的一打开就读库，打开动画结束后才把第一页画出来，先显示筛选和占位。换筛选、再次打开同样条件时数据没变过就用上次读好的（lib/pageReads）。
  */
 export default function ReportDetailScreen() {
   const colors = useColors();
@@ -94,47 +96,47 @@ export default function ReportDetailScreen() {
   const officeId = Number.isFinite(officeNumber) && officeNumber > 0 ? officeNumber : null;
   const products = detailListsProducts(kind);
   const { afterOpen } = useOpenTransition();
+  const initialStatus: DeviceStatusFilter = isDeviceStatus(params.status) ? params.status : 'all';
+  // 报表首页按下时已经读好的第一页（数据没变过）：直接当第一帧画。只在打开时看一次
+  const [opening] = useState(() => {
+    const open: DetailOpenParams = { kind, officeId, periodKey, deviceStatus: initialStatus };
+    return { open, read: peekReportDetail(db, open) };
+  });
+  const ready = opening.read;
 
   // 时间段、今天在打开时定下来，翻页时不变
-  const [base] = useState(() => {
-    const now = new Date();
-    const period = periodRange(periodKey, now);
-    return { startIso: period.startIso, endIso: period.endIso, label: period.label, today: todayStr(now) };
-  });
-  const [leadDays, setLeadDays] = useState<number | null>(null);
+  const [base] = useState(() => ready?.base ?? detailBase(periodKey));
+  const [leadDays, setLeadDays] = useState<number | null>(ready?.leadDays ?? null);
   const [kindFilter, setKindFilter] = useState<KindFilter>('all');
   const [category, setCategory] = useState('');
-  const [deviceStatus, setDeviceStatus] = useState<DeviceStatusFilter>(isDeviceStatus(params.status) ? params.status : 'all');
+  const [deviceStatus, setDeviceStatus] = useState<DeviceStatusFilter>(initialStatus);
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchKeyword(text)), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [text]);
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>(ready?.page.categories ?? []);
   const stockKind = kindFilter === 'all' ? null : kindFilter;
 
-  const query = useMemo<ReportDetailQuery | null>(
-    () =>
-      leadDays === null
-        ? null
-        : {
-            kind,
-            officeId,
-            startIso: base.startIso,
-            endIso: base.endIso,
-            today: base.today,
-            leadDays,
-            stockKind: products ? stockKind : null,
-            category: category || null,
-            search,
-            deviceStatus: products ? 'all' : deviceStatus,
-          },
-    [kind, officeId, base, leadDays, products, stockKind, category, search, deviceStatus],
+  const query = useMemo(
+    () => (leadDays === null ? null : detailQueryOf(opening.open, base, leadDays, { stockKind, category, search, deviceStatus })),
+    [opening.open, base, leadDays, stockKind, category, search, deviceStatus],
   );
   const key = query ? JSON.stringify(query) : '';
 
-  const [data, setData] = useState<Loaded>(EMPTY);
+  const [data, setData] = useState<Loaded>(() =>
+    ready
+      ? {
+          key: JSON.stringify(ready.query),
+          rows: ready.page.items.map((item) => detailRowView(kind, item, ready.base.today, ready.leadDays, lending)),
+          nextOffset: ready.page.nextOffset,
+          total: ready.page.total,
+        }
+      : EMPTY,
+  );
+  // 列表现在画的是哪一份第一页：读回来的还是这一份（数据没变、同样条件）就不重画
+  const shownPage = useRef<ReportDetailPage | null>(ready?.page ?? null);
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const generation = useRef(0);
@@ -165,10 +167,12 @@ export default function ReportDetailScreen() {
     if (!query) return;
     const current = ++generation.current;
     pendingOffset.current = null;
-    afterOpen(loadDetailPage(db, query, 0, DETAIL_PAGE_SIZE)).then(
+    afterOpen(readDetailFirstPage(db, query)).then(
       (page) => {
         if (current !== generation.current) return;
         setError(null);
+        if (page === shownPage.current) return;
+        shownPage.current = page;
         if (page.categories) setCategories(page.categories);
         setData({ key, rows: toRows(page.items), nextOffset: page.nextOffset, total: page.total });
       },

@@ -12,6 +12,7 @@ import { loadReportSource } from '../db/report';
 import { loadOverviewRows } from '../db/reportOverview';
 import { getSettings } from '../db/settings';
 import { useFocusData } from '../hooks/useFocusData';
+import { prefetchReportDetail } from '../lib/reportDetailOpen';
 import { useOffice } from '../hooks/useOffice';
 import { useOpenTransition } from '../hooks/useOpenTransition';
 import { useScene } from '../hooks/useScene';
@@ -112,14 +113,21 @@ export default function ReportScreen() {
     },
     [officeFilter, periodKey],
   );
+  // 手指按下「更多」、大数字时就开始读明细页的第一页（条件和明细页打开后一样，lib/reportDetailOpen），页面打开时多半已经读好
+  const prepareDetail = useCallback(
+    (kind: ReportDetailKind, deviceStatus?: DeviceStatusFilter) => {
+      prefetchReportDetail(db, { kind, officeId: officeFilter, periodKey, deviceStatus: deviceStatus ?? 'all' });
+    },
+    [db, officeFilter, periodKey],
+  );
 
   const inventoryStats = useMemo<StatItem[]>(
     () => [
-      { key: 'low', label: '库存不足', value: String(overview.inventory.lowStock), tone: 'warn', onPress: () => openDetail('lowStock') },
-      { key: 'soon', label: '快到期', value: String(overview.inventory.expiring), tone: 'warn', onPress: () => openDetail('expiring') },
-      { key: 'expired', label: '已过期', value: String(overview.inventory.expired), tone: 'danger', onPress: () => openDetail('expired') },
+      { key: 'low', label: '库存不足', value: String(overview.inventory.lowStock), tone: 'warn', onPress: () => openDetail('lowStock'), onPressIn: () => prepareDetail('lowStock') },
+      { key: 'soon', label: '快到期', value: String(overview.inventory.expiring), tone: 'warn', onPress: () => openDetail('expiring'), onPressIn: () => prepareDetail('expiring') },
+      { key: 'expired', label: '已过期', value: String(overview.inventory.expired), tone: 'danger', onPress: () => openDetail('expired'), onPressIn: () => prepareDetail('expired') },
     ],
-    [overview.inventory, openDetail],
+    [overview.inventory, openDetail, prepareDetail],
   );
   const kindSegments = useMemo(
     () => [
@@ -144,10 +152,11 @@ export default function ReportScreen() {
         value: String(overview.consumption.losses.count),
         tone: overview.consumption.losses.count > 0 ? 'warn' : undefined,
         onPress: overview.consumption.losses.count > 0 ? () => openDetail('losses') : undefined,
+        onPressIn: () => prepareDetail('losses'),
       },
       { key: 'estimate', label: '估算损失', value: formatPrice(overview.consumption.losses.estimatedTotal) },
     ],
-    [overview.consumption, openDetail],
+    [overview.consumption, openDetail, prepareDetail],
   );
   const topConsumers = useMemo<BarDatum[]>(
     () => overview.consumption.top.map((row) => ({ key: String(row.productId), label: row.name, value: row.count, text: `${row.count} 次` })),
@@ -162,6 +171,7 @@ export default function ReportScreen() {
         value: String(overview.devices.warrantySoon),
         tone: overview.devices.warrantySoon > 0 ? 'warn' : undefined,
         onPress: () => openDetail('devices', 'warrantySoon'),
+        onPressIn: () => prepareDetail('devices', 'warrantySoon'),
       },
       {
         key: 'expired',
@@ -169,9 +179,10 @@ export default function ReportScreen() {
         value: String(overview.devices.warrantyExpired),
         tone: overview.devices.warrantyExpired > 0 ? 'danger' : undefined,
         onPress: () => openDetail('devices', 'warrantyExpired'),
+        onPressIn: () => prepareDetail('devices', 'warrantyExpired'),
       },
     ],
-    [overview.devices, openDetail],
+    [overview.devices, openDetail, prepareDetail],
   );
   const deviceSegments = useMemo(
     () => [
@@ -245,7 +256,7 @@ export default function ReportScreen() {
           </View>
         </Card>
 
-        <Section title="库存概况" onMore={() => openDetail('products')} moreLabel="物品明细">
+        <Section title="库存概况" onMore={() => openDetail('products')} onMorePressIn={() => prepareDetail('products')} moreLabel="物品明细">
           {!loaded ? (
             <ChartPlaceholder lines={1} />
           ) : (
@@ -257,7 +268,7 @@ export default function ReportScreen() {
           )}
         </Section>
 
-        <Section title={`进货${periodSuffix}`} onMore={() => openDetail('purchases')} moreLabel="进货明细">
+        <Section title={`进货${periodSuffix}`} onMore={() => openDetail('purchases')} onMorePressIn={() => prepareDetail('purchases')} moreLabel="进货明细">
           {!loaded ? (
             <ChartPlaceholder lines={4} />
           ) : purchases.count === 0 ? (
@@ -280,7 +291,7 @@ export default function ReportScreen() {
           )}
         </Section>
 
-        <Section title={`消耗${periodSuffix}`} onMore={() => openDetail('consumption')} moreLabel="消耗明细">
+        <Section title={`消耗${periodSuffix}`} onMore={() => openDetail('consumption')} onMorePressIn={() => prepareDetail('consumption')} moreLabel="消耗明细">
           {!loaded ? (
             <ChartPlaceholder lines={4} />
           ) : consumption.count === 0 ? (
@@ -303,7 +314,7 @@ export default function ReportScreen() {
           )}
         </Section>
 
-        <Section title="设备" onMore={() => openDetail('devices')} moreLabel="设备明细">
+        <Section title="设备" onMore={() => openDetail('devices')} onMorePressIn={() => prepareDetail('devices')} moreLabel="设备明细">
           {!loaded ? (
             <ChartPlaceholder lines={3} />
           ) : devices.total === 0 ? (
@@ -357,11 +368,14 @@ function reasonTone(item: BarDatum) {
 function Section({
   title,
   onMore,
+  onMorePressIn,
   moreLabel,
   children,
 }: {
   title: string;
   onMore?: () => void;
+  /** 手指按下「更多」时（先开始读明细页） */
+  onMorePressIn?: () => void;
   moreLabel?: string;
   children: ReactNode;
 }) {
@@ -378,6 +392,7 @@ function Section({
               accessibilityLabel={moreLabel ? `更多：${moreLabel}` : '更多'}
               hitSlop={8}
               onPress={onMore}
+              onPressIn={onMorePressIn}
               style={({ pressed }) => [styles.more, pressed && styles.morePressed]}
             >
               <Text style={[styles.moreText, { color: colors.accent }]}>更多</Text>
