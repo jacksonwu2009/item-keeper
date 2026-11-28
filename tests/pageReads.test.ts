@@ -3,7 +3,8 @@
  * - 数据没变过：同样条件再读，用上次那一份，不再调读数的函数；
  * - 数据变了一定重读：本连接增删改（哪张表都算）、别的连接提交，读到的是新的；读的过程中被改了，下次也重读；
  * - 换了库（换场景）不共用；读失败的不留；按下时读（prefetch）出错不抛；刚读好的页面打开时能直接拿（peek）；
- * - 报表明细：按下时读的条件和页面打开后拼的一样；记一笔入库后明细第一页重读、数字跟着变。
+ * - 报表明细：按下时读的条件和页面打开后拼的一样；记一笔入库后明细第一页重读、数字跟着变；
+ * - 报表首页（lib/reportHomeOpen.ts）：按下「报表」时读好的打开时能直接拿；出库一次以后一定重读；其余时间段提前读好，切过去不再读。
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -25,6 +26,14 @@ import {
   readDetailFirstPage,
   type DetailOpenParams,
 } from '../src/lib/reportDetailOpen';
+import {
+  otherPeriodsByDistance,
+  peekReportHome,
+  prefetchReportHome,
+  preloadOtherPeriods,
+  readReportHome,
+  reportHomeKey,
+} from '../src/lib/reportHomeOpen';
 import { openDb, plain } from './helpers/memoryDb';
 
 /** 同一个库文件的一个连接（测别的连接提交时用），只包了这里用到的几个方法 */
@@ -218,5 +227,75 @@ describe('报表明细打开时的第一页', () => {
     await db.runAsync(`INSERT INTO stock_batch (product_id, quantity, expiry_date, added_on) VALUES (1, 3, NULL, '2026-11-01')`);
     const third = await readDetailFirstPage(db, query);
     assert.notEqual(third, second);
+  });
+});
+
+describe('报表首页打开时读的汇总', () => {
+  async function addOut(db: SQLiteDatabase, productId: number): Promise<void> {
+    await db.runAsync(`INSERT INTO stock_movement (product_id, type, delta, happened_at, note) VALUES (?, 'out', -1, ?, '用掉')`, [
+      productId,
+      new Date().toISOString(),
+    ]);
+  }
+
+  /** 数着读了几条汇总 SQL（getAllAsync；查版本用的是 getFirstAsync，不算） */
+  function countingDb(db: SQLiteDatabase) {
+    const counted = { calls: 0 };
+    const wrapped = new Proxy(db, {
+      get(target, property, receiver) {
+        const value = Reflect.get(target, property, receiver);
+        if (property === 'getAllAsync') {
+          return (...args: unknown[]) => {
+            counted.calls += 1;
+            return (value as (...values: unknown[]) => unknown).apply(target, args);
+          };
+        }
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    return { db: wrapped, counted };
+  }
+
+  it('按下「报表」时读好的打开时直接拿；没变过再打开用上次的；出库一次以后一定重读、数是新的', async () => {
+    const db = await openDb();
+    const at = new Date().toISOString();
+    await db.runAsync(`INSERT INTO stock_product (id, kind, name, unit, created_at, updated_at, office_id) VALUES (1, 'food', '可乐', '瓶', ?, ?, 1)`, [at, at]);
+    await addOut(db, 1);
+    prefetchReportHome(db, null);
+    await settle();
+    await settle();
+    const ready = peekReportHome(db, null, 'thisMonth');
+    assert.ok(ready);
+    assert.equal(ready.key, reportHomeKey(null, 'thisMonth'));
+    assert.equal(ready.overview.consumption.count, 1);
+    assert.equal(await readReportHome(db, null, 'thisMonth'), ready);
+    // 别的办公点、别的时间段另是一份
+    assert.notEqual(await readReportHome(db, 1, 'thisMonth'), ready);
+    assert.equal(peekReportHome(db, null, 'lastMonth'), undefined);
+    await addOut(db, 1);
+    const again = await readReportHome(db, null, 'thisMonth');
+    assert.notEqual(again, ready);
+    assert.equal(again.overview.consumption.count, 2);
+  });
+
+  it('其余时间段离得近的先读；读好以后切过去不再读汇总；不让读了就停', async () => {
+    assert.deepEqual(otherPeriodsByDistance('thisMonth'), ['lastMonth', 'last3Months', 'thisYear']);
+    assert.deepEqual(otherPeriodsByDistance('last3Months'), ['lastMonth', 'thisYear', 'thisMonth']);
+    assert.deepEqual(otherPeriodsByDistance('thisYear'), ['last3Months', 'lastMonth', 'thisMonth']);
+    const { db, counted } = countingDb(await openDb());
+    await readReportHome(db, null, 'thisMonth');
+    const perRead = counted.calls;
+    assert.ok(perRead > 0);
+    await preloadOtherPeriods(db, null, 'thisMonth', () => true);
+    assert.equal(counted.calls, perRead * 4);
+    for (const key of ['lastMonth', 'last3Months', 'thisYear', 'thisMonth'] as const) await readReportHome(db, null, key);
+    assert.equal(counted.calls, perRead * 4, '读好的时间段切过去不再读');
+    // 一开始就不让读：一个也不读
+    await preloadOtherPeriods(db, 2, 'thisMonth', () => false);
+    assert.equal(counted.calls, perRead * 4);
+    // 读完第一个就不让读了：只读一个
+    let allowed = 1;
+    await preloadOtherPeriods(db, 1, 'thisMonth', () => allowed-- > 0);
+    assert.equal(counted.calls, perRead * 5);
   });
 });

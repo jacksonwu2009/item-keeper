@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 import { Linking, Platform, Pressable, useWindowDimensions, View } from 'react-native';
@@ -25,6 +25,7 @@ import {
   type ReminderGroup,
 } from '../../../lib/reminderList';
 import type { ExpiryEntry, PlanProduct } from '../../../lib/reminderPlan';
+import { prefetchReportHome } from '../../../lib/reportHomeOpen';
 import { splashHomeDrawn, useSplashSettled } from '../../../lib/splash';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
@@ -32,6 +33,8 @@ import { font, radius } from '../../../theme';
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 /** 窗口至少这么宽（平板、电脑）时四个数字排一行，手机上两行两列 */
 const TILES_ONE_ROW_MIN_WIDTH = 600;
+/** 首页读好、在前台这么久（毫秒）没离开，才先把报表首页读好：刚回到首页马上点别处时，不让它排在别的页面读数前面 */
+const REPORT_PRELOAD_IDLE_MS = 1000;
 
 function openProduct(product: PlanProduct) {
   if (product.id !== undefined) router.push({ pathname: '/stock/[id]', params: { id: String(product.id) } });
@@ -93,6 +96,17 @@ export default function RemindersScreen() {
     dataSince: null as string | null,
   });
   const { settings, summary, permission } = data;
+
+  // 首页读好以后空闲时先把报表首页「本月」读好（lib/reportHomeOpen）：点「报表」时多半不用再读库。
+  // 首页每次重读完（回到首页、数据变了）都再来一次，数据没变过的只查一下版本；网页版不提前读（读了也用不上）
+  const homeRead = loaded ? data : null;
+  useFocusEffect(
+    useCallback(() => {
+      if (homeRead === null || Platform.OS === 'web') return undefined;
+      const timer = setTimeout(() => prefetchReportHome(db, officeFilter), REPORT_PRELOAD_IDLE_MS);
+      return () => clearTimeout(timer);
+    }, [homeRead, db, officeFilter]),
+  );
   const { today, expired, expiring, lowStock, nextReminderDay, warrantySoon } = summary;
 
   const now = new Date();
@@ -126,7 +140,13 @@ export default function RemindersScreen() {
 
       <View style={dash.shortcuts}>
         <Shortcut title="盘点" icon="clipboard-outline" onPress={() => router.push('/stocktake')} />
-        <Shortcut title="报表" icon="bar-chart-outline" onPress={() => router.push('/report')} />
+        {/* 手指按下就开始读报表首页要的（lib/reportHomeOpen），打开时多半已经读好，不放占位 */}
+        <Shortcut
+          title="报表"
+          icon="bar-chart-outline"
+          onPress={() => router.push('/report')}
+          onPressIn={() => prefetchReportHome(db, officeFilter)}
+        />
       </View>
 
       {loaded && permission !== 'granted' ? (
@@ -260,7 +280,7 @@ export default function RemindersScreen() {
 }
 
 /** 常用入口（盘点、报表）：白底圆角小块，上面图标、下面文字 */
-function Shortcut({ title, icon, onPress }: { title: string; icon: IconName; onPress: () => void }) {
+function Shortcut({ title, icon, onPress, onPressIn }: { title: string; icon: IconName; onPress: () => void; onPressIn?: () => void }) {
   const colors = useColors();
   const dash = useDashStyles();
   return (
@@ -268,6 +288,7 @@ function Shortcut({ title, icon, onPress }: { title: string; icon: IconName; onP
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
+      onPressIn={onPressIn}
       style={({ pressed }) => [dash.shortcut, pressed && dash.shortcutPressed]}
     >
       <Ionicons name={icon} size={22} color={colors.accent} />

@@ -1,51 +1,47 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 
 import { BarList, ChartPlaceholder, ColumnChart, SegmentBar, StatRow, type StatItem } from '../components/ReportCharts';
 import { Button, Card, ChoiceChips, Label, SectionTitle } from '../components/ui';
 import { ALL_OFFICES } from '../db/offices';
 import { loadReportSource } from '../db/report';
-import { loadOverviewRows } from '../db/reportOverview';
-import { getSettings } from '../db/settings';
 import { useFocusData } from '../hooks/useFocusData';
-import { readPage } from '../lib/pageReads';
 import { prefetchReportDetail } from '../lib/reportDetailOpen';
 import { useOffice } from '../hooks/useOffice';
-import { useOpenTransition } from '../hooks/useOpenTransition';
+import { EARLY_DRAW_MS, useOpenTransition } from '../hooks/useOpenTransition';
 import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { toCsv } from '../lib/csv';
 import { todayStr } from '../lib/dates';
 import { shareCsv } from '../lib/exportCsv';
 import { formatPrice } from '../lib/price';
+import { peekReportHome, preloadOtherPeriods, readReportHome, reportHomeKey, type ReportHomeData } from '../lib/reportHomeOpen';
 import { deviceTable, movementTable, PERIOD_OPTIONS, periodRange, reportFileName, stockTable, type CsvTable, type ReportPeriodKey } from '../lib/report';
-import {
-  buildOverview,
-  EMPTY_OVERVIEW_ROWS,
-  isLossNote,
-  periodBuckets,
-  type BarDatum,
-  type DeviceStatusFilter,
-  type ReportDetailKind,
-  type ReportOverview,
-} from '../lib/reportOverview';
+import { buildOverview, EMPTY_OVERVIEW_ROWS, isLossNote, type BarDatum, type DeviceStatusFilter, type ReportDetailKind } from '../lib/reportOverview';
 import { KIND_LABEL } from '../lib/stock';
 import { font } from '../theme';
 
 type ExportKind = 'movements' | 'stock' | 'devices';
 
-/** 首页的数据：key 是读的时候的办公点和时间段（换了条件、新的还没读完时，页面照旧显示上一次的，标出「正在统计」） */
-type OverviewData = { key: string; periodLabel: string; columnsTitle: string; overview: ReportOverview; rowsJson: string };
+/**
+ * 换了条件、新的还没读好时，照旧显示上一次的；过了这么久（毫秒）还没读好才在说明文字后面转圈。
+ * 读过的条件（提前读好的时间段）一般几十毫秒内就换上了，不让转圈一闪
+ */
+const SWITCH_SPINNER_DELAY_MS = 200;
+/** 画好、打开动画结束以后再过这么久才开始提前读别的时间段：先让刚画好的页面、手指的第一下滑动过去 */
+const PRELOAD_DELAY_MS = 400;
 
-const EMPTY_DATA: OverviewData = {
+/** 还没读到时（不放数，显示灰色占位）。key 是读的时候的办公点和时间段，换了条件、新的还没读完时页面照旧显示上一次的 */
+const EMPTY_DATA: ReportHomeData = {
   key: '',
   periodLabel: '',
   columnsTitle: '',
   overview: buildOverview(EMPTY_OVERVIEW_ROWS, []),
+  holders: [],
   rowsJson: '',
 };
 
@@ -59,7 +55,12 @@ function openProductByKey(key: string) {
 
 /**
  * 报表首页：图表为主，只放汇总（读本机库时用 GROUP BY 直接算出数字），明细点每块右上角的「更多」另开一页（report-detail）。
- * 打开时先显示页面框架和占位，同时开始读库，打开动画结束后才把读到的画出来；换办公点、时间段时照旧显示上一次的，读完换上。
+ * 读数见 lib/reportHomeOpen：
+ * - 首页手指按下「报表」时（首页空闲时也先读一遍）就开始读，打开时已经读好就直接画，不放灰色占位、不转圈；
+ *   没读好的打开时马上读库：挂上后 0.15 秒内读好的直接画（EARLY_DRAW_MS），再晚的先放灰色占位，等打开动画结束再画；
+ * - 回到这一页、再次打开时数据没变过就用上次读好的，不重读；
+ * - 画好以后空闲时把同一个办公点的其余几个时间段也读好；换办公点、时间段时照旧显示上一次的，读好一次换上，
+ *   SWITCH_SPINNER_DELAY_MS 以内换上的不转圈。
  */
 export default function ReportScreen() {
   const colors = useColors();
@@ -75,40 +76,56 @@ export default function ReportScreen() {
   // 选中的办公点被删了就按全部算
   const officeFilter =
     officeChoice !== ALL_OFFICES && office.offices.some((item) => item.id === officeChoice) ? officeChoice : null;
-  const key = `${officeFilter ?? 'all'}:${periodKey}`;
-  const { afterOpen } = useOpenTransition();
-  const previous = useRef<OverviewData>(EMPTY_DATA);
-
-  // 一打开就读库（在原生线程跑），等打开动画结束才把结果交出去画（useOpenTransition 的 afterOpen）
-  const read = useCallback(async (): Promise<OverviewData> => {
-    const now = new Date();
-    const settings = await getSettings(db);
-    const period = periodRange(periodKey, now);
-    const buckets = periodBuckets(periodKey, now);
-    const today = todayStr(now);
-    // 回到这一页（比如从明细页返回）时库里数据没变过就用上次读好的，不重读（lib/pageReads）：
-    // 数据多时首页这几条聚合要读一会儿，重读时会挡住接着打开的明细页读数
-    const rows = await readPage(db, `报表首页|${officeFilter ?? 'all'}|${periodKey}|${today}|${settings.expiryLeadDays}`, () =>
-      loadOverviewRows(db, officeFilter, period, buckets, today, settings.expiryLeadDays),
-    );
-    // 回到这一页时会重读一次：数都没变就沿用上一次的对象，图不重画
-    const rowsJson = JSON.stringify([rows, buckets.map((bucket) => bucket.label)]);
-    const last = previous.current;
-    if (last.key === key && last.rowsJson === rowsJson) return last;
-    const next: OverviewData = {
-      key,
-      periodLabel: period.label,
-      columnsTitle: periodKey === 'thisMonth' || periodKey === 'lastMonth' ? '按周' : '按月',
-      overview: buildOverview(rows, buckets.map((bucket) => bucket.label)),
-      rowsJson,
-    };
-    previous.current = next;
-    return next;
-  }, [db, officeFilter, periodKey, key]);
-  const loader = useCallback(() => afterOpen(read()), [afterOpen, read]);
-  const [data, , loaded] = useFocusData(loader, EMPTY_DATA);
+  const key = reportHomeKey(officeFilter, periodKey);
+  const { afterOpen, opened } = useOpenTransition();
+  // 首页按下「报表」时已经读好的（数据没变过）：直接当第一帧画。只在打开时看一次
+  const [ready] = useState(() => peekReportHome(db, officeFilter, periodKey));
+  // 正在显示的那一份：重读回来的数都没变（比如回到这一页、别处改了不相干的数据），就接着用它，图不重画
+  const shown = useRef<ReportHomeData>(ready ?? EMPTY_DATA);
+  const loader = useCallback(
+    () =>
+      afterOpen(
+        readReportHome(db, officeFilter, periodKey).then((next) => {
+          const last = shown.current;
+          if (last.key === next.key && last.rowsJson === next.rowsJson) return last;
+          shown.current = next;
+          return next;
+        }),
+        EARLY_DRAW_MS,
+      ),
+    [afterOpen, db, officeFilter, periodKey],
+  );
+  const [data, , loaded] = useFocusData(loader, ready ?? EMPTY_DATA, ready !== undefined);
   const switching = loaded && data.key !== key;
   const { overview } = data;
+
+  // 换了条件还没读好：过 SWITCH_SPINNER_DELAY_MS 还没好才转圈（记下是等哪个条件时到的点）
+  const [slowKey, setSlowKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!switching) return;
+    const timer = setTimeout(() => setSlowKey(key), SWITCH_SPINNER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [switching, key]);
+  const slowSwitch = switching && slowKey === key;
+
+  // 画好了、打开动画也结束了：空闲时把同一个办公点的其余时间段读好（网页版不读，见 lib/reportHomeOpen）。
+  // 换了条件、离开这一页（比如打开明细）就不再接着读，回到这一页再接着读没读的
+  const drawnKey = loaded ? data.key : '';
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS === 'web' || drawnKey !== key) return undefined;
+      let active = true;
+      const timer = setTimeout(() => {
+        opened().then(() => {
+          if (active) preloadOtherPeriods(db, officeFilter, periodKey, () => active).catch(() => undefined);
+        });
+      }, PRELOAD_DELAY_MS);
+      return () => {
+        active = false;
+        clearTimeout(timer);
+      };
+    }, [drawnKey, key, db, officeFilter, periodKey, opened]),
+  );
 
   const openDetail = useCallback(
     (kind: ReportDetailKind, deviceStatus?: DeviceStatusFilter) => {
@@ -258,7 +275,7 @@ export default function ReportScreen() {
           </View>
           <View style={styles.hintRow}>
             <Text style={[styles.hint, styles.hintText]}>进货、消耗按 {periodRange(periodKey).label} 统计；库存概况和设备是现在的情况。</Text>
-            {!loaded || switching ? <ActivityIndicator size="small" color={colors.accent} /> : null}
+            {!loaded || slowSwitch ? <ActivityIndicator size="small" color={colors.accent} /> : null}
           </View>
         </Card>
 

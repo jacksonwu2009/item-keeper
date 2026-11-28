@@ -3,7 +3,8 @@
  * - 时间分桶：按周（周一到周日，月初月末不满一周的单独一根）、按月，首尾和 periodRange 对上，起点算这一根；
  * - 随机造一批数据（同一时刻的进价、备注带空格、没价格的入库……；联网版的表才有的调拨、冲正列这里插不进去，当普通出入库），各办公点、各时间段比对：
  *   聚合出来的数字和原来逐条算的（lib/report.ts）一样；
- * - 明细按页取（每页故意取得很小）：不重不漏、条数对；大类、分类、搜索筛选；顺序和原来的一致。
+ * - 明细按页取（每页故意取得很小）：不重不漏、条数对；大类、分类、搜索筛选；顺序和原来的一致；
+ * - 进货、出库原因、出库最多换了写法（先按物品分组再连物品表）：和原来的 SQL 逐行一样。
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -26,11 +27,13 @@ import {
 import {
   buildOverview,
   bucketEdges,
+  CONSUMER_CANDIDATES,
   detailRowView,
   lossEstimate,
   periodBuckets,
   type LossDetailItem,
   type ProductDetailItem,
+  type ReportBucket,
   type ReportDetailItem,
   type ReportDetailKind,
   type ReportDetailQuery,
@@ -500,4 +503,84 @@ describe('报表聚合和逐条算的一样', () => {
       }
     }
   });
+});
+
+// ---------- 首页的进货、出库原因、出库最多换了写法（先按物品分组再连物品表）：和原来的 SQL 逐行一样 ----------
+
+/** 原来算进合计的条件（照抄改之前的 db/reportOverview.ts 的 counted） */
+const OLD_COUNTED = `1 = 1`;
+
+/** 原来的写法：每条出入库记录连一次物品表再分组。比对用，照抄改之前的 db/reportOverview.ts */
+async function oldOverviewRows(
+  db: SQLiteDatabase,
+  officeId: number | null,
+  period: { startIso: string; endIso: string },
+  buckets: readonly ReportBucket[],
+) {
+  type Params = (string | number)[];
+  const from = (params: Params) => {
+    params.push(period.startIso, period.endIso);
+    if (officeId !== null) params.push(officeId);
+    return `FROM stock_movement m JOIN stock_product p ON p.id = m.product_id
+            WHERE m.happened_at >= ? AND m.happened_at < ?${officeId === null ? '' : ' AND p.office_id = ?'}`;
+  };
+  const purchaseParams: Params = [];
+  const whens = buckets.map((bucket, index) => {
+    purchaseParams.push(bucket.endIso, index);
+    return 'WHEN m.happened_at < ? THEN ?';
+  });
+  const bucket = buckets.length ? `CASE ${whens.join(' ')} ELSE ${buckets.length - 1} END` : '0';
+  const purchases = await db.getAllAsync<Record<string, unknown>>(
+    `SELECT p.kind AS kind, p.category AS category, ${bucket} AS bucket, COUNT(*) AS count,
+            SUM(m.total_price IS NULL) AS unpriced, SUM(m.total_price) AS amount
+       ${from(purchaseParams)} AND m.type = 'in' AND m.delta > 0 AND ${OLD_COUNTED}
+      GROUP BY p.kind, p.category, bucket`,
+    purchaseParams,
+  );
+  const noteParams: Params = [];
+  const outNotes = await db.getAllAsync<Record<string, unknown>>(
+    `SELECT m.note AS note, COUNT(*) AS count ${from(noteParams)} AND m.type = 'out' AND m.delta < 0 AND ${OLD_COUNTED} GROUP BY m.note`,
+    noteParams,
+  );
+  const consumerParams: Params = [];
+  const consumers = await db.getAllAsync<Record<string, unknown>>(
+    `SELECT m.product_id AS productId, p.name AS name, p.kind AS kind, p.unit AS unit, COUNT(*) AS count, -SUM(m.delta) AS quantity
+       ${from(consumerParams)} AND m.type = 'out' AND m.delta < 0 AND ${OLD_COUNTED}
+      GROUP BY m.product_id ORDER BY count DESC, quantity DESC LIMIT ${CONSUMER_CANDIDATES}`,
+    consumerParams,
+  );
+  return { purchases, outNotes, consumers };
+}
+
+/** 逐行比对用：每行的数留到小数点后 6 位（加的先后不同，最后几位可能差一点），整组按内容排好 */
+function canonical(rows: readonly object[]): string[] {
+  return rows
+    .map((row) =>
+      JSON.stringify(Object.entries(row).map(([key, value]) => [key, typeof value === 'number' ? Math.round(value * 1e6) / 1e6 : value])),
+    )
+    .sort();
+}
+
+describe('首页聚合换了写法：和原来的 SQL 逐行一样', () => {
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) {
+    it(`随机数据 ${seed}：各办公点、各时间段的进货、出库原因、出库最多`, async () => {
+      const db = await randomDb(seed);
+      for (const officeId of [null, 1, 2]) {
+        for (const key of PERIODS) {
+          const period = periodRange(key, NOW);
+          const buckets = periodBuckets(key, NOW);
+          const label = `${seed} ${officeId ?? '全部'} ${key}`;
+          const rows = await loadOverviewRows(db, officeId, period, buckets, TODAY, LEAD_DAYS);
+          const old = await oldOverviewRows(db, officeId, period, buckets);
+          assert.ok(old.consumers.length < CONSUMER_CANDIDATES, '物品数不到候选上限，出库最多两边是同一批');
+          assert.deepEqual(canonical(rows.purchases), canonical(old.purchases), `${label} 进货`);
+          assert.deepEqual(canonical(rows.outNotes), canonical(old.outNotes), `${label} 出库原因`);
+          assert.deepEqual(canonical(rows.consumers), canonical(old.consumers), `${label} 出库最多`);
+          // 出库最多的先后：按次数、数量从多到少
+          const order = rows.consumers.map((row) => [row.count, row.quantity]);
+          assert.deepEqual(order, [...order].sort((left, right) => right[0] - left[0] || right[1] - left[1]), `${label} 出库最多的先后`);
+        }
+      }
+    });
+  }
 });

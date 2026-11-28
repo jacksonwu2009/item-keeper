@@ -15,13 +15,15 @@ import { queueAfterSplash } from '../lib/splash';
  * 返回 [数据, 手动刷新, 读到过没有, 局部更新]。loader 需要用 useCallback 包好。
  * 局部更新：页面自己改了一小块（比如盘点页记了一项，只重读那一项）时用，按上一份数据算出新的一份；
  * 这时还在读的整页数据（读的可能是改之前的）作废，不会盖掉刚改的。
+ * initialLoaded：initial 已经是读好的数据（比如入口按下时就读好了，见 lib/pageReads），一开始就算读到过，不放占位；照样会读一遍。
  */
 export function useFocusData<T>(
   loader: () => Promise<T>,
   initial: T,
+  initialLoaded = false,
 ): [T, () => Promise<void>, boolean, (update: (previous: T) => T) => void] {
   const [data, setData] = useState<T>(initial);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(initialLoaded);
   const generation = useRef(0);
   const navigation = useNavigation();
   const mountLoadChecked = useRef(false);
