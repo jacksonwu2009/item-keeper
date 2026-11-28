@@ -22,7 +22,7 @@ function toneColor(colors: Colors, tone: ChartTone): string {
   return colors[tone];
 }
 
-/** 一排大数字里的一个：点了能进明细的带箭头。onPressIn：手指按下时（先开始读明细页） */
+/** 一排大数字里的一个：点了能进明细的带箭头。onPressIn：手指碰到时（先开始读明细页） */
 export type StatItem = { key: string; label: string; value: string; tone?: ChartTone; onPress?: () => void; onPressIn?: () => void };
 
 export const StatRow = memo(function StatRow({ items }: { items: readonly StatItem[] }) {
@@ -59,7 +59,8 @@ const StatTile = memo(function StatTile({ item }: { item: StatItem }) {
       accessibilityRole="button"
       accessibilityLabel={`${item.label} ${item.value}`}
       onPress={item.onPress}
-      onPressIn={item.onPressIn}
+      // 手指一碰到就开始读明细页：这个方块按下后要等 LIST_PRESS_DELAY 才算按下（onPressIn），快点一下时要到松手才来
+      onTouchStart={item.onPressIn}
       unstable_pressDelay={LIST_PRESS_DELAY}
       style={({ pressed }) => [styles.statTile, pressed && styles.pressed]}
     >
