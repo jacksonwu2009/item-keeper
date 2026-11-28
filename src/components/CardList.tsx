@@ -18,10 +18,14 @@ export function CardList({ children, style }: { children: ReactNode; style?: Sty
 /**
  * 列表卡片里的一行：左右排，最矮 60。first 为 false 时上面画分隔线。
  * 给了 onPress 就能点（按下变灰，chevron 时右边带箭头）；没给就是一行普通的。
+ * onTouchStart：手指一碰到这一行就调（点开的页面要读的数据在这时开始读，见 lib/pageReads）。
+ * 不用 onPressIn：行上有按下延迟（LIST_PRESS_DELAY），很快点一下时 onPressIn 要到松手才调，和 onPress 差不多同时。
+ * 上下滑列表时手指碰到的那一行也会调，所以只放「提前读、读了不用也没关系」的事。
  */
 export function CardListRow({
   first,
   onPress,
+  onTouchStart,
   accessibilityLabel,
   chevron = false,
   style,
@@ -29,6 +33,7 @@ export function CardListRow({
 }: {
   first: boolean;
   onPress?: () => void;
+  onTouchStart?: () => void;
   accessibilityLabel?: string;
   chevron?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -44,6 +49,7 @@ export function CardListRow({
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
           onPress={onPress}
+          onTouchStart={onTouchStart}
           unstable_pressDelay={LIST_PRESS_DELAY}
           style={({ pressed }) => [cardListStyles.row, style, pressed && cardListStyles.rowPressed]}
         >

@@ -21,15 +21,12 @@ import {
   type Tone,
 } from '../../components/ui';
 import { UnitQtyField } from '../../components/UnitQtyField';
-import { listAllPacks } from '../../db/stock';
 import {
   cancelStocktake,
   clearCount,
   findStocktakeItemByCode,
   finishStocktake,
-  getStocktake,
   getStocktakeItem,
-  listStocktakeItems,
   recordCount,
   type Stocktake,
   type StocktakeItem,
@@ -43,6 +40,7 @@ import { shareCsv } from '../../lib/exportCsv';
 import { rescheduleReminders } from '../../lib/notifications';
 import { formatBreakdown, toBaseQty, type PackUnit } from '../../lib/packs';
 import { takeScanResult } from '../../lib/scanHandoff';
+import { EMPTY_STOCKTAKE_PAGE, peekStocktakePage, readStocktakePage, type StocktakePage } from '../../lib/stocktakeOpen';
 import { formatQty, parseQty } from '../../lib/stock';
 import {
   absenceLabel,
@@ -99,23 +97,11 @@ export default function StocktakeScreen() {
   /** 完成或放弃正在进行：确认框连点两次时第二次不再执行 */
   const actionRunning = useRef(false);
 
-  const loader = useCallback(async () => {
-    const [stocktake, items, packs] = await Promise.all([
-      getStocktake(db, stocktakeId),
-      listStocktakeItems(db, stocktakeId),
-      listAllPacks(db),
-    ]);
-    const packsByProduct = new Map<number, PackUnit[]>();
-    for (const { productId, ...pack } of packs) {
-      packsByProduct.set(productId, [...(packsByProduct.get(productId) ?? []), pack]);
-    }
-    return { stocktake, items, packsByProduct };
-  }, [db, stocktakeId]);
-  const [data, reload, loaded, updateData] = useFocusData(loader, {
-    stocktake: null as Stocktake | null,
-    items: [] as StocktakeItem[],
-    packsByProduct: new Map<number, PackUnit[]>(),
-  });
+  // 盘点列表上碰到这一行时已经读好的（数据没变过）：直接当第一帧画，不先放空白。只在打开时看一次
+  const [ready] = useState(() => peekStocktakePage(db, stocktakeId));
+  // 读法在 lib/stocktakeOpen：数据没变过就用上次读好的
+  const loader = useCallback(() => readStocktakePage(db, stocktakeId), [db, stocktakeId]);
+  const [data, reload, loaded, updateData] = useFocusData<StocktakePage>(loader, ready ?? EMPTY_STOCKTAKE_PAGE, ready !== undefined);
   const { stocktake, items, packsByProduct } = data;
 
   /** 记数、改回未盘以后只重读这一项，换掉列表里的那一项（别的项还是原来的对象，那些行不用重画） */

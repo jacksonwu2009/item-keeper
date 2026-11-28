@@ -1,5 +1,5 @@
 import { router, Stack } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { Text } from '../../components/Text';
@@ -12,6 +12,7 @@ import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
 import { useScene, useTerms } from '../../hooks/useScene';
 import { formatDate, toDateStr } from '../../lib/dates';
+import { prefetchStocktakePage } from '../../lib/stocktakeOpen';
 import {
   describeKinds,
   STOCKTAKE_KIND_LABEL,
@@ -24,6 +25,12 @@ import { font } from '../../theme';
 
 function openStocktake(id: number) {
   router.push({ pathname: '/stocktake/[id]', params: { id: String(id) } });
+}
+
+/** 建好单、选了接着盘那一次：先开始读盘点页要的，再打开（lib/stocktakeOpen） */
+function readAndOpenStocktake(db: SQLiteDatabase, id: number) {
+  prefetchStocktakePage(db, id);
+  openStocktake(id);
 }
 
 /** 时间是 ISO（UTC），按手机本地日期显示 */
@@ -85,11 +92,11 @@ export default function StocktakeListScreen() {
           onClose={() => setStarting(false)}
           onStarted={(id) => {
             setStarting(false);
-            openStocktake(id);
+            readAndOpenStocktake(db, id);
           }}
           onContinue={(id) => {
             setStarting(false);
-            openStocktake(id);
+            readAndOpenStocktake(db, id);
           }}
           start={(officeId, kinds) => startStocktake(db, officeId, kinds)}
           findOpen={(officeId) => getOpenStocktake(db, officeId).then((found) => found?.id ?? null)}
@@ -103,6 +110,7 @@ function EntryRow({ entry, first, showOffice }: { entry: StocktakeListEntry; fir
   const listStyles = useListStyles();
   const cardListStyles = useCardListStyles();
   const terms = useTerms();
+  const db = useSQLiteContext();
   const { summary } = entry;
   const subtitle = [
     showOffice ? (entry.officeName ?? `已删除的${terms.place}`) : null,
@@ -113,7 +121,8 @@ function EntryRow({ entry, first, showOffice }: { entry: StocktakeListEntry; fir
     .join(' · ');
   // 照鸿蒙版 StocktakeListPage：左边日期和说明，右边状态标签上下排，再一个箭头
   return (
-    <CardListRow first={first} onPress={() => openStocktake(entry.id)} chevron>
+    // 手指一碰到这一行就开始读盘点页要的，页面打开时多半已经读好（lib/stocktakeOpen）
+    <CardListRow first={first} onPress={() => openStocktake(entry.id)} onTouchStart={() => prefetchStocktakePage(db, entry.id)} chevron>
       <View style={cardListStyles.main}>
         <Text style={listStyles.rowTitle}>{localDay(entry.startedAt)} 开始</Text>
         <Text style={listStyles.rowSub}>{subtitle}</Text>

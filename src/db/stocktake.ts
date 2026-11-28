@@ -229,6 +229,9 @@ async function getItem(db: SQLiteDatabase, itemId: number): Promise<StocktakeIte
 /**
  * 开始盘点：把办公点里所选分类的物品、设备都列进盘点单（名称、单位留快照）。
  * 同一个办公点已经有进行中的盘点时报错。返回盘点单 id。
+ *
+ * 盘点项用 INSERT … SELECT 在库里一次建好，不把物品读出来再一行一行写（一个地点 5000 样物品时，以前逐行插入，手机上要好几秒）。
+ * 建出来的和以前逐行写的一样：物品在前按物品 id 排，设备在后按设备 id 排，各行的 id 也按这个顺序给。
  */
 export async function startStocktake(
   db: SQLiteDatabase,
@@ -240,21 +243,18 @@ export async function startStocktake(
   if (await getOpenStocktake(db, officeId)) throw new Error(`这个${currentTerms().place}有一次盘点还没完成，先完成或放弃它`);
 
   const productKinds = selected.filter((kind): kind is 'food' | 'daily' => kind !== 'devices');
-  const products = productKinds.length
-    ? await db.getAllAsync<{ id: number; kind: 'food' | 'daily'; name: string; unit: string }>(
-        `SELECT id, kind, name, unit FROM stock_product
-          WHERE office_id = ? AND kind IN (${productKinds.map(() => '?').join(', ')})
-          ORDER BY id`,
-        [officeId, ...productKinds],
-      )
-    : [];
-  const devices = selected.includes('devices')
-    ? await db.getAllAsync<{ id: number; name: string; model: string | null }>(
-        'SELECT id, name, model FROM device WHERE office_id = ? ORDER BY id',
-        [officeId],
-      )
-    : [];
-  if (!products.length && !devices.length) throw new Error('所选分类里还没有东西，不用盘');
+  const withDevices = selected.includes('devices');
+  // 所选分类的物品：p.office_id = ? AND p.kind IN (…)，参数是 [地点, ...分类]；没选食品、日用品时一样也不挑
+  const productWhere = productKinds.length
+    ? `p.office_id = ? AND p.kind IN (${productKinds.map(() => '?').join(', ')})`
+    : '0';
+  const productParams = productKinds.length ? [officeId, ...productKinds] : [];
+  const counted = await db.getFirstAsync<{ products: number; devices: number }>(
+    `SELECT (SELECT COUNT(*) FROM stock_product p WHERE ${productWhere}) AS products,
+            CASE WHEN ? THEN (SELECT COUNT(*) FROM device WHERE office_id = ?) ELSE 0 END AS devices`,
+    [...productParams, withDevices ? 1 : 0, officeId],
+  );
+  if (!counted?.products && !counted?.devices) throw new Error('所选分类里还没有东西，不用盘');
 
   let stocktakeId = 0;
   await db.withTransactionAsync(async () => {
@@ -263,16 +263,26 @@ export async function startStocktake(
       [officeId, serializeKinds(selected), nowIso()],
     );
     stocktakeId = result.lastInsertRowId;
-    for (const product of products) {
+    if (productKinds.length) {
       await db.runAsync(
-        "INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit) VALUES (?, 'product', ?, ?, ?, ?)",
-        [stocktakeId, product.id, product.kind, product.name, product.unit],
+        `INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit)
+         SELECT ?, 'product', p.id, p.kind, p.name, p.unit
+           FROM stock_product p
+          WHERE ${productWhere}
+          ORDER BY p.id`,
+        [stocktakeId, ...productParams],
       );
     }
-    for (const device of devices) {
+    if (withDevices) {
+      // 名称带上型号：「名称（型号）」，没有型号（空、空字符串）只写名称
       await db.runAsync(
-        "INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit) VALUES (?, 'device', ?, 'devices', ?, '件')",
-        [stocktakeId, device.id, device.model ? `${device.name}（${device.model}）` : device.name],
+        `INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit)
+         SELECT ?, 'device', d.id, 'devices',
+                CASE WHEN d.model IS NULL OR d.model = '' THEN d.name ELSE d.name || '（' || d.model || '）' END, '件'
+           FROM device d
+          WHERE d.office_id = ?
+          ORDER BY d.id`,
+        [stocktakeId, officeId],
       );
     }
   });
