@@ -3,9 +3,8 @@ import { useCallback, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 
-import { listDevices } from '../db/devices';
+import { countItemsByOffice } from '../db/officeCounts';
 import { getLastExportAt } from '../db/settings';
-import { listProducts } from '../db/stock';
 import { listOpenStocktakeScopes } from '../db/stocktake';
 import { useFocusData } from '../hooks/useFocusData';
 import { useOffice } from '../hooks/useOffice';
@@ -28,9 +27,9 @@ import { Button, Card, Label, MultiChips, Sheet } from './ui';
 
 type Counts = Pick<BackupSummary, 'food' | 'daily' | 'devices'>;
 
-/** 某个分类的说法：「食品 3 种」「提醒设置」。 */
-function describeScopeItem(scope: BackupScope, counts: Counts): string {
-  return scope === 'settings' ? SCOPE_LABEL.settings : `${SCOPE_LABEL[scope]} ${counts[scope]} 种`;
+/** 某个分类的说法：「食品 3 种」「提醒设置」。counts 是 null（还没数好）时只写分类名，不先写个 0 */
+function describeScopeItem(scope: BackupScope, counts: Counts | null): string {
+  return scope === 'settings' || !counts ? SCOPE_LABEL[scope] : `${SCOPE_LABEL[scope]} ${counts[scope]} 种`;
 }
 
 /** 列出所选分类：「食品 3 种、设备 1 种、提醒设置」。 */
@@ -70,21 +69,13 @@ export function BackupManager() {
   const office = useOffice();
   const { scene, terms } = useScene();
   const loader = useCallback(async () => {
-    const [products, devices, undo, openStocktakes, lastExportAt] = await Promise.all([
-      listProducts(db),
-      listDevices(db),
+    // 每个地点各有多少：导出、导入时按地点显示（在库里数，不把物品、设备都读出来）
+    const [officeCounts, undo, openStocktakes, lastExportAt] = await Promise.all([
+      countItemsByOffice(db),
       readUndoSnapshot(db).catch(() => null),
       listOpenStocktakeScopes(db),
       getLastExportAt(db),
     ]);
-    // 每个办公点各有多少：导出、导入时按办公点显示
-    const officeCounts: Record<number, Counts> = {};
-    const bump = (officeId: number, key: keyof Counts) => {
-      officeCounts[officeId] = { ...(officeCounts[officeId] ?? EMPTY_COUNTS) };
-      officeCounts[officeId][key] += 1;
-    };
-    for (const product of products) bump(product.officeId, product.kind);
-    for (const device of devices) bump(device.officeId, 'devices');
     return {
       officeCounts,
       undo: undo?.summary ?? null,
@@ -92,7 +83,8 @@ export function BackupManager() {
       lastExportAt,
     };
   }, [db]);
-  const [data, reload] = useFocusData(loader, {
+  // loaded：读到之前不显示各分类的种数、上次备份的时间（不先显示「0 种」「还没导出过」）
+  const [data, reload, loaded] = useFocusData(loader, {
     officeCounts: {} as Record<number, Counts>,
     undo: null as BackupSummary | null,
     openStocktakes: [] as OpenStocktakeScope[],
@@ -240,7 +232,7 @@ export function BackupManager() {
           {office.multiple ? `每个${terms.place}由一台手机负责记，定期把自己${terms.place}导出发给汇总的人，对方导入时只替换这个${terms.place}。` : ''}
           {`导出、导入、撤销都只对现在的「${SCENE_LABELS[scene]}」场景，另一个场景的数据不动。`}
         </Footnote>
-        <Footnote>{describeLastExport(data.lastExportAt)}</Footnote>
+        {loaded ? <Footnote>{describeLastExport(data.lastExportAt)}</Footnote> : null}
       </View>
       <Card>
         {office.multiple ? (
@@ -256,7 +248,7 @@ export function BackupManager() {
         <View style={backupStyles.group}>
           <Label>导出哪些分类</Label>
           <MultiChips
-            options={ALL_SCOPES.map((item) => ({ value: item, label: describeScopeItem(item, exportCounts) }))}
+            options={ALL_SCOPES.map((item) => ({ value: item, label: describeScopeItem(item, loaded ? exportCounts : null) }))}
             values={exportScope}
             onChange={setExportScope}
           />
