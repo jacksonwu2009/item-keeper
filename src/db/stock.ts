@@ -151,7 +151,7 @@ export async function listProducts(
        LEFT JOIN stock_batch b ON b.product_id = p.id AND b.quantity > 0
        ${where}
       GROUP BY p.id
-      ORDER BY p.name COLLATE NOCASE`,
+      ORDER BY p.name COLLATE NOCASE, p.id`,
     params,
   );
 }

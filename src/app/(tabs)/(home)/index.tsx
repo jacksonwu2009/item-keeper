@@ -8,43 +8,24 @@ import { Text } from '../../../components/Text';
 import { ListPlaceholder, PlaceholderBar } from '../../../components/ListPlaceholder';
 import { ReminderCard, ReminderMoreRow, ReminderRow } from '../../../components/ReminderRows';
 import { Button, Card, Screen, SectionTitle, toneColors, type IconName, type Tone } from '../../../components/ui';
-import { listActiveAssignments, listDevices, type ActiveAssignment, type DeviceSummary } from '../../../db/devices';
+import { loadReminderSummary, type ReminderGroupSummary, type ReminderSummary } from '../../../db/reminderSummary';
 import { DEFAULT_SETTINGS, getDataSince, getLastExportAt, getSettings } from '../../../db/settings';
 import { useFocusData } from '../../../hooks/useFocusData';
 import { useOffice } from '../../../hooks/useOffice';
 import { useScene } from '../../../hooks/useScene';
 import { backupMessage, backupStatus } from '../../../lib/backupReminder';
 import { formatShortDate, formatTime, todayStr } from '../../../lib/dates';
-import {
-  getPermissionState,
-  loadPlanProducts,
-  loadPlanWarranties,
-  requestPermission,
-  rescheduleReminders,
-  type PermissionState,
-} from '../../../lib/notifications';
+import { getPermissionState, requestPermission, rescheduleReminders, type PermissionState } from '../../../lib/notifications';
 import {
   expiryRowText,
   lowStockRowText,
-  previewOf,
   REMINDER_GROUP_TITLES,
   shortDateIn,
-  showKindFor,
-  sortLowStock,
   warrantyChipText,
-  warrantySoonDevices,
   type ReminderGroup,
 } from '../../../lib/reminderList';
-import {
-  planReminders,
-  statusForDay,
-  type DayStatus,
-  type ExpiryEntry,
-  type LowStockEntry,
-  type PlannedReminder,
-  type PlanProduct,
-  type PlanWarranty,
-} from '../../../lib/reminderPlan';
+import type { ExpiryEntry, PlanProduct } from '../../../lib/reminderPlan';
+import { splashHomeDrawn } from '../../../lib/splash';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
 
@@ -67,18 +48,15 @@ function openBorrowedDevices() {
 }
 
 /** 还没读到数据时：没有要提醒的 */
-const EMPTY_PLAN: {
-  today: string;
-  status: DayStatus;
-  lowStock: LowStockEntry[];
-  nextReminder: PlannedReminder | null;
-  warrantySoon: { device: DeviceSummary; daysLeft: number }[];
-} = {
+const EMPTY_SUMMARY: ReminderSummary = {
   today: todayStr(),
-  status: { expiring: [], expired: [], lowStock: [], due: false },
-  lowStock: [],
-  nextReminder: null,
-  warrantySoon: [],
+  expired: { count: 0, showKind: false, items: [] },
+  expiring: { count: 0, showKind: false, items: [] },
+  lowStock: { count: 0, showKind: false, items: [] },
+  warrantySoon: { count: 0, showKind: false, items: [] },
+  productCount: 0,
+  borrowed: 0,
+  nextReminderDay: null,
 };
 
 export default function RemindersScreen() {
@@ -94,43 +72,25 @@ export default function RemindersScreen() {
   const officeFilter = office.filterId;
   const showOffice = office.multiple && officeFilter === null;
   const loader = useCallback(async () => {
-    const [settings, products, active, devices, warranties, permission, lastExportAt, dataSince] = await Promise.all([
-      getSettings(db),
-      loadPlanProducts(db, officeFilter),
-      listActiveAssignments(db, officeFilter),
-      listDevices(db, officeFilter),
-      home ? loadPlanWarranties(db, officeFilter) : Promise.resolve([]),
+    const settings = await getSettings(db);
+    // 各组条数、每组前几样、下次提醒都在库里直接算好（db/reminderSummary.ts，不把全部物品、批次读进来）；回到前台、数据变了都会重读
+    const [summary, permission, lastExportAt, dataSince] = await Promise.all([
+      loadReminderSummary(db, officeFilter, settings, home),
       getPermissionState().catch((): PermissionState => 'undetermined'),
       getLastExportAt(db),
       getDataSince(db),
     ]);
-    // 提醒状态、下次提醒在读完数据时算好（不是每次渲染都排一遍 60 天的计划）；回到前台、数据变了都会重读重算
-    const now = new Date();
-    const today = todayStr(now);
-    // 提醒页总是把该注意的都列出来，不受「关闭某类提醒」影响
-    const status = statusForDay(products, { ...settings, expiryEnabled: true, lowStockEnabled: true }, today);
-    const plan = {
-      today,
-      status,
-      lowStock: sortLowStock(status.lowStock),
-      nextReminder: planReminders(products, settings, now, 60, 1, warranties)[0] ?? null,
-      warrantySoon: home ? warrantySoonDevices(devices, today) : [],
-    };
-    return { settings, products, active, devices, warranties, permission, lastExportAt, dataSince, plan };
+    return { settings, summary, permission, lastExportAt, dataSince };
   }, [db, officeFilter, home]);
   const [data, reload, loaded] = useFocusData(loader, {
     settings: DEFAULT_SETTINGS,
-    products: [] as PlanProduct[],
-    active: [] as ActiveAssignment[],
-    devices: [] as DeviceSummary[],
-    warranties: [] as PlanWarranty[],
+    summary: EMPTY_SUMMARY,
     permission: 'granted' as PermissionState,
     lastExportAt: null as string | null,
     dataSince: null as string | null,
-    plan: EMPTY_PLAN,
   });
-  const { settings, products, active, permission } = data;
-  const { today, status, lowStock, nextReminder, warrantySoon } = data.plan;
+  const { settings, summary, permission } = data;
+  const { today, expired, expiring, lowStock, nextReminderDay, warrantySoon } = summary;
 
   const now = new Date();
   const backup = backupStatus({
@@ -139,7 +99,7 @@ export default function RemindersScreen() {
     reminderDays: settings.backupReminderDays,
     now,
   });
-  const attention = status.expired.length + status.expiring.length + status.lowStock.length + warrantySoon.length;
+  const attention = expired.count + expiring.count + lowStock.count + warrantySoon.count;
 
   async function enableNotifications() {
     const state = await requestPermission();
@@ -197,12 +157,12 @@ export default function RemindersScreen() {
       {/* 还没读到时不显示一排 0 和「没有要发的提醒」：数字、下次提醒、下面的列表都先放灰色占位，读到后原地换成真的
           （回到这一页重读时照旧显示上次读到的，不再出现占位） */}
       <View style={dash.tiles}>
-        <Tile label="已过期" value={loaded ? status.expired.length : null} tone="danger" inOneRow={tilesInOneRow} onPress={() => openGroup('expired')} />
-        <Tile label="快到期" value={loaded ? status.expiring.length : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('expiring')} />
-        <Tile label="库存不足" value={loaded ? lowStock.length : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('lowStock')} />
+        <Tile label="已过期" value={loaded ? expired.count : null} tone="danger" inOneRow={tilesInOneRow} onPress={() => openGroup('expired')} />
+        <Tile label="快到期" value={loaded ? expiring.count : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('expiring')} />
+        <Tile label="库存不足" value={loaded ? lowStock.count : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('lowStock')} />
         <Tile
           label={home ? '快过保' : '借出设备'}
-          value={!loaded ? null : home ? warrantySoon.length : active.reduce((sum, item) => sum + item.quantity, 0)}
+          value={!loaded ? null : home ? warrantySoon.count : summary.borrowed}
           tone={home ? 'warn' : 'info'}
           inOneRow={tilesInOneRow}
           onPress={() => (home ? openGroup('warranty') : openBorrowedDevices())}
@@ -211,8 +171,8 @@ export default function RemindersScreen() {
 
       {loaded ? (
         <Text style={dash.next}>
-          {nextReminder
-            ? `下次提醒：${formatShortDate(nextReminder.day)} ${formatTime(settings.reminderHour, settings.reminderMinute)}（${repeatText}，到期前 ${settings.expiryLeadDays} 天起）`
+          {nextReminderDay
+            ? `下次提醒：${formatShortDate(nextReminderDay)} ${formatTime(settings.reminderHour, settings.reminderMinute)}（${repeatText}，到期前 ${settings.expiryLeadDays} 天起）`
             : '近 60 天没有要发的提醒。'}
         </Text>
       ) : (
@@ -224,15 +184,15 @@ export default function RemindersScreen() {
       {!loaded ? <ListSectionPlaceholder /> : null}
 
       {/* 每组只显示前几样，其余点「查看全部」；借出中的设备不是待办，不在这里逐台列（上面的数字块点了去设备页） */}
-      <ExpirySection group="expired" entries={status.expired} today={today} tone="danger" />
-      <ExpirySection group="expiring" entries={status.expiring} today={today} tone="warn" />
+      <ExpirySection group="expired" summary={expired} today={today} tone="danger" />
+      <ExpirySection group="expiring" summary={expiring} today={today} tone="warn" />
 
-      {lowStock.length > 0 ? (
+      {lowStock.count > 0 ? (
         <>
           <SectionTitle title={REMINDER_GROUP_TITLES.lowStock} />
           <ReminderCard>
-            {previewOf(lowStock).shown.map((entry, index) => {
-              const text = lowStockRowText(entry, showKindFor(lowStock));
+            {lowStock.items.map((entry, index) => {
+              const text = lowStockRowText(entry, lowStock.showKind);
               return (
                 <ReminderRow
                   key={`${entry.product.id ?? entry.name}-low`}
@@ -244,16 +204,16 @@ export default function RemindersScreen() {
                 />
               );
             })}
-            {previewOf(lowStock).hidden > 0 ? <ReminderMoreRow total={lowStock.length} onPress={() => openGroup('lowStock')} /> : null}
+            {lowStock.count > lowStock.items.length ? <ReminderMoreRow total={lowStock.count} onPress={() => openGroup('lowStock')} /> : null}
           </ReminderCard>
         </>
       ) : null}
 
-      {home && warrantySoon.length > 0 ? (
+      {home && warrantySoon.count > 0 ? (
         <>
           <SectionTitle title={REMINDER_GROUP_TITLES.warranty} />
           <ReminderCard>
-            {previewOf(warrantySoon).shown.map(({ device, daysLeft }, index) => (
+            {warrantySoon.items.map(({ device, daysLeft }, index) => (
               <ReminderRow
                 key={device.id}
                 first={index === 0}
@@ -269,8 +229,8 @@ export default function RemindersScreen() {
                 onPress={() => router.push({ pathname: '/device/[id]', params: { id: String(device.id) } })}
               />
             ))}
-            {previewOf(warrantySoon).hidden > 0 ? (
-              <ReminderMoreRow total={warrantySoon.length} onPress={() => openGroup('warranty')} />
+            {warrantySoon.count > warrantySoon.items.length ? (
+              <ReminderMoreRow total={warrantySoon.count} onPress={() => openGroup('warranty')} />
             ) : null}
           </ReminderCard>
         </>
@@ -280,7 +240,7 @@ export default function RemindersScreen() {
         <Card style={dash.allGood}>
           <Ionicons name="checkmark-circle-outline" size={28} color={colors.ok} />
           <Text style={dash.allGoodText}>
-            {products.length === 0
+            {summary.productCount === 0
               ? home
                 ? '还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记家电和数码产品。'
                 : '还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记电脑和配件。'
@@ -288,6 +248,10 @@ export default function RemindersScreen() {
           </Text>
         </Card>
       ) : null}
+
+      {/* 第一次读到数据、排好版时告诉开屏可以收起了（冷启动时开屏等首页画好再收，lib/splash.ts）。
+          读到数据后才挂上这个看不见的小方块：挂上就一定有一次 onLayout；绝对定位，不占位置、不改变上面的间距 */}
+      {loaded ? <View style={dash.drawnMark} onLayout={splashHomeDrawn} pointerEvents="none" /> : null}
     </Screen>
   );
 }
@@ -378,18 +342,18 @@ function Tile({
 /** 已过期、快到期一组：前几样 + 「查看全部」 */
 function ExpirySection({
   group,
-  entries,
+  summary,
   today,
   tone,
 }: {
   group: 'expired' | 'expiring';
-  entries: ExpiryEntry[];
+  summary: ReminderGroupSummary<ExpiryEntry>;
   today: string;
   tone: Tone;
 }) {
-  if (!entries.length) return null;
-  const showKind = showKindFor(entries);
-  const { shown, hidden } = previewOf(entries);
+  if (!summary.count) return null;
+  const { showKind, items: shown } = summary;
+  const hidden = summary.count - shown.length;
   return (
     <>
       <SectionTitle title={REMINDER_GROUP_TITLES[group]} />
@@ -407,7 +371,7 @@ function ExpirySection({
             />
           );
         })}
-        {hidden > 0 ? <ReminderMoreRow total={entries.length} onPress={() => openGroup(group)} /> : null}
+        {hidden > 0 ? <ReminderMoreRow total={summary.count} onPress={() => openGroup(group)} /> : null}
       </ReminderCard>
     </>
   );
@@ -458,4 +422,6 @@ const useDashStyles = makeStyles((colors) => ({
   sectionPlaceholder: { height: 20, justifyContent: 'center', paddingHorizontal: 4, marginTop: 8, marginBottom: -8 },
   allGood: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   allGoodText: { flex: 1, fontSize: font.small, color: colors.muted, lineHeight: 20 },
+  // 告诉开屏「首页画好了」的小方块：1×1、绝对定位在左上角、透明
+  drawnMark: { position: 'absolute', top: 0, left: 0, width: 1, height: 1, opacity: 0 },
 }));

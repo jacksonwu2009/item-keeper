@@ -1,5 +1,7 @@
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
+// 最先引入：记下 JS 开始跑的时刻、让开屏先别自己收起（lib/splash.ts）
+import { hideSplash, splashDatabaseReady } from '../lib/splash';
+
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, type Theme } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
@@ -14,16 +16,15 @@ import { IOS_LIQUID_GLASS } from '../lib/liquidGlass';
 import { rescheduleReminders, setupNotifications } from '../lib/notifications';
 import { useColors, useColorScheme } from '../hooks/useTheme';
 
-// 开屏（我们自己的图标；底色浅色模式是浅灰绿、深色模式是深灰绿，见 app.json 的 expo-splash-screen）一直留到本地库打开并迁移完，再淡出到首页，中间不露出空白。
+// 开屏一直留到本地库打开并迁移完；打开的是首页时再等首页第一次读到数据、画好，最多等到 JS 开始跑后约 1 秒（lib/splash.ts）。
 // 新装还没选使用场景时，盖上首次选择就收起（hooks/useScene）。
-SplashScreen.preventAutoHideAsync().catch(() => undefined);
-SplashScreen.setOptions({ duration: 250, fade: true });
 
-/** 本地库可用后才会渲染：这时首页马上能画出来，收起开屏 */
+/** 本地库可用后才会渲染：打开的是首页就等首页画好（或到等待上限）再收起开屏，不是首页马上收起 */
 function HideSplashWhenReady() {
+  const pathname = usePathname();
   useEffect(() => {
-    SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
+    splashDatabaseReady(pathname === '/');
+  }, [pathname]);
   return null;
 }
 
@@ -79,7 +80,7 @@ export default function RootLayout() {
   }, [colors.bg]);
   // 兜底：本地库迟迟打不开（出错）时，5 秒后也收起开屏，别一直停在开屏上
   useEffect(() => {
-    const timer = setTimeout(() => SplashScreen.hideAsync().catch(() => undefined), 5000);
+    const timer = setTimeout(hideSplash, 5000);
     return () => clearTimeout(timer);
   }, []);
   return (

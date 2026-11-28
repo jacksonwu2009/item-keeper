@@ -1,4 +1,3 @@
-import * as SplashScreen from 'expo-splash-screen';
 import { openDatabaseAsync, SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
@@ -7,6 +6,7 @@ import { migrateDbIfNeeded } from '../db/schema';
 import { initSceneStore, resolveSceneSetup, SCENE_STORE_NAME, writeSceneSetup } from '../db/sceneStore';
 import { getScene, prepareSceneDatabase } from '../db/settings';
 import { withDatabaseLock } from '../lib/dbLock';
+import { hideSplash } from '../lib/splash';
 import {
   LEGACY_DATABASE_NAME,
   planSceneDatabases,
@@ -115,7 +115,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
   const chooserVisible = setup !== null && scene === null;
   // 首次选择盖在最上面时没有打开任何库，收起开屏让用户选
   useEffect(() => {
-    if (chooserVisible) SplashScreen.hideAsync().catch(() => undefined);
+    if (chooserVisible) hideSplash();
   }, [chooserVisible]);
 
   return (

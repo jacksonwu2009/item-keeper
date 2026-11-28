@@ -106,7 +106,7 @@ export async function listDevices(db: SQLiteDatabase, officeId: number | null = 
        LEFT JOIN device_assignment a ON a.device_id = d.id
       WHERE ? IS NULL OR d.office_id = ?
       GROUP BY d.id
-      ORDER BY d.category, d.name COLLATE NOCASE`,
+      ORDER BY d.category, d.name COLLATE NOCASE, d.id`,
     [officeId, officeId],
   );
 }
