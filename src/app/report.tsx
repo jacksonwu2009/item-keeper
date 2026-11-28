@@ -12,6 +12,7 @@ import { loadReportSource } from '../db/report';
 import { loadOverviewRows } from '../db/reportOverview';
 import { getSettings } from '../db/settings';
 import { useFocusData } from '../hooks/useFocusData';
+import { readPage } from '../lib/pageReads';
 import { prefetchReportDetail } from '../lib/reportDetailOpen';
 import { useOffice } from '../hooks/useOffice';
 import { useOpenTransition } from '../hooks/useOpenTransition';
@@ -84,7 +85,12 @@ export default function ReportScreen() {
     const settings = await getSettings(db);
     const period = periodRange(periodKey, now);
     const buckets = periodBuckets(periodKey, now);
-    const rows = await loadOverviewRows(db, officeFilter, period, buckets, todayStr(now), settings.expiryLeadDays);
+    const today = todayStr(now);
+    // 回到这一页（比如从明细页返回）时库里数据没变过就用上次读好的，不重读（lib/pageReads）：
+    // 数据多时首页这几条聚合要读一会儿，重读时会挡住接着打开的明细页读数
+    const rows = await readPage(db, `报表首页|${officeFilter ?? 'all'}|${periodKey}|${today}|${settings.expiryLeadDays}`, () =>
+      loadOverviewRows(db, officeFilter, period, buckets, today, settings.expiryLeadDays),
+    );
     // 回到这一页时会重读一次：数都没变就沿用上一次的对象，图不重画
     const rowsJson = JSON.stringify([rows, buckets.map((bucket) => bucket.label)]);
     const last = previous.current;
