@@ -1,12 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { Text } from '../components/Text';
 
+import { CardListRow, useCardListStyles } from '../components/CardList';
 import { ListPlaceholder } from '../components/ListPlaceholder';
-import { ChoiceChips, Empty, LIST_PRESS_DELAY, SearchField, Segmented } from '../components/ui';
+import { ChoiceChips, Empty, SearchField, Segmented } from '../components/ui';
 import { loadDetailPage } from '../db/reportOverview';
 import { detailBase, detailQueryOf, peekReportDetail, readDetailFirstPage, type DetailOpenParams } from '../lib/reportDetailOpen';
 import { getSettings } from '../db/settings';
@@ -30,12 +30,14 @@ import {
   type ReportDetailPage,
 } from '../lib/reportOverview';
 import { KIND_LABEL, type StockKind } from '../lib/stock';
-import { font } from '../theme';
+import { font, radius } from '../theme';
 
 /** 搜索框停止输入多久后才查 */
 const SEARCH_DEBOUNCE_MS = 300;
 /** 每行固定高度（两行字），列表用 getItemLayout 直接算位置 */
 const ROW_HEIGHT = 64;
+/** 列表上边留的空（和单据页一样四周留 16），getItemLayout 算位置时要加上 */
+const LIST_PADDING = 16;
 /** 第一次读的时候列表位置放几行灰条 */
 const PLACEHOLDER_ROWS = 6;
 
@@ -68,11 +70,12 @@ function rowKey(row: DetailRowView): string {
   return row.key;
 }
 
+/**
+ * 每行占 ROW_HEIGHT：除第一行外，行上面有一条细分隔线，整行又往上叠了一条细线的高度（rowCardJoined），一加一减正好抵掉
+ */
 function rowLayout(_: ArrayLike<DetailRowView> | null | undefined, index: number) {
-  return { length: ROW_HEIGHT, offset: ROW_HEIGHT * index, index };
+  return { length: ROW_HEIGHT, offset: LIST_PADDING + ROW_HEIGHT * index, index };
 }
-
-const renderRow: ListRenderItem<DetailRowView> = ({ item }) => <DetailRow row={item} />;
 
 /**
  * 报表明细：从首页各块的「更多」（或点大数字）进来，kind 决定列什么；办公点、时间段照首页带过来的。
@@ -213,6 +216,13 @@ export default function ReportDetailScreen() {
     setCategory('');
   }, []);
 
+  // 第一行带上圆角、最后一行带下圆角，各行连成一张卡片；翻页后原来的最后一行重画一次（去掉下圆角）
+  const lastIndex = data.rows.length - 1;
+  const renderRow = useCallback<ListRenderItem<DetailRowView>>(
+    ({ item, index }) => <DetailRow row={item} first={index === 0} last={index === lastIndex} />,
+    [lastIndex],
+  );
+
   const firstLoad = data.key === '' && !error;
   const switching = data.key !== '' && data.key !== key;
   const officeText = officeId === null ? (office.multiple ? `全部${terms.place}` : (office.offices[0]?.name ?? '')) : office.officeName(officeId);
@@ -287,7 +297,7 @@ export default function ReportDetailScreen() {
         ListEmptyComponent={
           // 第一次进来还没读到：列表的位置先放几行灰条（行高照明细行）。换条件时照旧留着上一次的列表，只在上面转圈
           firstLoad ? (
-            <ListPlaceholder variant="flat" rows={PLACEHOLDER_ROWS} rowHeight={ROW_HEIGHT} />
+            <ListPlaceholder rows={PLACEHOLDER_ROWS} rowHeight={ROW_HEIGHT} />
           ) : switching ? undefined : (
             <Empty icon="search-outline" title="没有符合条件的" text="换个关键词或筛选条件试试。" />
           )
@@ -306,31 +316,31 @@ export default function ReportDetailScreen() {
   );
 }
 
-/** 明细的一行：标题、下面一行小字、右边数值；整行能点，进物品或设备详情。memo：翻页时已经画好的行不重画 */
-const DetailRow = memo(function DetailRow({ row }: { row: DetailRowView }) {
+/**
+ * 明细的一行：标题、下面一行小字、右边数值；整行能点，进物品或设备详情。memo：翻页时已经画好的行不重画。
+ * 样子和单据页的行一样：CardListRow（左 16、右 12，右边带箭头），第一行带上圆角、最后一行带下圆角，各行连成一张左右留边的白卡片
+ */
+const DetailRow = memo(function DetailRow({ row, first, last }: { row: DetailRowView; first: boolean; last: boolean }) {
   const colors = useColors();
   const styles = useDetailStyles();
+  const cardListStyles = useCardListStyles();
   const valueColor = row.tone === 'danger' ? colors.danger : row.tone === 'warn' ? colors.warn : row.tone === 'info' ? colors.info : colors.ink;
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => openRow(row)}
-      unstable_pressDelay={LIST_PRESS_DELAY}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-    >
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
-          {row.title}
+    <View style={[styles.rowCard, first ? styles.rowCardFirst : styles.rowCardJoined, last && styles.rowCardLast]}>
+      <CardListRow first={first} onPress={() => openRow(row)} chevron style={styles.row}>
+        <View style={cardListStyles.main}>
+          <Text style={styles.rowTitle} numberOfLines={1}>
+            {row.title}
+          </Text>
+          <Text style={styles.rowSubtitle} numberOfLines={1}>
+            {row.subtitle}
+          </Text>
+        </View>
+        <Text style={[styles.rowValue, { color: valueColor }]} numberOfLines={1}>
+          {row.value}
         </Text>
-        <Text style={styles.rowSubtitle} numberOfLines={1}>
-          {row.subtitle}
-        </Text>
-      </View>
-      <Text style={[styles.rowValue, { color: valueColor }]} numberOfLines={1}>
-        {row.value}
-      </Text>
-      <Ionicons name="chevron-forward" size={16} color={colors.faint} />
-    </Pressable>
+      </CardListRow>
+    </View>
   );
 });
 
@@ -349,19 +359,15 @@ const useDetailStyles = makeStyles((colors) => ({
   scope: { flex: 1, minWidth: 0, fontSize: font.small, color: colors.muted },
   total: { fontSize: font.small, color: colors.muted, fontVariant: ['tabular-nums'] },
   list: { flex: 1 },
-  listContent: { paddingBottom: 32 },
-  row: {
-    height: ROW_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    backgroundColor: colors.surface,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.line,
-  },
-  rowPressed: { backgroundColor: colors.surfaceSunken },
-  rowText: { flex: 1, minWidth: 0, gap: 2 },
+  listContent: { padding: LIST_PADDING, paddingBottom: 40 },
+  // 各行连成一张卡片（CardList 的样子：白底、大圆角、不留内边距），和单据页一样
+  rowCard: { backgroundColor: colors.surface, overflow: 'hidden' },
+  rowCardFirst: { borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  // 列表里每行各自排版，高度不是整像素时两行之间会漏出一条 1 像素的底色：后一行往上叠一像素盖住
+  rowCardJoined: { marginTop: -StyleSheet.hairlineWidth },
+  rowCardLast: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
+  // 行高固定（getItemLayout 按它算位置）
+  row: { height: ROW_HEIGHT },
   rowTitle: { fontSize: font.body, color: colors.ink },
   rowSubtitle: { fontSize: font.small, color: colors.muted },
   rowValue: { maxWidth: '40%', fontSize: font.body, fontWeight: '700', fontVariant: ['tabular-nums'], textAlign: 'right' },
