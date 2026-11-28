@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { CONFIG_CATEGORIES, splitLegacyModel } from '../lib/devicePresets';
 
-const DATABASE_VERSION = 16;
+const DATABASE_VERSION = 17;
 
 /**
  * 表结构（家庭、办公两个场景各一个库，表结构和迁移一样；库文件名见 lib/sceneDatabases.ts）
@@ -31,6 +31,9 @@ const DATABASE_VERSION = 16;
  *   看全部地点时不用把整张出入库表扫一遍（4 万条、本月：扫全表约 24 毫秒，走索引约 11 毫秒，电脑上量的）（v15 起）
  * - stock_batch 加索引 ix_stock_batch_stock (product_id, quantity, expiry_date)：提醒首页在库里按物品合计有库存的批次、
  *   找最早过期的一批（db/reminderSummary.ts），只读索引不用回表（v16 起）
+ * - stock_product 加两个索引，都只给这一列非空的行建（v17 起）：ix_stock_product_barcode (barcode)：看全部地点时按条码找物品
+ *   （条码索引 ux_stock_product_office_barcode 是地点在前，用不上，以前要把整张物品表扫一遍）；
+ *   ix_stock_product_location (location, updated_at)：物品资料里「位置」的建议（最近用过的几个位置），以前也要扫整张物品表
  * - setting：键值设置（usage.scene 记这个库是哪个场景的）
  */
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
@@ -300,6 +303,13 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
 
   if (currentVersion < 16) {
     await db.execAsync('CREATE INDEX IF NOT EXISTS ix_stock_batch_stock ON stock_batch(product_id, quantity, expiry_date)');
+  }
+
+  if (currentVersion < 17) {
+    await db.execAsync(`
+      CREATE INDEX IF NOT EXISTS ix_stock_product_barcode ON stock_product(barcode) WHERE barcode IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS ix_stock_product_location ON stock_product(location, updated_at) WHERE location IS NOT NULL;
+    `);
   }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
