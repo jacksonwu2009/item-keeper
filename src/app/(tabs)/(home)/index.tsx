@@ -157,7 +157,7 @@ export default function RemindersScreen() {
           {now.getMonth() + 1}月{now.getDate()}日 星期{WEEKDAYS[now.getDay()]}
         </Text>
         <Text style={dash.headline}>
-          {!loaded ? ' ' : attention > 0 ? `有 ${attention} 样东西要处理` : '暂时没有要处理的'}
+          {!loaded ? '　' : attention > 0 ? `有 ${attention} 样东西要处理` : '暂时没有要处理的'}
         </Text>
       </View>
 
