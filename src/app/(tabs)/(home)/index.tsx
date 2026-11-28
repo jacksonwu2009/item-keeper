@@ -25,7 +25,7 @@ import {
   type ReminderGroup,
 } from '../../../lib/reminderList';
 import type { ExpiryEntry, PlanProduct } from '../../../lib/reminderPlan';
-import { splashHomeDrawn } from '../../../lib/splash';
+import { splashHomeDrawn, useSplashSettled } from '../../../lib/splash';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
 
@@ -69,6 +69,9 @@ export default function RemindersScreen() {
   const home = scene === 'home';
   const windowSize = useWindowDimensions();
   const tilesInOneRow = windowSize.width >= TILES_ONE_ROW_MIN_WIDTH;
+  // 安卓窗口一显示出来，滚动视图会自己亮出右边的滚动条、约 1 秒后再淡掉：冷启动时就是开屏刚淡完，首页右边又多出一条再消失。
+  // 开屏完全收好以前不开滚动条（不开时不会亮出来），收好以后再开（开的时候也不会亮出来，滚动时照常显示）
+  const splashSettled = useSplashSettled();
   const officeFilter = office.filterId;
   const showOffice = office.multiple && officeFilter === null;
   const loader = useCallback(async () => {
@@ -111,7 +114,7 @@ export default function RemindersScreen() {
   const repeatText = settings.repeatEveryDays === 1 ? '每天' : `每 ${settings.repeatEveryDays} 天`;
 
   return (
-    <Screen largeTitle>
+    <Screen largeTitle showsScrollBar={splashSettled}>
       <View>
         <Text style={dash.date}>
           {now.getMonth() + 1}月{now.getDate()}日 星期{WEEKDAYS[now.getDay()]}

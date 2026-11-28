@@ -55,6 +55,7 @@ export function Screen({
   contentStyle,
   largeTitle,
   scrollRef,
+  showsScrollBar = true,
 }: {
   children: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
@@ -62,6 +63,8 @@ export function Screen({
   largeTitle?: boolean;
   /** 要在页面里滚到某个位置时传（比如提醒页点数字块滚到对应的一组） */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
+  /** 滚动时显示右边的滚动条（默认显示）；首页冷启动开屏淡出时先不显示，见首页 */
+  showsScrollBar?: boolean;
 }) {
   const styles = useStyles();
   return (
@@ -72,6 +75,7 @@ export function Screen({
         contentContainerStyle={[styles.screenContent, contentStyle]}
         keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior={largeTitle ? LARGE_TITLE_SCROLL_INSET : undefined}
+        showsVerticalScrollIndicator={showsScrollBar}
       >
         {children}
       </ScrollView>
