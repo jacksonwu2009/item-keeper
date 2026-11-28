@@ -245,7 +245,7 @@ const StockRow = memo(function StockRow({
       onPress={() => openProduct(product.id)}
       onLongPress={() => editProduct(product.id)}
       onDelete={() => onDelete(product.id, product.name)}
-      onTouchDown={() => onOpenStart(product.id)}
+      onTouchStart={() => onOpenStart(product.id)}
       style={listStyles.row}
       pressedStyle={listStyles.rowPressed}
     >

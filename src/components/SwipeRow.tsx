@@ -33,15 +33,16 @@ let openRow: { owner: object; close: () => void } | null = null;
  * 在标签页里时，向左滑和外层切标签的手势同时识别：快速一划是切标签，删除按钮不露出来；按住慢慢拖才是左滑删除
  * （规则见 lib/tabs 的 rowSwipeIntent）。不在标签页里（详情页的列表）照旧一滑就跟手。
  * 读屏用户可以从「操作」菜单里选编辑和删除。
- * onTouchDown：手指一碰到这一行就调（这时还不知道是点还是滑），用来提前读点开后要显示的数据（比如 lib/stockDetailOpen）。
- * 按下的底色要等 LIST_PRESS_DELAY 才出来，onPressIn 也跟着晚，快点一下时和松手同时到，来不及提前读，所以用碰到的那一刻
+ * onTouchStart：手指一碰到这一行就调（点开的页面要读的数据在这时开始读，比如 lib/stockDetailOpen；和 CardListRow 的同名属性一样）。
+ * 不用 onPressIn：行上有按下延迟（LIST_PRESS_DELAY），很快点一下时 onPressIn 要到松手才调，和 onPress 差不多同时。
+ * 上下滑列表时手指碰到的那一行也会调，所以只放「提前读、读了不用也没关系」的事。
  */
 export function SwipeRow({
   children,
   onPress,
   onLongPress,
   onDelete,
-  onTouchDown,
+  onTouchStart,
   style,
   pressedStyle,
   accessibilityLabel,
@@ -51,7 +52,7 @@ export function SwipeRow({
   onPress: () => void;
   onLongPress?: () => void;
   onDelete: () => void;
-  onTouchDown?: () => void;
+  onTouchStart?: () => void;
   style?: StyleProp<ViewStyle>;
   pressedStyle?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
@@ -160,7 +161,7 @@ export function SwipeRow({
   }
 
   return (
-    <View style={[swipeStyles.container, { borderRadius: cornerRadius }]} onTouchStart={onTouchDown}>
+    <View style={[swipeStyles.container, { borderRadius: cornerRadius }]} onTouchStart={onTouchStart}>
       <GestureDetector gesture={pan}>
         <View collapsable={false}>
           <GesturePressable

@@ -17,8 +17,9 @@ export function ReminderCard({ children }: { children: ReactNode }) {
 /**
  * 一行：第一行左边名称、右边状态标签；第二行说明（大类、日期）用满整行宽度，不和标签抢位置；最右边箭头。
  * 标签长（「已过期 423 天 · 24 瓶」）时只挤名称，日期不会被截成「2025年9月28日…」
- * onTouchDown：手指一碰到这一行就调（这时还不知道是点还是滑），用来提前读点开后要显示的数据（lib/stockDetailOpen）。
- * 按下的底色要等 LIST_PRESS_DELAY 才出来，onPressIn 也跟着晚，快点一下时和松手同时到，来不及提前读，所以用碰到的那一刻
+ * onTouchStart：手指一碰到这一行就调（点开的页面要读的数据在这时开始读，比如 lib/stockDetailOpen；和 CardListRow 的同名属性一样）。
+ * 不用 onPressIn：行上有按下延迟（LIST_PRESS_DELAY），很快点一下时 onPressIn 要到松手才调，和 onPress 差不多同时。
+ * 上下滑列表时手指碰到的那一行也会调，所以只放「提前读、读了不用也没关系」的事。
  */
 export function ReminderRow({
   title,
@@ -26,14 +27,14 @@ export function ReminderRow({
   chip,
   first,
   onPress,
-  onTouchDown,
+  onTouchStart,
 }: {
   title: string;
   subtitle: string;
   chip: { text: string; tone: Tone };
   first: boolean;
   onPress: () => void;
-  onTouchDown?: () => void;
+  onTouchStart?: () => void;
 }) {
   // 分隔线单独画，左边留空、右边到头
   const colors = useColors();
@@ -44,7 +45,7 @@ export function ReminderRow({
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        onTouchStart={onTouchDown}
+        onTouchStart={onTouchStart}
         unstable_pressDelay={LIST_PRESS_DELAY}
         style={({ pressed }) => [rowStyles.row, pressed && rowStyles.pressed]}
       >

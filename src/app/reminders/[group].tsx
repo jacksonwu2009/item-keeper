@@ -138,7 +138,7 @@ const ReminderListRow = memo(function ReminderListRow({
         subtitle={item.subtitle}
         chip={item.chip}
         onPress={() => openItem(item)}
-        onTouchDown={() => onOpenStart(item)}
+        onTouchStart={() => onOpenStart(item)}
       />
     </View>
   );

@@ -268,7 +268,7 @@ export default function RemindersScreen() {
                   subtitle={text.subtitle}
                   chip={{ text: text.chip, tone: entry.qty <= 0 ? 'danger' : 'warn' }}
                   onPress={() => openProduct(entry.product)}
-                  onTouchDown={() => prefetchProduct(entry.product)}
+                  onTouchStart={() => prefetchProduct(entry.product)}
                 />
               );
             })}
@@ -449,7 +449,7 @@ function ExpirySection({
               subtitle={text.subtitle}
               chip={{ text: text.chip, tone }}
               onPress={() => openProduct(entry.product)}
-              onTouchDown={() => onProductTouch(entry.product)}
+              onTouchStart={() => onProductTouch(entry.product)}
             />
           );
         })}
