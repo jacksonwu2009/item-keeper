@@ -100,6 +100,11 @@ export function peekPage<T>(db: SQLiteDatabase, key: string): T | undefined {
   return entry.value as T;
 }
 
+/** 不再留 key 这一份（正在读的照样读完，只是不再记着）：一种页面要自己限制留几份时用（比如物品详情，见 lib/stockDetailOpen） */
+export function forgetPage(key: string): void {
+  entries.delete(key);
+}
+
 /** 测试用：清掉记着的 */
 export function clearPageReads(): void {
   entries.clear();

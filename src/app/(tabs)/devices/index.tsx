@@ -22,6 +22,7 @@ import { diffDays, formatDate, todayStr } from '../../../lib/dates';
 import { describeConfig } from '../../../lib/devicePresets';
 import { deviceSearchText, searchKeyword } from '../../../lib/listSearch';
 import { rescheduleReminders } from '../../../lib/notifications';
+import { keepWhileUnchanged } from '../../../lib/sameDataRead';
 import { warrantyStatus } from '../../../lib/warranty';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
@@ -54,12 +55,17 @@ export default function DevicesScreen() {
   const home = scene === 'home';
   const officeFilter = office.filterId;
   const showOffice = office.multiple && officeFilter === null;
-  const loader = useCallback(async () => {
-    const [devices, active] = await Promise.all([
-      listDevices(db, officeFilter),
-      listActiveAssignments(db, officeFilter),
-    ]);
-    return { devices, active };
+  // 切回这个标签时库里数据没变过（日期也没变）就给回上次读到的同一份，不重读、不重画（lib/sameDataRead）；变了照旧重读
+  const loader = useMemo(() => {
+    const read = keepWhileUnchanged(db, async () => {
+      const [devices, active] = await Promise.all([
+        listDevices(db, officeFilter),
+        listActiveAssignments(db, officeFilter),
+      ]);
+      return { devices, active };
+    });
+    // 保修状态、借了几天按今天算：过了零点要重算，日期也算进条件
+    return () => read(todayStr());
   }, [db, officeFilter]);
   const [{ devices: allDevices, active: allActive }, reload, loaded] = useFocusData(loader, {
     devices: [] as DeviceSummary[],

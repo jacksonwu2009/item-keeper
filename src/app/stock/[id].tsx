@@ -28,16 +28,10 @@ import { NumberField } from '../../components/NumberField';
 import { PriceFields } from '../../components/PriceFields';
 import { SwipeRow, UndoBar } from '../../components/SwipeRow';
 import { UnitQtyField } from '../../components/UnitQtyField';
-import { DEFAULT_SETTINGS, getSettings } from '../../db/settings';
+import { DEFAULT_SETTINGS } from '../../db/settings';
 import {
   deleteBatch,
   deleteProduct,
-  getLastPurchasePrice,
-  getLastStockIn,
-  getProduct,
-  listBatches,
-  listMovements,
-  listPacks,
   productShelfLife,
   stockIn,
   stockOut,
@@ -47,7 +41,6 @@ import {
   type LastPurchasePrice,
   type StockBatch,
   type StockMovement,
-  type StockProduct,
 } from '../../db/stock';
 import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
@@ -67,6 +60,7 @@ import {
 } from '../../lib/price';
 import { expiryStatus, isLowStock } from '../../lib/status';
 import { formatQty, KIND_LABEL, NOTE_INPUT_MAX, outNote, parseQty, roundQty, type BatchAllocation } from '../../lib/stock';
+import { peekStockDetail, readStockDetail, type StockDetail } from '../../lib/stockDetailOpen';
 import { makeStyles, useColors } from '../../hooks/useTheme';
 import { font, radius } from '../../theme';
 
@@ -76,6 +70,17 @@ type SheetState =
   | { type: 'batch'; batch: StockBatch }
   | { type: 'price'; movement: StockMovement }
   | null;
+
+/** 还没读到时 */
+const EMPTY_DETAIL: StockDetail = {
+  product: null,
+  batches: [],
+  movements: [],
+  packs: [],
+  settings: DEFAULT_SETTINGS,
+  lastPrice: null,
+  lastIn: null,
+};
 
 export default function StockDetailScreen() {
   const colors = useColors();
@@ -94,27 +99,10 @@ export default function StockDetailScreen() {
   const [knownNotice, setKnownNotice] = useState(params.known === '1' && params.in === '1');
   const [message, setMessage] = useState<string | null>(null);
 
-  const loader = useCallback(async () => {
-    const [product, batches, movements, packs, settings, lastPrice, lastIn] = await Promise.all([
-      getProduct(db, productId),
-      listBatches(db, productId),
-      listMovements(db, productId, 100),
-      listPacks(db, productId),
-      getSettings(db),
-      getLastPurchasePrice(db, productId),
-      getLastStockIn(db, productId),
-    ]);
-    return { product, batches, movements, packs, settings, lastPrice, lastIn };
-  }, [db, productId]);
-  const [data, reload, loaded] = useFocusData(loader, {
-    product: null as StockProduct | null,
-    batches: [] as StockBatch[],
-    movements: [] as StockMovement[],
-    packs: [] as PackUnit[],
-    settings: DEFAULT_SETTINGS,
-    lastPrice: null as LastPurchasePrice | null,
-    lastIn: null as StockMovement | null,
-  });
+  // 列表里碰到这一行时已经读好的（数据没变过）：直接当第一帧画，不先空着。只在打开时看一次（lib/stockDetailOpen）
+  const [ready] = useState(() => peekStockDetail(db, productId));
+  const loader = useCallback(() => readStockDetail(db, productId), [db, productId]);
+  const [data, reload, loaded] = useFocusData<StockDetail>(loader, ready ?? EMPTY_DETAIL, ready !== undefined);
   const { product, movements, packs, settings, lastPrice, lastIn } = data;
   const [showAllMovements, setShowAllMovements] = useState(false);
   const batchDeletion = usePendingDelete<number>(

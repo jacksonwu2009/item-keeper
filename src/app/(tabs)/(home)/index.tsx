@@ -25,7 +25,9 @@ import {
   type ReminderGroup,
 } from '../../../lib/reminderList';
 import type { ExpiryEntry, PlanProduct } from '../../../lib/reminderPlan';
+import { prefetchReminderGroup } from '../../../lib/reminderGroupOpen';
 import { prefetchReportHome } from '../../../lib/reportHomeOpen';
+import { prefetchStockDetail } from '../../../lib/stockDetailOpen';
 import { splashHomeDrawn, useSplashSettled } from '../../../lib/splash';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
@@ -108,6 +110,12 @@ export default function RemindersScreen() {
     }, [homeRead, db, officeFilter]),
   );
   const { today, expired, expiring, lowStock, nextReminderDay, warrantySoon } = summary;
+  // 手指按下某一组的数字块、「查看全部」时就开始读那一组的明细页（lib/reminderGroupOpen，条件和明细页打开后的一样）；
+  // 碰到某一行物品就开始读那样东西的详情（lib/stockDetailOpen）
+  const prefetchGroup = (group: ReminderGroup) => prefetchReminderGroup(db, { officeId: officeFilter, group, homeScene: home, showOffice });
+  const prefetchProduct = (product: PlanProduct) => {
+    if (product.id !== undefined) prefetchStockDetail(db, product.id);
+  };
 
   const now = new Date();
   const backup = backupStatus({
@@ -180,15 +188,37 @@ export default function RemindersScreen() {
       {/* 还没读到时不显示一排 0 和「没有要发的提醒」：数字、下次提醒、下面的列表都先放灰色占位，读到后原地换成真的
           （回到这一页重读时照旧显示上次读到的，不再出现占位） */}
       <View style={dash.tiles}>
-        <Tile label="已过期" value={loaded ? expired.count : null} tone="danger" inOneRow={tilesInOneRow} onPress={() => openGroup('expired')} />
-        <Tile label="快到期" value={loaded ? expiring.count : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('expiring')} />
-        <Tile label="库存不足" value={loaded ? lowStock.count : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('lowStock')} />
+        <Tile
+          label="已过期"
+          value={loaded ? expired.count : null}
+          tone="danger"
+          inOneRow={tilesInOneRow}
+          onPress={() => openGroup('expired')}
+          onPressIn={() => prefetchGroup('expired')}
+        />
+        <Tile
+          label="快到期"
+          value={loaded ? expiring.count : null}
+          tone="warn"
+          inOneRow={tilesInOneRow}
+          onPress={() => openGroup('expiring')}
+          onPressIn={() => prefetchGroup('expiring')}
+        />
+        <Tile
+          label="库存不足"
+          value={loaded ? lowStock.count : null}
+          tone="warn"
+          inOneRow={tilesInOneRow}
+          onPress={() => openGroup('lowStock')}
+          onPressIn={() => prefetchGroup('lowStock')}
+        />
         <Tile
           label={home ? '快过保' : '借出设备'}
           value={!loaded ? null : home ? warrantySoon.count : summary.borrowed}
           tone={home ? 'warn' : 'info'}
           inOneRow={tilesInOneRow}
           onPress={() => (home ? openGroup('warranty') : openBorrowedDevices())}
+          onPressIn={home ? () => prefetchGroup('warranty') : undefined}
         />
       </View>
 
@@ -207,8 +237,22 @@ export default function RemindersScreen() {
       {!loaded ? <ListSectionPlaceholder /> : null}
 
       {/* 每组只显示前几样，其余点「查看全部」；借出中的设备不是待办，不在这里逐台列（上面的数字块点了去设备页） */}
-      <ExpirySection group="expired" summary={expired} today={today} tone="danger" />
-      <ExpirySection group="expiring" summary={expiring} today={today} tone="warn" />
+      <ExpirySection
+        group="expired"
+        summary={expired}
+        today={today}
+        tone="danger"
+        onGroupPressIn={prefetchGroup}
+        onProductTouch={prefetchProduct}
+      />
+      <ExpirySection
+        group="expiring"
+        summary={expiring}
+        today={today}
+        tone="warn"
+        onGroupPressIn={prefetchGroup}
+        onProductTouch={prefetchProduct}
+      />
 
       {lowStock.count > 0 ? (
         <>
@@ -224,10 +268,13 @@ export default function RemindersScreen() {
                   subtitle={text.subtitle}
                   chip={{ text: text.chip, tone: entry.qty <= 0 ? 'danger' : 'warn' }}
                   onPress={() => openProduct(entry.product)}
+                  onTouchDown={() => prefetchProduct(entry.product)}
                 />
               );
             })}
-            {lowStock.count > lowStock.items.length ? <ReminderMoreRow total={lowStock.count} onPress={() => openGroup('lowStock')} /> : null}
+            {lowStock.count > lowStock.items.length ? (
+              <ReminderMoreRow total={lowStock.count} onPress={() => openGroup('lowStock')} onPressIn={() => prefetchGroup('lowStock')} />
+            ) : null}
           </ReminderCard>
         </>
       ) : null}
@@ -253,7 +300,7 @@ export default function RemindersScreen() {
               />
             ))}
             {warrantySoon.count > warrantySoon.items.length ? (
-              <ReminderMoreRow total={warrantySoon.count} onPress={() => openGroup('warranty')} />
+              <ReminderMoreRow total={warrantySoon.count} onPress={() => openGroup('warranty')} onPressIn={() => prefetchGroup('warranty')} />
             ) : null}
           </ReminderCard>
         </>
@@ -312,7 +359,7 @@ function ListSectionPlaceholder() {
 
 /**
  * 统计小方块：有数时用这个状态的浅色做底、深色写数字，点了滚到下面对应的一组；是 0 时白底灰字，不能点（下面也没有这一组）。
- * value 是 null（还没读到）时：数字的位置是一条灰条，不能点
+ * value 是 null（还没读到）时：数字的位置是一条灰条，不能点。onPressIn：手指按下时调（提前读点开后的那一页）
  */
 function Tile({
   label,
@@ -320,12 +367,14 @@ function Tile({
   tone,
   inOneRow,
   onPress,
+  onPressIn,
 }: {
   label: string;
   value: number | null;
   tone: Tone;
   inOneRow: boolean;
   onPress: () => void;
+  onPressIn?: () => void;
 }) {
   const colors = useColors();
   const dash = useDashStyles();
@@ -356,6 +405,7 @@ function Tile({
       accessibilityRole="button"
       accessibilityLabel={`${label} ${value}`}
       onPress={onPress}
+      onPressIn={onPressIn}
       style={({ pressed }) => [...boxStyle, pressed && dash.tilePressed]}
     >
       {content}
@@ -363,17 +413,24 @@ function Tile({
   );
 }
 
-/** 已过期、快到期一组：前几样 + 「查看全部」 */
+/**
+ * 已过期、快到期一组：前几样 + 「查看全部」。
+ * onGroupPressIn：按下「查看全部」时调；onProductTouch：手指碰到某一行时调（都是提前读点开后的那一页）
+ */
 function ExpirySection({
   group,
   summary,
   today,
   tone,
+  onGroupPressIn,
+  onProductTouch,
 }: {
   group: 'expired' | 'expiring';
   summary: ReminderGroupSummary<ExpiryEntry>;
   today: string;
   tone: Tone;
+  onGroupPressIn: (group: ReminderGroup) => void;
+  onProductTouch: (product: PlanProduct) => void;
 }) {
   if (!summary.count) return null;
   const { showKind, items: shown } = summary;
@@ -392,10 +449,11 @@ function ExpirySection({
               subtitle={text.subtitle}
               chip={{ text: text.chip, tone }}
               onPress={() => openProduct(entry.product)}
+              onTouchDown={() => onProductTouch(entry.product)}
             />
           );
         })}
-        {hidden > 0 ? <ReminderMoreRow total={summary.count} onPress={() => openGroup(group)} /> : null}
+        {hidden > 0 ? <ReminderMoreRow total={summary.count} onPress={() => openGroup(group)} onPressIn={() => onGroupPressIn(group)} /> : null}
       </ReminderCard>
     </>
   );

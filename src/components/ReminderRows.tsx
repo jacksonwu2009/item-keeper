@@ -17,6 +17,8 @@ export function ReminderCard({ children }: { children: ReactNode }) {
 /**
  * 一行：第一行左边名称、右边状态标签；第二行说明（大类、日期）用满整行宽度，不和标签抢位置；最右边箭头。
  * 标签长（「已过期 423 天 · 24 瓶」）时只挤名称，日期不会被截成「2025年9月28日…」
+ * onTouchDown：手指一碰到这一行就调（这时还不知道是点还是滑），用来提前读点开后要显示的数据（lib/stockDetailOpen）。
+ * 按下的底色要等 LIST_PRESS_DELAY 才出来，onPressIn 也跟着晚，快点一下时和松手同时到，来不及提前读，所以用碰到的那一刻
  */
 export function ReminderRow({
   title,
@@ -24,12 +26,14 @@ export function ReminderRow({
   chip,
   first,
   onPress,
+  onTouchDown,
 }: {
   title: string;
   subtitle: string;
   chip: { text: string; tone: Tone };
   first: boolean;
   onPress: () => void;
+  onTouchDown?: () => void;
 }) {
   // 分隔线单独画，左边留空、右边到头
   const colors = useColors();
@@ -40,6 +44,7 @@ export function ReminderRow({
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
+        onTouchStart={onTouchDown}
         unstable_pressDelay={LIST_PRESS_DELAY}
         style={({ pressed }) => [rowStyles.row, pressed && rowStyles.pressed]}
       >
@@ -60,8 +65,8 @@ export function ReminderRow({
   );
 }
 
-/** 卡片最后一行「查看全部 12 样 ›」 */
-export function ReminderMoreRow({ total, onPress }: { total: number; onPress: () => void }) {
+/** 卡片最后一行「查看全部 12 样 ›」。onPressIn：手指按下时调（提前读那一组，lib/reminderGroupOpen） */
+export function ReminderMoreRow({ total, onPress, onPressIn }: { total: number; onPress: () => void; onPressIn?: () => void }) {
   const colors = useColors();
   const rowStyles = useRowStyles();
   return (
@@ -71,6 +76,7 @@ export function ReminderMoreRow({ total, onPress }: { total: number; onPress: ()
         accessibilityRole="button"
         accessibilityLabel={moreText(total)}
         onPress={onPress}
+        onPressIn={onPressIn}
         style={({ pressed }) => [rowStyles.more, pressed && rowStyles.pressed]}
       >
         <Text style={rowStyles.moreText}>{moreText(total)}</Text>

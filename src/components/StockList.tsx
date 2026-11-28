@@ -16,6 +16,8 @@ import { todayStr } from '../lib/dates';
 import { searchKeyword, stockSearchText } from '../lib/listSearch';
 import { formatBreakdown, type PackUnit } from '../lib/packs';
 import { rescheduleReminders } from '../lib/notifications';
+import { keepWhileUnchanged } from '../lib/sameDataRead';
+import { prefetchStockDetail } from '../lib/stockDetailOpen';
 import { expiryStatus, isLowStock, type ExpiryStatus } from '../lib/status';
 import { formatQty, KIND_LABEL, type StockKind } from '../lib/stock';
 import { makeStyles, useColors } from '../hooks/useTheme';
@@ -37,19 +39,24 @@ export function StockList({ kind }: { kind: StockKind }) {
   useScrollToTop(listRef);
   const officeFilter = office.filterId;
   const showOffice = office.multiple && officeFilter === null;
-  const loader = useCallback(async () => {
-    const [products, settings, allPacks] = await Promise.all([
-      listProducts(db, kind, officeFilter),
-      getSettings(db),
-      listAllPacks(db),
-    ]);
-    const packsByProduct = new Map<number, PackUnit[]>();
-    for (const pack of allPacks) {
-      const list = packsByProduct.get(pack.productId) ?? [];
-      list.push(pack);
-      packsByProduct.set(pack.productId, list);
-    }
-    return { products, settings, packsByProduct };
+  // 切回这个标签时库里数据没变过（日期也没变）就给回上次读到的同一份，不重读、不重画（lib/sameDataRead）；变了照旧重读
+  const loader = useMemo(() => {
+    const read = keepWhileUnchanged(db, async () => {
+      const [products, settings, allPacks] = await Promise.all([
+        listProducts(db, kind, officeFilter),
+        getSettings(db),
+        listAllPacks(db),
+      ]);
+      const packsByProduct = new Map<number, PackUnit[]>();
+      for (const pack of allPacks) {
+        const list = packsByProduct.get(pack.productId) ?? [];
+        list.push(pack);
+        packsByProduct.set(pack.productId, list);
+      }
+      return { products, settings, packsByProduct };
+    });
+    // 每行的过期状态按今天算：过了零点要重算，日期也算进条件
+    return () => read(todayStr());
   }, [db, kind, officeFilter]);
   const [{ products, settings, packsByProduct }, reload, loaded] = useFocusData(loader, {
     products: [] as StockProductSummary[],
@@ -107,11 +114,18 @@ export function StockList({ kind }: { kind: StockKind }) {
 
   const removeRow = deletion.remove;
   const officeName = office.officeName;
+  // 手指一碰到某一行就开始读那样东西的详情（lib/stockDetailOpen），点开时多半已经读好
+  const openStart = useCallback((id: number) => prefetchStockDetail(db, id), [db]);
   const renderItem = useCallback<ListRenderItem<StockRowData>>(
     ({ item }) => (
-      <StockRow row={item} officeName={showOffice ? officeName(item.product.officeId) : null} onDelete={removeRow} />
+      <StockRow
+        row={item}
+        officeName={showOffice ? officeName(item.product.officeId) : null}
+        onDelete={removeRow}
+        onOpenStart={openStart}
+      />
     ),
-    [showOffice, officeName, removeRow],
+    [showOffice, officeName, removeRow, openStart],
   );
 
   const scan = () => router.push({ pathname: '/scan', params: { kind } });
@@ -209,17 +223,19 @@ function editProduct(id: number) {
 
 /**
  * 列表的一行。memo：数据没变的行（参数还是同一个对象、同样的文字）不重画；
- * 点开、长按编辑是模块里的函数，删除是列表里不变的函数，都带着这一行的 id 调。
+ * 点开、长按编辑是模块里的函数，删除、手指碰到时提前读详情（onOpenStart）是列表里不变的函数，都带着这一行的 id 调。
  */
 const StockRow = memo(function StockRow({
   row: { product, expiry, low, breakdown },
   officeName,
   onDelete,
+  onOpenStart,
 }: {
   row: StockRowData;
   /** 看全部办公点、又有不止一个办公点时写上是哪个办公点的；否则 null */
   officeName: string | null;
   onDelete: (id: number, name: string) => void;
+  onOpenStart: (id: number) => void;
 }) {
   const colors = useColors();
   const listStyles = useListStyles();
@@ -229,6 +245,7 @@ const StockRow = memo(function StockRow({
       onPress={() => openProduct(product.id)}
       onLongPress={() => editProduct(product.id)}
       onDelete={() => onDelete(product.id, product.name)}
+      onTouchDown={() => onOpenStart(product.id)}
       style={listStyles.row}
       pressedStyle={listStyles.rowPressed}
     >
