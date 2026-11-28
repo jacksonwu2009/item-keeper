@@ -259,8 +259,8 @@ export default function ReportDetailScreen() {
             <ChoiceChips options={statusOptions} value={deviceStatus} onChange={setDeviceStatus} />
           </ScrollView>
         )}
-        {categories.length >= 2 ? (
-          // 一排，放不下左右滑
+        {categories.length >= 2 || firstLoad ? (
+          // 一排，放不下左右滑。第一次还没读到时先放一排只有「全部分类」的选项：分类读到后在右边接着排开，下面的列表不往下挪
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <ChoiceChips options={categoryOptions} value={category} onChange={setCategory} />
           </ScrollView>
