@@ -11,7 +11,7 @@ import { loadDetailPage } from '../db/reportOverview';
 import { detailBase, detailQueryOf, peekReportDetail, readDetailFirstPage, type DetailOpenParams } from '../lib/reportDetailOpen';
 import { getSettings } from '../db/settings';
 import { useOffice } from '../hooks/useOffice';
-import { useOpenTransition } from '../hooks/useOpenTransition';
+import { EARLY_DRAW_MS, useOpenTransition } from '../hooks/useOpenTransition';
 import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { PERIOD_OPTIONS, type ReportPeriodKey } from '../lib/report';
@@ -79,7 +79,7 @@ const renderRow: ListRenderItem<DetailRowView> = ({ item }) => <DetailRow row={i
  * 一页 40 条，滑到底再取下一页（列表只画看得见的几行）；上面固定一排筛选：大类、分类（设备是类别和借出、保修状态），
  * 搜索框停止输入 300 毫秒后才查。
  * 第一页：报表首页手指按下「更多」、大数字时就开始读（lib/reportDetailOpen），打开时已经读好就直接画，不放灰色占位；
- * 没读好的一打开就读库，打开动画结束后才把第一页画出来，先显示筛选和占位。换筛选、再次打开同样条件时数据没变过就用上次读好的（lib/pageReads）。
+ * 没读好的一打开就读库：挂上后 0.15 秒内读好的直接画（EARLY_DRAW_MS），再晚的等打开动画结束才把第一页画出来，先显示筛选和占位。换筛选、再次打开同样条件时数据没变过就用上次读好的（lib/pageReads）。
  */
 export default function ReportDetailScreen() {
   const colors = useColors();
@@ -167,7 +167,7 @@ export default function ReportDetailScreen() {
     if (!query) return;
     const current = ++generation.current;
     pendingOffset.current = null;
-    afterOpen(readDetailFirstPage(db, query)).then(
+    afterOpen(readDetailFirstPage(db, query), EARLY_DRAW_MS).then(
       (page) => {
         if (current !== generation.current) return;
         setError(null);
