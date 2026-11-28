@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { Text } from '../components/Text';
 
+import { ListPlaceholder } from '../components/ListPlaceholder';
 import { ChoiceChips, Empty, LIST_PRESS_DELAY, SearchField, Segmented } from '../components/ui';
 import { loadDetailPage } from '../db/reportOverview';
 import { getSettings } from '../db/settings';
@@ -35,6 +36,8 @@ import { font } from '../theme';
 const SEARCH_DEBOUNCE_MS = 300;
 /** 每行固定高度（两行字），列表用 getItemLayout 直接算位置 */
 const ROW_HEIGHT = 64;
+/** 第一次读的时候列表位置放几行灰条 */
+const PLACEHOLDER_ROWS = 6;
 
 type KindFilter = 'all' | StockKind;
 
@@ -278,7 +281,12 @@ export default function ReportDetailScreen() {
         initialNumToRender={14}
         windowSize={11}
         ListEmptyComponent={
-          firstLoad || switching ? undefined : <Empty icon="search-outline" title="没有符合条件的" text="换个关键词或筛选条件试试。" />
+          // 第一次进来还没读到：列表的位置先放几行灰条（行高照明细行）。换条件时照旧留着上一次的列表，只在上面转圈
+          firstLoad ? (
+            <ListPlaceholder variant="flat" rows={PLACEHOLDER_ROWS} rowHeight={ROW_HEIGHT} />
+          ) : switching ? undefined : (
+            <Empty icon="search-outline" title="没有符合条件的" text="换个关键词或筛选条件试试。" />
+          )
         }
         ListFooterComponent={
           loadingMore ? (

@@ -5,6 +5,7 @@ import { useCallback } from 'react';
 import { Linking, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../../components/Text';
 
+import { ListPlaceholder, PlaceholderBar } from '../../../components/ListPlaceholder';
 import { ReminderCard, ReminderMoreRow, ReminderRow } from '../../../components/ReminderRows';
 import { Button, Card, Screen, SectionTitle, toneColors, type IconName, type Tone } from '../../../components/ui';
 import { listActiveAssignments, listDevices, type ActiveAssignment, type DeviceSummary } from '../../../db/devices';
@@ -193,24 +194,34 @@ export default function RemindersScreen() {
         </Card>
       ) : null}
 
+      {/* 还没读到时不显示一排 0 和「没有要发的提醒」：数字、下次提醒、下面的列表都先放灰色占位，读到后原地换成真的
+          （回到这一页重读时照旧显示上次读到的，不再出现占位） */}
       <View style={dash.tiles}>
-        <Tile label="已过期" value={status.expired.length} tone="danger" inOneRow={tilesInOneRow} onPress={() => openGroup('expired')} />
-        <Tile label="快到期" value={status.expiring.length} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('expiring')} />
-        <Tile label="库存不足" value={lowStock.length} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('lowStock')} />
+        <Tile label="已过期" value={loaded ? status.expired.length : null} tone="danger" inOneRow={tilesInOneRow} onPress={() => openGroup('expired')} />
+        <Tile label="快到期" value={loaded ? status.expiring.length : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('expiring')} />
+        <Tile label="库存不足" value={loaded ? lowStock.length : null} tone="warn" inOneRow={tilesInOneRow} onPress={() => openGroup('lowStock')} />
         <Tile
           label={home ? '快过保' : '借出设备'}
-          value={home ? warrantySoon.length : active.reduce((sum, item) => sum + item.quantity, 0)}
+          value={!loaded ? null : home ? warrantySoon.length : active.reduce((sum, item) => sum + item.quantity, 0)}
           tone={home ? 'warn' : 'info'}
           inOneRow={tilesInOneRow}
           onPress={() => (home ? openGroup('warranty') : openBorrowedDevices())}
         />
       </View>
 
-      <Text style={dash.next}>
-        {nextReminder
-          ? `下次提醒：${formatShortDate(nextReminder.day)} ${formatTime(settings.reminderHour, settings.reminderMinute)}（${repeatText}，到期前 ${settings.expiryLeadDays} 天起）`
-          : '近 60 天没有要发的提醒。'}
-      </Text>
+      {loaded ? (
+        <Text style={dash.next}>
+          {nextReminder
+            ? `下次提醒：${formatShortDate(nextReminder.day)} ${formatTime(settings.reminderHour, settings.reminderMinute)}（${repeatText}，到期前 ${settings.expiryLeadDays} 天起）`
+            : '近 60 天没有要发的提醒。'}
+        </Text>
+      ) : (
+        <View style={dash.nextPlaceholder}>
+          <PlaceholderBar width="72%" />
+        </View>
+      )}
+
+      {!loaded ? <ListSectionPlaceholder /> : null}
 
       {/* 每组只显示前几样，其余点「查看全部」；借出中的设备不是待办，不在这里逐台列（上面的数字块点了去设备页） */}
       <ExpirySection group="expired" entries={status.expired} today={today} tone="danger" />
@@ -298,7 +309,23 @@ function Shortcut({ title, icon, onPress }: { title: string; icon: IconName; onP
   );
 }
 
-/** 统计小方块：有数时用这个状态的浅色做底、深色写数字，点了滚到下面对应的一组；是 0 时白底灰字，不能点（下面也没有这一组） */
+/** 下面列表还没读到时：一个分组小标题的灰条 + 一张三行的灰条卡片（行高照提醒行） */
+function ListSectionPlaceholder() {
+  const dash = useDashStyles();
+  return (
+    <>
+      <View style={dash.sectionPlaceholder}>
+        <PlaceholderBar width={56} />
+      </View>
+      <ListPlaceholder rows={3} rowHeight={REMINDER_ROW_HEIGHT} />
+    </>
+  );
+}
+
+/**
+ * 统计小方块：有数时用这个状态的浅色做底、深色写数字，点了滚到下面对应的一组；是 0 时白底灰字，不能点（下面也没有这一组）。
+ * value 是 null（还没读到）时：数字的位置是一条灰条，不能点
+ */
 function Tile({
   label,
   value,
@@ -307,7 +334,7 @@ function Tile({
   onPress,
 }: {
   label: string;
-  value: number;
+  value: number | null;
   tone: Tone;
   inOneRow: boolean;
   onPress: () => void;
@@ -315,11 +342,23 @@ function Tile({
   const colors = useColors();
   const dash = useDashStyles();
   const palette = toneColors(colors, tone);
-  const active = value > 0;
+  const active = value !== null && value > 0;
   const boxStyle = [dash.tile, inOneRow ? dash.tileOneRow : dash.tileTwoColumns, active && { backgroundColor: palette.bg }];
   const content = (
     <>
-      <Text style={[dash.tileValue, { color: active ? palette.fg : colors.faint }]}>{value}</Text>
+      {value === null ? (
+        // 用一个看不见的数字撑出和真数字一样的高度（字体调大时也一样），上面盖灰条：读到后换成数字，方块不变高
+        <View>
+          <Text style={[dash.tileValue, dash.invisible]} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            0
+          </Text>
+          <View style={dash.tileValueBar}>
+            <PlaceholderBar width={28} height={18} />
+          </View>
+        </View>
+      ) : (
+        <Text style={[dash.tileValue, { color: active ? palette.fg : colors.faint }]}>{value}</Text>
+      )}
       <Text style={dash.tileLabel}>{label}</Text>
     </>
   );
@@ -374,6 +413,9 @@ function ExpirySection({
   );
 }
 
+/** 提醒行的高度（ReminderRow：两行字加上下留白），列表占位的行照这个高度 */
+const REMINDER_ROW_HEIGHT = 62;
+
 const useDashStyles = makeStyles((colors) => ({
   date: { fontSize: font.small, color: colors.muted, fontWeight: '500' },
   headline: { fontSize: 26, fontWeight: '800', color: colors.ink, marginTop: 2 },
@@ -407,7 +449,13 @@ const useDashStyles = makeStyles((colors) => ({
   tileOneRow: { flexBasis: '22%' },
   tileValue: { fontSize: font.title, fontWeight: '700', fontVariant: ['tabular-nums'] },
   tileLabel: { fontSize: font.small, color: colors.muted },
+  invisible: { color: 'transparent' },
+  tileValueBar: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'center' },
   next: { fontSize: font.small, color: colors.muted, lineHeight: 19 },
+  // 「下次提醒」一行的占位：和那行字一样高（lineHeight 19）
+  nextPlaceholder: { height: 19, justifyContent: 'center' },
+  // 分组小标题的占位：位置、高度照 SectionTitle（上面多留 8、贴着下面的卡片）
+  sectionPlaceholder: { height: 18, justifyContent: 'center', paddingHorizontal: 4, marginTop: 8, marginBottom: -8 },
   allGood: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   allGoodText: { flex: 1, fontSize: font.small, color: colors.muted, lineHeight: 20 },
 }));
