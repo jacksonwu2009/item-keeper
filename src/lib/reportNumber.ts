@@ -7,8 +7,10 @@
  * 一、柱状图
  * 1. 选单位（pickChartScale）：每张图按自己绝对值最大的那个数选一个单位，这张图里所有柱子都用这个单位。
  *    - 最大值不到 1 万：不缩写；
- *    - 1 万起（含 1 万）用「万」，1 亿起（含 1 亿）用「亿」。
- *    看的是原来的数，不看四舍五入以后的：99999999 用「万」，柱子上写「10000」。
+ *    - 1 万起（含 1 万）用「万」，1 亿起（含 1 亿）用「亿」；
+ *    - 看的是四舍五入以后写出来的数：按上面选的单位，最大的那个数写出来到了 10000，就换大一级的单位。
+ *      不缩写时柱子上写整数，9999.5 写出来是 10000，改用「万」，写「1」；
+ *      用「万」时 100 以上写整数，99995000 写出来是 10000 万，改用「亿」，写「1」；99994999 还是「9999」万。
  * 2. 柱子上的数（formatColumnValue）：
  *    - 0 不写数（空串）；
  *    - 不缩写时写四舍五入的整数（7587.3 → 7587，2.5 → 3）；
@@ -27,7 +29,8 @@
  * 二、顶部大数字、「按分类」的金额（formatMoneyShort）
  *    - 不到 1 万：完整的数，保留 2 位小数，后面「元」：「7587.30 元」；
  *    - 1 万起：除以 1 万，保留 2 位小数，后面「万」：「764.81 万」；1 亿起除以 1 亿：「17.45 亿」；
- *      分档看原来的数（99999999 写「10000.00 万」）；
+ *    - 分档看的是四舍五入以后写出来的数：写出来到了 10000 就换大一级的单位，
+ *      9999.995 元写出来是 10000.00 元，改写「1.00 万」；99999999 写出来是 10000.00 万，改写「1.00 亿」；
  *    - 缩写了的，大数字下面另起一行小字写完整的数（full）：「7648050.42 元」；
  *    - 负数照绝对值分档，前面加「-」；
  *    - 次数、件数照写完整的整数（90841），不缩写，不用这个函数。
@@ -54,13 +57,24 @@ function scaleOf(abs: number): NumberScale {
   return PLAIN;
 }
 
+/**
+ * 按四舍五入以后写出来的数选单位：先按原来的数选，用这个单位、保留 decimals 位写出来如果到了 10000，换大一级
+ * （元 → 万，万 → 亿）。柱状图看最大的那个数、按整数写（到 10000 的时候一定在「100 以上写整数」那一档），
+ * 大数字按 2 位小数写
+ */
+function scaleAfterRounding(abs: number, decimals: number): NumberScale {
+  const scale = scaleOf(abs);
+  if (scale === YI || Number(roundedText(abs, scale.factor, decimals)) < 10000) return scale;
+  return scale === PLAIN ? WAN : YI;
+}
+
 /** 按一张图里绝对值最大的数选单位 */
 export function pickChartScale(values: readonly number[]): NumberScale {
   let maxAbs = 0;
   for (const value of values) {
     if (Number.isFinite(value)) maxAbs = Math.max(maxAbs, Math.abs(value));
   }
-  return scaleOf(maxAbs);
+  return scaleAfterRounding(maxAbs, 0);
 }
 
 /**
@@ -126,7 +140,7 @@ export function formatFullValue(value: number, measure: ChartMeasure): { number:
 export function formatMoneyShort(value: number): { text: string; full: string | null } {
   const safe = Number.isFinite(value) ? value : 0;
   const abs = Math.abs(safe);
-  const scale = scaleOf(abs);
+  const scale = scaleAfterRounding(abs, 2);
   const full = `${formatMoneyFull(safe)} ${MONEY_UNIT}`;
   if (scale.factor === 1) return { text: full, full: null };
   return { text: `${withSign(safe, roundedText(abs, scale.factor, 2))} ${scale.name}`, full };

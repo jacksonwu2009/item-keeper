@@ -23,9 +23,10 @@ function columnLabels(values: readonly number[]): { unit: string; labels: string
 describe('柱状图选单位：按这张图绝对值最大的数', () => {
   it('不到 1 万不缩写，1 万起用万，1 亿起用亿', () => {
     assert.equal(pickChartScale([9999]).name, '');
-    assert.equal(pickChartScale([9999.99]).name, '');
+    assert.equal(pickChartScale([9999.49]).name, '');
     assert.equal(pickChartScale([10000]).name, '万');
-    assert.equal(pickChartScale([99999999]).name, '万');
+    assert.equal(pickChartScale([99994999]).name, '万');
+    assert.equal(pickChartScale([99999999]).name, '亿');
     assert.equal(pickChartScale([100000000]).name, '亿');
     assert.equal(pickChartScale([3, 12000, 5]).name, '万');
     assert.equal(pickChartScale([]).name, '');
@@ -37,9 +38,17 @@ describe('柱状图选单位：按这张图绝对值最大的数', () => {
     assert.equal(pickChartScale([-100000000]).name, '亿');
   });
 
-  it('看原来的数，不看四舍五入以后的：99999999 用万、写 10000', () => {
-    const scale = pickChartScale([99999999]);
-    assert.equal(formatColumnValue(99999999, scale), '10000');
+  it('看四舍五入以后写出来的数：写出来到了 10000 就换大一级', () => {
+    // 不缩写时写整数：9999.5 写出来是 10000，改用万
+    assert.deepEqual(columnLabels([9999.5, 5000]), { unit: '万', labels: ['1', '0.5'] });
+    assert.deepEqual(columnLabels([9999.49, 5000]), { unit: '', labels: ['9999', '5000'] });
+    // 用万时 100 以上写整数：99995000 写出来是 10000 万，改用亿
+    assert.deepEqual(columnLabels([99999999, 50000000]), { unit: '亿', labels: ['1', '0.5'] });
+    assert.deepEqual(columnLabels([99995000]), { unit: '亿', labels: ['1'] });
+    assert.deepEqual(columnLabels([99994999]), { unit: '万', labels: ['9999'] });
+    assert.equal(chartUnitText(pickChartScale([99999999]), MONEY), '单位：亿元');
+    assert.equal(chartUnitText(pickChartScale([9999.5]), MONEY), '单位：万元');
+    assert.equal(chartUnitText(pickChartScale([99999999]), TIMES), '单位：亿次');
   });
 });
 
@@ -57,7 +66,6 @@ describe('柱子上的数', () => {
   it('不缩写：四舍五入的整数', () => {
     assert.equal(formatColumnValue(7587.3, plain), '7587');
     assert.equal(formatColumnValue(9999, plain), '9999');
-    assert.equal(formatColumnValue(9999.6, plain), '10000');
     assert.equal(formatColumnValue(2.5, plain), '3');
     assert.equal(formatColumnValue(0.4, plain), '0');
   });
@@ -213,9 +221,17 @@ describe('顶部大数字、按分类的金额', () => {
     assert.deepEqual(formatMoneyShort(7648050.42), { text: '764.81 万', full: '7648050.42 元' });
     assert.deepEqual(formatMoneyShort(3143894.96), { text: '314.39 万', full: '3143894.96 元' });
     assert.deepEqual(formatMoneyShort(570000), { text: '57.00 万', full: '570000.00 元' });
-    assert.deepEqual(formatMoneyShort(99999999), { text: '10000.00 万', full: '99999999.00 元' });
+    assert.deepEqual(formatMoneyShort(99999999), { text: '1.00 亿', full: '99999999.00 元' });
     assert.deepEqual(formatMoneyShort(100000000), { text: '1.00 亿', full: '100000000.00 元' });
     assert.deepEqual(formatMoneyShort(1745079000), { text: '17.45 亿', full: '1745079000.00 元' });
+  });
+
+  it('写出来到了 10000 就换大一级：9999.995 元写 1.00 万，99999999 写 1.00 亿', () => {
+    assert.deepEqual(formatMoneyShort(9999.995), { text: '1.00 万', full: '10000.00 元' });
+    assert.deepEqual(formatMoneyShort(9999.994), { text: '9999.99 元', full: null });
+    assert.deepEqual(formatMoneyShort(99999949.99), { text: '9999.99 万', full: '99999949.99 元' });
+    assert.deepEqual(formatMoneyShort(99999950), { text: '1.00 亿', full: '99999950.00 元' });
+    assert.deepEqual(formatMoneyShort(-99999999), { text: '-1.00 亿', full: '-99999999.00 元' });
   });
 
   it('进位边界：9.995 万进成 10.00 万', () => {
