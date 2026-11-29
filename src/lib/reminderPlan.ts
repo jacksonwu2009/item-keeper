@@ -272,6 +272,44 @@ export function planReminders(
   maxCount = 60,
   warranties: readonly PlanWarranty[] = [],
 ): PlannedReminder[] {
+  const steps = planReminderSteps(products, settings, now, horizonDays, maxCount, warranties);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/**
+ * 和 planReminders 排得一模一样，只是每排完一天就等一下 pause（调用方在里面隔一会儿让出一次 JS 线程）。
+ * 10 倍数据时排 60 天要一秒多（每一天都要把几万批过一遍、拼名单），一口气排完时这期间界面点不动；
+ * 一天一天地排，中间照常响应点按、画页面
+ */
+export async function planRemindersInSteps(
+  products: PlanProduct[],
+  settings: ReminderSettings,
+  now: Date,
+  horizonDays: number,
+  maxCount: number,
+  warranties: readonly PlanWarranty[],
+  pause: () => Promise<void>,
+): Promise<PlannedReminder[]> {
+  const steps = planReminderSteps(products, settings, now, horizonDays, maxCount, warranties);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+    await pause();
+  }
+}
+
+/** 排计划的过程：每排完一天停一次（yield），排完给出计划 */
+function* planReminderSteps(
+  products: PlanProduct[],
+  settings: ReminderSettings,
+  now: Date,
+  horizonDays: number,
+  maxCount: number,
+  warranties: readonly PlanWarranty[],
+): Generator<undefined, PlannedReminder[], undefined> {
   const today = todayStr(now);
   const plan: PlannedReminder[] = [];
   const planner = createDayPlanner(products, settings);
@@ -285,9 +323,11 @@ export function planReminders(
     const status = planner.isDue(dayNumber) ? planner.status(day, dayNumber) : null;
     // 保修提醒跟着「到期提醒」开关走
     const warrantyNames = settings.expiryEnabled ? warrantyCheck(dayNumber) : [];
-    if (!status && !warrantyNames.length) continue;
-    const { title, body } = buildMessage(status ?? planner.status(day, dayNumber), warrantyNames);
-    plan.push({ day, at, title, body });
+    if (status || warrantyNames.length) {
+      const { title, body } = buildMessage(status ?? planner.status(day, dayNumber), warrantyNames);
+      plan.push({ day, at, title, body });
+    }
+    yield undefined;
   }
   return plan;
 }

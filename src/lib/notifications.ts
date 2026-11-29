@@ -12,6 +12,7 @@ import {
   ITEM_REMINDER_SLOTS_PER_SCENE,
   mergeScenePlans,
   planReminders,
+  planRemindersInSteps,
   planUnchangedUntil,
   type PlanProduct,
   type PlannedReminder,
@@ -19,7 +20,8 @@ import {
   type ScenePlan,
 } from './reminderPlan';
 import { getActiveDatabases, otherScene, sceneOfDatabase } from './sceneDatabases';
-import { createCoalescedQueue, scheduleSignature } from './reschedule';
+import { dataVersionOf } from './pageReads';
+import { createCoalescedQueue, reusablePlan, scheduleSignature, type PlanCacheEntry } from './reschedule';
 import { currentScene, type Scene } from './terms';
 
 // 读算提醒要用的物品、保修设备搬到了 db/planProducts.ts（单测里能直接用），这里接着导出，原来的引用不用改
@@ -133,18 +135,59 @@ function planOtherScene(scene: Scene, inputs: SceneInputs, now: Date): ScenePlan
   return plan;
 }
 
+/** 排提醒时每干这么久（毫秒）让出一次 JS 线程 */
+const PLAN_SLICE_MS = 12;
+let sliceStartedAt = 0;
+
+/** 排提醒的一天排完了：这一段干够 PLAN_SLICE_MS 就让出一下（等下一轮定时器），点按、画页面照常走；不够就接着排 */
+function yieldNow(): Promise<void> {
+  if (Date.now() - sliceStartedAt < PLAN_SLICE_MS) return Promise.resolve();
+  return new Promise((resolve) =>
+    setTimeout(() => {
+      sliceStartedAt = Date.now();
+      resolve();
+    }, 0),
+  );
+}
+
+/**
+ * 当前场景上次算出来的计划：库里数据没变过（lib/pageReads 的 dataVersionOf，任何增删改都会变，设置也在库里）、
+ * 还没到计划会变的时刻（planUnchangedUntil），再算一遍结果一模一样，直接用上次的，不再把物品、批次全读一遍再排 60 天
+ * （10 倍数据时读、算要一秒多，这期间界面点不动）。App 每次回到前台都要重排一次，多数时候数据没变，就走这里。换了场景（库）不用。
+ */
+let currentPlanCache: PlanCacheEntry<ScenePlan> | null = null;
+
+async function planCurrentScene(db: SQLiteDatabase, scene: Scene, now: Date): Promise<ScenePlan> {
+  // 版本在读之前取：读的过程中有人改了，下次一比就不一样，照样重算
+  const version = await dataVersionOf(db);
+  const reused = reusablePlan(currentPlanCache, db, version, now.getTime());
+  if (reused && reused.scene === scene) return reused;
+  const inputs = await loadSceneInputs(db, scene);
+  sliceStartedAt = Date.now();
+  const items = await planRemindersInSteps(inputs.products, inputs.settings, now, 60, ITEM_REMINDER_SLOTS_PER_SCENE, inputs.warranties, yieldNow);
+  const plan: ScenePlan = { scene, items, backup: planBackup(inputs, now) };
+  const until = planUnchangedUntil(now, inputs.settings);
+  currentPlanCache = version === null || until === null ? null : { owner: db, version, from: now.getTime(), until, plan };
+  return plan;
+}
+
 function planScene(scene: Scene, inputs: SceneInputs, now: Date): ScenePlan {
-  const { settings } = inputs;
   return {
     scene,
-    items: planReminders(inputs.products, settings, now, 60, ITEM_REMINDER_SLOTS_PER_SCENE, inputs.warranties),
-    backup: planBackupReminders(
-      backupStatus({ lastExportAt: inputs.lastExportAt, dataSince: inputs.dataSince, reminderDays: settings.backupReminderDays, now }),
-      settings,
-      now,
-      BACKUP_REMINDER_SLOTS_PER_SCENE,
-    ),
+    items: planReminders(inputs.products, inputs.settings, now, 60, ITEM_REMINDER_SLOTS_PER_SCENE, inputs.warranties),
+    backup: planBackup(inputs, now),
   };
+}
+
+/** 一个场景的备份提醒 */
+function planBackup(inputs: SceneInputs, now: Date): PlannedReminder[] {
+  const { settings } = inputs;
+  return planBackupReminders(
+    backupStatus({ lastExportAt: inputs.lastExportAt, dataSince: inputs.dataSince, reminderDays: settings.backupReminderDays, now }),
+    settings,
+    now,
+    BACKUP_REMINDER_SLOTS_PER_SCENE,
+  );
 }
 
 /** 上次排进系统的通知（scheduleSignature）；App 每次启动是 null，启动后第一次一定整份重排 */
@@ -159,7 +202,7 @@ async function rescheduleNow(db: SQLiteDatabase): Promise<PlannedReminder[]> {
   // 换了场景：以前读过的「另一个库」现在是当前库（刚被改过），作废
   if (otherCache && otherCache.databaseName !== otherName) otherCache = null;
   const now = new Date();
-  const plans: ScenePlan[] = [planScene(scene, await loadSceneInputs(db, scene), now)];
+  const plans: ScenePlan[] = [await planCurrentScene(db, scene, now)];
   if (otherName) {
     // 另一个库读不出来时只排当前场景的，别让当前场景的提醒也发不出去
     const inputs = await loadOtherSceneInputs(otherName, other).catch(() => null);

@@ -34,3 +34,15 @@ export function scheduleSignature(plan: readonly PlannedReminder[], permission: 
     plan: plan.map((reminder) => [reminder.at.getTime(), reminder.title, reminder.body]),
   });
 }
+
+/**
+ * 上次算出来的提醒计划，记着算的时候用的是哪个库（owner）、库里数据的版本（lib/pageReads 的 dataVersionOf）、
+ * 从哪一刻起（from）到哪一刻之前（until，reminderPlan 的 planUnchangedUntil）算出来都一样
+ */
+export type PlanCacheEntry<P> = { owner: unknown; version: string; from: number; until: number; plan: P };
+
+/** 上次的计划现在还能不能直接用：同一个库、数据没变过（版本一样，查不到版本的不算）、现在还在 [from, until) 里。能用给出计划，不能用给 null */
+export function reusablePlan<P>(cached: PlanCacheEntry<P> | null, owner: unknown, version: string | null, at: number): P | null {
+  if (!cached || version === null || cached.owner !== owner || cached.version !== version) return null;
+  return at >= cached.from && at < cached.until ? cached.plan : null;
+}

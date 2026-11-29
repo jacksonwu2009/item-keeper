@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { PlannedReminder } from '../src/lib/reminderPlan';
-import { createCoalescedQueue, scheduleSignature } from '../src/lib/reschedule';
+import { createCoalescedQueue, reusablePlan, scheduleSignature } from '../src/lib/reschedule';
 
 /** 手动放行的任务：记下每次执行用的参数，调 release 才结束 */
 function controlledRun() {
@@ -91,5 +91,22 @@ describe('通知计划比较', () => {
     assert.notEqual(base, scheduleSignature([{ ...plan[0], at: new Date(plan[0].at.getTime() + 60_000) }, plan[1]], 'granted'));
     assert.notEqual(base, scheduleSignature([{ ...plan[0], title: '3 样快到期' }, plan[1]], 'granted'));
     assert.notEqual(base, scheduleSignature([plan[0], { ...plan[1], body: '面包 已过期 2 天' }], 'granted'));
+  });
+});
+
+describe('上次算出来的计划什么时候还能直接用', () => {
+  it('同一个库、数据版本一样、还在 [from, until) 里才用；换了库、版本变了、查不到版本、过了时刻都重算', () => {
+    const db = {};
+    const plan = ['p'];
+    const cached = { owner: db, version: '10:2', from: 1000, until: 5000, plan };
+    assert.equal(reusablePlan(cached, db, '10:2', 1000), plan);
+    assert.equal(reusablePlan(cached, db, '10:2', 4999), plan);
+    assert.equal(reusablePlan(cached, db, '10:2', 5000), null, '到了 until');
+    assert.equal(reusablePlan(cached, db, '10:2', 999), null, '早于 from（手机时间往回调了）');
+    assert.equal(reusablePlan(cached, db, '11:2', 2000), null, '本连接改过');
+    assert.equal(reusablePlan(cached, db, '10:3', 2000), null, '别的连接提交过');
+    assert.equal(reusablePlan(cached, db, null, 2000), null, '查不到版本');
+    assert.equal(reusablePlan(cached, {}, '10:2', 2000), null, '换了库');
+    assert.equal(reusablePlan(null, db, '10:2', 2000), null, '没算过');
   });
 });

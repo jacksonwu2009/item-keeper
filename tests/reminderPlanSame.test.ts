@@ -10,6 +10,7 @@ import { backupStatus, planBackupReminders } from '../src/lib/backupReminder';
 import {
   buildMessage,
   planReminders,
+  planRemindersInSteps,
   planUnchangedUntil,
   statusForDay,
   warrantyDueOn,
@@ -236,5 +237,25 @@ describe('另一个场景的计划缓存到什么时候', () => {
     }
     assert.equal(planUnchangedUntil(new Date(), { reminderHour: 24, reminderMinute: 0 }), null);
     assert.equal(planUnchangedUntil(new Date(), { reminderHour: 9, reminderMinute: 7.5 }), null);
+  });
+});
+
+describe('一天一天地排（中间让出 JS 线程）和一口气排的一样', () => {
+  it('随机数据（含保修）：每条通知的日子、时刻、标题、正文都一样；每排一天停一次', async () => {
+    for (let round = 0; round < 60; round++) {
+      const random = seeded(5000 + round);
+      const now = new Date(2026, Math.floor(random() * 12), 1 + Math.floor(random() * 28), Math.floor(random() * 24), Math.floor(random() * 60));
+      const today = todayStr(now);
+      const settings = randomSettings(random);
+      const products = randomProducts(random, 30, today);
+      const warranties = randomWarranties(random, 4, today);
+      const maxCount = [28, 5, 1][round % 3];
+      let pauses = 0;
+      const stepped = await planRemindersInSteps(products, settings, now, 60, maxCount, warranties, async () => {
+        pauses += 1;
+      });
+      assert.deepEqual(comparable(stepped), comparable(planReminders(products, settings, now, 60, maxCount, warranties)), `第 ${round + 1} 组`);
+      assert.ok(pauses <= 61, `停了 ${pauses} 次`);
+    }
   });
 });
