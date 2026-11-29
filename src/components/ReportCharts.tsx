@@ -328,6 +328,10 @@ export const ColumnChart = memo(function ColumnChart({
   // 小框的位置（相对于这根柱子）：先放在最左边量出宽度（看不见），量好以后对准柱子中间，再夹在图的左右两边之间
   const slotWidth = count > 0 ? (width - COLUMN_GAP * (count - 1)) / count : 0;
   const slotX = selectedIndex >= 0 ? selectedIndex * (slotWidth + COLUMN_GAP) : 0;
+  // 柱顶的数可以比柱子宽：宽到一根柱子加一个空（和旁边的数挨着但不重叠），四位数、点中后加粗的数也不会变成「7…」。
+  // 量到图的宽度以前先按柱子宽。maxWidth 也要给：网页上只显示一行的字默认最宽和外面一样（maxWidth: 100%）
+  const valueWidth = slotWidth + COLUMN_GAP;
+  const valueStyle = width > 0 ? { width: valueWidth, maxWidth: valueWidth } : null;
   const tipLeft =
     tipWidth === null ? 0 : Math.max(0, Math.min(width - tipWidth, slotX + slotWidth / 2 - tipWidth / 2));
   // 同样的字只量一次：量好以后小框定宽（minWidth），挪到柱子上方时不会因为右边剩的地方差零点几个像素被截成「…」
@@ -376,7 +380,7 @@ export const ColumnChart = memo(function ColumnChart({
                     </View>
                   </View>
                 ) : null}
-                <Text style={[styles.columnValue, isSelected && styles.columnValueSelected]} numberOfLines={1}>
+                <Text style={[styles.columnValue, valueStyle, isSelected && styles.columnValueSelected]} numberOfLines={1}>
                   {formatColumnValue(column.value, scale)}
                 </Text>
                 <View style={[styles.columnBar, { height, backgroundColor: fill }]}>
@@ -450,15 +454,7 @@ const useChartStyles = makeStyles((colors) => ({
   columnSlot: { flex: 1, minWidth: 0, justifyContent: 'flex-end' },
   columnSlotSelected: { zIndex: 1 },
   column: { alignItems: 'center', gap: 2 },
-  // 柱顶的数可以比柱子宽一点：左右各借半个柱子间的空，四位数也不会变成「7…」
-  columnValue: {
-    alignSelf: 'stretch',
-    marginHorizontal: -COLUMN_GAP / 2,
-    textAlign: 'center',
-    fontSize: font.tiny,
-    color: colors.muted,
-    fontVariant: ['tabular-nums'],
-  },
+  columnValue: { textAlign: 'center', fontSize: font.tiny, color: colors.muted, fontVariant: ['tabular-nums'] },
   columnValueSelected: { color: colors.ink, fontWeight: '700' },
   columnBar: { width: '70%', maxWidth: 28, borderTopLeftRadius: 3, borderTopRightRadius: 3, overflow: 'hidden' },
   // 点中的柱子：盖一层半透明的正文色，浅色下变深、深色下变亮，和旁边的分得开
