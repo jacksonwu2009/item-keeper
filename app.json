@@ -2,7 +2,7 @@
   "expo": {
     "name": "物品管家",
     "slug": "item-keeper",
-    "version": "1.10.16",
+    "version": "1.10.17",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -23,7 +23,7 @@
         "android.permission.CAMERA"
       ],
       "package": "com.itemkeeper.app",
-      "versionCode": 47
+      "versionCode": 48
     },
     "web": {
       "favicon": "./assets/favicon.png"
