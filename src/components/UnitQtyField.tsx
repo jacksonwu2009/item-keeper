@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import { Text } from './Text';
 
@@ -24,6 +25,8 @@ export function UnitQtyField({
   hint,
   autoFocus,
   max,
+  countButtons,
+  footer,
 }: {
   label: string;
   baseUnit: string;
@@ -37,6 +40,10 @@ export function UnitQtyField({
   autoFocus?: boolean;
   /** 最多填多少（最小单位，比如出库时的现有数）：按当前单位换算，到了上限「+」变灰 */
   max?: number;
+  /** 盘点用的大号 − / +（见 NumberField 的 countButtons） */
+  countButtons?: boolean;
+  /** 输入框下面再放的一行（见 NumberField 的 footer） */
+  footer?: ReactNode;
 }) {
   const unitStyles = useUnitStyles();
   const options = unitOptions(baseUnit, packs);
@@ -70,6 +77,8 @@ export function UnitQtyField({
         error={error}
         hint={conversion ?? hint}
         autoFocus={autoFocus}
+        countButtons={countButtons}
+        footer={footer}
       />
       {conversion && hint ? <Text style={unitStyles.hint}>{hint}</Text> : null}
     </View>

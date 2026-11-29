@@ -60,3 +60,35 @@ export function stepNumberText(
   const next = roundTo(Math.min(options.max, Math.max(options.min, base + delta)), options.decimals);
   return String(next);
 }
+
+/** 盘点面板的 − / +：按住多久开始连续加减（毫秒）。没按到这么久松手，就是点了一下，只加减 1。 */
+export const HOLD_START_MS = 400;
+/** 连续加减时第一次的间隔（毫秒）；之后每次缩短到上一次的 HOLD_SPEEDUP 倍，最快 HOLD_FASTEST_MS 一次。 */
+export const HOLD_FIRST_INTERVAL_MS = 250;
+export const HOLD_SPEEDUP = 0.85;
+export const HOLD_FASTEST_MS = 50;
+
+/**
+ * 按住 − / + 不放：已经连续加减了 repeats 次，隔多久再加减下一次。越按越快：
+ * 250、213、181、154……毫秒，大约按住 2.5 秒后到最快的 50 毫秒一次（一秒 20 下）。
+ */
+export function holdRepeatInterval(repeats: number): number {
+  const interval = HOLD_FIRST_INTERVAL_MS * HOLD_SPEEDUP ** Math.max(0, repeats);
+  return Math.max(HOLD_FASTEST_MS, Math.round(interval));
+}
+
+/**
+ * − / + 加减一下：在 text 上加 delta，夹在 [min, max] 之间。返回新的文字；
+ * 加减不动（已经是 0 或上限、还没填时按 −）返回 null，连续加减时据此停下。
+ * 带小数的照样加减 1（2.5 → 3.5），减到 0 就停在 0；还没填时按 + 从 delta（1）开始。
+ */
+export function stepNumberTextOrNull(
+  text: string,
+  delta: number,
+  options: { min: number; max: number; decimals: number },
+): string | null {
+  const current = parseNumberText(text);
+  if (current === null && delta < 0) return null;
+  const next = stepNumberText(text, delta, options);
+  return parseNumberText(next) === current ? null : next;
+}

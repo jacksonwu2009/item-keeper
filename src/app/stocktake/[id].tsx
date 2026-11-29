@@ -21,6 +21,7 @@ import {
   Screen,
   SectionTitle,
   Sheet,
+  toneColors,
   type Tone,
 } from '../../components/ui';
 import { UnitQtyField } from '../../components/UnitQtyField';
@@ -50,6 +51,7 @@ import {
   buildStocktakeCsv,
   countDifference,
   countState,
+  describeAgainstBook,
   describeDifference,
   describeKinds,
   previewFinish,
@@ -629,6 +631,16 @@ function CountSheet({
           error={showErrors ? qtyError : null}
           hint={home ? '谁在用的也算上。' : `借出去的不算，只数${terms.place}里的。`}
           autoFocus
+          countButtons
+          footer={
+            <BookLine
+              label={home ? '一共' : '在库'}
+              book={item.bookQty}
+              unit={item.unit}
+              counted={baseQty}
+              onFill={() => setQtyText(formatQty(item.bookQty))}
+            />
+          }
         />
       ) : (
         <UnitQtyField
@@ -641,6 +653,20 @@ function CountSheet({
           onUnit={setEntryUnit}
           error={showErrors ? qtyError : null}
           autoFocus
+          countButtons
+          footer={
+            <BookLine
+              label="账面"
+              book={item.bookQty}
+              unit={item.unit}
+              counted={baseQty}
+              onFill={() => {
+                // 账面数按最小单位：正按箱数的，换回按瓶再填
+                setEntryUnit(item.unit);
+                setQtyText(formatQty(item.bookQty));
+              }}
+            />
+          }
         />
       )}
       {saveError ? <Text style={sheetStyles.error}>{saveError}</Text> : null}
@@ -667,6 +693,55 @@ function CountSheet({
         <Button title="改回未盘" variant="ghost" compact disabled={busy} onPress={() => onClear().catch(() => undefined)} />
       ) : null}
     </Sheet>
+  );
+}
+
+/**
+ * 输入框下面那一行。还没填：左边「账面 24 瓶」，右边「填入 24」，点了把账面数填进去；
+ * 填了：「账面 24 瓶 · 一样」，或者「· 少 2」（红字）「· 多 1」（蓝字），颜色和盘点单上盘亏、盘盈的标签一样。
+ * counted、book 都按最小单位（按箱数的已经换算过）。
+ */
+function BookLine({
+  label,
+  book,
+  unit,
+  counted,
+  onFill,
+}: {
+  /** 「账面」，设备是「在库」（家庭场景是「一共」） */
+  label: string;
+  book: number;
+  unit: string;
+  counted: number | null;
+  onFill: () => void;
+}) {
+  const colors = useColors();
+  const sheetStyles = useSheetStyles();
+  const against = describeAgainstBook(counted, book);
+  const bookText = `${label} ${formatQty(book)} ${unit}`;
+  return (
+    <View style={sheetStyles.bookLine}>
+      <Text style={sheetStyles.bookLineText}>
+        {bookText}
+        {against.text ? ' · ' : ''}
+        {against.text ? (
+          <Text style={against.state === 'match' ? null : { color: toneColors(colors, STATE_TONE[against.state]).fg }}>
+            {against.text}
+          </Text>
+        ) : null}
+      </Text>
+      {against.state === 'uncounted' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`填入${label}数 ${formatQty(book)} ${unit}`}
+          hitSlop={10}
+          onPress={onFill}
+          style={({ pressed }) => pressed && sheetStyles.fillPressed}
+        >
+          <Text style={sheetStyles.fill}>填入 {formatQty(book)}</Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -882,6 +957,10 @@ const usePageStyles = makeStyles((colors) => ({
 // 清点面板：说明是灰色正文
 const useSheetStyles = makeStyles((colors) => ({
   book: { fontSize: font.body, color: colors.muted },
+  bookLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  bookLineText: { flexShrink: 1, fontSize: font.small, color: colors.faint, lineHeight: 18 },
+  fill: { fontSize: font.small, color: colors.accent, fontWeight: '500', lineHeight: 18 },
+  fillPressed: { opacity: 0.5 },
   actions: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },
   error: { fontSize: font.small, color: colors.danger },

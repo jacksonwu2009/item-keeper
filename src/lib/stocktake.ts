@@ -2,7 +2,7 @@
  * 盘点的纯函数：差异怎么算、怎么分类统计、盘盈盘亏怎么落到批次上、导出表格。有单测。
  */
 import { toCsv } from './csv';
-import { planConsumption, roundQty, type BatchForConsume } from './stock';
+import { formatQty, planConsumption, roundQty, type BatchForConsume } from './stock';
 import { currentTerms } from './terms';
 
 export type StocktakeKind = 'food' | 'daily' | 'devices';
@@ -116,6 +116,19 @@ export function describeDifference(item: CountedValues, unit: string): string {
   if (difference === null) return '未盘';
   if (difference === 0) return '相符';
   return difference > 0 ? `盘盈 +${difference} ${unit}` : `盘亏 ${difference} ${unit}`;
+}
+
+/**
+ * 填数量的面板里，输入框下面「账面 24 瓶」后面跟的那几个字：一样 / 少 2 / 多 1（数量按 unit 之前已换成最小单位）。
+ * 还没填（counted 为 null）时 state 为 uncounted、text 为空串，面板改成显示「填入 24」。
+ */
+export function describeAgainstBook(counted: number | null, book: number): { state: CountState; text: string } {
+  const values = { expectedQty: book, countedQty: counted };
+  const state = countState(values);
+  const difference = Math.abs(countDifference(values) ?? 0);
+  if (state === 'uncounted') return { state, text: '' };
+  if (state === 'match') return { state, text: '一样' };
+  return { state, text: `${state === 'deficit' ? '少' : '多'} ${formatQty(difference)}` };
 }
 
 /** 盘点单上的筛选 */

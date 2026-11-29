@@ -24,6 +24,7 @@ import {
   buildStocktakeCsv,
   countDifference,
   countState,
+  describeAgainstBook,
   describeDifference,
   matchesFilter,
   matchesKeyword,
@@ -203,6 +204,28 @@ describe('盘点纯函数', () => {
     assert.deepEqual(stocktakesClearedByImport(open, { offices: ['广州'], scope: ['food'] }), []);
     assert.deepEqual(stocktakesClearedByImport(open, { offices: ['北京'], scope: ['settings'] }), []);
   });
+});
+
+describe('填数量面板：和账面比', () => {
+  it('没填时不写差异（面板显示「填入 24」）', () => {
+    assert.deepEqual(describeAgainstBook(null, 24), { state: 'uncounted', text: '' });
+  });
+
+  it('一样、少几、多几', () => {
+    assert.deepEqual(describeAgainstBook(24, 24), { state: 'match', text: '一样' });
+    assert.deepEqual(describeAgainstBook(22, 24), { state: 'deficit', text: '少 2' });
+    assert.deepEqual(describeAgainstBook(25, 24), { state: 'surplus', text: '多 1' });
+    assert.deepEqual(describeAgainstBook(0, 24), { state: 'deficit', text: '少 24' });
+    assert.deepEqual(describeAgainstBook(3, 0), { state: 'surplus', text: '多 3' });
+    assert.deepEqual(describeAgainstBook(0, 0), { state: 'match', text: '一样' });
+  });
+
+  it('带小数的差异不带出浮点尾数', () => {
+    assert.deepEqual(describeAgainstBook(2.5, 3), { state: 'deficit', text: '少 0.5' });
+    assert.deepEqual(describeAgainstBook(0.3, 0.1), { state: 'surplus', text: '多 0.2' });
+    assert.deepEqual(describeAgainstBook(0.1 + 0.2, 0.3), { state: 'match', text: '一样' });
+  });
+
 });
 
 describe('盘点（真实 SQLite）', () => {
