@@ -2,10 +2,12 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../components/Text';
 
 import { CardListRow, useCardListStyles } from '../components/CardList';
 import { ListPlaceholder } from '../components/ListPlaceholder';
+import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop } from '../components/ScrollTopButton';
 import { ChoiceChips, Empty, SearchField, Segmented } from '../components/ui';
 import { loadDetailPage } from '../db/reportOverview';
 import { detailBase, detailQueryOf, peekReportDetail, readDetailFirstPage, type DetailOpenParams } from '../lib/reportDetailOpen';
@@ -99,6 +101,10 @@ export default function ReportDetailScreen() {
   const officeId = Number.isFinite(officeNumber) && officeNumber > 0 ? officeNumber : null;
   const products = detailListsProducts(kind);
   const { afterOpen } = useOpenTransition();
+  // 明细滑过两屏后右下角出现「回到顶部」（筛选在列表上面，不跟着滚）
+  const insets = useSafeAreaInsets();
+  const listRef = useRef<FlatList<DetailRowView>>(null);
+  const scrollTop = useScrollTop(listRef);
   const initialStatus: DeviceStatusFilter = isDeviceStatus(params.status) ? params.status : 'all';
   // 报表首页按下时已经读好的第一页（数据没变过）：直接当第一帧画。只在打开时看一次
   const [opening] = useState(() => {
@@ -282,8 +288,10 @@ export default function ReportDetailScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </View>
       <FlatList
+        ref={listRef}
+        onScroll={scrollTop.onScroll}
         style={styles.list}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={[styles.listContent, { paddingBottom: SCROLL_TOP_LIST_SPACE + insets.bottom }]}
         data={data.rows}
         keyExtractor={rowKey}
         renderItem={renderRow}
@@ -312,6 +320,7 @@ export default function ReportDetailScreen() {
           ) : undefined
         }
       />
+      <ScrollTopButton control={scrollTop} bottom={insets.bottom + SCROLL_TOP_MARGIN} />
     </View>
   );
 }

@@ -1,9 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, View, type ListRenderItem } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReminderRow } from '../../components/ReminderRows';
+import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop } from '../../components/ScrollTopButton';
 import { Empty, SearchField } from '../../components/ui';
 import { useFocusData } from '../../hooks/useFocusData';
 import { EARLY_DRAW_MS, useOpenTransition } from '../../hooks/useOpenTransition';
@@ -55,6 +57,10 @@ export default function ReminderGroupScreen() {
     () => ({ officeId: officeFilter, group, homeScene, showOffice }),
     [officeFilter, group, homeScene, showOffice],
   );
+  // 滑过两屏后右下角出现「回到顶部」
+  const insets = useSafeAreaInsets();
+  const listRef = useRef<FlatList<ReminderItem>>(null);
+  const scrollTop = useScrollTop(listRef);
   const { opened, afterOpen } = useOpenTransition();
   // 首页按下时已经读好的（数据没变过）整组或第一段：直接当第一帧画。只在打开时看一次
   const [ready] = useState(() => peekReminderGroup(db, open));
@@ -123,8 +129,10 @@ export default function ReminderGroupScreen() {
         options={{ title: loaded ? reminderGroupTitle(title, data.total, searching && !completing ? items.length : null) : title }}
       />
       <FlatList
+        ref={listRef}
+        onScroll={scrollTop.onScroll}
         style={pageStyles.screen}
-        contentContainerStyle={pageStyles.listContent}
+        contentContainerStyle={[pageStyles.listContent, { paddingBottom: SCROLL_TOP_LIST_SPACE + insets.bottom }]}
         data={items}
         keyExtractor={itemKey}
         renderItem={renderItem}
@@ -141,6 +149,7 @@ export default function ReminderGroupScreen() {
         initialNumToRender={INITIAL_ROWS}
         windowSize={11}
       />
+      <ScrollTopButton control={scrollTop} bottom={insets.bottom + SCROLL_TOP_MARGIN} />
     </View>
   );
 }
