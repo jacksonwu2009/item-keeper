@@ -203,20 +203,33 @@ export async function getOpenStocktake(db: SQLiteDatabase, officeId: number): Pr
 }
 
 /** 盘点列表：进行中的在前，其余按开始时间倒序。officeId 为 null 时列出所有办公点的。 */
-export async function listStocktakes(db: SQLiteDatabase, officeId: number | null): Promise<StocktakeListEntry[]> {
+export function listStocktakes(db: SQLiteDatabase, officeId: number | null): Promise<StocktakeListEntry[]> {
+  return listEntries(db, officeId, false);
+}
+
+/**
+ * 所有办公点进行中的盘点（一个办公点同时只有一次），带已盘几项：开始盘点面板用它给办公点标圆点、
+ * 选到这样的办公点时显示提示卡（那一次的开始时间、范围、已盘几样）
+ */
+export function listOpenStocktakes(db: SQLiteDatabase): Promise<StocktakeListEntry[]> {
+  return listEntries(db, null, true);
+}
+
+async function listEntries(db: SQLiteDatabase, officeId: number | null, openOnly: boolean): Promise<StocktakeListEntry[]> {
+  const open = openOnly ? 1 : 0;
   const rows = await db.getAllAsync<StocktakeRow & { officeName: string | null }>(
     `SELECT ${STOCKTAKE_COLUMNS}, o.name AS officeName
        FROM stocktake s LEFT JOIN office o ON o.id = s.office_id
-      WHERE (? IS NULL OR s.office_id = ?)
+      WHERE (? IS NULL OR s.office_id = ?) AND (? = 0 OR s.status = 'open')
       ORDER BY s.status = 'open' DESC, s.started_at DESC, s.id DESC`,
-    [officeId, officeId],
+    [officeId, officeId, open],
   );
   const counts = await db.getAllAsync<CountRow>(
     `SELECT i.stocktake_id AS stocktakeId, ${COUNT_COLUMNS}
        FROM stocktake_item i JOIN stocktake s ON s.id = i.stocktake_id
-      WHERE (? IS NULL OR s.office_id = ?)
+      WHERE (? IS NULL OR s.office_id = ?) AND (? = 0 OR s.status = 'open')
       GROUP BY i.stocktake_id`,
-    [officeId, officeId],
+    [officeId, officeId, open],
   );
   const byStocktake = new Map(counts.map((count) => [count.stocktakeId, toCountSummary(count)]));
   return rows.map(({ officeName, ...row }) => ({

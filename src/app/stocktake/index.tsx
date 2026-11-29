@@ -1,15 +1,23 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Text } from '../../components/Text';
 import { CheckListSheet } from '../../components/CheckListSheet';
 
 import { CardList, CardListRow, RowChip, useCardListStyles } from '../../components/CardList';
 import { Button, Card, ChoiceChips, Empty, Label, MultiChips, Screen, SectionTitle, Sheet } from '../../components/ui';
 import { ALL_OFFICES } from '../../db/offices';
-import { countStocktakeScope, getOpenStocktake, listStocktakes, startStocktake, type StocktakeListEntry } from '../../db/stocktake';
+import {
+  cancelStocktake,
+  countStocktakeScope,
+  listOpenStocktakes,
+  listStocktakes,
+  startStocktake,
+  type StocktakeListEntry,
+} from '../../db/stocktake';
 import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
 import { useScene, useTerms } from '../../hooks/useScene';
@@ -22,12 +30,14 @@ import {
   countPicked,
   describeCategories,
   describeLocations,
+  describeOpenStocktake,
   describePickedCount,
   locationChoices,
   locationKey,
   locationLabel,
   normalizeCategories,
   normalizeLocations,
+  openStocktakeTitle,
   parseCategoryKey,
   parseLocationKey,
   type ScopeGroup,
@@ -50,6 +60,14 @@ const COUNTING_HINT_DELAY_MS = 300;
 
 /** 开始盘点面板「这次要盘 N 样（…）」那句的内容 */
 type CountLine = { total: number; detail: string };
+
+/** 开始盘点面板里，有一次盘点还没完成的地点名字后面那个小圆点，读屏时念这句 */
+const OPEN_MARK = '有一次盘点还没完成';
+
+/** 提示卡出现、收起的过渡时长（毫秒）：面板跟着一点点变高、变矮，不一下跳过去 */
+const OPEN_CARD_MS = 250;
+/** 开始盘点面板里各项之间的间距（和 Sheet 的 sheetBody 的 gap 一样）；收起的那一块用负的上边距抵掉它 */
+const SHEET_GAP = 16;
 
 function openStocktake(id: number) {
   router.push({ pathname: '/stocktake/[id]', params: { id: String(id) } });
@@ -75,9 +93,11 @@ export default function StocktakeListScreen() {
   const [starting, setStarting] = useState(false);
   // 开始盘点面板：这个地点各分类、位置有几样（计数 SQL，不读出每一样）
   const loadScope = useCallback((officeId: number) => countStocktakeScope(db, officeId), [db]);
+  // 开始盘点面板：所有地点进行中的盘点（给地点标圆点、显示提示卡）
+  const loadOpen = useCallback(() => listOpenStocktakes(db), [db]);
 
   const loader = useCallback(() => listStocktakes(db, officeFilter), [db, officeFilter]);
-  const [entries, , loaded] = useFocusData(loader, [] as StocktakeListEntry[]);
+  const [entries, reload, loaded] = useFocusData(loader, [] as StocktakeListEntry[]);
   const openEntries = entries.filter((entry) => entry.status === 'open');
   const history = entries.filter((entry) => entry.status !== 'open');
   const showOffice = office.multiple && officeFilter === null;
@@ -129,8 +149,14 @@ export default function StocktakeListScreen() {
             readAndOpenStocktake(db, id);
           }}
           loadScope={loadScope}
+          initialOpen={openEntries}
+          loadOpen={loadOpen}
+          cancelOpen={async (id) => {
+            await cancelStocktake(db, id);
+            // 面板后面的列表也换掉：那一次从「进行中」挪到「历史」
+            reload().catch(() => undefined);
+          }}
           start={(officeId, kinds, picks) => startStocktake(db, officeId, kinds, picks)}
-          findOpen={(officeId) => getOpenStocktake(db, officeId).then((found) => found?.id ?? null)}
         />
       ) : null}
     </View>
@@ -177,8 +203,10 @@ function StartSheet({
   onStarted,
   onContinue,
   loadScope,
+  initialOpen,
+  loadOpen,
+  cancelOpen,
   start,
-  findOpen,
 }: {
   defaultOfficeId: number;
   onClose: () => void;
@@ -186,8 +214,13 @@ function StartSheet({
   onContinue: (id: number) => void;
   /** 这个地点按大类、分类、位置分组的件数（db 的 countStocktakeScope） */
   loadScope: (officeId: number) => Promise<ScopeGroup[]>;
+  /** 列表页上已经读到的进行中的盘点：面板一打开就按它显示提示卡，不等 loadOpen */
+  initialOpen: StocktakeListEntry[];
+  /** 所有地点进行中的盘点（db 的 listOpenStocktakes） */
+  loadOpen: () => Promise<StocktakeListEntry[]>;
+  /** 放弃那一次（确认框之后调） */
+  cancelOpen: (id: number) => Promise<void>;
   start: (officeId: number, kinds: StocktakeKind[], picks: StocktakePicks) => Promise<number>;
-  findOpen: (officeId: number) => Promise<number | null>;
 }) {
   const listStyles = useListStyles();
   const office = useOffice();
@@ -206,7 +239,24 @@ function StartSheet({
   const [slowOfficeId, setSlowOfficeId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<number | null>(null);
+  // 各地点进行中的盘点（一个地点同时只有一次）。先用列表页读到的，面板打开后再读一遍所有地点的
+  const [openList, setOpenList] = useState<StocktakeListEntry[]>(initialOpen);
+  const [cancelling, setCancelling] = useState(false);
+  // 提示卡显示的程度：0 = 没有，1 = 完全显示；选到的地点有没有没完成的盘点一变，就在 OPEN_CARD_MS 里过渡过去
+  const openProgress = useSharedValue(initialOpen.some((entry) => entry.officeId === defaultOfficeId) ? 1 : 0);
+  useEffect(() => {
+    let current = true;
+    loadOpen().then(
+      (list) => {
+        if (current) setOpenList(list);
+      },
+      // 读不到就先按列表页读到的；点「开始」时还会再查一次
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [loadOpen]);
 
   // 换了地点重新数；数不出来就不显示样数，照样能开始。
   // 数的时候界面不变：分类、位置两行照常能点，「这次要盘」那句先留着上一次的数
@@ -238,6 +288,15 @@ function StartSheet({
   const scopeFailed = scopeLoaded && groups === null;
   const productKinds = kinds.filter((kind) => kind !== 'devices');
   const officePrefix = office.multiple ? `${office.officeName(officeId)} · ` : '';
+  // 选到的地点有一次盘点还没完成：显示提示卡，下面几项变淡、不能点，不显示「开始」
+  const openHere = openList.find((entry) => entry.officeId === officeId) ?? null;
+  const hasOpen = (id: number) => openList.some((entry) => entry.officeId === id);
+  const showOpenCard = openHere !== null;
+  useEffect(() => {
+    openProgress.set(withTiming(showOpenCard ? 1 : 0, { duration: OPEN_CARD_MS }));
+  }, [showOpenCard, openProgress]);
+  // 「开始」按钮显示的程度：和提示卡反着
+  const startProgress = useDerivedValue(() => 1 - openProgress.get());
 
   function changeKinds(next: StocktakeKind[]) {
     setKinds(next);
@@ -246,22 +305,49 @@ function StartSheet({
     if (!next.some((kind) => kind !== 'devices')) setLocations(null);
   }
 
+  /** 重新读各地点进行中的盘点；这个地点有一次没完成的就返回 true（这时提示卡已经显示出来） */
+  async function refreshOpen(): Promise<boolean> {
+    const list = await loadOpen().catch(() => null);
+    if (!list) return false;
+    setOpenList(list);
+    return list.some((entry) => entry.officeId === officeId);
+  }
+
   async function submit() {
     setError(null);
-    setOpenId(null);
     setBusy(true);
     try {
-      const existing = await findOpen(officeId);
-      if (existing !== null) {
-        setOpenId(existing);
-        setError(`这个${terms.place}有一次盘点还没完成，可以接着盘，或者先在那边放弃。`);
-        return;
-      }
+      // 点「开始」时再查一次（面板开着的时候盘点列表可能变了）。查到了就显示提示卡，不开始
+      if (await refreshOpen()) return;
       onStarted(await start(officeId, kinds, picks));
     } catch (caught) {
+      // 开始时才发现这个地点已经有一次没完成的：同样显示提示卡
+      if (await refreshOpen()) return;
       setError(caught instanceof Error ? caught.message : '开始盘点失败，请重试');
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** 提示卡上的「放弃它，重新开始」：确认框的文案和盘点页的「放弃这次盘点」一样；放弃后面板留着，提示卡收起，可以直接开始 */
+  function confirmCancel(open: StocktakeListEntry) {
+    Alert.alert('放弃这次盘点？', '已经填的数量不会用来改库存，盘点单会留在历史里。', [
+      { text: '不放弃', style: 'cancel' },
+      { text: '放弃', style: 'destructive', onPress: () => void cancelOpenStocktake(open.id) },
+    ]);
+  }
+
+  async function cancelOpenStocktake(id: number) {
+    setCancelling(true);
+    try {
+      await cancelOpen(id);
+      setOpenList((list) => list.filter((entry) => entry.id !== id));
+    } catch (caught) {
+      Alert.alert('没能放弃', caught instanceof Error ? caught.message : '请重试');
+      // 可能已经在别处完成、放弃了：重新读一遍，提示卡跟着对上
+      await refreshOpen();
+    } finally {
+      setCancelling(false);
     }
   }
 
@@ -274,7 +360,7 @@ function StartSheet({
         <View style={listStyles.group}>
           <Label>{terms.place}</Label>
           <ChoiceChips
-            options={office.offices.map((item) => ({ value: item.id, label: item.name }))}
+            options={office.offices.map((item) => ({ value: item.id, label: item.name, mark: hasOpen(item.id) ? OPEN_MARK : null }))}
             value={officeId}
             onChange={(next) => {
               if (next === officeId) return;
@@ -285,49 +371,67 @@ function StartSheet({
               setLocations(null);
               setPicker(null);
               setError(null);
-              setOpenId(null);
             }}
           />
         </View>
       ) : null}
-      <View style={listStyles.group}>
-        <Label>盘哪些</Label>
-        <MultiChips
-          options={STOCKTAKE_KINDS.map((kind) => ({ value: kind, label: STOCKTAKE_KIND_LABEL[kind] }))}
-          values={kinds}
-          onChange={changeKinds}
-        />
-        <Text style={listStyles.hint}>
-          {scene === 'home' ? '设备盘的是一共有几件（谁在用的也算）。' : '设备盘的是在库数量（总数减去借出的）。'}
-        </Text>
-      </View>
-      <View style={listStyles.group}>
-        <Label>分类</Label>
-        <PickField
-          text={describeCategories(categories, 2)}
-          picked={categories?.length ?? 0}
-          placeholder={kinds.length ? '全部' : '先选盘哪些'}
-          disabled={!kinds.length || scopeFailed}
-          onPress={() => setPicker('category')}
-        />
-      </View>
-      <View style={listStyles.group}>
-        <Label>存放位置</Label>
-        <PickField
-          text={describeLocations(locations, 2)}
-          picked={locations?.length ?? 0}
-          placeholder={productKinds.length ? '全部' : '只盘设备时不按位置挑'}
-          disabled={!productKinds.length || scopeFailed}
-          onPress={() => setPicker('location')}
-        />
-        <Text style={listStyles.hint}>不选就是全部。分类和存放位置同时选时，盘两样都符合的。</Text>
-      </View>
-      <CountLineBox line={shownLine} counting={counting} />
+      <OpenCardSlot progress={openProgress} entry={openHere}>
+        {(shown) => (
+          <OpenStocktakeCard
+            title={openStocktakeTitle(office.multiple ? office.officeName(shown.officeId) : null)}
+            detail={describeOpenStocktake(shown)}
+            place={terms.place}
+            cancelling={cancelling}
+            onContinue={() => onContinue(shown.id)}
+            onCancel={() => confirmCancel(shown)}
+          />
+        )}
+      </OpenCardSlot>
+      {/* 有提示卡时这三项变淡、不能点（读屏也跳过）；样子照旧留着，放弃那一次之后接着用 */}
+      <PickGroups progress={openProgress} locked={showOpenCard}>
+        <View style={listStyles.group}>
+          <Label>盘哪些</Label>
+          <MultiChips
+            options={STOCKTAKE_KINDS.map((kind) => ({ value: kind, label: STOCKTAKE_KIND_LABEL[kind] }))}
+            values={kinds}
+            onChange={changeKinds}
+          />
+          <Text style={listStyles.hint}>
+            {scene === 'home' ? '设备盘的是一共有几件（谁在用的也算）。' : '设备盘的是在库数量（总数减去借出的）。'}
+          </Text>
+        </View>
+        <View style={listStyles.group}>
+          <Label>分类</Label>
+          <PickField
+            text={describeCategories(categories, 2)}
+            picked={categories?.length ?? 0}
+            placeholder={kinds.length ? '全部' : '先选盘哪些'}
+            disabled={!kinds.length || scopeFailed}
+            onPress={() => setPicker('category')}
+          />
+        </View>
+        <View style={listStyles.group}>
+          <Label>存放位置</Label>
+          <PickField
+            text={describeLocations(locations, 2)}
+            picked={locations?.length ?? 0}
+            placeholder={productKinds.length ? '全部' : '只盘设备时不按位置挑'}
+            disabled={!productKinds.length || scopeFailed}
+            onPress={() => setPicker('location')}
+          />
+          <Text style={listStyles.hint}>不选就是全部。分类和存放位置同时选时，盘两样都符合的。</Text>
+        </View>
+      </PickGroups>
+      <CountLineBox
+        line={shownLine}
+        counting={counting}
+        note={showOpenCard ? '放弃时会再确认一次；已经填的数量不会用来改库存，那一次会留在历史里。' : null}
+      />
       {error ? <Text style={listStyles.error}>{error}</Text> : null}
-      {openId !== null ? (
-        <Button title="接着盘那一次" variant="secondary" onPress={() => onContinue(openId)} />
-      ) : null}
-      <Button title="开始" loading={busy} disabled={kinds.length === 0} onPress={() => submit()} />
+      {/* 有提示卡时「开始」收起来：这时点了也开不了，要先接着盘或放弃那一次 */}
+      <Collapsible progress={startProgress} visible={!showOpenCard}>
+        <Button title="开始" loading={busy} disabled={kinds.length === 0} onPress={() => submit()} />
+      </Collapsible>
 
       {/* 选分类、选位置是叠在开始盘点面板上的第二层面板；还没数完时点了，数完再打开 */}
       {picker === 'category' && groups ? (
@@ -391,10 +495,110 @@ function StartSheet({
 }
 
 /**
- * 「这次要盘 N 样（…）」那句。总是按两行留好高度（先放一段看不见的两行字，内容叠在上面，最多两行），
- * 所以这句是一行、两行还是空着，面板都一样高，标题和按钮不跟着挪。数得慢时在句尾加一个小的「正在数…」
+ * 会收起来的一块（提示卡、「开始」按钮）。progress 是显示的程度（0 = 收起，1 = 完全显示，动画值）：
+ * 过渡时高度按里面内容的高度一点点变（面板跟着变高、变矮），同时淡入淡出；收起后高度为 0，再用负的上边距抵掉面板里的间距，
+ * 和没有这一块时一样高。visible 为 false（正在收起或已收起）时不能点、读屏跳过。
+ * 完全显示时内容照常排、高度按内容自己定；没完全显示时内容改成绝对定位贴在顶上，不被外框压扁，量出来的始终是内容本来的高度
+ * （不这样的话外框收到 0 时内容也被压成 0，下次展开量到 0，就一下跳出来）
  */
-function CountLineBox({ line, counting }: { line: CountLine | null; counting: boolean }) {
+function Collapsible({ progress, visible, children }: { progress: SharedValue<number>; visible: boolean; children: ReactNode }) {
+  const listStyles = useListStyles();
+  const contentHeight = useSharedValue(0);
+  const boxStyle = useAnimatedStyle(() => {
+    const shown = progress.get();
+    if (shown >= 1) return { height: 'auto', marginTop: 0, opacity: 1 };
+    return { height: contentHeight.get() * shown, marginTop: -SHEET_GAP * (1 - shown), opacity: shown };
+  });
+  const contentStyle = useAnimatedStyle(() => ({ position: progress.get() >= 1 ? 'relative' : 'absolute' }));
+  return (
+    <Animated.View style={[listStyles.collapsible, boxStyle]}>
+      <Animated.View
+        onLayout={(event) => contentHeight.set(event.nativeEvent.layout.height)}
+        style={[listStyles.collapsibleContent, contentStyle, visible ? null : listStyles.inert]}
+        accessibilityElementsHidden={!visible}
+        importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
+      >
+        {children}
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+/** 提示卡那一块：收起的过程中还显示刚才那一次（这时 entry 已经是 null） */
+function OpenCardSlot({
+  progress,
+  entry,
+  children,
+}: {
+  progress: SharedValue<number>;
+  entry: StocktakeListEntry | null;
+  children: (shown: StocktakeListEntry) => ReactNode;
+}) {
+  const [shown, setShown] = useState(entry);
+  if (entry !== null && entry !== shown) setShown(entry);
+  if (shown === null) return null;
+  return (
+    <Collapsible progress={progress} visible={entry !== null}>
+      {children(shown)}
+    </Collapsible>
+  );
+}
+
+/** 盘哪些、分类、存放位置三项包在一起：有提示卡时跟着 progress 渐渐变淡，不能点，读屏跳过 */
+function PickGroups({ progress, locked, children }: { progress: SharedValue<number>; locked: boolean; children: ReactNode }) {
+  const listStyles = useListStyles();
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: 1 - 0.55 * progress.get() }));
+  return (
+    <Animated.View
+      style={[listStyles.pickGroups, animatedStyle, locked && listStyles.inert]}
+      accessibilityElementsHidden={locked}
+      importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * 选到的地点有一次盘点还没完成时，地点下面的提示卡（提醒底色）：标题、那一次的说明、
+ * 「一个办公点（地点）同时只能有一次盘点」，和两个按钮——接着盘那一次（主按钮）、放弃它重新开始（次按钮，先确认）
+ */
+function OpenStocktakeCard({
+  title,
+  detail,
+  place,
+  cancelling,
+  onContinue,
+  onCancel,
+}: {
+  title: string;
+  detail: string;
+  /** 「办公点」或「地点」（看使用场景）：一个办公点同时只能有一次盘点 */
+  place: string;
+  cancelling: boolean;
+  onContinue: () => void;
+  onCancel: () => void;
+}) {
+  const listStyles = useListStyles();
+  return (
+    <View style={listStyles.openCard}>
+      <Text style={listStyles.openTitle}>{title}</Text>
+      <Text style={listStyles.openText}>{detail}</Text>
+      <Text style={listStyles.openText}>一个{place}同时只能有一次盘点。可以接着盘，或者放弃那一次再重新开始。</Text>
+      <View style={listStyles.openActions}>
+        <Button title="接着盘那一次" disabled={cancelling} onPress={onContinue} style={listStyles.openAction} fitText />
+        <Button title="放弃它，重新开始" variant="secondary" loading={cancelling} onPress={onCancel} style={listStyles.openAction} fitText />
+      </View>
+    </View>
+  );
+}
+
+/**
+ * 「这次要盘 N 样（…）」那句。总是按两行留好高度（先放一段看不见的两行字，内容叠在上面，最多两行），
+ * 所以这句是一行、两行还是空着，面板都一样高，标题和按钮不跟着挪。数得慢时在句尾加一个小的「正在数…」。
+ * 有提示卡时这里换成 note（放弃时会再确认一次…），也在这两行里
+ */
+function CountLineBox({ line, counting, note }: { line: CountLine | null; counting: boolean; note: string | null }) {
   const listStyles = useListStyles();
   return (
     <View style={listStyles.countBox}>
@@ -402,7 +606,11 @@ function CountLineBox({ line, counting }: { line: CountLine | null; counting: bo
         {'\u00A0\n\u00A0'}
       </Text>
       <View style={listStyles.countOverlay}>
-        {line ? (
+        {note ? (
+          <Text style={listStyles.countNote} numberOfLines={2}>
+            {note}
+          </Text>
+        ) : line ? (
           <Text style={listStyles.count} numberOfLines={2}>
             这次要盘 <Text style={listStyles.countNumber}>{line.total}</Text> 样{line.detail}
             {counting ? <Text style={listStyles.counting}>{'  '}正在数…</Text> : null}
@@ -467,6 +675,20 @@ const useListStyles = makeStyles((colors) => ({
   countReserve: { opacity: 0 },
   countOverlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   counting: { fontSize: font.small, lineHeight: 22, color: colors.faint },
+  countNote: { fontSize: font.small, lineHeight: 20, color: colors.faint },
+  // 盘哪些、分类、存放位置三项包在一起（间距和面板里其他项一样）
+  pickGroups: { gap: 16 },
+  // 会收起来的一块裁掉超出的部分；inert：不能点
+  collapsible: { overflow: 'hidden' },
+  collapsibleContent: { top: 0, left: 0, right: 0 },
+  inert: { pointerEvents: 'none' },
+  // 提示卡：提醒底色、提醒色的字。两个按钮按字的多少分宽度（先各按自己的字宽，多出来的平分），左右留白收窄；
+  // 还排不下（窄屏、系统字号调大）时两个一起变窄，字号跟着缩小，字只排一行
+  openCard: { gap: 4, padding: 16, borderRadius: radius.lg, backgroundColor: colors.warnSoft },
+  openTitle: { fontSize: font.body, lineHeight: 22, fontWeight: '700', color: colors.warn },
+  openText: { fontSize: font.small, lineHeight: 20, color: colors.warn },
+  openActions: { flexDirection: 'row', gap: 10, marginTop: 8 },
+  openAction: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0, paddingHorizontal: 8 },
   // 像输入框（浅灰底），整行能点
   pickField: {
     flexDirection: 'row',

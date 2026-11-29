@@ -125,6 +125,7 @@ export function Button({
   loading,
   style,
   compact,
+  fitText,
 }: {
   title: string;
   onPress: () => void;
@@ -134,6 +135,8 @@ export function Button({
   loading?: boolean;
   style?: StyleProp<ViewStyle>;
   compact?: boolean;
+  /** 字只排一行：按钮窄（并排的按钮、系统字号调大）时字号跟着缩小（最小到 0.7 倍），不折成两行 */
+  fitText?: boolean;
 }) {
   const colors = useColors();
   const styles = useStyles();
@@ -161,7 +164,14 @@ export function Button({
       ) : icon ? (
         <Ionicons name={icon} size={compact ? 16 : 18} color={palette.fg} />
       ) : null}
-      <Text style={[styles.buttonText, compact && styles.buttonTextCompact, { color: palette.fg }]}>{title}</Text>
+      <Text
+        style={[styles.buttonText, compact && styles.buttonTextCompact, fitText && styles.buttonTextFit, { color: palette.fg }]}
+        numberOfLines={fitText ? 1 : undefined}
+        adjustsFontSizeToFit={fitText}
+        minimumFontScale={fitText ? 0.7 : undefined}
+      >
+        {title}
+      </Text>
     </Pressable>
   );
 }
@@ -324,12 +334,17 @@ export function Chip({ text, tone = 'neutral', icon }: { text: string; tone?: To
   );
 }
 
+/**
+ * 单选的小胶囊。选项可以带 mark：名字后面加一个提醒色（colors.warn）的小圆点，读屏时念 mark 的文字
+ * （开始盘点面板里标出有一次盘点还没完成的办公点）。圆点外面一圈是胶囊的底色，选中时换成选中的字色，
+ * 主色底上也看得清（浅色模式的提醒色和主色都偏深）
+ */
 export function ChoiceChips<T extends string | number>({
   options,
   value,
   onChange,
 }: {
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; mark?: string | null }[];
   value: T | null;
   onChange: (value: T) => void;
 }) {
@@ -343,10 +358,12 @@ export function ChoiceChips<T extends string | number>({
             key={String(option.value)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
+            accessibilityLabel={option.mark ? `${option.label}，${option.mark}` : undefined}
             onPress={() => onChange(option.value)}
-            style={[styles.choice, selected && styles.choiceSelected]}
+            style={[styles.choice, selected && styles.choiceSelected, option.mark ? styles.choiceMarked : null]}
           >
             <Text style={[styles.choiceText, selected && styles.choiceTextSelected]}>{option.label}</Text>
+            {option.mark ? <View style={[styles.choiceMark, selected && styles.choiceMarkSelected]} /> : null}
           </Pressable>
         );
       })}
@@ -601,6 +618,8 @@ export const useStyles = makeStyles((colors) => ({
   listAction: { flex: 1, minWidth: 0, paddingHorizontal: 12 },
   buttonText: { fontSize: font.body, fontWeight: '600' },
   buttonTextCompact: { fontSize: font.small },
+  // 只排一行、跟着按钮宽度缩字号时：字可以比内容窄（不然不会缩）
+  buttonTextFit: { flexShrink: 1 },
   iconButton: { padding: 6 },
   label: { fontSize: font.small, color: colors.muted, fontWeight: '500' },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -663,6 +682,10 @@ export const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surfaceSunken,
   },
   choiceSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  // 带小圆点的胶囊：名字和圆点横着排；圆点 10 宽，外圈 1.5 是胶囊底色（看上去是 7 宽的提醒色圆点），选中时外圈是选中的字色
+  choiceMarked: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  choiceMark: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, borderColor: colors.surfaceSunken, backgroundColor: colors.warn },
+  choiceMarkSelected: { borderColor: colors.accentInk },
   multiChoice: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   multiChoiceSelected: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   multiChoiceTextSelected: { color: colors.accent, fontWeight: '500' },

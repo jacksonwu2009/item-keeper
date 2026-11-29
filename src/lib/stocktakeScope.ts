@@ -1,4 +1,15 @@
-import { isStocktakeKind, matchesFilter, matchesKeyword, STOCKTAKE_KIND_LABEL, STOCKTAKE_KINDS, type CountedValues, type ItemFilter, type StocktakeKind } from './stocktake';
+import { formatDateTime } from './dates';
+import {
+  describeKinds,
+  isStocktakeKind,
+  matchesFilter,
+  matchesKeyword,
+  STOCKTAKE_KIND_LABEL,
+  STOCKTAKE_KINDS,
+  type CountedValues,
+  type ItemFilter,
+  type StocktakeKind,
+} from './stocktake';
 
 /**
  * 盘点挑哪些：除了办公点和「盘哪些」（kinds），开始盘点时还能挑分类、存放位置。服务端、鸿蒙版按同一个约定做：
@@ -250,6 +261,39 @@ export function describeCategories(categories: readonly StocktakeCategory[] | nu
 export function describeLocations(locations: readonly StocktakeLocation[] | null, max = 3): string | null {
   if (!locations || !locations.length) return null;
   return joinNames(locations.map(locationLabel), max, '处');
+}
+
+// ---- 开始盘点面板：选到的办公点已经有一次没完成的盘点时，面板里那张提示卡 ----
+
+/** 提示卡要用到的那一次盘点的信息（盘点列表的一项 StocktakeListEntry 里都有） */
+export type OpenStocktakeBrief = {
+  startedAt: string;
+  kinds: readonly StocktakeKind[];
+  categories: readonly StocktakeCategory[] | null;
+  locations: readonly StocktakeLocation[] | null;
+  summary: { counted: number; total: number };
+};
+
+/** 提示卡标题：有几个办公点时写是哪个办公点（「广州有一次盘点还没完成」）；只有一个办公点时 placeName 传 null，不写名字 */
+export function openStocktakeTitle(placeName: string | null): string {
+  return `${placeName ?? ''}有一次盘点还没完成`;
+}
+
+/**
+ * 提示卡上那一次盘点的说明：「11月29日 13:57 开始 · 食品、日用品 · 已盘 37 / 9000」（「已盘 37 / 9000」整段不断开）。
+ * 范围的写法和盘点页顶部一样（盘哪些 · 挑的分类 · 挑的位置，没挑的不写）；办公点已经写在标题里，这里不写
+ */
+export function describeOpenStocktake(open: OpenStocktakeBrief, now: Date = new Date()): string {
+  return [
+    `${formatDateTime(open.startedAt, now)} 开始`,
+    describeKinds(open.kinds),
+    describeCategories(open.categories),
+    describeLocations(open.locations),
+    // 「已盘 37 / 9000」整段不断开，排不下时一起挪到下一行：「已」「盘」之间加一个看不见、不让断行的字符（U+2060），空格用不换行的空格（U+00A0）
+    `已\u2060盘\u00A0${open.summary.counted}\u00A0/\u00A0${open.summary.total}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /**
