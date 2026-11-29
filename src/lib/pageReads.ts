@@ -100,6 +100,18 @@ export function peekPage<T>(db: SQLiteDatabase, key: string): T | undefined {
   return entry.value as T;
 }
 
+/**
+ * 手指按下入口时调：key 这一份已经读好、库里数据从那以后没变过的，记成「刚确认过还是最新的」，页面打开时 peekPage 能直接拿；
+ * 没读过、没读好、数据变过的什么都不做（不去读）。一个页面先画一小段、后面的打开以后才读（比如提醒明细），
+ * 按下时只提前读那一小段，整份读过的用这个确认一下，再次打开时直接画整份
+ */
+export async function refreshPage(db: SQLiteDatabase, key: string): Promise<void> {
+  const entry = entries.get(key);
+  if (!entry || entry.db !== db || !entry.settled) return;
+  const version = await dataVersionOf(db);
+  if (version !== null && entry.version === version && entries.get(key) === entry) entry.checkedAt = Date.now();
+}
+
 /** 不再留 key 这一份（正在读的照样读完，只是不再记着）：一种页面要自己限制留几份时用（比如物品详情，见 lib/stockDetailOpen） */
 export function forgetPage(key: string): void {
   entries.delete(key);
