@@ -1,8 +1,11 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { Alert, SectionList, StyleSheet, View, type SectionListRenderItem } from 'react-native';
+import { Alert, Pressable, SectionList, StyleSheet, View, type SectionListRenderItem } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../components/Text';
+import { CheckListSheet } from '../../components/CheckListSheet';
 
 import { CardList, CardListRow, RowChip, useCardListStyles } from '../../components/CardList';
 import { NumberField } from '../../components/NumberField';
@@ -49,19 +52,34 @@ import {
   countState,
   describeDifference,
   describeKinds,
-  matchesFilter,
-  matchesKeyword,
   previewFinish,
   STOCKTAKE_KIND_LABEL,
-  STOCKTAKE_KINDS,
   STOCKTAKE_STATUS_LABEL,
   summarizeCounts,
   type CountState,
   type ItemFilter,
-  type StocktakeKind,
 } from '../../lib/stocktake';
+import {
+  categoryLabel,
+  describeCategories,
+  describeLocations,
+  describeViewPick,
+  filterViewItems,
+  groupViewItems,
+  hasViewFilter,
+  locationKey,
+  locationLabel,
+  matchesViewFilter,
+  NO_VIEW_FILTER,
+  parseCategoryKey,
+  parseLocationKey,
+  viewCategoryGroups,
+  viewLocationOptions,
+  type ViewFilter,
+  type ViewSection,
+} from '../../lib/stocktakeScope';
 import { makeStyles, useColors } from '../../hooks/useTheme';
-import { font, radius } from '../../theme';
+import { CONTENT_MAX_WIDTH, font, radius } from '../../theme';
 
 const STATE_TONE: Record<CountState, Tone> = {
   uncounted: 'neutral',
@@ -78,8 +96,15 @@ const FILTERS: { value: ItemFilter; label: string }[] = [
 
 type CountTarget = { itemId: number; unit: string | null };
 
-/** 列表里的一组（按分类）：SectionList 只画屏幕上看得见的几行，几千项也不卡 */
-type ItemSection = { kind: StocktakeKind; title: string; data: StocktakeItem[] };
+/** 列表里的一组（按大类，按分类看时按「大类 · 分类」）：SectionList 只画屏幕上看得见的几行，几千项也不卡 */
+type ItemSection = ViewSection<StocktakeItem>;
+
+/** 浮在列表底部的「已盘 x / y · 放弃 · 完成盘点」一条占的高度（列表底下留出这么多，最后一行不被挡住） */
+const FLOAT_BAR_SPACE = 96;
+
+/** 按分类、按位置看时说明「只筛列表」 */
+const VIEW_HINT = '只改列表里显示哪些，不改这次盘点的范围；已经填的数量都保留。';
+
 
 export default function StocktakeScreen() {
   const pageStyles = usePageStyles();
@@ -91,6 +116,10 @@ export default function StocktakeScreen() {
   const scanTarget = `stocktake-${stocktakeId}`;
   const [filter, setFilter] = useState<ItemFilter>('all');
   const [keyword, setKeyword] = useState('');
+  // 按分类、按位置看：只改列表里显示哪些，不改盘点范围
+  const [viewFilter, setViewFilter] = useState<ViewFilter>(NO_VIEW_FILTER);
+  const [viewPicker, setViewPicker] = useState<'category' | 'location' | null>(null);
+  const insets = useSafeAreaInsets();
   const [countTarget, setCountTarget] = useState<CountTarget | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -119,14 +148,30 @@ export default function StocktakeScreen() {
   );
 
   const summary = useMemo(() => summarizeCounts(items), [items]);
-  // 搜索、筛选都在内存里做，不重读
-  const sections = useMemo<ItemSection[]>(() => {
-    const visible = items.filter((item) => matchesFilter(item, filter) && matchesKeyword(item, keyword));
-    return STOCKTAKE_KINDS.map((kind) => {
-      const group = visible.filter((item) => item.kind === kind);
-      return { kind, title: `${STOCKTAKE_KIND_LABEL[kind]}（${group.length}）`, data: group };
-    }).filter((section) => section.data.length > 0);
-  }, [items, filter, keyword]);
+  const viewing = hasViewFilter(viewFilter);
+  // 搜索、筛选、按分类和位置看都在内存里做，不重读；按分类看时按「大类 · 分类」分组
+  const sections = useMemo<ItemSection[]>(
+    () => groupViewItems(filterViewItems(items, filter, keyword, viewFilter), !!viewFilter.categories?.size),
+    [items, filter, keyword, viewFilter],
+  );
+  // 「筛出 152 样，已盘 37」：只按分类、位置筛出来的（不管「未盘 / 有差异」和搜索）
+  const viewTally = useMemo(() => {
+    if (!viewing) return null;
+    let total = 0;
+    let counted = 0;
+    for (const item of items) {
+      if (!matchesViewFilter(item, viewFilter)) continue;
+      total += 1;
+      if (item.countedQty !== null) counted += 1;
+    }
+    return { total, counted };
+  }, [items, viewFilter, viewing]);
+  const hasProducts = useMemo(() => items.some((item) => item.itemType === 'product'), [items]);
+  const hasDevices = useMemo(() => items.some((item) => item.itemType === 'device'), [items]);
+  // 面板打开时才数各分类、位置的已盘 / 共几样
+  const viewCategories = useMemo(() => (viewPicker === 'category' ? viewCategoryGroups(items) : []), [items, viewPicker]);
+  const viewLocations = useMemo(() => (viewPicker === 'location' ? viewLocationOptions(items) : []), [items, viewPicker]);
+
 
   const openItem = useCallback((item: StocktakeItem) => {
     setMessage(null);
@@ -169,7 +214,10 @@ export default function StocktakeScreen() {
   }
 
   const officeLabel = office.multiple ? office.officeName(stocktake.officeId) : null;
-  const scopeText = [officeLabel, describeKinds(stocktake.kinds)].filter(Boolean).join(' · ');
+  // 范围：地点 · 盘哪些 · 挑的分类 · 挑的位置（以前的盘点单没有后两项，和原来一样）
+  const scopeText = [officeLabel, describeKinds(stocktake.kinds), describeCategories(stocktake.categories), describeLocations(stocktake.locations)]
+    .filter(Boolean)
+    .join(' · ');
 
   if (stocktake.status !== 'open') {
     return <ResultView stocktake={stocktake} items={items} scopeText={scopeText} officeLabel={officeLabel} />;
@@ -270,6 +318,25 @@ export default function StocktakeScreen() {
       </Card>
 
       <ChoiceChips options={FILTERS} value={filter} onChange={setFilter} />
+      {items.length > 0 ? (
+        <View style={pageStyles.viewRow}>
+          <ViewDropdown
+            label={`分类：${describeViewPick(
+              [...(viewFilter.categories ?? [])].map((key) => categoryLabel(parseCategoryKey(key)?.category ?? null)),
+              '类',
+            )}`}
+            active={!!viewFilter.categories}
+            onPress={() => setViewPicker('category')}
+          />
+          {hasProducts ? (
+            <ViewDropdown
+              label={`位置：${describeViewPick([...(viewFilter.locations ?? [])].map(locationLabel), '处')}`}
+              active={!!viewFilter.locations}
+              onPress={() => setViewPicker('location')}
+            />
+          ) : null}
+        </View>
+      ) : null}
       {/* 照鸿蒙版：扫码是搜索框右边的条码图标 */}
       <ScanSearchField
         value={keyword}
@@ -283,26 +350,25 @@ export default function StocktakeScreen() {
         }}
       />
 
+      {viewTally ? (
+        <View style={pageStyles.viewLine}>
+          <Text style={pageStyles.sub}>
+            筛出 <Text style={pageStyles.viewCount}>{viewTally.total}</Text> 样，已盘 {viewTally.counted}
+            {' · '}
+          </Text>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setViewFilter(NO_VIEW_FILTER)}>
+            <Text style={pageStyles.link}>清除筛选</Text>
+          </Pressable>
+        </View>
+      ) : null}
+
       {sections.length === 0 ? (
         <Card>
           <Text style={pageStyles.sub}>
-            {filter === 'uncounted' && !keyword ? '都盘完了，可以点下面的「完成盘点」。' : '没有符合条件的。'}
+            {filter === 'uncounted' && !keyword && !viewing ? '都盘完了，可以点下面的「完成盘点」。' : '没有符合条件的。'}
           </Text>
         </Card>
       ) : null}
-    </View>
-  );
-
-  const footer = (
-    <View style={pageStyles.actions}>
-      <Button
-        title="完成盘点"
-        icon="checkmark-done-outline"
-        loading={busy}
-        disabled={busy}
-        onPress={confirmFinish}
-      />
-      <Button title="放弃这次盘点" variant="ghost" disabled={busy} onPress={confirmCancel} />
     </View>
   );
 
@@ -312,18 +378,89 @@ export default function StocktakeScreen() {
       {/* 几千项时只画看得见的几行：按分类分组的 SectionList，每行是 memo 的 ItemRow */}
       <SectionList
         style={pageStyles.screen}
-        contentContainerStyle={pageStyles.listContent}
+        contentContainerStyle={[pageStyles.listContent, { paddingBottom: FLOAT_BAR_SPACE + insets.bottom }]}
         sections={sections}
         keyExtractor={itemKey}
         renderItem={renderItem}
         renderSectionHeader={renderSectionHeader}
         ListHeaderComponent={header}
-        ListFooterComponent={footer}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         initialNumToRender={20}
         windowSize={11}
       />
+
+      {/* 浮在列表上的一条：左边已盘几样，右边放弃、完成（点了照旧弹确认框）。只有进行中的盘点有（完成、放弃的走 ResultView） */}
+      <View pointerEvents="box-none" style={[pageStyles.floatWrap, { bottom: insets.bottom + 12 }]}>
+        <View style={pageStyles.floatBar}>
+          <Text style={pageStyles.floatText} numberOfLines={1}>
+            已盘 <Text style={pageStyles.floatCount}>{summary.counted}</Text> / {summary.total}
+          </Text>
+          <Button title="放弃" variant="secondary" compact disabled={busy} onPress={confirmCancel} />
+          <Button title="完成盘点" icon="checkmark" compact loading={busy} disabled={busy} onPress={confirmFinish} />
+        </View>
+      </View>
+
+      {viewPicker === 'category' ? (
+        <CheckListSheet
+          title="按分类看"
+          groups={viewCategories.map((group) => ({
+            key: group.kind,
+            title: `${STOCKTAKE_KIND_LABEL[group.kind]}（已盘 ${group.counted} / ${group.total}）`,
+            options: group.options.map((option) => ({
+              key: option.key,
+              label: categoryLabel(option.category),
+              detail: `${option.counted} / ${option.total}`,
+            })),
+          }))}
+          allRow={{ label: '全部分类', detail: `已盘 ${summary.counted} / ${summary.total}` }}
+          initial={[...(viewFilter.categories ?? [])]}
+          hint={VIEW_HINT}
+          confirmTitle={(keys) => {
+            const picked = new Set(keys);
+            const total = viewCategories.reduce(
+              (sum, group) => sum + group.options.reduce((inner, option) => inner + (picked.has(option.key) ? option.total : 0), 0),
+              0,
+            );
+            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : '确定（看全部分类）';
+          }}
+          onConfirm={(keys) => {
+            setViewFilter((current) => ({ ...current, categories: keys.length ? new Set(keys) : null }));
+            setViewPicker(null);
+          }}
+          onClose={() => setViewPicker(null)}
+        />
+      ) : null}
+      {viewPicker === 'location' ? (
+        <CheckListSheet
+          title="按存放位置看"
+          searchPlaceholder={viewLocations.length > 8 ? '搜位置' : undefined}
+          groups={[
+            {
+              key: 'locations',
+              options: viewLocations.map((option) => ({
+                key: locationKey(option.location),
+                label: locationLabel(option.location),
+                detail: `${option.counted} / ${option.total}`,
+              })),
+            },
+          ]}
+          allRow={{ label: '全部位置', detail: `已盘 ${summary.counted} / ${summary.total}` }}
+          initial={[...(viewFilter.locations ?? [])].map(locationKey)}
+          hint={hasDevices ? `${VIEW_HINT}按位置看时不显示设备（设备没有存放位置）。` : VIEW_HINT}
+          confirmTitle={(keys) => {
+            const picked = new Set(keys.map(parseLocationKey));
+            const total = viewLocations.reduce((sum, option) => sum + (picked.has(option.location) ? option.total : 0), 0);
+            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : '确定（看全部位置）';
+          }}
+          onConfirm={(keys) => {
+            setViewFilter((current) => ({ ...current, locations: keys.length ? new Set(keys.map(parseLocationKey)) : null }));
+            setViewPicker(null);
+          }}
+          onClose={() => setViewPicker(null)}
+        />
+      ) : null}
+
 
       {counting ? (
         <CountSheet
@@ -355,6 +492,25 @@ function renderSectionHeader({ section }: { section: ItemSection }) {
   return <SectionHeader title={section.title} />;
 }
 
+/** 「分类：零食等 2 类 ▼」：点开按分类、按位置看的面板；选了的浅主色底 */
+function ViewDropdown({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  const colors = useColors();
+  const pageStyles = usePageStyles();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      style={({ pressed }) => [pageStyles.viewDropdown, active && pageStyles.viewDropdownActive, pressed && pageStyles.viewDropdownPressed]}
+    >
+      <Text style={[pageStyles.viewDropdownText, active && pageStyles.viewDropdownTextActive]} numberOfLines={1}>
+        {label}
+      </Text>
+      <Ionicons name="caret-down" size={12} color={active ? colors.accent : colors.muted} />
+    </Pressable>
+  );
+}
+
 /** 分组小标题：和原来一样离上面 16、离下面的卡片 8（SectionTitle 自己带上 8、下 -8 的外边距） */
 function SectionHeader({ title }: { title: string }) {
   const pageStyles = usePageStyles();
@@ -383,10 +539,12 @@ const ItemRow = memo(function ItemRow({
   const pageStyles = usePageStyles();
   const cardListStyles = useCardListStyles();
   const state = countState(item);
+  // 说明里带上存放位置（照着位置找东西）；设备、没填位置的不写
+  const where = item.location ? `${item.location} · ` : '';
   const detail =
     item.countedQty === null
-      ? `账面 ${formatQty(item.bookQty)} ${item.unit}`
-      : `清点时账面 ${formatQty(item.expectedQty ?? 0)}，实盘 ${formatQty(item.countedQty)} ${item.unit}`;
+      ? `${where}账面 ${formatQty(item.bookQty)} ${item.unit}`
+      : `${where}清点时账面 ${formatQty(item.expectedQty ?? 0)}，实盘 ${formatQty(item.countedQty)} ${item.unit}`;
   return (
     <View style={[pageStyles.rowCard, first ? pageStyles.rowCardFirst : pageStyles.rowCardJoined, last && pageStyles.rowCardLast]}>
       <CardListRow
@@ -653,8 +811,8 @@ const usePageStyles = makeStyles((colors) => ({
   barFill: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   message: { fontSize: font.small, color: colors.ok, fontWeight: '500' },
-  // 列表：和原来的 Screen 一样四周留 16、底下留 40；页头里的卡片、筛选、搜索框之间隔 16
-  listContent: { padding: 16, paddingBottom: 40 },
+  // 列表：和原来的 Screen 一样四周留 16；底下留出浮着的那一条的高度（页面里另加手机底部的安全区）；页头里的卡片、筛选、搜索框之间隔 16
+  listContent: { padding: 16, paddingBottom: FLOAT_BAR_SPACE },
   header: { gap: 16 },
   // 分组小标题自己带「上 8、下 -8」的外边距（贴近下面的卡片），上下各留 16：离上面 24、离卡片 8，和原来一样
   sectionHeader: { paddingTop: 16, paddingBottom: 16 },
@@ -670,7 +828,51 @@ const usePageStyles = makeStyles((colors) => ({
   sub: { fontSize: font.small, color: colors.muted, lineHeight: 19 },
   note: { fontSize: font.small, color: colors.warn },
   warn: { fontSize: font.small, color: colors.warn, lineHeight: 19 },
-  actions: { gap: 8, paddingTop: 16 },
+  // 按分类、按位置看：一行两个下拉，各占一半
+  viewRow: { flexDirection: 'row', gap: 8, marginTop: -4 },
+  viewDropdown: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.surfaceSunken,
+    backgroundColor: colors.surfaceSunken,
+  },
+  viewDropdownActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  viewDropdownPressed: { opacity: 0.7 },
+  viewDropdownText: { flex: 1, minWidth: 0, fontSize: font.small, color: colors.ink },
+  viewDropdownTextActive: { color: colors.accent, fontWeight: '600' },
+  viewLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: -4, marginBottom: -12, paddingHorizontal: 4 },
+  viewCount: { fontWeight: '700', color: colors.ink },
+  link: { fontSize: font.small, color: colors.accent, fontWeight: '500', lineHeight: 19 },
+  // 浮在列表底部的一条：白色圆角、带阴影，不铺满（左右各留 12，宽屏上最宽同页面内容）；深色时加一圈细边和底色分开
+  floatWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingHorizontal: 12 },
+  floatBar: {
+    width: '100%',
+    maxWidth: CONTENT_MAX_WIDTH,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    paddingLeft: 16,
+    paddingRight: 8,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadowSoft,
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+  },
+  floatText: { flex: 1, minWidth: 0, fontSize: font.small, color: colors.muted, fontVariant: ['tabular-nums'] },
+  floatCount: { fontSize: font.heading, fontWeight: '700', color: colors.ink },
   tiles: { flexDirection: 'row' },
   tile: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2, paddingVertical: 8 },
   tileValue: { fontSize: font.title, fontWeight: '700', fontVariant: ['tabular-nums'] },

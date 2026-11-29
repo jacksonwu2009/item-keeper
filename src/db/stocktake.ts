@@ -16,6 +16,18 @@ import {
   type StocktakeKind,
   type StocktakeStatus,
 } from '../lib/stocktake';
+import {
+  cleanScopeText,
+  NOTHING_PICKED,
+  normalizePicks,
+  parseCategories,
+  parseLocations,
+  serializePickList,
+  type ScopeGroup,
+  type StocktakeCategory,
+  type StocktakeLocation,
+  type StocktakePicks,
+} from '../lib/stocktakeScope';
 import { findByBarcode } from './stock';
 
 /**
@@ -31,6 +43,10 @@ export type Stocktake = {
   startedAt: string;
   finishedAt: string | null;
   note: string | null;
+  /** 开始时挑的分类（规范化过的，见 lib/stocktakeScope）；不挑为 null */
+  categories: StocktakeCategory[] | null;
+  /** 开始时挑的存放位置（null 项是「没填位置」）；不挑为 null */
+  locations: StocktakeLocation[] | null;
 };
 
 export type StocktakeListEntry = Stocktake & { officeName: string | null; summary: CountSummary };
@@ -56,16 +72,36 @@ export type StocktakeItem = {
   bookQty: number;
   /** 物品条码或设备序列号，搜索用 */
   code: string | null;
+  /** 物品的分类、设备的类别（现在的，去掉首尾空白，空的为 null）：盘点页按分类看用 */
+  category: string | null;
+  /** 物品现在的存放位置（去掉首尾空白，空的为 null）；设备没有，为 null */
+  location: string | null;
   /** 物品、设备是否还在这次盘点的办公点和分类里（被删、被移走就是 false） */
   present: boolean;
   /** 不在的原因：被删了，或移到了别的办公点 / 分类 */
   absence: Absence;
 };
 
-type StocktakeRow = Omit<Stocktake, 'kinds'> & { kinds: string };
+type StocktakeRow = Omit<Stocktake, 'kinds' | 'categories' | 'locations'> & {
+  kinds: string;
+  categoriesJson: string | null;
+  locationsJson: string | null;
+};
 
 const STOCKTAKE_COLUMNS = `
-  s.id, s.office_id AS officeId, s.kinds, s.status, s.started_at AS startedAt, s.finished_at AS finishedAt, s.note`;
+  s.id, s.office_id AS officeId, s.kinds, s.status, s.started_at AS startedAt, s.finished_at AS finishedAt, s.note,
+  s.categories AS categoriesJson, s.locations AS locationsJson`;
+
+/**
+ * 分类、位置比较前的样子（SQL 版，和 lib/stocktakeScope 的 cleanScopeText 一样）：去掉首尾空白，空串当 null。
+ * 「空白」和 JavaScript 的 trim() 去掉的字符一样（空格、制表、换行、全角空格、不换行空格等），SQLite 的 TRIM 默认只去空格
+ */
+const SCOPE_TRIM_CHARS =
+  'char(9, 10, 11, 12, 13, 32, 160, 5760, 8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202, 8232, 8233, 8239, 8287, 12288, 65279)';
+
+export function scopeTextSql(column: string): string {
+  return `NULLIF(TRIM(${column}, ${SCOPE_TRIM_CHARS}), '')`;
+}
 
 /**
  * 一项现在的账面数。设备按当前使用场景：办公场景盘在库（总数 − 没还的领用），家庭场景盘一共有几件
@@ -94,6 +130,11 @@ const itemColumns = () => `
     ELSE (SELECT d.serial_no FROM device d WHERE d.id = i.item_id)
   END AS code,
   CASE i.item_type
+    WHEN 'product' THEN (SELECT p.category FROM stock_product p WHERE p.id = i.item_id)
+    ELSE (SELECT d.category FROM device d WHERE d.id = i.item_id)
+  END AS category,
+  CASE WHEN i.item_type = 'product' THEN (SELECT p.location FROM stock_product p WHERE p.id = i.item_id) END AS location,
+  CASE i.item_type
     WHEN 'product' THEN (
       SELECT CASE
                WHEN p.id IS NULL THEN 'deleted'
@@ -113,13 +154,21 @@ function nowIso(): string {
   return new Date().toISOString();
 }
 
-function toStocktake(row: StocktakeRow): Stocktake {
-  return { ...row, kinds: parseKinds(row.kinds) };
+function toStocktake({ categoriesJson, locationsJson, ...row }: StocktakeRow): Stocktake {
+  return { ...row, kinds: parseKinds(row.kinds), categories: parseCategories(categoriesJson), locations: parseLocations(locationsJson) };
 }
 
 function toItem(row: ItemRow): StocktakeItem {
   const absence: Absence = row.absence === 'deleted' || row.absence === 'moved' ? row.absence : null;
-  return { ...row, bookQty: roundQty(row.bookQty), absence, present: absence === null };
+  return {
+    ...row,
+    bookQty: roundQty(row.bookQty),
+    // 分类、位置去掉首尾空白，空的当 null（同开始盘点时的挑选规则）
+    category: cleanScopeText(row.category),
+    location: row.itemType === 'product' ? cleanScopeText(row.location) : null,
+    absence,
+    present: absence === null,
+  };
 }
 
 /**
@@ -226,9 +275,92 @@ async function getItem(db: SQLiteDatabase, itemId: number): Promise<StocktakeIte
   return row ? toItem(row) : null;
 }
 
+/** 值在 values 里（null 匹配空的）：`(x IN (?, ?) OR x IS NULL)`；values 为空返回 null（不限） */
+function valueMatch(expression: string, values: readonly (string | null)[]): { sql: string; params: string[] } | null {
+  if (!values.length) return null;
+  const names = values.filter((value): value is string => value !== null);
+  const conditions: string[] = [];
+  if (names.length) conditions.push(`${expression} IN (${names.map(() => '?').join(', ')})`);
+  if (names.length < values.length) conditions.push(`${expression} IS NULL`);
+  return { sql: `(${conditions.join(' OR ')})`, params: names };
+}
+
+export type PickedWhere = {
+  /** 物品（别名 p）的条件和参数；一样也不挑时为 '0' */
+  productWhere: string;
+  productParams: (string | number)[];
+  /** 设备（别名 d）的条件和参数；一台也不挑时为 '0' */
+  deviceWhere: string;
+  deviceParams: (string | number)[];
+};
+
 /**
- * 开始盘点：把办公点里所选分类的物品、设备都列进盘点单（名称、单位留快照）。
- * 同一个办公点已经有进行中的盘点时报错。返回盘点单 id。
+ * 开始盘点挑哪些物品、设备的 SQL 条件，按 lib/stocktakeScope 的挑选规则（matchesPicks；单测比对两边挑出来的一样）：
+ * 物品：地点、大类在 kinds 里；某个大类挑了分类时这个大类的物品分类要在里面（没挑分类的大类整类都算）；挑了位置时位置要在里面。
+ * 设备：地点、kinds 里有设备；挑了设备的类别时类别要在里面；挑了位置时一台都不算。
+ * 分类、位置先去掉首尾空白、空串当 null 再比。picks 要是规范化过的。
+ */
+export function pickedWhere(officeId: number, kinds: readonly StocktakeKind[], picks: StocktakePicks): PickedWhere {
+  const productKinds = kinds.filter((kind): kind is 'food' | 'daily' => kind !== 'devices');
+  const categoriesOf = (kind: StocktakeKind) =>
+    (picks.categories ?? []).filter((entry) => entry.kind === kind).map((entry) => entry.category);
+  let productWhere = '0';
+  const productParams: (string | number)[] = [];
+  if (productKinds.length) {
+    const parts = ['p.office_id = ?', `p.kind IN (${productKinds.map(() => '?').join(', ')})`];
+    productParams.push(officeId, ...productKinds);
+    for (const kind of productKinds) {
+      const match = valueMatch(scopeTextSql('p.category'), categoriesOf(kind));
+      if (!match) continue;
+      parts.push(`(p.kind <> ? OR ${match.sql})`);
+      productParams.push(kind, ...match.params);
+    }
+    const locationMatch = valueMatch(scopeTextSql('p.location'), picks.locations ?? []);
+    if (locationMatch) {
+      parts.push(locationMatch.sql);
+      productParams.push(...locationMatch.params);
+    }
+    productWhere = parts.join(' AND ');
+  }
+  let deviceWhere = '0';
+  const deviceParams: (string | number)[] = [];
+  if (kinds.includes('devices') && !picks.locations?.length) {
+    const parts = ['d.office_id = ?'];
+    deviceParams.push(officeId);
+    const match = valueMatch(scopeTextSql('d.category'), categoriesOf('devices'));
+    if (match) {
+      parts.push(match.sql);
+      deviceParams.push(...match.params);
+    }
+    deviceWhere = parts.join(' AND ');
+  }
+  return { productWhere, productParams, deviceWhere, deviceParams };
+}
+
+/**
+ * 开始盘点面板用：这个地点的物品按「大类 + 分类 + 位置」、设备按类别分组的件数（分类、位置先去掉首尾空白，空的当 null；设备的位置为 null）。
+ * 每组只读一个数，不把物品一样样读出来；「这次要盘几样」和选分类、位置时每一项的样数都从它按挑选规则算（lib/stocktakeScope 的 countPicked），
+ * 和真正建盘点单时挑出来的一样多。
+ */
+export async function countStocktakeScope(db: SQLiteDatabase, officeId: number): Promise<ScopeGroup[]> {
+  const products = await db.getAllAsync<ScopeGroup>(
+    `SELECT p.kind AS kind, ${scopeTextSql('p.category')} AS category, ${scopeTextSql('p.location')} AS location, COUNT(*) AS count
+       FROM stock_product p
+      WHERE p.office_id = ?
+      GROUP BY 1, 2, 3`,
+    [officeId],
+  );
+  const devices = await db.getAllAsync<{ category: string | null; count: number }>(
+    `SELECT ${scopeTextSql('d.category')} AS category, COUNT(*) AS count FROM device d WHERE d.office_id = ? GROUP BY 1`,
+    [officeId],
+  );
+  return [...products, ...devices.map((row) => ({ kind: 'devices' as const, category: row.category, location: null, count: row.count }))];
+}
+
+/**
+ * 开始盘点：把地点里所选分类的物品、设备都列进盘点单（名称、单位留快照）。
+ * picks：还可以挑物品的分类、存放位置，设备的类别（规则见 lib/stocktakeScope）；不挑就是所选大类的全部。规范化后存进盘点单。
+ * 同一个地点已经有进行中的盘点时报错；挑出来一样都没有时也报错。返回盘点单 id。
  *
  * 盘点项用 INSERT … SELECT 在库里一次建好，不把物品读出来再一行一行写（一个地点 5000 样物品时，以前逐行插入，手机上要好几秒）。
  * 建出来的和以前逐行写的一样：物品在前按物品 id 排，设备在后按设备 id 排，各行的 id 也按这个顺序给。
@@ -237,33 +369,31 @@ export async function startStocktake(
   db: SQLiteDatabase,
   officeId: number,
   kinds: readonly StocktakeKind[],
+  picks: Partial<StocktakePicks> | null = null,
 ): Promise<number> {
   const selected = parseKinds(serializeKinds(kinds));
   if (!selected.length) throw new Error('请至少选一个分类');
   if (await getOpenStocktake(db, officeId)) throw new Error(`这个${currentTerms().place}有一次盘点还没完成，先完成或放弃它`);
 
-  const productKinds = selected.filter((kind): kind is 'food' | 'daily' => kind !== 'devices');
-  const withDevices = selected.includes('devices');
-  // 所选分类的物品：p.office_id = ? AND p.kind IN (…)，参数是 [地点, ...分类]；没选食品、日用品时一样也不挑
-  const productWhere = productKinds.length
-    ? `p.office_id = ? AND p.kind IN (${productKinds.map(() => '?').join(', ')})`
-    : '0';
-  const productParams = productKinds.length ? [officeId, ...productKinds] : [];
+  const scope = normalizePicks(picks);
+  const { productWhere, productParams, deviceWhere, deviceParams } = pickedWhere(officeId, selected, scope);
   const counted = await db.getFirstAsync<{ products: number; devices: number }>(
     `SELECT (SELECT COUNT(*) FROM stock_product p WHERE ${productWhere}) AS products,
-            CASE WHEN ? THEN (SELECT COUNT(*) FROM device WHERE office_id = ?) ELSE 0 END AS devices`,
-    [...productParams, withDevices ? 1 : 0, officeId],
+            (SELECT COUNT(*) FROM device d WHERE ${deviceWhere}) AS devices`,
+    [...productParams, ...deviceParams],
   );
-  if (!counted?.products && !counted?.devices) throw new Error('所选分类里还没有东西，不用盘');
+  if (!counted?.products && !counted?.devices) {
+    throw new Error(scope.categories || scope.locations ? NOTHING_PICKED : '所选分类里还没有东西，不用盘');
+  }
 
   let stocktakeId = 0;
   await db.withTransactionAsync(async () => {
     const result = await db.runAsync(
-      "INSERT INTO stocktake (office_id, kinds, status, started_at) VALUES (?, ?, 'open', ?)",
-      [officeId, serializeKinds(selected), nowIso()],
+      "INSERT INTO stocktake (office_id, kinds, status, started_at, categories, locations) VALUES (?, ?, 'open', ?, ?, ?)",
+      [officeId, serializeKinds(selected), nowIso(), serializePickList(scope.categories), serializePickList(scope.locations)],
     );
     stocktakeId = result.lastInsertRowId;
-    if (productKinds.length) {
+    if (counted.products) {
       await db.runAsync(
         `INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit)
          SELECT ?, 'product', p.id, p.kind, p.name, p.unit
@@ -273,16 +403,16 @@ export async function startStocktake(
         [stocktakeId, ...productParams],
       );
     }
-    if (withDevices) {
+    if (counted.devices) {
       // 名称带上型号：「名称（型号）」，没有型号（空、空字符串）只写名称
       await db.runAsync(
         `INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit)
          SELECT ?, 'device', d.id, 'devices',
                 CASE WHEN d.model IS NULL OR d.model = '' THEN d.name ELSE d.name || '（' || d.model || '）' END, '件'
            FROM device d
-          WHERE d.office_id = ?
+          WHERE ${deviceWhere}
           ORDER BY d.id`,
-        [stocktakeId, officeId],
+        [stocktakeId, ...deviceParams],
       );
     }
   });

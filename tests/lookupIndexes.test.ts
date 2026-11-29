@@ -43,7 +43,7 @@ async function assertUsesIndexes(db: SQLiteDatabase): Promise<void> {
 describe('本机库 v17：按条码找物品、位置建议加索引', () => {
   it('新装：建到最新版本，两个索引都在，查询用得上', async () => {
     const db = await openDb();
-    assert.equal(await userVersion(db), 17);
+    assert.equal(await userVersion(db), 18);
     assert.deepEqual(await indexNames(db), V17_INDEXES);
     await assertUsesIndexes(db);
   });
@@ -64,7 +64,7 @@ describe('本机库 v17：按条码找物品、位置建议加索引', () => {
     assert.deepEqual(await indexNames(db), []);
 
     await migrateDbIfNeeded(db);
-    assert.equal(await userVersion(db), 17);
+    assert.equal(await userVersion(db), 18);
     assert.deepEqual(await indexNames(db), V17_INDEXES);
     await assertUsesIndexes(db);
     const after = { barcode: await findProductByBarcode(db, '691'), locations: await listLocations(db) };
@@ -77,7 +77,7 @@ describe('本机库 v17：按条码找物品、位置建议加索引', () => {
     const db = await openDb();
     await db.execAsync('PRAGMA user_version = 16');
     await migrateDbIfNeeded(db);
-    assert.equal(await userVersion(db), 17);
+    assert.equal(await userVersion(db), 18);
     assert.deepEqual(await indexNames(db), V17_INDEXES);
   });
 });

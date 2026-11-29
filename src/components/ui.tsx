@@ -529,11 +529,14 @@ export function Sheet({
   visible,
   title,
   onClose,
+  footer,
   children,
 }: {
   visible: boolean;
   title: string;
   onClose: () => void;
+  /** 固定在面板底部、不跟着内容滚动的一块（比如长列表下面的「清空」「确定」） */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const colors = useColors();
@@ -560,6 +563,7 @@ export function Sheet({
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetBody}>
             {children}
           </ScrollView>
+          {footer ? <View style={styles.sheetFooter}>{footer}</View> : null}
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -746,4 +750,5 @@ export const useStyles = makeStyles((colors) => ({
   },
   sheetClosePressed: { opacity: 0.6 },
   sheetBody: { padding: 16, paddingTop: 12, gap: 16 },
+  sheetFooter: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
 }));

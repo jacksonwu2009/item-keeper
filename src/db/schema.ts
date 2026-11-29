@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { CONFIG_CATEGORIES, splitLegacyModel } from '../lib/devicePresets';
 
-const DATABASE_VERSION = 17;
+const DATABASE_VERSION = 18;
 
 /**
  * 表结构（家庭、办公两个场景各一个库，表结构和迁移一样；库文件名见 lib/sceneDatabases.ts）
@@ -34,6 +34,8 @@ const DATABASE_VERSION = 17;
  * - stock_product 加两个索引，都只给这一列非空的行建（v17 起）：ix_stock_product_barcode (barcode)：看全部地点时按条码找物品
  *   （条码索引 ux_stock_product_office_barcode 是地点在前，用不上，以前要把整张物品表扫一遍）；
  *   ix_stock_product_location (location, updated_at)：物品资料里「位置」的建议（最近用过的几个位置），以前也要扫整张物品表
+ * - stocktake.categories / locations：开始盘点时挑的分类、存放位置（JSON 字符串，不挑为空；格式和挑选规则见 lib/stocktakeScope.ts）。
+ *   categories 是 [{"kind","category"}]，locations 是 [位置或 null]；以前的盘点单两列都为空，照旧是所选大类的全部（v18 起；列名同联网版 v29）
  * - setting：键值设置（usage.scene 记这个库是哪个场景的）
  */
 export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
@@ -310,6 +312,17 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
       CREATE INDEX IF NOT EXISTS ix_stock_product_barcode ON stock_product(barcode) WHERE barcode IS NOT NULL;
       CREATE INDEX IF NOT EXISTS ix_stock_product_location ON stock_product(location, updated_at) WHERE location IS NOT NULL;
     `);
+  }
+
+  if (currentVersion < 18) {
+    // 开始盘点时挑的分类、存放位置。先看有没有，不重复加
+    const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(stocktake)');
+    if (!columns.some((column) => column.name === 'categories')) {
+      await db.execAsync('ALTER TABLE stocktake ADD COLUMN categories TEXT');
+    }
+    if (!columns.some((column) => column.name === 'locations')) {
+      await db.execAsync('ALTER TABLE stocktake ADD COLUMN locations TEXT');
+    }
   }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);
