@@ -8,7 +8,7 @@ import { Text } from '../../../components/Text';
 import { ListPlaceholder, PlaceholderBar } from '../../../components/ListPlaceholder';
 import { ReminderCard, ReminderMoreRow, ReminderRow } from '../../../components/ReminderRows';
 import { Button, Card, Screen, SectionTitle, toneColors, type IconName, type Tone } from '../../../components/ui';
-import { loadReminderSummary, type ReminderGroupSummary, type ReminderSummary } from '../../../db/reminderSummary';
+import { readReminderSummary, type ReminderGroupSummary, type ReminderSummary } from '../../../db/reminderSummary';
 import { DEFAULT_SETTINGS, getDataSince, getLastExportAt, getSettings } from '../../../db/settings';
 import { useFocusData } from '../../../hooks/useFocusData';
 import { useOffice } from '../../../hooks/useOffice';
@@ -81,9 +81,10 @@ export default function RemindersScreen() {
   const showOffice = office.multiple && officeFilter === null;
   const loader = useCallback(async () => {
     const settings = await getSettings(db);
-    // 各组条数、每组前几样、下次提醒都在库里直接算好（db/reminderSummary.ts，不把全部物品、批次读进来）；回到前台、数据变了都会重读
+    // 各组条数、每组前几样、下次提醒都在库里直接算好（db/reminderSummary.ts，不把全部物品、批次读进来）；
+    // 回到前台、数据变了都会重读（数据没变过、今天和下次提醒从哪天找起也没变的，用上次读的）
     const [summary, permission, lastExportAt, dataSince] = await Promise.all([
-      loadReminderSummary(db, officeFilter, settings, home),
+      readReminderSummary(db, officeFilter, settings, home),
       getPermissionState().catch((): PermissionState => 'undetermined'),
       getLastExportAt(db),
       getDataSince(db),

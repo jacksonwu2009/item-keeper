@@ -18,7 +18,7 @@ import {
   loadLowStockGroupSlice,
   type GroupSlice,
 } from '../src/db/reminderGroup';
-import { loadReminderSummary } from '../src/db/reminderSummary';
+import { loadReminderSummary, readReminderSummary, reminderSummaryTimeKey } from '../src/db/reminderSummary';
 import { DEFAULT_SETTINGS, type AppSettings } from '../src/db/settings';
 import { addDays, todayStr } from '../src/lib/dates';
 import { stockSearchText } from '../src/lib/listSearch';
@@ -356,6 +356,40 @@ describe('提醒明细页在 SQLite 里只挑这一组，和原来在 JS 里挑�
     const again = await readReminderGroup(db, open);
     assert.notEqual(again, whole, '改过数据：整组重读');
     assert.equal(again.items.length, whole.items.length);
+  });
+
+  it('回到首页数据没变过：首页的数用上次读的；改过数据以后重读，和直接算的一样', async () => {
+    const db = await randomDb(97, 3, todayStr());
+    clearPageReads();
+    const first = await readReminderSummary(db, null, DEFAULT_SETTINGS, false);
+    assert.equal(await readReminderSummary(db, null, DEFAULT_SETTINGS, false), first, '没变过：用上次那一份');
+    assert.deepEqual(first, await loadReminderSummary(db, null, DEFAULT_SETTINGS, false));
+    assert.notEqual(await readReminderSummary(db, 2, DEFAULT_SETTINGS, false), first, '换了办公点各读各的');
+    assert.notEqual(await readReminderSummary(db, null, DEFAULT_SETTINGS, true), first, '家用场景（带保修）各读各的');
+    await db.runAsync('DELETE FROM stock_batch WHERE id IN (SELECT id FROM stock_batch ORDER BY id LIMIT 30)');
+    const again = await readReminderSummary(db, null, DEFAULT_SETTINGS, false);
+    assert.notEqual(again, first, '改过数据：重读');
+    assert.deepEqual(again, await loadReminderSummary(db, null, DEFAULT_SETTINGS, false));
+  });
+
+  it('首页的数和「现在」有关的只有今天、下次提醒从哪天找起：这两样一样时算出来一模一样', async () => {
+    const db = await randomDb(96, 3, '2026-11-18');
+    for (const [hour, minute] of [[9, 0], [0, 0], [23, 59], [12, 30]]) {
+      const settings = { ...DEFAULT_SETTINGS, reminderHour: hour, reminderMinute: minute };
+      const times = [0, 1, 5, 9, 12, 18, 23].flatMap((at) => [new Date(2026, 10, 18, at, 0, 0), new Date(2026, 10, 18, at, 59, 59)]);
+      times.push(new Date(2026, 10, 18, hour, minute, 0), new Date(2026, 10, 18, hour, minute, 1), new Date(2026, 10, 19, 1, 0, 0));
+      for (const warranty of [false, true]) {
+        const byKey = new Map<string, Awaited<ReturnType<typeof loadReminderSummary>>>();
+        for (const now of times) {
+          const key = reminderSummaryTimeKey(settings, now);
+          const summary = await loadReminderSummary(db, null, settings, warranty, now);
+          const seen = byKey.get(key);
+          if (seen) assert.deepEqual(summary, seen, `${hour}:${minute} ${now.toString()}`);
+          else byKey.set(key, summary);
+        }
+        assert.ok(byKey.size >= 2, `${hour}:${minute} 至少两种`);
+      }
+    }
   });
 
   it('什么都没有的库：各组都是空的', async () => {

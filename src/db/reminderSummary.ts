@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { addDays, dateStrToLocalDate, epochDay, todayStr } from '../lib/dates';
+import { readPage } from '../lib/pageReads';
 import { REMINDER_PREVIEW_LIMIT, sortLowStock } from '../lib/reminderList';
 import type { ExpiryEntry, LowStockEntry, PlanProduct, ReminderSettings } from '../lib/reminderPlan';
 import type { StockKind } from '../lib/stock';
@@ -336,4 +337,29 @@ export async function loadReminderSummary(
     borrowed: borrowed?.quantity ?? 0,
     nextReminderDay: next !== null && next <= horizonDay ? addDays(today, next - todayDay) : null,
   };
+}
+
+/**
+ * loadReminderSummary 的结果和「现在」有关的只有今天是哪天、下次提醒从哪天找起（今天的提醒时刻过没过）：
+ * 这两样一样、库里数据（含设置）没变时，算出来一模一样
+ */
+export function reminderSummaryTimeKey(settings: ReminderSettings, now: Date): string {
+  const today = todayStr(now);
+  return `${today}|${firstReminderOffset(today, settings, now)}`;
+}
+
+/**
+ * 提醒首页读：回到首页时数据没变过（lib/pageReads）、今天和「下次提醒从哪天找起」（今天的提醒时刻过没过）也没变，
+ * 就用上次读的，不再算（loadReminderSummary 的结果和「现在」有关的只有这两样）：10 倍数据时这一算模拟器上要 0.2 秒，
+ * 回到首页马上点「已过期」等，它们的读库要排在这后面。设置在库里，改了算数据变了
+ */
+export function readReminderSummary(
+  db: SQLiteDatabase,
+  officeId: number | null,
+  settings: ReminderSettings,
+  warranty: boolean,
+): Promise<ReminderSummary> {
+  const now = new Date();
+  const key = `提醒首页|${officeId ?? 'all'}|${warranty ? '保修' : ''}|${reminderSummaryTimeKey(settings, now)}`;
+  return readPage(db, key, () => loadReminderSummary(db, officeId, settings, warranty, now));
 }
