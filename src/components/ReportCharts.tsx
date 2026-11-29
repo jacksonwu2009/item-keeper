@@ -384,7 +384,7 @@ export const ColumnChart = memo(function ColumnChart({
                   {formatColumnValue(column.value, scale)}
                 </Text>
                 <View style={[styles.columnBar, { height, backgroundColor: fill }]}>
-                  {isSelected && height > 0 ? <View style={[styles.columnBarShade, { backgroundColor: withAlpha(colors.ink, 0.3) }]} /> : null}
+                  {isSelected && height > 0 ? <View style={[styles.columnBarShade, { backgroundColor: withAlpha(colors.shadow, 0.3) }]} /> : null}
                 </View>
               </View>
             </Pressable>
@@ -457,7 +457,7 @@ const useChartStyles = makeStyles((colors) => ({
   columnValue: { textAlign: 'center', fontSize: font.tiny, color: colors.muted, fontVariant: ['tabular-nums'] },
   columnValueSelected: { color: colors.ink, fontWeight: '700' },
   columnBar: { width: '70%', maxWidth: 28, borderTopLeftRadius: 3, borderTopRightRadius: 3, overflow: 'hidden' },
-  // 点中的柱子：盖一层半透明的正文色，浅色下变深、深色下变亮，和旁边的分得开
+  // 点中的柱子：盖一层半透明的黑（主题里的 shadow，深浅两套都是黑），浅色、深色下都比旁边的深一档
   columnBarShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   // 小框所在的一条：和整张图一样宽，底边贴着点中那根柱子顶上的数
   tipLane: { position: 'absolute', bottom: '100%', paddingBottom: 4 },
