@@ -14,6 +14,7 @@ import { OfficeProvider } from '../hooks/useOffice';
 import { SceneProvider } from '../hooks/useScene';
 import { IOS_LIQUID_GLASS } from '../lib/liquidGlass';
 import { rescheduleReminders, setupNotifications } from '../lib/notifications';
+import { noteUserTouch } from '../lib/userActivity';
 import { useColors, useColorScheme } from '../hooks/useTheme';
 
 // 开屏一直留到本地库打开并迁移完；打开的是首页时再等首页第一次读到数据、画好，最多等到 JS 开始跑后约 1 秒（lib/splash.ts）。
@@ -84,7 +85,7 @@ export default function RootLayout() {
     return () => clearTimeout(timer);
   }, []);
   return (
-    <GestureHandlerRootView style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
+    <GestureHandlerRootView style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]} onTouchStart={() => noteUserTouch()}>
       {/* 状态栏的字和图标：深色模式用浅色的，浅色模式用深色的。放最外层：还没打开库（首次选择、登录页）时也要对 */}
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {/* SceneProvider 先定场景，再用那个场景的库包住下面（换场景时下面整棵树按新库重新挂上） */}

@@ -21,6 +21,7 @@ import {
 } from './reminderPlan';
 import { getActiveDatabases, otherScene, sceneOfDatabase } from './sceneDatabases';
 import { dataVersionOf } from './pageReads';
+import { whenUserQuiet } from './userActivity';
 import { createCoalescedQueue, reusablePlan, scheduleSignature, type PlanCacheEntry } from './reschedule';
 import { currentScene, type Scene } from './terms';
 
@@ -135,6 +136,9 @@ function planOtherScene(scene: Scene, inputs: SceneInputs, now: Date): ScenePlan
   return plan;
 }
 
+/** 重排提醒前，用户要停手多久（毫秒）才开始 */
+const RESCHEDULE_QUIET_MS = 1500;
+
 /** 排提醒时每干这么久（毫秒）让出一次 JS 线程 */
 const PLAN_SLICE_MS = 12;
 let sliceStartedAt = 0;
@@ -195,6 +199,8 @@ let lastScheduled: string | null = null;
 
 /** 两个场景的提醒都排：db 是当前场景的库，另一个场景的库另外打开读 */
 async function rescheduleNow(db: SQLiteDatabase): Promise<PlannedReminder[]> {
+  // 等用户停手一会儿再读、再排（见 lib/userActivity）：刚点了入口时，那个页面的读库不用排在重排后面
+  await whenUserQuiet(RESCHEDULE_QUIET_MS);
   const databases = getActiveDatabases();
   const scene = (databases && sceneOfDatabase(databases, db.databasePath ?? '')) ?? currentScene();
   const other = otherScene(scene);

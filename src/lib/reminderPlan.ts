@@ -138,6 +138,9 @@ function sinceAlertStart(entry: BatchDays, lead: number, dayNumber: () => number
  * 按天算提醒状态的准备工作：每样东西的提醒提前天数、要看的批次（有过期日期、有数量的）、库存不足的名单只算一次，
  * 之后每一天只做整数运算。结果和逐天调 diffDays / addDays 完全一样（单测里随机造数据比对）。
  */
+/** 一天的提醒状态要把每样东西过一遍：一次过这么多样就停一下（一天一天地排时，让出 JS 线程的间隔不至于是一整天的量） */
+const STATUS_STEP_PRODUCTS = 2000;
+
 function createDayPlanner(products: PlanProduct[], settings: ReminderSettings) {
   const repeat = positiveInt(settings.repeatEveryDays, 1);
   let prepared: ProductDays[] | null = null;
@@ -185,12 +188,25 @@ function createDayPlanner(products: PlanProduct[], settings: ReminderSettings) {
     return lowStockDue && lowStockEntries().length > 0;
   }
 
+  /** 某一天的提醒状态（statusSteps 一口气走完） */
   function status(day: string, dayNumber: () => number): DayStatus {
+    const steps = statusSteps(day, dayNumber);
+    for (;;) {
+      const step = steps.next();
+      if (step.done) return step.value;
+    }
+  }
+
+  /** 算某一天的提醒状态的过程：每过 STATUS_STEP_PRODUCTS 样东西停一次（yield），算完给出状态 */
+  function* statusSteps(day: string, dayNumber: () => number): Generator<undefined, DayStatus, undefined> {
     const expiring: ExpiryEntry[] = [];
     const expired: ExpiryEntry[] = [];
 
     if (settings.expiryEnabled) {
+      let walked = 0;
       for (const { product, lead, batches } of productDays()) {
+        walked += 1;
+        if (walked % STATUS_STEP_PRODUCTS === 0) yield undefined;
         // 同一商品多个批次时，只保留最紧急的一条，但只要有一批轮到提醒就算轮到。
         let urgent: { batch: PlanBatch; daysLeft: number } | null = null;
         let anyDue = false;
@@ -231,7 +247,7 @@ function createDayPlanner(products: PlanProduct[], settings: ReminderSettings) {
     return { expiring, expired, lowStock: lowStockList, due };
   }
 
-  return { isDue, status };
+  return { isDue, status, statusSteps };
 }
 
 function formatQty(qty: number): string {
@@ -301,7 +317,7 @@ export async function planRemindersInSteps(
   }
 }
 
-/** 排计划的过程：每排完一天停一次（yield），排完给出计划 */
+/** 排计划的过程：每排完一天停一次（yield），一天里每过一批东西也停一次（statusSteps），排完给出计划 */
 function* planReminderSteps(
   products: PlanProduct[],
   settings: ReminderSettings,
@@ -320,11 +336,11 @@ function* planReminderSteps(
     if (at.getTime() <= now.getTime()) continue;
     const dayNumber = lazyDayNumber(day);
     // 先只判断这天要不要发（找到一项就停），要发才拼名单（先拼名单再看保修，和原来逐项算的先后一样）
-    const status = planner.isDue(dayNumber) ? planner.status(day, dayNumber) : null;
+    const status = planner.isDue(dayNumber) ? yield* planner.statusSteps(day, dayNumber) : null;
     // 保修提醒跟着「到期提醒」开关走
     const warrantyNames = settings.expiryEnabled ? warrantyCheck(dayNumber) : [];
     if (status || warrantyNames.length) {
-      const { title, body } = buildMessage(status ?? planner.status(day, dayNumber), warrantyNames);
+      const { title, body } = buildMessage(status ?? (yield* planner.statusSteps(day, dayNumber)), warrantyNames);
       plan.push({ day, at, title, body });
     }
     yield undefined;
