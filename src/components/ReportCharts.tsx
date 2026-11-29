@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { createContext, memo, useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { makeStyles, useColors } from '../hooks/useTheme';
+import { withAlpha } from '../lib/colorMode';
+import { chartUnitText, formatColumnValue, formatFullValue, pickChartScale, type ChartMeasure } from '../lib/reportNumber';
 import type { BarDatum, ColumnDatum } from '../lib/reportOverview';
 import type { Colors } from '../theme';
 import { font, radius } from '../theme';
@@ -22,8 +24,19 @@ function toneColor(colors: Colors, tone: ChartTone): string {
   return colors[tone];
 }
 
-/** 一排大数字里的一个：点了能进明细的带箭头。onPressIn：手指碰到时（先开始读明细页） */
-export type StatItem = { key: string; label: string; value: string; tone?: ChartTone; onPress?: () => void; onPressIn?: () => void };
+/**
+ * 一排大数字里的一个：点了能进明细的带箭头。onPressIn：手指碰到时（先开始读明细页）。
+ * detail：名称下面再写一行小字，比如金额缩写成「764.81 万」时写完整的「7648050.42 元」
+ */
+export type StatItem = {
+  key: string;
+  label: string;
+  value: string;
+  detail?: string | null;
+  tone?: ChartTone;
+  onPress?: () => void;
+  onPressIn?: () => void;
+};
 
 export const StatRow = memo(function StatRow({ items }: { items: readonly StatItem[] }) {
   const styles = useChartStyles();
@@ -51,13 +64,18 @@ const StatTile = memo(function StatTile({ item }: { item: StatItem }) {
         </Text>
         {item.onPress ? <Ionicons name="chevron-forward" size={12} color={colors.faint} /> : null}
       </View>
+      {item.detail ? (
+        <Text style={styles.statDetail} numberOfLines={1} adjustsFontSizeToFit>
+          {item.detail}
+        </Text>
+      ) : null}
     </>
   );
   if (!item.onPress) return <View style={styles.statTile}>{body}</View>;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${item.label} ${item.value}`}
+      accessibilityLabel={item.detail ? `${item.label} ${item.detail}` : `${item.label} ${item.value}`}
       onPress={item.onPress}
       // 手指一碰到就开始读明细页：这个方块按下后要等 LIST_PRESS_DELAY 才算按下（onPressIn），快点一下时要到松手才来
       onTouchStart={item.onPressIn}
@@ -174,34 +192,198 @@ const BarRow = memo(function BarRow({
   );
 });
 
-/** 柱子上写的数：一万以上写成「1.2万」，柱子窄也放得下 */
-export function compactNumber(value: number): string {
-  if (Math.abs(value) >= 10000) return `${(value / 10000).toFixed(1).replace(/\.0$/, '')}万`;
-  return String(Math.round(value));
-}
-
 const COLUMN_HEIGHT = 96;
+/** 柱子之间的空 */
+const COLUMN_GAP = 4;
 
 /**
- * 柱状图（时间段内每周 / 每月）：柱高按最大的那根比，柱顶写数（0 不写），下面写标签；底下一条坐标线。
+ * 点柱状图以外的地方时收起柱状图上弹出的小框。页面最外层用 ChartTapArea 包住（报表首页包住整个滚动区），
+ * 里面的柱状图打开小框时在这里登记；手指一按下（还没松手）就看这一下是不是按在这张图的柱子上，不是就收起。
+ *
+ * 用的是「按下时要不要接管触摸」的询问（onStartShouldSetResponderCapture，一律答「不要」，不影响滚动和别的按钮）：
+ * 手机、网页（鼠标、触屏）都会问，外层先问、里层后问。外层被问到时先记下「有一次按下」，等这一次的询问都问完
+ * （Promise.then，在这一下的事件处理完以后）再统一收起：这时已经知道这一下有没有按在哪张图的柱子上。
  */
-export const ColumnChart = memo(function ColumnChart({ columns, tone = 'accent' }: { columns: readonly ColumnDatum[]; tone?: ChartTone }) {
+type ChartTapHub = {
+  /** 外层：有一次按下 */
+  pressStart: () => boolean;
+  /** 柱状图：这一下按在我的柱子上 */
+  pressInside: (chartId: string) => boolean;
+  /** 柱状图打开小框时登记怎么收起，返回取消登记 */
+  watch: (chartId: string, close: () => void) => () => void;
+};
+
+const ChartTapContext = createContext<ChartTapHub | null>(null);
+
+function createChartTapHub(): ChartTapHub {
+  const closers = new Map<string, () => void>();
+  const touched = new Set<string>();
+  let pending = false;
+  const flush = () => {
+    pending = false;
+    for (const [chartId, close] of closers) {
+      if (!touched.has(chartId)) close();
+    }
+    touched.clear();
+  };
+  const schedule = () => {
+    if (pending) return;
+    pending = true;
+    Promise.resolve().then(flush);
+  };
+  return {
+    pressStart: () => {
+      if (closers.size) schedule();
+      return false;
+    },
+    pressInside: (chartId) => {
+      touched.add(chartId);
+      schedule();
+      return false;
+    },
+    watch: (chartId, close) => {
+      closers.set(chartId, close);
+      return () => {
+        closers.delete(chartId);
+      };
+    },
+  };
+}
+
+/** 包住有柱状图的页面：点图以外的地方时收起小框（见上面 ChartTapHub） */
+export function ChartTapArea({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const [hub] = useState(createChartTapHub);
+  return (
+    <ChartTapContext.Provider value={hub}>
+      <View style={style} onStartShouldSetResponderCapture={hub.pressStart}>
+        {children}
+      </View>
+    </ChartTapContext.Provider>
+  );
+}
+
+/**
+ * 柱状图（时间段内每周 / 每月）：上面一行左边标题、右边单位，柱高按最大的那根比，柱顶写数（0 不写），下面写标签，底下一条坐标线。
+ *
+ * 柱顶的数按这张图里最大的数选单位（lib/reportNumber 的规则：不到 1 万写整数，上万写「58.2」、单位写「万元」）。
+ * 点一根柱子：这根换深一点的颜色，上方弹出小框写完整的数（「9月 进货 753412.80 元」，extraOf 给了再写一行「入库 8236 次」）；
+ * 再点这根、或点图以外的地方（页面要用 ChartTapArea 包着）收起。小框不超出图的左右两边，靠边的柱子往里挪。
+ * 换了数据（时间段、办公点变了，columns 换了一个）小框自动收起。
+ */
+export const ColumnChart = memo(function ColumnChart({
+  title,
+  columns,
+  measure,
+  seriesLabel,
+  extraOf,
+  tone = 'accent',
+}: {
+  /** 标题，如「进货金额按月」，右边写单位 */
+  title: string;
+  columns: readonly ColumnDatum[];
+  /** 柱子上的数是金额还是次数、件数 */
+  measure: ChartMeasure;
+  /** 小框里数前面写的，如「进货」 */
+  seriesLabel: string;
+  /** 小框第二行写的这一组别的数，如「入库 8236 次」；不给或返回 null 不写。传模块里定义的函数，免得每次重画 */
+  extraOf?: (column: ColumnDatum) => string | null;
+  tone?: ChartTone;
+}) {
   const colors = useColors();
   const styles = useChartStyles();
+  const chartId = useId();
+  const tapHub = useContext(ChartTapContext);
+  const scale = useMemo(() => pickChartScale(columns.map((column) => column.value)), [columns]);
   const max = columns.reduce((value, column) => Math.max(value, column.value), 0);
   const fill = toneColor(colors, tone);
+  // 点中的柱子连同是哪一组数据记下：columns 换了就不算点中
+  const [picked, setPicked] = useState<{ columns: readonly ColumnDatum[]; key: string } | null>(null);
+  const selectedKey = picked && picked.columns === columns ? picked.key : null;
+  // 图的宽度：算小框放在哪儿用（挂上后量一次，宽度变了再量）
+  const [width, setWidth] = useState(0);
+  const [tip, setTip] = useState<{ text: string; width: number } | null>(null);
+
+  const describe = useCallback(
+    (column: ColumnDatum) => {
+      const full = formatFullValue(column.value, measure);
+      return { line: `${column.label} ${seriesLabel}`, full, extra: extraOf ? extraOf(column) : null };
+    },
+    [measure, seriesLabel, extraOf],
+  );
+
+  const close = useCallback(() => setPicked(null), []);
+  useEffect(() => {
+    if (selectedKey === null || !tapHub) return undefined;
+    return tapHub.watch(chartId, close);
+  }, [selectedKey, tapHub, chartId, close]);
+  const pressInside = useCallback(() => (tapHub ? tapHub.pressInside(chartId) : false), [tapHub, chartId]);
+  const onPlotLayout = useCallback((event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width), []);
+
+  const count = columns.length;
+  const selectedIndex = selectedKey === null ? -1 : columns.findIndex((column) => column.key === selectedKey);
+  const selected = selectedIndex >= 0 ? columns[selectedIndex] : null;
+  const selectedInfo = selected ? describe(selected) : null;
+  const tipText = selectedInfo ? `${selectedInfo.line}|${selectedInfo.full.number}|${selectedInfo.extra ?? ''}` : '';
+  const tipWidth = tip && tip.text === tipText ? tip.width : null;
+  // 小框的位置（相对于这根柱子）：先放在最左边量出宽度（看不见），量好以后对准柱子中间，再夹在图的左右两边之间
+  const slotWidth = count > 0 ? (width - COLUMN_GAP * (count - 1)) / count : 0;
+  const slotX = selectedIndex >= 0 ? selectedIndex * (slotWidth + COLUMN_GAP) : 0;
+  const tipLeft =
+    tipWidth === null ? 0 : Math.max(0, Math.min(width - tipWidth, slotX + slotWidth / 2 - tipWidth / 2));
+  // 同样的字只量一次：量好以后小框定宽（minWidth），挪到柱子上方时不会因为右边剩的地方差零点几个像素被截成「…」
+  const onTipLayout = (event: LayoutChangeEvent) => {
+    const measured = event.nativeEvent.layout.width;
+    setTip((last) => (last && last.text === tipText ? last : { text: tipText, width: measured }));
+  };
+
   return (
-    <View style={styles.columnWrap} accessibilityLabel={columns.map((column) => `${column.label} ${compactNumber(column.value)}`).join('，')}>
-      <View style={styles.columnPlot}>
-        {columns.map((column) => {
-          const height = max > 0 ? Math.round((column.value / max) * COLUMN_HEIGHT) : 0;
+    <View style={styles.columnWrap}>
+      <View style={styles.columnHeader}>
+        <Text style={styles.columnTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={styles.columnUnit} numberOfLines={1}>
+          {chartUnitText(scale, measure)} · 点柱子看明细
+        </Text>
+      </View>
+      <View style={styles.columnPlot} onLayout={onPlotLayout} onStartShouldSetResponderCapture={pressInside}>
+        {columns.map((column, index) => {
+          const height = max > 0 && column.value > 0 ? Math.max(Math.round((column.value / max) * COLUMN_HEIGHT), 2) : 0;
+          const isSelected = index === selectedIndex;
+          const info = describe(column);
+          const a11y = `${info.line} ${info.full.number} ${info.full.unit}${info.extra ? `，${info.extra}` : ''}`;
           return (
-            <View key={column.key} style={styles.column}>
-              <Text style={styles.columnValue} numberOfLines={1}>
-                {column.value > 0 ? compactNumber(column.value) : ''}
-              </Text>
-              <View style={[styles.columnBar, { height: column.value > 0 ? Math.max(height, 2) : 0, backgroundColor: fill }]} />
-            </View>
+            <Pressable
+              key={column.key}
+              accessibilityRole="button"
+              accessibilityLabel={a11y}
+              accessibilityState={{ selected: isSelected }}
+              onPress={() => setPicked(isSelected ? null : { columns, key: column.key })}
+              style={[styles.columnSlot, isSelected && styles.columnSlotSelected]}
+            >
+              <View style={styles.column}>
+                {isSelected && selectedInfo ? (
+                  <View pointerEvents="none" style={[styles.tipLane, { left: -slotX, width }]}>
+                    <View onLayout={onTipLayout} style={[styles.tip, tipWidth === null ? styles.tipMeasuring : { marginLeft: tipLeft, minWidth: tipWidth }]}>
+                      <Text style={styles.tipText} numberOfLines={1}>
+                        {selectedInfo.line} <Text style={styles.tipNumber}>{selectedInfo.full.number}</Text> {selectedInfo.full.unit}
+                      </Text>
+                      {selectedInfo.extra ? (
+                        <Text style={styles.tipText} numberOfLines={1}>
+                          {selectedInfo.extra}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                ) : null}
+                <Text style={[styles.columnValue, isSelected && styles.columnValueSelected]} numberOfLines={1}>
+                  {formatColumnValue(column.value, scale)}
+                </Text>
+                <View style={[styles.columnBar, { height, backgroundColor: fill }]}>
+                  {isSelected && height > 0 ? <View style={[styles.columnBarShade, { backgroundColor: withAlpha(colors.ink, 0.3) }]} /> : null}
+                </View>
+              </View>
+            </Pressable>
           );
         })}
       </View>
@@ -241,6 +423,7 @@ const useChartStyles = makeStyles((colors) => ({
   statValue: { fontSize: font.title, fontWeight: '700', fontVariant: ['tabular-nums'] },
   statLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   statLabel: { fontSize: font.small, color: colors.muted },
+  statDetail: { fontSize: font.tiny, color: colors.faint, fontVariant: ['tabular-nums'] },
   segmentWrap: { gap: 8, paddingVertical: 8 },
   segmentTrack: { flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.surfaceSunken },
   segment: { flexBasis: 0, minWidth: 3 },
@@ -257,13 +440,38 @@ const useChartStyles = makeStyles((colors) => ({
   barValue: { fontSize: font.small, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
   barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceSunken, overflow: 'hidden' },
   barFill: { height: 8, borderRadius: 4 },
-  columnWrap: { paddingTop: 8 },
-  columnPlot: { flexDirection: 'row', alignItems: 'flex-end', height: COLUMN_HEIGHT + 16, gap: 4 },
-  column: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'flex-end', gap: 2 },
-  columnValue: { fontSize: font.tiny, color: colors.muted, fontVariant: ['tabular-nums'] },
-  columnBar: { width: '70%', maxWidth: 28, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
+  columnWrap: {},
+  // 标题行和原来写在图外面的小标题一样大（报表首页的 subTitle），单位靠右、小一号
+  columnHeader: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 12, marginBottom: 2 },
+  columnTitle: { flexShrink: 1, fontSize: font.small, fontWeight: '700', color: colors.muted },
+  columnUnit: { marginLeft: 'auto', fontSize: font.tiny, color: colors.faint },
+  columnPlot: { flexDirection: 'row', height: COLUMN_HEIGHT + 16, gap: COLUMN_GAP, marginTop: 8 },
+  // 每根柱子占满整个高度来点（柱子矮、窄也好点中）；点中的那根压在旁边几根上面，小框不被盖住
+  columnSlot: { flex: 1, minWidth: 0, justifyContent: 'flex-end' },
+  columnSlotSelected: { zIndex: 1 },
+  column: { alignItems: 'center', gap: 2 },
+  // 柱顶的数可以比柱子宽一点：左右各借半个柱子间的空，四位数也不会变成「7…」
+  columnValue: {
+    alignSelf: 'stretch',
+    marginHorizontal: -COLUMN_GAP / 2,
+    textAlign: 'center',
+    fontSize: font.tiny,
+    color: colors.muted,
+    fontVariant: ['tabular-nums'],
+  },
+  columnValueSelected: { color: colors.ink, fontWeight: '700' },
+  columnBar: { width: '70%', maxWidth: 28, borderTopLeftRadius: 3, borderTopRightRadius: 3, overflow: 'hidden' },
+  // 点中的柱子：盖一层半透明的正文色，浅色下变深、深色下变亮，和旁边的分得开
+  columnBarShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  // 小框所在的一条：和整张图一样宽，底边贴着点中那根柱子顶上的数
+  tipLane: { position: 'absolute', bottom: '100%', paddingBottom: 4 },
+  // 小框用「撤销条」那一套颜色（和页面反着来），浅色、深色下都显眼
+  tip: { alignSelf: 'flex-start', gap: 2, paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.toast },
+  tipText: { fontSize: font.small, color: colors.toastInk, fontVariant: ['tabular-nums'] },
+  tipNumber: { fontWeight: '700' },
+  tipMeasuring: { opacity: 0 },
   columnAxis: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
-  columnLabels: { flexDirection: 'row', gap: 4, paddingTop: 4 },
+  columnLabels: { flexDirection: 'row', gap: COLUMN_GAP, paddingTop: 4 },
   columnLabel: { flex: 1, minWidth: 0, fontSize: font.tiny, color: colors.muted, textAlign: 'center' },
   placeholder: { gap: 10, paddingVertical: 8 },
   placeholderStats: { flexDirection: 'row', gap: 12 },

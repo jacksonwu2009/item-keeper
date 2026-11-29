@@ -14,6 +14,7 @@ import { usedCategories } from './categories';
 import { describeDaysLeft, diffDays, formatShortDate, toDateStr } from './dates';
 import { describeConfig } from './devicePresets';
 import { formatPrice, perBaseUnitPrice, roundTotalPrice } from './price';
+import { formatMoneyShort } from './reportNumber';
 import { KIND_LABEL, roundQty, type StockKind } from './stock';
 import { warrantyStatus } from './warranty';
 
@@ -164,7 +165,7 @@ export type ReportOverview = {
     amountByKind: Record<StockKind, number>;
     /** 每根柱子的进货金额和入库次数 */
     columns: ColumnDatum[];
-    /** 按分类的进货金额，前 OVERVIEW_TOP 个，其余合成一条 */
+    /** 按分类的进货金额，前 OVERVIEW_TOP 个，其余合成一条；text 是缩写过的金额（formatMoneyShort） */
     categories: BarDatum[];
   };
   consumption: {
@@ -264,7 +265,8 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
     .map((total) => ({ ...total, amount: roundTotalPrice(total.amount), label: labelOf(total.kind, total.category) }))
     .filter((total) => total.amount > 0)
     .sort((left, right) => right.amount - left.amount || right.count - left.count || compareZh(left.label, right.label))
-    .map((total) => ({ key: `${total.kind}:${total.category ?? ''}`, label: total.label, value: total.amount, text: formatPrice(total.amount) }));
+    // 右边写的金额：上万写「314.39 万」，不到 1 万写「8523.40 元」（lib/reportNumber）
+    .map((total) => ({ key: `${total.kind}:${total.category ?? ''}`, label: total.label, value: total.amount, text: formatMoneyShort(total.amount).text }));
 
   // 消耗：原因按固定顺序，别的按次数；出库多的按次数、再按数量（各物品单位不同，数量只在同次数时比）
   const reasonCounts = new Map<string, number>();
@@ -315,7 +317,7 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
       unpricedCount,
       amountByKind: { food: roundTotalPrice(amountByKind.food), daily: roundTotalPrice(amountByKind.daily) },
       columns,
-      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatPrice(roundTotalPrice(value)), '类'),
+      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatMoneyShort(roundTotalPrice(value)).text, '类'),
     },
     consumption: { count: outCount, reasons, top, losses: rows.losses },
     devices: {

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 
-import { BarList, ChartPlaceholder, ColumnChart, SegmentBar, StatRow, type StatItem } from '../components/ReportCharts';
+import { BarList, ChartPlaceholder, ChartTapArea, ColumnChart, SegmentBar, StatRow, type StatItem } from '../components/ReportCharts';
 import { Button, Card, ChoiceChips, Label, SectionTitle } from '../components/ui';
 import { ALL_OFFICES } from '../db/offices';
 import { loadReportSource } from '../db/report';
@@ -18,10 +18,10 @@ import { makeStyles, useColors } from '../hooks/useTheme';
 import { toCsv } from '../lib/csv';
 import { todayStr } from '../lib/dates';
 import { shareCsv } from '../lib/exportCsv';
-import { formatPrice } from '../lib/price';
 import { peekReportHome, preloadOtherPeriods, readReportHome, reportHomeKey, type ReportHomeData } from '../lib/reportHomeOpen';
 import { deviceTable, movementTable, PERIOD_OPTIONS, periodRange, reportFileName, stockTable, type CsvTable, type ReportPeriodKey } from '../lib/report';
-import { buildOverview, EMPTY_OVERVIEW_ROWS, isLossNote, type BarDatum, type DeviceStatusFilter, type ReportDetailKind } from '../lib/reportOverview';
+import { formatMoneyShort, type ChartMeasure } from '../lib/reportNumber';
+import { buildOverview, EMPTY_OVERVIEW_ROWS, isLossNote, type BarDatum, type ColumnDatum, type DeviceStatusFilter, type ReportDetailKind } from '../lib/reportOverview';
 import { KIND_LABEL } from '../lib/stock';
 import { font } from '../theme';
 
@@ -44,6 +44,20 @@ const EMPTY_DATA: ReportHomeData = {
   holders: [],
   rowsJson: '',
 };
+
+/** 进货按月 / 按周的柱状图：柱子上是金额 */
+const PURCHASE_MEASURE: ChartMeasure = { kind: 'money' };
+
+/** 点进货的柱子时小框第二行：这一段时间的入库次数 */
+function purchaseCountLine(column: ColumnDatum) {
+  return `入库 ${column.count} 次`;
+}
+
+/** 顶部大数字里的金额：上万缩写成「764.81 万」，下面小字写完整的「7648050.42 元」；不到 1 万写「7587.30 元」 */
+function moneyStat(amount: number): Pick<StatItem, 'value' | 'detail'> {
+  const { text, full } = formatMoneyShort(amount);
+  return { value: text, detail: full };
+}
 
 function openProduct(productId: number) {
   router.push({ pathname: '/stock/[id]', params: { id: String(productId) } });
@@ -161,7 +175,7 @@ export default function ReportScreen() {
   );
   const purchaseStats = useMemo<StatItem[]>(
     () => [
-      { key: 'amount', label: '进货金额', value: formatPrice(overview.purchases.amount) },
+      { key: 'amount', label: '进货金额', ...moneyStat(overview.purchases.amount) },
       { key: 'count', label: '入库次数', value: String(overview.purchases.count) },
     ],
     [overview.purchases],
@@ -177,7 +191,7 @@ export default function ReportScreen() {
         onPress: overview.consumption.losses.count > 0 ? () => openDetail('losses') : undefined,
         onPressIn: () => prepareDetail('losses'),
       },
-      { key: 'estimate', label: '估算损失', value: formatPrice(overview.consumption.losses.estimatedTotal) },
+      { key: 'estimate', label: '估算损失', ...moneyStat(overview.consumption.losses.estimatedTotal) },
     ],
     [overview.consumption, openDetail, prepareDetail],
   );
@@ -255,7 +269,8 @@ export default function ReportScreen() {
   const { purchases, consumption, devices, inventory } = overview;
 
   return (
-    <View style={styles.screen}>
+    // 点柱状图以外的地方收起柱子上弹出的小框
+    <ChartTapArea style={styles.screen}>
       <Stack.Screen options={{ title: '报表' }} />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Card>
@@ -302,8 +317,13 @@ export default function ReportScreen() {
               {purchases.unpricedCount > 0 ? (
                 <Text style={styles.hint}>{purchases.unpricedCount} 次入库没填价格，没算进金额。</Text>
               ) : null}
-              <Text style={styles.subTitle}>进货金额{data.columnsTitle}</Text>
-              <ColumnChart columns={purchases.columns} />
+              <ColumnChart
+                title={`进货金额${data.columnsTitle}`}
+                columns={purchases.columns}
+                measure={PURCHASE_MEASURE}
+                seriesLabel="进货"
+                extraOf={purchaseCountLine}
+              />
               {purchases.categories.length ? (
                 <>
                   <Text style={styles.subTitle}>按分类</Text>
@@ -378,7 +398,7 @@ export default function ReportScreen() {
           />
         </Card>
       </ScrollView>
-    </View>
+    </ChartTapArea>
   );
 }
 
