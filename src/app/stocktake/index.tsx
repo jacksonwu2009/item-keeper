@@ -300,7 +300,7 @@ function StartSheet({
       </View>
       {count && kinds.length ? (
         <Text style={listStyles.count}>
-          这次要盘 <Text style={listStyles.countNumber}>{count.total}</Text> 样{describePickedCount(count, kinds)}
+          这次要盘 <Text style={listStyles.countNumber}>{count.total}</Text> 样{describePickedCount(count, kinds, picks)}
         </Text>
       ) : groups === undefined && kinds.length ? (
         <Text style={listStyles.hint}>正在数要盘几样…</Text>

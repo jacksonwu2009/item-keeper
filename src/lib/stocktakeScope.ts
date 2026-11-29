@@ -1,4 +1,3 @@
-import { CATEGORIES } from './categories';
 import { isStocktakeKind, matchesFilter, matchesKeyword, STOCKTAKE_KIND_LABEL, STOCKTAKE_KINDS, type CountedValues, type ItemFilter, type StocktakeKind } from './stocktake';
 
 /**
@@ -165,43 +164,20 @@ export function countPicked(groups: readonly ScopeGroup[], kinds: readonly Stock
   return { total: byKind.food + byKind.daily + byKind.devices, byKind };
 }
 
-/** 一个大类里的分类排序：食品、日用品先按固定选项的顺序，不在固定选项里的按名称；设备按名称；「没选分类」最后 */
-function compareCategoryForDisplay(kind: StocktakeKind, left: string | null, right: string | null): number {
-  if (left === right) return 0;
-  if (left === null) return 1;
-  if (right === null) return -1;
-  if (kind !== 'devices') {
-    const fixed = CATEGORIES[kind];
-    const leftIndex = fixed.indexOf(left);
-    const rightIndex = fixed.indexOf(right);
-    if (leftIndex >= 0 || rightIndex >= 0) {
-      if (leftIndex < 0) return 1;
-      if (rightIndex < 0) return -1;
-      return leftIndex - rightIndex;
-    }
-  }
-  return left.localeCompare(right, 'zh');
-}
-
-function compareLocationForDisplay(left: string | null, right: string | null): number {
-  if (left === right) return 0;
-  if (left === null) return 1;
-  if (right === null) return -1;
-  return left.localeCompare(right, 'zh');
-}
+/** 选项的排序：名称按字符编码比（同存下来的列表、同鸿蒙版），「没选分类」「没填位置」（null）排最后 */
+const compareOption = compareName;
 
 export type CategoryChoice = { kind: StocktakeKind; category: string | null; count: number };
 export type CategoryChoiceGroup = { kind: StocktakeKind; total: number; choices: CategoryChoice[] };
 
 /**
- * 开始盘点「选分类」的选项：所选大类各一组，列出这个办公点里用到的分类和「没选分类」，各带样数。
- * 样数只算已经选的存放位置里的（选了位置时设备都是 0）。食品、日用品的「没选分类」总是列出，设备的只在有时列出。
+ * 开始盘点「选分类」的选项：所选大类各一组，列出这个办公点里用到的分类，各带样数；「没选分类」只在确实有没选分类的东西时列出。
+ * 样数只算已经选的存放位置里的（选了位置时设备都是 0）。
  */
 export function categoryChoices(groups: readonly ScopeGroup[], kinds: readonly StocktakeKind[], locations: StocktakeLocation[] | null): CategoryChoiceGroup[] {
   const picks: StocktakePicks = { categories: null, locations };
   return STOCKTAKE_KINDS.filter((kind) => kinds.includes(kind)).map((kind) => {
     const counts = new Map<string | null, number>();
-    if (kind !== 'devices') counts.set(null, 0);
     for (const group of groups) {
       if (group.kind !== kind) continue;
       const category = cleanScopeText(group.category);
@@ -210,7 +186,7 @@ export function categoryChoices(groups: readonly ScopeGroup[], kinds: readonly S
     }
     const choices = [...counts.entries()]
       .map(([category, count]) => ({ kind, category, count }))
-      .sort((left, right) => compareCategoryForDisplay(kind, left.category, right.category));
+      .sort((left, right) => compareOption(left.category, right.category));
     return { kind, total: choices.reduce((sum, choice) => sum + choice.count, 0), choices };
   });
 }
@@ -218,14 +194,14 @@ export function categoryChoices(groups: readonly ScopeGroup[], kinds: readonly S
 export type LocationChoice = { location: string | null; count: number };
 
 /**
- * 开始盘点「选存放位置」的选项：所选的食品、日用品里用到过的位置和「没填位置」，各带样数（只算已经选的分类里的）。
- * 设备没有存放位置，不在这里。没选食品、日用品时为空。
+ * 开始盘点「选存放位置」的选项：所选的食品、日用品里用到过的位置，各带样数（只算已经选的分类里的）；
+ * 「没填位置」只在确实有没填位置的物品时列出。设备没有存放位置，不在这里。没选食品、日用品时为空。
  */
 export function locationChoices(groups: readonly ScopeGroup[], kinds: readonly StocktakeKind[], categories: StocktakeCategory[] | null): LocationChoice[] {
   const productKinds = kinds.filter((kind) => kind !== 'devices');
   if (!productKinds.length) return [];
   const picks: StocktakePicks = { categories, locations: null };
-  const counts = new Map<string | null, number>([[null, 0]]);
+  const counts = new Map<string | null, number>();
   for (const group of groups) {
     if (group.kind === 'devices' || !productKinds.includes(group.kind)) continue;
     const location = cleanScopeText(group.location);
@@ -234,7 +210,7 @@ export function locationChoices(groups: readonly ScopeGroup[], kinds: readonly S
   }
   return [...counts.entries()]
     .map(([location, count]) => ({ location, count }))
-    .sort((left, right) => compareLocationForDisplay(left.location, right.location));
+    .sort((left, right) => compareOption(left.location, right.location));
 }
 
 /** 分类项的显示名：同一个名字在两个大类里都有（如「其他」）时带上大类 */
@@ -276,10 +252,16 @@ export function describeLocations(locations: readonly StocktakeLocation[] | null
   return joinNames(locations.map(locationLabel), max, '处');
 }
 
-/** 「这次要盘 1286 样（食品 902、日用品 384）」：所选的几个大类各多少 */
-export function describePickedCount(count: ScopeCount, kinds: readonly StocktakeKind[]): string {
-  const parts = STOCKTAKE_KINDS.filter((kind) => kinds.includes(kind)).map((kind) => `${STOCKTAKE_KIND_LABEL[kind]} ${count.byKind[kind]}`);
-  return parts.length > 1 ? `（${parts.join('、')}）` : '';
+/**
+ * 「这次要盘 1286 样（食品 902、日用品 384）」括号里的：所选的几个大类各多少；挑了位置时设备写「设备不参与」（设备没有存放位置）。
+ * 只盘一个大类、又没有要说明的时候不写括号
+ */
+export function describePickedCount(count: ScopeCount, kinds: readonly StocktakeKind[], picks: StocktakePicks = NO_PICKS): string {
+  const devicesOut = kinds.includes('devices') && !!picks.locations?.length;
+  const parts = STOCKTAKE_KINDS.filter((kind) => kinds.includes(kind)).map((kind) =>
+    kind === 'devices' && devicesOut ? '设备不参与' : `${STOCKTAKE_KIND_LABEL[kind]} ${count.byKind[kind]}`,
+  );
+  return parts.length > 1 || devicesOut ? `（${parts.join('、')}）` : '';
 }
 
 // ---- 盘点页里的「按分类看」「按存放位置看」：只改列表里显示哪些，不改盘点范围 ----
@@ -327,7 +309,7 @@ export function filterViewItems<T extends ViewItem>(items: readonly T[], filter:
 export type ViewSection<T> = { key: string; kind: StocktakeKind; title: string; data: T[] };
 
 /**
- * 列表分组：平常按大类（「食品（120）」）；按分类看时按「大类 · 分类」分（「食品 · 零食（96）」），组的顺序同选分类时的顺序。
+ * 列表分组：平常按大类（「食品（120）」）；按分类看时按「大类 · 分类」分（「食品 · 零食（96）」），组的顺序同选分类时的顺序（名称按字符编码，没选分类的最后）。
  * items 已经按大类、名称排好，每组里还是这个顺序。
  */
 export function groupViewItems<T extends ViewItem>(items: readonly T[], byCategory: boolean): ViewSection<T>[] {
@@ -348,7 +330,7 @@ export function groupViewItems<T extends ViewItem>(items: readonly T[], byCatego
     bucket.data.push(item);
   }
   return [...buckets.entries()]
-    .sort(([, left], [, right]) => kindOrder(left.kind) - kindOrder(right.kind) || compareCategoryForDisplay(left.kind, left.category, right.category))
+    .sort(([, left], [, right]) => kindOrder(left.kind) - kindOrder(right.kind) || compareOption(left.category, right.category))
     .map(([key, bucket]) => ({
       key,
       kind: bucket.kind,
@@ -391,7 +373,7 @@ export function viewCategoryGroups(items: readonly ViewItem[]): ViewCategoryGrou
     return {
       kind,
       ...group.tally,
-      options: [...group.options.values()].sort((left, right) => compareCategoryForDisplay(kind, left.category, right.category)),
+      options: [...group.options.values()].sort((left, right) => compareOption(left.category, right.category)),
     };
   });
 }
@@ -408,7 +390,7 @@ export function viewLocationOptions(items: readonly ViewItem[]): ViewLocationOpt
     }
     tallyAdd(option, item);
   }
-  return [...options.values()].sort((left, right) => compareLocationForDisplay(left.location, right.location));
+  return [...options.values()].sort((left, right) => compareOption(left.location, right.location));
 }
 
 /** 下拉按钮上的字：「分类：全部」「分类：零食等 2 类」「位置：茶水间」 */

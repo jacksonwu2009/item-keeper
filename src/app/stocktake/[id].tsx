@@ -422,7 +422,7 @@ export default function StocktakeScreen() {
               (sum, group) => sum + group.options.reduce((inner, option) => inner + (picked.has(option.key) ? option.total : 0), 0),
               0,
             );
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : '确定（看全部分类）';
+            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部分类，${summary.total} 样）`;
           }}
           onConfirm={(keys) => {
             setViewFilter((current) => ({ ...current, categories: keys.length ? new Set(keys) : null }));
@@ -451,7 +451,7 @@ export default function StocktakeScreen() {
           confirmTitle={(keys) => {
             const picked = new Set(keys.map(parseLocationKey));
             const total = viewLocations.reduce((sum, option) => sum + (picked.has(option.location) ? option.total : 0), 0);
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : '确定（看全部位置）';
+            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部位置，${summary.total} 样）`;
           }}
           onConfirm={(keys) => {
             setViewFilter((current) => ({ ...current, locations: keys.length ? new Set(keys.map(parseLocationKey)) : null }));

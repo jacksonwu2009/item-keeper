@@ -30,6 +30,7 @@ import {
   countPicked,
   describeCategories,
   describeLocations,
+  describePickedCount,
   filterViewItems,
   groupViewItems,
   locationChoices,
@@ -381,11 +382,11 @@ describe('盘点挑分类、存放位置：计数', () => {
     const all = categoryChoices(groups, ['food', 'daily', 'devices'], null);
     assert.deepEqual(
       all.map((group) => [group.kind, group.total, group.choices.map((choice) => [choice.category, choice.count])]),
+      // 名称按字符编码排，「没选分类」最后、只在有时列出（设备都有类别，没有这一项）
       [
         ['food', 7, [['零食', 3], ['饮料冲调', 2], [null, 2]]],
         ['daily', 3, [['纸品', 2], [null, 1]]],
-        // 设备的类别按名称（拼音）排
-        ['devices', 3, [['笔记本', 1], ['显示器', 2]]],
+        ['devices', 3, [['显示器', 2], ['笔记本', 1]]],
       ],
     );
     const inTea = categoryChoices(groups, ['food', 'devices'], ['茶水间']);
@@ -393,7 +394,7 @@ describe('盘点挑分类、存放位置：计数', () => {
       inTea.map((group) => [group.kind, group.choices.map((choice) => [choice.category, choice.count])]),
       [
         ['food', [['零食', 2], ['饮料冲调', 1], [null, 0]]],
-        ['devices', [['笔记本', 0], ['显示器', 0]]],
+        ['devices', [['显示器', 0], ['笔记本', 0]]],
       ],
     );
     assert.deepEqual(
@@ -406,10 +407,22 @@ describe('盘点挑分类、存放位置：计数', () => {
       [['仓库', 2], ['茶水间', 3], [null, 1]],
     );
     assert.deepEqual(locationChoices(groups, ['devices'], null), []);
-    assert.deepEqual(countPicked(groups, ['food', 'daily', 'devices'], { categories: null, locations: ['茶水间'] }), {
-      total: 4,
-      byKind: { food: 3, daily: 1, devices: 0 },
-    });
+    // 只盘日用品：有没填位置的（洗洁精）才列「没填位置」；只有一样纸品时没有
+    assert.deepEqual(
+      locationChoices(groups, ['daily'], null).map((choice) => [choice.location, choice.count]),
+      [['仓库', 1], ['茶水间', 1], [null, 1]],
+    );
+    const noNull = await openDb();
+    await addProduct(noNull, '抽纸', 'daily', '纸品', '仓库');
+    const noNullGroups = await countStocktakeScope(noNull, 1);
+    assert.deepEqual(locationChoices(noNullGroups, ['daily'], null), [{ location: '仓库', count: 1 }]);
+    assert.deepEqual(categoryChoices(noNullGroups, ['daily'], null)[0].choices, [{ kind: 'daily', category: '纸品', count: 1 }]);
+    const inTeaCount = countPicked(groups, ['food', 'daily', 'devices'], { categories: null, locations: ['茶水间'] });
+    assert.deepEqual(inTeaCount, { total: 4, byKind: { food: 3, daily: 1, devices: 0 } });
+    // 「这次要盘」括号里：挑了位置时设备写「设备不参与」；只盘一个大类不写括号
+    assert.equal(describePickedCount(inTeaCount, ['food', 'daily', 'devices'], { categories: null, locations: ['茶水间'] }), '（食品 3、日用品 1、设备不参与）');
+    assert.equal(describePickedCount(inTeaCount, ['food', 'devices'], { categories: null, locations: null }), '（食品 3、设备 0）');
+    assert.equal(describePickedCount(inTeaCount, ['food'], { categories: null, locations: ['茶水间'] }), '');
   });
 });
 
@@ -515,7 +528,7 @@ describe('盘点页：按分类、按位置看', () => {
     assert.deepEqual(names(filterViewItems(items, 'uncounted', '饼', both)), []);
   });
 
-  it('分组：平常按大类；按分类看时按「大类 · 分类」，顺序同固定选项，「没选分类」最后', () => {
+  it('分组：平常按大类；按分类看时按「大类 · 分类」，名称按字符编码排，「没选分类」最后', () => {
     assert.deepEqual(
       groupViewItems(items, false).map((section) => [section.title, names(section.data)]),
       [
