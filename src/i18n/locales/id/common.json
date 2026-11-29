@@ -1,0 +1,33 @@
+{
+  "back": "Kembali",
+  "terms": {
+    "office": {
+      "place": "Kantor",
+      "placeInline": "kantor",
+      "newPlacePlaceholder": "Nama kantor baru, mis. Kantor Jakarta",
+      "roster": "Daftar karyawan",
+      "rosterHint": "Pilih dari daftar saat meminjamkan peralatan; nama di luar daftar juga bisa diketik.",
+      "personNamePlaceholder": "Nama",
+      "personNotePlaceholder": "Catatan (opsional)",
+      "assignmentRecords": "catatan peminjaman"
+    },
+    "home": {
+      "place": "Lokasi",
+      "placeInline": "lokasi",
+      "newPlacePlaceholder": "Nama lokasi baru, mis. Rumah orang tua",
+      "roster": "Anggota keluarga",
+      "rosterHint": "Pilih dari daftar saat mencatat siapa yang memakai; nama di luar daftar juga bisa diketik.",
+      "personNamePlaceholder": "Nama, mis. Ayah",
+      "personNotePlaceholder": "Catatan (opsional), mis. hubungan",
+      "assignmentRecords": "catatan \"siapa yang memakai\""
+    }
+  },
+  "scene": {
+    "home": "Rumah",
+    "office": "Kantor",
+    "homeDescription": "Tempat disebut \"lokasi\", misalnya rumah atau rumah orang tua. Perangkat mencatat siapa yang memakai, kapan dibeli, dan sampai kapan garansinya.",
+    "officeDescription": "Tempat disebut \"kantor\", misalnya Kantor Jakarta. Peralatan dicatat saat dipinjam dan dikembalikan.",
+    "reminderPrefixHome": "Rumah: ",
+    "reminderPrefixOffice": "Kantor: "
+  }
+}

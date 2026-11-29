@@ -1,0 +1,129 @@
+{
+  "saveFailedApp": "沒存起來，重開 App 後要再選一次。",
+  "saveFailedWeb": "沒存起來，下次打開要再選一次。",
+  "daysUnit": "天",
+  "sections": {
+    "offices": "辦公點",
+    "manage": "管理",
+    "reminders": "提醒",
+    "notifications": "通知",
+    "entry": "錄入",
+    "data": "資料",
+    "general": "一般"
+  },
+  "offices": {
+    "manage": "管理辦公點",
+    "hint": "食品、日用品、設備都歸到某個辦公點下",
+    "count": "{{count}} 個"
+  },
+  "manage": {
+    "open": "開啟管理",
+    "adminHint": "辦公點、人員名單（按公司信箱）、辦公點成員都在「管理」裡設定，手機上只能選。",
+    "ownerHint": "你是辦公點負責人：在「管理」裡為你負責的辦公點加人、改成員或唯讀，維護那裡的人員名單。"
+  },
+  "reminders": {
+    "expiry": "到期提醒",
+    "expiryHint": "食品、日用品快到期和已過期時提醒",
+    "expiryHintHome": "食品、日用品快到期和已過期時提醒；設備保固到期前 30 天也提醒一次",
+    "lead": "到期前幾天開始提醒",
+    "leadHint": "單個物品可以在編輯頁裡另設天數。",
+    "leadValue_other": "到期前 {{count}} 天",
+    "leadSameDay": "到期當天",
+    "lowStock": "庫存提醒",
+    "lowStockHint": "庫存降到下限時提醒補貨",
+    "repeat": "多久提醒一次",
+    "repeatHint": "問題沒處理之前按這個間隔重複提醒；到期當天一定會提醒。",
+    "repeatDaily": "每天",
+    "repeatWeekly": "每週",
+    "repeatOption_other": "每{{count}}天",
+    "repeatValue_other": "每 {{count}} 天",
+    "time": "提醒時間"
+  },
+  "notifications": {
+    "on": "通知已開啟。",
+    "denied": "通知被關掉了，需要去系統設定裡打開。",
+    "undetermined": "還沒允許通知，提醒傳送不出去。",
+    "openSettings": "前往系統設定",
+    "enable": "開啟通知",
+    "test": "傳送測試通知",
+    "testSent": "3 秒後會收到一則測試通知。",
+    "testFailed": "測試通知沒傳送出去，請檢查通知權限。",
+    "channelName": "到期與庫存提醒",
+    "testTitle": "測試通知",
+    "testBody": "能看到這則，代表提醒能正常送達。"
+  },
+  "entry": {
+    "lowStockDefault": "新物品預設庫存下限",
+    "onlineLookup": "掃碼後連網查商品名稱",
+    "onlineLookupHint": "只把條碼傳給 Open Food Facts 開放商品庫；部分在地商品可能查不到，手動填一次後本機就會記住。"
+  },
+  "data": {
+    "backup": "匯入匯出",
+    "backupReminder": "備份提醒",
+    "backupReminderValue_other": "超過 {{count}} 天提醒",
+    "backupReminderOff": "不提醒",
+    "backupReminderField": "超過幾天沒匯出備份就提醒",
+    "backupReminderHint": "超過這麼多天沒匯出備份就提醒，填 0 不提醒。在「匯入匯出」裡分類、{{place}}都全選，點「匯出全部」匯出才算備份過。",
+    "lastBackupNever": "上次備份：還沒匯出過（分類、{{place}}都全選，點「匯出全部」匯出一次就算）。",
+    "lastBackup": "上次備份：{{time}}。",
+    "lastBackupAgo_other": "上次備份：{{time}}（{{count}} 天前）。"
+  },
+  "general": {
+    "colorMode": "顏色模式",
+    "language": "語言",
+    "currency": "幣別",
+    "scene": "使用情境",
+    "sceneHint": "家裡用還是公司用，兩邊的資料分開記",
+    "placeHint": "食品、日用品、設備都歸到某個{{place}}下",
+    "rosterHintHome": "記誰在用時直接從名單裡選",
+    "rosterHintOffice": "登記領用時直接從名單裡選",
+    "peopleCount_other": "{{count}} 人",
+    "appVersion": "物品管家 {{version}}"
+  },
+  "colorMode": {
+    "system": "跟隨系統",
+    "light": "淺色",
+    "dark": "深色",
+    "systemHint": "系統是淺色就用淺色，是深色就用深色",
+    "lightHint": "一直用淺色",
+    "darkHint": "一直用深色",
+    "savedWeb": "選了馬上生效，只存在這個瀏覽器裡。",
+    "savedApp": "選了馬上生效，只存在這支手機上。",
+    "savedScenes": "選了馬上生效，家庭和辦公共用。"
+  },
+  "scene": {
+    "saveFailed": "沒存起來，請再點一次。",
+    "hint": "家庭和辦公的資料分開記，切換後看到的是另一套；兩邊的提醒都照常傳送。",
+    "chooserTitle": "物品管家用在哪？",
+    "chooserSubtitle": "家庭和辦公分開記，以後可以在設定裡切換。",
+    "chooserFootnote": "在「設定」→「使用情境」裡改。",
+    "homeTitle": "家裡用",
+    "officeTitle": "公司／辦公室用"
+  },
+  "language": {
+    "system": "跟隨系統",
+    "systemWeb": "跟隨瀏覽器",
+    "current": "目前是 {{language}}",
+    "hintApp": "選了馬上生效，只存在這支手機上。系統語言不在上面時用 English。",
+    "hintWeb": "選了馬上生效，只存在這個瀏覽器裡。瀏覽器語言不在上面時用 English。",
+    "names": {
+      "zh-Hans": "簡體中文",
+      "zh-Hant": "繁體中文",
+      "en": "英文",
+      "ja": "日文",
+      "ko": "韓文",
+      "vi": "越南文",
+      "th": "泰文",
+      "id": "印尼文",
+      "es": "西班牙文",
+      "pt-BR": "葡萄牙文（巴西）"
+    }
+  },
+  "currency": {
+    "hintLocal": "只改金額旁邊顯示的幣別，不換算金額。只存在這支手機上。",
+    "hintCompany": "這是公司統一的幣別，由管理員設定。",
+    "hintAdmin": "這是公司統一的幣別：改了以後公司裡所有人看到的金額都按它顯示。只改顯示方式，不換算金額。",
+    "saveFailed": "沒改成：{{reason}}",
+    "sample": "例：{{sample}}"
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "saveFailedApp": "保存できませんでした。アプリを再起動したらもう一度選んでください。",
+  "saveFailedWeb": "保存できませんでした。次に開いたときにもう一度選んでください。",
+  "daysUnit": "日",
+  "sections": {
+    "offices": "拠点",
+    "manage": "管理",
+    "reminders": "リマインダー",
+    "notifications": "通知",
+    "entry": "登録",
+    "data": "データ",
+    "general": "一般"
+  },
+  "offices": {
+    "manage": "拠点を管理",
+    "hint": "食品・日用品・機器はいずれかの拠点に登録します",
+    "count": "{{count}} か所"
+  },
+  "manage": {
+    "open": "管理を開く",
+    "adminHint": "拠点、従業員リスト（会社のメールアドレス単位）、拠点のメンバーは「管理」で設定します。スマートフォンでは選ぶだけです。",
+    "ownerHint": "あなたは拠点の責任者です。「管理」で担当拠点への追加、メンバーや閲覧のみへの変更、従業員リストの管理ができます。"
+  },
+  "reminders": {
+    "expiry": "期限リマインダー",
+    "expiryHint": "食品・日用品の期限が近いときと切れたときに通知します",
+    "expiryHintHome": "食品・日用品の期限が近いときと切れたときに通知します。機器の保証が切れる 30 日前にも一度通知します",
+    "lead": "期限の何日前から通知",
+    "leadHint": "品目ごとの日数は編集画面で個別に設定できます。",
+    "leadValue_other": "{{count}}日前",
+    "leadSameDay": "期限当日",
+    "lowStock": "在庫リマインダー",
+    "lowStockHint": "在庫が下限まで減ったら補充を通知します",
+    "repeat": "通知の間隔",
+    "repeatHint": "対応するまでこの間隔で繰り返し通知します。期限当日は必ず通知します。",
+    "repeatDaily": "毎日",
+    "repeatWeekly": "毎週",
+    "repeatOption_other": "{{count}}日ごと",
+    "repeatValue_other": "{{count}}日ごと",
+    "time": "通知時刻"
+  },
+  "notifications": {
+    "on": "通知はオンです。",
+    "denied": "通知がオフになっています。システムの設定でオンにしてください。",
+    "undetermined": "通知が許可されていないため、リマインダーを送れません。",
+    "openSettings": "設定を開く",
+    "enable": "通知をオンにする",
+    "test": "テスト通知を送る",
+    "testSent": "3 秒後にテスト通知が届きます。",
+    "testFailed": "テスト通知を送れませんでした。通知の許可を確認してください。",
+    "channelName": "期限・在庫のリマインダー",
+    "testTitle": "テスト通知",
+    "testBody": "これが見えていれば、リマインダーは正常に届きます。"
+  },
+  "entry": {
+    "lowStockDefault": "新しい品目の在庫下限（既定）",
+    "onlineLookup": "スキャン後に商品名をオンラインで検索",
+    "onlineLookupHint": "バーコードだけを Open Food Facts のオープンデータベースに送ります。見つからない商品もありますが、一度入力すればこの端末が覚えます。"
+  },
+  "data": {
+    "backup": "インポート・エクスポート",
+    "backupReminder": "バックアップのリマインダー",
+    "backupReminderValue_other": "{{count}}日を過ぎたら",
+    "backupReminderOff": "オフ",
+    "backupReminderField": "何日バックアップしていなかったら通知するか",
+    "backupReminderHint": "この日数バックアップをエクスポートしていないと通知します。0 で通知しません。「インポート・エクスポート」でカテゴリと{{place}}をすべて選び、「すべてエクスポート」した場合だけバックアップとみなします。",
+    "lastBackupNever": "前回のバックアップ：まだありません（カテゴリと{{place}}をすべて選んで「すべてエクスポート」を一度行ってください）。",
+    "lastBackup": "前回のバックアップ：{{time}}",
+    "lastBackupAgo_other": "前回のバックアップ：{{time}}（{{count}}日前）"
+  },
+  "general": {
+    "colorMode": "外観",
+    "language": "言語",
+    "currency": "通貨",
+    "scene": "利用シーン",
+    "sceneHint": "家庭用か仕事用か。データは別々に記録します",
+    "placeHint": "食品・日用品・機器はいずれかの{{place}}に登録します",
+    "rosterHintHome": "使っている人を記録するときにこのリストから選べます",
+    "rosterHintOffice": "貸し出しを登録するときにこのリストから選べます",
+    "peopleCount_other": "{{count}}人",
+    "appVersion": "Item Keeper {{version}}"
+  },
+  "colorMode": {
+    "system": "システムに合わせる",
+    "light": "ライト",
+    "dark": "ダーク",
+    "systemHint": "端末の設定に合わせてライト・ダークを切り替えます",
+    "lightHint": "常にライト",
+    "darkHint": "常にダーク",
+    "savedWeb": "すぐに反映され、このブラウザにだけ保存されます。",
+    "savedApp": "すぐに反映され、この端末にだけ保存されます。",
+    "savedScenes": "すぐに反映され、家庭用と仕事用で共通です。"
+  },
+  "scene": {
+    "saveFailed": "保存できませんでした。もう一度タップしてください。",
+    "hint": "家庭用と仕事用のデータは別々です。切り替えるともう一方のデータが表示されます。どちらのリマインダーも通常どおり届きます。",
+    "chooserTitle": "Item Keeper をどこで使いますか？",
+    "chooserSubtitle": "家庭用と仕事用は別々に記録します。あとで設定から切り替えられます。",
+    "chooserFootnote": "「設定」→「利用シーン」で変更できます。",
+    "homeTitle": "家庭で使う",
+    "officeTitle": "会社・オフィスで使う"
+  },
+  "language": {
+    "system": "端末の言語",
+    "systemWeb": "ブラウザの言語",
+    "current": "現在は{{language}}",
+    "hintApp": "すぐに反映され、この端末にだけ保存されます。端末の言語が一覧にない場合は English になります。",
+    "hintWeb": "すぐに反映され、このブラウザにだけ保存されます。ブラウザの言語が一覧にない場合は English になります。",
+    "names": {
+      "zh-Hans": "中国語（簡体字）",
+      "zh-Hant": "中国語（繁体字）",
+      "en": "英語",
+      "ja": "日本語",
+      "ko": "韓国語",
+      "vi": "ベトナム語",
+      "th": "タイ語",
+      "id": "インドネシア語",
+      "es": "スペイン語",
+      "pt-BR": "ポルトガル語（ブラジル）"
+    }
+  },
+  "currency": {
+    "hintLocal": "金額に付ける通貨の表示だけを変えます。金額は換算しません。この端末にだけ保存されます。",
+    "hintCompany": "会社共通の通貨で、管理者が設定します。",
+    "hintAdmin": "会社共通の通貨です。変更すると、会社の全員に表示される金額の通貨が変わります。金額は換算しません。",
+    "saveFailed": "変更できませんでした：{{reason}}",
+    "sample": "例：{{sample}}"
+  }
+}

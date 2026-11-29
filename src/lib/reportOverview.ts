@@ -9,6 +9,8 @@
  * 估算损失按出库前最近一次的进价；单测拿同一批数据比对两种算法。
  */
 
+import { currentFormat } from '../i18n/current';
+import { formatDate, formatDayRange } from '../i18n/format';
 import { compareDefault, compareZh } from './collate';
 import { usedCategories } from './categories';
 import { describeDaysLeft, diffDays, formatShortDate, toDateStr } from './dates';
@@ -42,7 +44,8 @@ function monthBuckets(year: number, firstMonth: number, count: number): ReportBu
   return Array.from({ length: count }, (_, index) => {
     const start = new Date(year, firstMonth + index, 1);
     const end = new Date(year, firstMonth + index + 1, 1);
-    return { label: `${start.getMonth() + 1}月`, startIso: start.toISOString(), endIso: end.toISOString() };
+    const label = formatDate({ year: start.getFullYear(), month: start.getMonth() + 1, day: 1 }, 'month', currentFormat().lang);
+    return { label, startIso: start.toISOString(), endIso: end.toISOString() };
   });
 }
 
@@ -57,7 +60,7 @@ function weekBuckets(first: Date): ReportBucket[] {
     const toSunday = (7 - new Date(year, month, startDay).getDay()) % 7;
     const endDay = Math.min(lastDay, startDay + toSunday);
     buckets.push({
-      label: startDay === endDay ? `${startDay}日` : `${startDay}–${endDay}日`,
+      label: formatDayRange(startDay, endDay, currentFormat().lang),
       startIso: new Date(year, month, startDay).toISOString(),
       endIso: new Date(year, month, endDay + 1).toISOString(),
     });
@@ -266,7 +269,7 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
     .filter((total) => total.amount > 0)
     .sort((left, right) => right.amount - left.amount || right.count - left.count || compareZh(left.label, right.label))
     // 右边写的金额：上万写「314.39 万」，不到 1 万写「8523.40 元」（lib/reportNumber）
-    .map((total) => ({ key: `${total.kind}:${total.category ?? ''}`, label: total.label, value: total.amount, text: formatMoneyShort(total.amount).text }));
+    .map((total) => ({ key: `${total.kind}:${total.category ?? ''}`, label: total.label, value: total.amount, text: formatMoneyShort(total.amount, currentFormat()).text }));
 
   // 消耗：原因按固定顺序，别的按次数；出库多的按次数、再按数量（各物品单位不同，数量只在同次数时比）
   const reasonCounts = new Map<string, number>();
@@ -317,7 +320,7 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
       unpricedCount,
       amountByKind: { food: roundTotalPrice(amountByKind.food), daily: roundTotalPrice(amountByKind.daily) },
       columns,
-      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatMoneyShort(roundTotalPrice(value)).text, '类'),
+      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatMoneyShort(roundTotalPrice(value), currentFormat()).text, '类'),
     },
     consumption: { count: outCount, reasons, top, losses: rows.losses },
     devices: {

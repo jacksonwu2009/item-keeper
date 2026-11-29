@@ -1,0 +1,129 @@
+{
+  "saveFailedApp": "Chưa lưu được, mở lại app phải chọn lại.",
+  "saveFailedWeb": "Chưa lưu được, lần sau mở phải chọn lại.",
+  "daysUnit": "ngày",
+  "sections": {
+    "offices": "Văn phòng",
+    "manage": "Quản lý",
+    "reminders": "Nhắc nhở",
+    "notifications": "Thông báo",
+    "entry": "Nhập liệu",
+    "data": "Dữ liệu",
+    "general": "Chung"
+  },
+  "offices": {
+    "manage": "Quản lý văn phòng",
+    "hint": "Thực phẩm, đồ dùng và thiết bị đều thuộc về một văn phòng",
+    "count": "{{count}}"
+  },
+  "manage": {
+    "open": "Mở Quản lý",
+    "adminHint": "Văn phòng, danh sách nhân viên (theo email công ty) và thành viên văn phòng đều cấu hình trong Quản lý; trên điện thoại chỉ chọn được.",
+    "ownerHint": "Bạn là người phụ trách văn phòng: trong Quản lý có thể thêm người, đổi thành viên hoặc chỉ xem, và cập nhật danh sách nhân viên."
+  },
+  "reminders": {
+    "expiry": "Nhắc hạn dùng",
+    "expiryHint": "Nhắc khi thực phẩm, đồ dùng sắp hết hạn hoặc đã hết hạn",
+    "expiryHintHome": "Nhắc khi thực phẩm, đồ dùng sắp hết hạn hoặc đã hết hạn; nhắc thêm một lần 30 ngày trước khi thiết bị hết bảo hành",
+    "lead": "Nhắc trước bao nhiêu ngày",
+    "leadHint": "Có thể đặt số ngày riêng cho từng mặt hàng trong trang chỉnh sửa.",
+    "leadValue_other": "Trước {{count}} ngày",
+    "leadSameDay": "Đúng ngày hết hạn",
+    "lowStock": "Nhắc tồn kho",
+    "lowStockHint": "Nhắc bổ sung khi tồn kho giảm xuống mức tối thiểu",
+    "repeat": "Tần suất nhắc",
+    "repeatHint": "Sẽ nhắc lại theo khoảng này cho đến khi xử lý xong; đúng ngày hết hạn luôn có nhắc.",
+    "repeatDaily": "Hằng ngày",
+    "repeatWeekly": "Hằng tuần",
+    "repeatOption_other": "{{count}} ngày/lần",
+    "repeatValue_other": "{{count}} ngày/lần",
+    "time": "Giờ nhắc"
+  },
+  "notifications": {
+    "on": "Đã bật thông báo.",
+    "denied": "Thông báo đang tắt, hãy bật trong cài đặt hệ thống.",
+    "undetermined": "Chưa cho phép thông báo nên không gửi được nhắc nhở.",
+    "openSettings": "Mở cài đặt",
+    "enable": "Bật thông báo",
+    "test": "Gửi thông báo thử",
+    "testSent": "Bạn sẽ nhận thông báo thử sau 3 giây.",
+    "testFailed": "Không gửi được thông báo thử, hãy kiểm tra quyền thông báo.",
+    "channelName": "Nhắc hạn dùng và tồn kho",
+    "testTitle": "Thông báo thử",
+    "testBody": "Bạn thấy thông báo này nghĩa là nhắc nhở được gửi bình thường."
+  },
+  "entry": {
+    "lowStockDefault": "Tồn kho tối thiểu mặc định cho mặt hàng mới",
+    "onlineLookup": "Tra tên sản phẩm trực tuyến sau khi quét",
+    "onlineLookupHint": "Chỉ gửi mã vạch đến cơ sở dữ liệu mở Open Food Facts. Có thể không tìm thấy một số sản phẩm trong nước; nhập tay một lần là máy sẽ nhớ."
+  },
+  "data": {
+    "backup": "Nhập & xuất",
+    "backupReminder": "Nhắc sao lưu",
+    "backupReminderValue_other": "Sau {{count}} ngày",
+    "backupReminderOff": "Tắt",
+    "backupReminderField": "Nhắc nếu bao nhiêu ngày chưa xuất bản sao lưu",
+    "backupReminderHint": "Nhắc nếu quá số ngày này chưa xuất bản sao lưu; nhập 0 để tắt. Chỉ tính là đã sao lưu khi chọn hết danh mục và {{place}} trong \"Nhập & xuất\" rồi bấm \"Xuất tất cả\".",
+    "lastBackupNever": "Sao lưu gần nhất: chưa có (chọn hết danh mục và {{place}} rồi bấm \"Xuất tất cả\" một lần).",
+    "lastBackup": "Sao lưu gần nhất: {{time}}.",
+    "lastBackupAgo_other": "Sao lưu gần nhất: {{time}} ({{count}} ngày trước)."
+  },
+  "general": {
+    "colorMode": "Giao diện",
+    "language": "Ngôn ngữ",
+    "currency": "Tiền tệ",
+    "scene": "Chế độ sử dụng",
+    "sceneHint": "Dùng ở nhà hay ở công ty, dữ liệu hai bên ghi riêng",
+    "placeHint": "Thực phẩm, đồ dùng và thiết bị đều thuộc về một {{place}}",
+    "rosterHintHome": "Chọn từ danh sách khi ghi ai đang dùng",
+    "rosterHintOffice": "Chọn từ danh sách khi ghi nhận cấp phát",
+    "peopleCount_other": "{{count}} người",
+    "appVersion": "Item Keeper {{version}}"
+  },
+  "colorMode": {
+    "system": "Theo hệ thống",
+    "light": "Sáng",
+    "dark": "Tối",
+    "systemHint": "Sáng hay tối theo cài đặt của máy",
+    "lightHint": "Luôn sáng",
+    "darkHint": "Luôn tối",
+    "savedWeb": "Áp dụng ngay, chỉ lưu trên trình duyệt này.",
+    "savedApp": "Áp dụng ngay, chỉ lưu trên điện thoại này.",
+    "savedScenes": "Áp dụng ngay, dùng chung cho gia đình và văn phòng."
+  },
+  "scene": {
+    "saveFailed": "Chưa lưu được, hãy chạm lại.",
+    "hint": "Dữ liệu gia đình và văn phòng ghi riêng; chuyển đổi sẽ thấy bộ còn lại, nhắc nhở của cả hai vẫn gửi như thường.",
+    "chooserTitle": "Bạn dùng Item Keeper ở đâu?",
+    "chooserSubtitle": "Gia đình và văn phòng ghi riêng, sau này có thể đổi trong Cài đặt.",
+    "chooserFootnote": "Đổi trong Cài đặt → Chế độ sử dụng.",
+    "homeTitle": "Dùng ở nhà",
+    "officeTitle": "Dùng ở công ty / văn phòng"
+  },
+  "language": {
+    "system": "Theo ngôn ngữ máy",
+    "systemWeb": "Theo ngôn ngữ trình duyệt",
+    "current": "Hiện là {{language}}",
+    "hintApp": "Áp dụng ngay, chỉ lưu trên điện thoại này. Nếu ngôn ngữ của máy không có trong danh sách sẽ dùng English.",
+    "hintWeb": "Áp dụng ngay, chỉ lưu trên trình duyệt này. Nếu ngôn ngữ trình duyệt không có trong danh sách sẽ dùng English.",
+    "names": {
+      "zh-Hans": "Tiếng Trung (Giản thể)",
+      "zh-Hant": "Tiếng Trung (Phồn thể)",
+      "en": "Tiếng Anh",
+      "ja": "Tiếng Nhật",
+      "ko": "Tiếng Hàn",
+      "vi": "Tiếng Việt",
+      "th": "Tiếng Thái",
+      "id": "Tiếng Indonesia",
+      "es": "Tiếng Tây Ban Nha",
+      "pt-BR": "Tiếng Bồ Đào Nha (Brazil)"
+    }
+  },
+  "currency": {
+    "hintLocal": "Chỉ đổi tiền tệ hiển thị cạnh số tiền, không quy đổi. Chỉ lưu trên điện thoại này.",
+    "hintCompany": "Đây là tiền tệ chung của công ty, do quản trị viên đặt.",
+    "hintAdmin": "Đây là tiền tệ chung của công ty: đổi rồi thì mọi người trong công ty đều thấy số tiền theo tiền tệ này. Chỉ đổi cách hiển thị, không quy đổi.",
+    "saveFailed": "Chưa đổi được: {{reason}}",
+    "sample": "VD: {{sample}}"
+  }
+}

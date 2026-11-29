@@ -1,0 +1,29 @@
+{
+  "none": "Không hiển thị tiền tệ",
+  "name": {
+    "CNY": "Nhân dân tệ",
+    "HKD": "Đô la Hồng Kông",
+    "TWD": "Đô la Đài Loan mới",
+    "USD": "Đô la Mỹ",
+    "EUR": "Euro",
+    "JPY": "Yên Nhật",
+    "KRW": "Won Hàn Quốc",
+    "VND": "Đồng Việt Nam",
+    "THB": "Baht Thái",
+    "IDR": "Rupiah Indonesia",
+    "BRL": "Real Brazil"
+  },
+  "unit": {
+    "CNY": "CN¥",
+    "HKD": "HK$",
+    "TWD": "NT$",
+    "USD": "US$",
+    "EUR": "€",
+    "JPY": "JP¥",
+    "KRW": "₩",
+    "VND": "₫",
+    "THB": "฿",
+    "IDR": "Rp",
+    "BRL": "R$"
+  }
+}

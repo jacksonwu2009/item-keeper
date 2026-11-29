@@ -1,0 +1,29 @@
+{
+  "none": "Tanpa mata uang",
+  "name": {
+    "CNY": "Yuan Tiongkok",
+    "HKD": "Dolar Hong Kong",
+    "TWD": "Dolar Taiwan Baru",
+    "USD": "Dolar AS",
+    "EUR": "Euro",
+    "JPY": "Yen Jepang",
+    "KRW": "Won Korea Selatan",
+    "VND": "Dong Vietnam",
+    "THB": "Baht Thailand",
+    "IDR": "Rupiah Indonesia",
+    "BRL": "Real Brasil"
+  },
+  "unit": {
+    "CNY": "CN¥",
+    "HKD": "HK$",
+    "TWD": "NT$",
+    "USD": "US$",
+    "EUR": "€",
+    "JPY": "JP¥",
+    "KRW": "₩",
+    "VND": "₫",
+    "THB": "฿",
+    "IDR": "Rp",
+    "BRL": "R$"
+  }
+}

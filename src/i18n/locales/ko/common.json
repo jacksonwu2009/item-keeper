@@ -1,0 +1,33 @@
+{
+  "back": "뒤로",
+  "terms": {
+    "office": {
+      "place": "사무실",
+      "placeInline": "사무실",
+      "newPlacePlaceholder": "새 사무실 이름 (예: 서울 사무실)",
+      "roster": "직원 명단",
+      "rosterHint": "장비를 대여할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
+      "personNamePlaceholder": "이름",
+      "personNotePlaceholder": "메모(선택)",
+      "assignmentRecords": "대여 기록"
+    },
+    "home": {
+      "place": "장소",
+      "placeInline": "장소",
+      "newPlacePlaceholder": "새 장소 이름 (예: 부모님 댁)",
+      "roster": "가족 구성원",
+      "rosterHint": "누가 쓰는지 기록할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
+      "personNamePlaceholder": "이름 (예: 아빠)",
+      "personNotePlaceholder": "메모(선택, 예: 관계)",
+      "assignmentRecords": "'사용자' 기록"
+    }
+  },
+  "scene": {
+    "home": "집",
+    "office": "회사",
+    "homeDescription": "장소는 '장소'라고 부릅니다(예: 집, 부모님 댁). 기기는 누가 쓰는지, 언제 샀는지, 보증 기간이 언제까지인지 기록합니다.",
+    "officeDescription": "장소는 '사무실'이라고 부릅니다(예: 서울 사무실). 장비는 대여·반납으로 기록합니다.",
+    "reminderPrefixHome": "집: ",
+    "reminderPrefixOffice": "회사: "
+  }
+}

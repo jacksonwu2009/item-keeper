@@ -5,6 +5,8 @@ import { Platform } from 'react-native';
 
 import { migrateDbIfNeeded } from '../db/schema';
 import { getDataSince, getLastExportAt, getSettings, type AppSettings } from '../db/settings';
+import { currentLanguage } from '../i18n/current';
+import { i18n } from '../i18n/i18n';
 import { loadPlanProducts, loadPlanWarranties } from '../db/planProducts';
 import { BACKUP_REMINDER_SLOTS_PER_SCENE, backupStatus, planBackupReminders } from './backupReminder';
 import { withDatabaseLock } from './dbLock';
@@ -47,7 +49,8 @@ export async function setupNotifications(): Promise<void> {
   }
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-      name: '到期与库存提醒',
+      // 渠道名按当前语言：换了语言时 _layout 的 ReminderKeeper 会再调一次，系统设置里的名字跟着改
+      name: i18n.t('settings.notifications.channelName'),
       importance: AndroidImportance.HIGH,
     });
   }
@@ -162,8 +165,10 @@ function yieldNow(): Promise<void> {
 let currentPlanCache: PlanCacheEntry<ScenePlan> | null = null;
 
 async function planCurrentScene(db: SQLiteDatabase, scene: Scene, now: Date): Promise<ScenePlan> {
-  // 版本在读之前取：读的过程中有人改了，下次一比就不一样，照样重算
-  const version = await dataVersionOf(db);
+  // 版本在读之前取：读的过程中有人改了，下次一比就不一样，照样重算。
+  // 通知的字按排的时候的语言写：语言也算进版本，换了语言重算（docs/i18n.md「通知」）
+  const dataVersion = await dataVersionOf(db);
+  const version = dataVersion === null ? null : `${dataVersion}|${currentLanguage()}`;
   const reused = reusablePlan(currentPlanCache, db, version, now.getTime());
   if (reused && reused.scene === scene) return reused;
   const inputs = await loadSceneInputs(db, scene);
@@ -253,7 +258,7 @@ const coalescedReschedule = createCoalescedQueue(rescheduleNow);
 
 export async function sendTestNotification(): Promise<void> {
   await Notifications.scheduleNotificationAsync({
-    content: { title: '测试通知', body: '能看到这条，说明提醒能正常送达。' },
+    content: { title: i18n.t('settings.notifications.testTitle'), body: i18n.t('settings.notifications.testBody') },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: 3,

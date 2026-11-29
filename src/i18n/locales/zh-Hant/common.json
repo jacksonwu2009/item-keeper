@@ -1,0 +1,33 @@
+{
+  "back": "返回",
+  "terms": {
+    "office": {
+      "place": "辦公點",
+      "placeInline": "辦公點",
+      "newPlacePlaceholder": "新辦公點名稱，如 台北辦公室",
+      "roster": "員工名單",
+      "rosterHint": "領用設備時直接從名單裡選；名單外的人也能手動填寫。",
+      "personNamePlaceholder": "姓名",
+      "personNotePlaceholder": "備註（選填）",
+      "assignmentRecords": "領用紀錄"
+    },
+    "home": {
+      "place": "地點",
+      "placeInline": "地點",
+      "newPlacePlaceholder": "新地點名稱，如 爸媽家",
+      "roster": "家庭成員",
+      "rosterHint": "記誰在用時直接從名單裡選；名單外的人也能手動填寫。",
+      "personNamePlaceholder": "名字，如 爸爸",
+      "personNotePlaceholder": "備註（選填），如 關係",
+      "assignmentRecords": "「誰在用」紀錄"
+    }
+  },
+  "scene": {
+    "home": "家庭",
+    "office": "辦公",
+    "homeDescription": "地點叫「地點」，比如家、爸媽家；設備記誰在用、什麼時候買的、保固到哪天。",
+    "officeDescription": "地點叫「辦公點」，比如台北辦公室；設備按領用、歸還登記。",
+    "reminderPrefixHome": "家裡：",
+    "reminderPrefixOffice": "公司："
+  }
+}

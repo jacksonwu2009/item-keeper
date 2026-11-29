@@ -1,0 +1,135 @@
+{
+  "saveFailedApp": "No se pudo guardar. Tendrás que elegir de nuevo al reiniciar la app.",
+  "saveFailedWeb": "No se pudo guardar. Tendrás que elegir de nuevo la próxima vez.",
+  "daysUnit": "días",
+  "sections": {
+    "offices": "Oficinas",
+    "manage": "Administración",
+    "reminders": "Recordatorios",
+    "notifications": "Notificaciones",
+    "entry": "Registro",
+    "data": "Datos",
+    "general": "General"
+  },
+  "offices": {
+    "manage": "Gestionar oficinas",
+    "hint": "Cada alimento, artículo y equipo pertenece a una oficina",
+    "count": "{{count}}"
+  },
+  "manage": {
+    "open": "Abrir Administración",
+    "adminHint": "Las oficinas, la lista de empleados (por correo de la empresa) y los miembros de cada oficina se configuran en Administración; en el móvil solo se eligen.",
+    "ownerHint": "Eres responsable de oficina: en Administración puedes añadir personas, cambiar miembros o dejarlos de solo lectura y mantener la lista de empleados."
+  },
+  "reminders": {
+    "expiry": "Avisos de caducidad",
+    "expiryHint": "Avisar cuando alimentos o artículos estén por caducar o hayan caducado",
+    "expiryHintHome": "Avisar cuando alimentos o artículos estén por caducar o hayan caducado, y una vez 30 días antes de que acabe la garantía de un dispositivo",
+    "lead": "Días de antelación",
+    "leadHint": "Puedes poner otro número de días para un artículo en su página de edición.",
+    "leadValue_one": "{{count}} día antes",
+    "leadValue_other": "{{count}} días antes",
+    "leadSameDay": "El mismo día",
+    "lowStock": "Avisos de stock bajo",
+    "lowStockHint": "Avisar para reponer cuando el stock llegue al mínimo",
+    "repeat": "Frecuencia",
+    "repeatHint": "Se repite con esta frecuencia hasta que lo resuelvas. El día de caducidad siempre se avisa.",
+    "repeatDaily": "Diario",
+    "repeatWeekly": "Semanal",
+    "repeatOption_one": "Cada {{count}} día",
+    "repeatOption_other": "Cada {{count}} días",
+    "repeatValue_one": "Cada {{count}} día",
+    "repeatValue_other": "Cada {{count}} días",
+    "time": "Hora del aviso"
+  },
+  "notifications": {
+    "on": "Las notificaciones están activadas.",
+    "denied": "Las notificaciones están desactivadas. Actívalas en los ajustes del sistema.",
+    "undetermined": "Aún no has permitido las notificaciones, así que no se pueden enviar avisos.",
+    "openSettings": "Abrir ajustes",
+    "enable": "Activar notificaciones",
+    "test": "Enviar notificación de prueba",
+    "testSent": "Recibirás una notificación de prueba en 3 segundos.",
+    "testFailed": "No se pudo enviar la notificación de prueba. Revisa el permiso de notificaciones.",
+    "channelName": "Avisos de caducidad y stock",
+    "testTitle": "Notificación de prueba",
+    "testBody": "Si ves esto, los avisos llegan bien."
+  },
+  "entry": {
+    "lowStockDefault": "Stock mínimo predeterminado para artículos nuevos",
+    "onlineLookup": "Buscar el nombre del producto en internet al escanear",
+    "onlineLookupHint": "Solo se envía el código de barras a la base de datos abierta Open Food Facts. Puede que algunos productos locales no aparezcan; escribe el nombre una vez y este dispositivo lo recordará."
+  },
+  "data": {
+    "backup": "Importar y exportar",
+    "backupReminder": "Aviso de copia de seguridad",
+    "backupReminderValue_one": "Tras {{count}} día",
+    "backupReminderValue_other": "Tras {{count}} días",
+    "backupReminderOff": "Desactivado",
+    "backupReminderField": "Avisar tras estos días sin copia de seguridad",
+    "backupReminderHint": "Te avisaremos si pasan estos días sin exportar una copia; pon 0 para desactivarlo. Solo cuenta como copia si en Importar y exportar seleccionas todas las categorías y cada {{place}} y pulsas Exportar todo.",
+    "lastBackupNever": "Última copia: nunca (selecciona todas las categorías y cada {{place}} y pulsa Exportar todo una vez).",
+    "lastBackup": "Última copia: {{time}}.",
+    "lastBackupAgo_one": "Última copia: {{time}} (hace {{count}} día).",
+    "lastBackupAgo_other": "Última copia: {{time}} (hace {{count}} días)."
+  },
+  "general": {
+    "colorMode": "Apariencia",
+    "language": "Idioma",
+    "currency": "Moneda",
+    "scene": "Modo de uso",
+    "sceneHint": "En casa o en el trabajo; los datos se guardan por separado",
+    "placeHint": "Los alimentos, artículos y equipos se organizan por {{place}}",
+    "rosterHintHome": "Elige de esta lista al anotar quién lo usa",
+    "rosterHintOffice": "Elige de esta lista al registrar préstamos",
+    "peopleCount_one": "{{count}} persona",
+    "peopleCount_other": "{{count}} personas",
+    "appVersion": "Item Keeper {{version}}"
+  },
+  "colorMode": {
+    "system": "Automático",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "systemHint": "Claro u oscuro según el ajuste del dispositivo",
+    "lightHint": "Siempre claro",
+    "darkHint": "Siempre oscuro",
+    "savedWeb": "Se aplica al instante y solo se guarda en este navegador.",
+    "savedApp": "Se aplica al instante y solo se guarda en este teléfono.",
+    "savedScenes": "Se aplica al instante en casa y en la oficina."
+  },
+  "scene": {
+    "saveFailed": "No se pudo guardar. Toca de nuevo.",
+    "hint": "Los datos de casa y de la oficina van por separado. Al cambiar verás los otros; los avisos de ambos siguen llegando.",
+    "chooserTitle": "¿Dónde vas a usar Item Keeper?",
+    "chooserSubtitle": "Casa y oficina se registran por separado; puedes cambiarlo luego en Ajustes.",
+    "chooserFootnote": "Cámbialo en Ajustes → Modo de uso.",
+    "homeTitle": "En casa",
+    "officeTitle": "En la empresa u oficina"
+  },
+  "language": {
+    "system": "Idioma del dispositivo",
+    "systemWeb": "Idioma del navegador",
+    "current": "Ahora: {{language}}",
+    "hintApp": "Se aplica al instante y solo se guarda en este teléfono. Si el idioma del dispositivo no está en la lista, se usa English.",
+    "hintWeb": "Se aplica al instante y solo se guarda en este navegador. Si el idioma del navegador no está en la lista, se usa English.",
+    "names": {
+      "zh-Hans": "Chino simplificado",
+      "zh-Hant": "Chino tradicional",
+      "en": "Inglés",
+      "ja": "Japonés",
+      "ko": "Coreano",
+      "vi": "Vietnamita",
+      "th": "Tailandés",
+      "id": "Indonesio",
+      "es": "Español",
+      "pt-BR": "Portugués (Brasil)"
+    }
+  },
+  "currency": {
+    "hintLocal": "Solo cambia la moneda que se muestra junto a los importes; no se convierten. Solo se guarda en este teléfono.",
+    "hintCompany": "Es la moneda de tu empresa; la configura un administrador.",
+    "hintAdmin": "Es la moneda de tu empresa: si la cambias, todos en la empresa verán los importes con ella. Solo cambia cómo se muestran; no se convierten.",
+    "saveFailed": "No se pudo cambiar: {{reason}}",
+    "sample": "Ej.: {{sample}}"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "back": "Atrás",
+  "terms": {
+    "office": {
+      "place": "Oficinas",
+      "placeInline": "oficina",
+      "newPlacePlaceholder": "Nombre de la oficina, p. ej., Oficina Madrid",
+      "roster": "Lista de empleados",
+      "rosterHint": "Elige de la lista al prestar un equipo; también puedes escribir un nombre que no esté.",
+      "personNamePlaceholder": "Nombre",
+      "personNotePlaceholder": "Nota (opcional)",
+      "assignmentRecords": "registros de préstamo"
+    },
+    "home": {
+      "place": "Lugares",
+      "placeInline": "lugar",
+      "newPlacePlaceholder": "Nombre del lugar, p. ej., Casa de mis padres",
+      "roster": "Miembros del hogar",
+      "rosterHint": "Elige de la lista al anotar quién lo usa; también puedes escribir un nombre que no esté.",
+      "personNamePlaceholder": "Nombre, p. ej., Papá",
+      "personNotePlaceholder": "Nota (opcional), p. ej., parentesco",
+      "assignmentRecords": "registros de \"quién lo usa\""
+    }
+  },
+  "scene": {
+    "home": "Casa",
+    "office": "Oficina",
+    "homeDescription": "Los sitios se llaman lugares, como Casa o Casa de mis padres. Los dispositivos guardan quién los usa, cuándo se compraron y hasta cuándo dura la garantía.",
+    "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los equipos se registran al prestarlos y devolverlos.",
+    "reminderPrefixHome": "Casa: ",
+    "reminderPrefixOffice": "Oficina: "
+  }
+}

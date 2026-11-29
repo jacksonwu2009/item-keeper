@@ -1,0 +1,33 @@
+{
+  "back": "Quay lại",
+  "terms": {
+    "office": {
+      "place": "Văn phòng",
+      "placeInline": "văn phòng",
+      "newPlacePlaceholder": "Tên văn phòng mới, VD: Văn phòng Hà Nội",
+      "roster": "Danh sách nhân viên",
+      "rosterHint": "Chọn từ danh sách khi cấp phát thiết bị; người ngoài danh sách cũng có thể nhập tay.",
+      "personNamePlaceholder": "Họ tên",
+      "personNotePlaceholder": "Ghi chú (không bắt buộc)",
+      "assignmentRecords": "hồ sơ cấp phát"
+    },
+    "home": {
+      "place": "Địa điểm",
+      "placeInline": "địa điểm",
+      "newPlacePlaceholder": "Tên địa điểm mới, VD: Nhà bố mẹ",
+      "roster": "Thành viên gia đình",
+      "rosterHint": "Chọn từ danh sách khi ghi ai đang dùng; người ngoài danh sách cũng có thể nhập tay.",
+      "personNamePlaceholder": "Tên, VD: Bố",
+      "personNotePlaceholder": "Ghi chú (không bắt buộc), VD: quan hệ",
+      "assignmentRecords": "hồ sơ \"ai đang dùng\""
+    }
+  },
+  "scene": {
+    "home": "Gia đình",
+    "office": "Văn phòng",
+    "homeDescription": "Nơi chốn gọi là \"địa điểm\", ví dụ nhà mình, nhà bố mẹ; thiết bị ghi ai đang dùng, mua khi nào, bảo hành đến ngày nào.",
+    "officeDescription": "Nơi chốn gọi là \"văn phòng\", ví dụ Văn phòng Hà Nội; thiết bị ghi theo cấp phát và trả lại.",
+    "reminderPrefixHome": "Nhà: ",
+    "reminderPrefixOffice": "Công ty: "
+  }
+}

@@ -1,3 +1,5 @@
+import { i18n } from '../i18n/i18n';
+
 /**
  * 颜色模式（设置 → 通用 →「颜色模式」）：跟随系统 / 浅色 / 深色。整个 App 一份，不分家庭、办公场景，只存在本机。
  * 这里只放算法（存什么、怎么读、最后用哪套颜色），不碰界面和存储，方便单测；存取见 colorModeStorage，界面用 hooks/useTheme。
@@ -9,7 +11,22 @@ export type ColorScheme = 'light' | 'dark';
 export const DEFAULT_COLOR_MODE: ColorMode = 'system';
 /** 设置面板里从上到下的顺序 */
 export const COLOR_MODES: readonly ColorMode[] = ['system', 'light', 'dark'];
-export const COLOR_MODE_LABELS: Record<ColorMode, string> = { system: '跟随系统', light: '浅色', dark: '深色' };
+/** 三种模式的名字：按当前语言（locales/<语言>/settings.json 的 colorMode），每次读的时候取 */
+export const COLOR_MODE_LABELS: Readonly<Record<ColorMode, string>> = {
+  get system() {
+    return i18n.t('settings.colorMode.system');
+  },
+  get light() {
+    return i18n.t('settings.colorMode.light');
+  },
+  get dark() {
+    return i18n.t('settings.colorMode.dark');
+  },
+};
+
+export function colorModeLabel(mode: ColorMode): string {
+  return COLOR_MODE_LABELS[mode];
+}
 /** 本机小存储里的键 */
 export const COLOR_MODE_STORAGE_KEY = 'colorMode';
 

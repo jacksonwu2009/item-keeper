@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { createContext, memo, useCallback, useContext, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 
 import { makeStyles, useColors } from '../hooks/useTheme';
+import { useFormat } from '../i18n/locale';
 import { withAlpha } from '../lib/colorMode';
-import { chartUnitText, formatColumnValue, formatFullValue, pickChartScale, type ChartMeasure } from '../lib/reportNumber';
+import { chartUnitText, formatColumnValue, fullValueParts, pickChartScale, type ChartMeasure } from '../lib/reportNumber';
 import type { BarDatum, ColumnDatum } from '../lib/reportOverview';
 import type { Colors } from '../theme';
 import { font, radius } from '../theme';
@@ -265,7 +267,8 @@ export function ChartTapArea({ style, children }: { style?: StyleProp<ViewStyle>
 /**
  * 柱状图（时间段内每周 / 每月）：上面一行左边标题、右边单位，柱高按最大的那根比，柱顶写数（0 不写），下面写标签，底下一条坐标线。
  *
- * 柱顶的数按这张图里最大的数选单位（lib/reportNumber 的规则：不到 1 万写整数，上万写「58.2」、单位写「万元」）。
+ * 柱顶的数按这张图里最大的数选单位（lib/reportNumber 的规则：不到 1 万写整数，上万写「58.2」、单位写「万元」；
+ * 别的语言、币种按当前的写，比如英文美元写「Unit: $K」，见 docs/i18n.md）。
  * 点一根柱子：这根换深一点的颜色，上方弹出小框写完整的数（「9月 进货 753412.80 元」，extraOf 给了再写一行「入库 8236 次」）；
  * 再点这根、或点图以外的地方（页面要用 ChartTapArea 包着）收起。小框不超出图的左右两边，靠边的柱子往里挪。
  * 换了数据（时间段、办公点变了，columns 换了一个）小框自动收起。
@@ -289,11 +292,13 @@ export const ColumnChart = memo(function ColumnChart({
   extraOf?: (column: ColumnDatum) => string | null;
   tone?: ChartTone;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useChartStyles();
+  const fmt = useFormat();
   const chartId = useId();
   const tapHub = useContext(ChartTapContext);
-  const scale = useMemo(() => pickChartScale(columns.map((column) => column.value)), [columns]);
+  const scale = useMemo(() => pickChartScale(columns.map((column) => column.value), fmt.lang), [columns, fmt.lang]);
   const max = columns.reduce((value, column) => Math.max(value, column.value), 0);
   const fill = toneColor(colors, tone);
   // 点中的柱子连同是哪一组数据记下：columns 换了就不算点中
@@ -305,10 +310,10 @@ export const ColumnChart = memo(function ColumnChart({
 
   const describe = useCallback(
     (column: ColumnDatum) => {
-      const full = formatFullValue(column.value, measure);
+      const full = fullValueParts(column.value, measure, fmt);
       return { line: `${column.label} ${seriesLabel}`, full, extra: extraOf ? extraOf(column) : null };
     },
-    [measure, seriesLabel, extraOf],
+    [measure, seriesLabel, extraOf, fmt],
   );
 
   const close = useCallback(() => setPicked(null), []);
@@ -347,7 +352,7 @@ export const ColumnChart = memo(function ColumnChart({
           {title}
         </Text>
         <Text style={styles.columnUnit} numberOfLines={1}>
-          {chartUnitText(scale, measure)} · 点柱子看明细
+          {[chartUnitText(scale, measure, fmt), t('report.chart.tapHint')].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <View style={styles.columnPlot} onLayout={onPlotLayout} onStartShouldSetResponderCapture={pressInside}>
@@ -355,7 +360,7 @@ export const ColumnChart = memo(function ColumnChart({
           const height = max > 0 && column.value > 0 ? Math.max(Math.round((column.value / max) * COLUMN_HEIGHT), 2) : 0;
           const isSelected = index === selectedIndex;
           const info = describe(column);
-          const a11y = `${info.line} ${info.full.number} ${info.full.unit}${info.extra ? `，${info.extra}` : ''}`;
+          const a11y = `${info.line} ${info.full.before}${info.full.number}${info.full.after}${info.extra ? `，${info.extra}` : ''}`;
           return (
             <Pressable
               key={column.key}
@@ -370,7 +375,9 @@ export const ColumnChart = memo(function ColumnChart({
                   <View pointerEvents="none" style={[styles.tipLane, { left: -slotX, width }]}>
                     <View onLayout={onTipLayout} style={[styles.tip, tipWidth === null ? styles.tipMeasuring : { marginLeft: tipLeft, minWidth: tipWidth }]}>
                       <Text style={styles.tipText} numberOfLines={1}>
-                        {selectedInfo.line} <Text style={styles.tipNumber}>{selectedInfo.full.number}</Text> {selectedInfo.full.unit}
+                        {selectedInfo.line} {selectedInfo.full.before}
+                        <Text style={styles.tipNumber}>{selectedInfo.full.number}</Text>
+                        {selectedInfo.full.after}
                       </Text>
                       {selectedInfo.extra ? (
                         <Text style={styles.tipText} numberOfLines={1}>
@@ -381,7 +388,7 @@ export const ColumnChart = memo(function ColumnChart({
                   </View>
                 ) : null}
                 <Text style={[styles.columnValue, valueStyle, isSelected && styles.columnValueSelected]} numberOfLines={1}>
-                  {formatColumnValue(column.value, scale)}
+                  {formatColumnValue(column.value, scale, fmt.lang)}
                 </Text>
                 <View style={[styles.columnBar, { height, backgroundColor: fill }]}>
                   {isSelected && height > 0 ? <View style={[styles.columnBarShade, { backgroundColor: withAlpha(colors.shadow, 0.3) }]} /> : null}

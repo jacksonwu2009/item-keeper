@@ -1,0 +1,33 @@
+{
+  "back": "戻る",
+  "terms": {
+    "office": {
+      "place": "拠点",
+      "placeInline": "拠点",
+      "newPlacePlaceholder": "新しい拠点名（例：東京オフィス）",
+      "roster": "従業員リスト",
+      "rosterHint": "機器を貸し出すときにリストから選べます。リストにない人は手入力もできます。",
+      "personNamePlaceholder": "氏名",
+      "personNotePlaceholder": "メモ（任意）",
+      "assignmentRecords": "貸出記録"
+    },
+    "home": {
+      "place": "場所",
+      "placeInline": "場所",
+      "newPlacePlaceholder": "新しい場所の名前（例：実家）",
+      "roster": "家族",
+      "rosterHint": "使っている人を記録するときにリストから選べます。リストにない人は手入力もできます。",
+      "personNamePlaceholder": "名前（例：お父さん）",
+      "personNotePlaceholder": "メモ（任意、例：続柄）",
+      "assignmentRecords": "「使用者」の記録"
+    }
+  },
+  "scene": {
+    "home": "家庭",
+    "office": "仕事",
+    "homeDescription": "置き場所は「場所」と呼びます（例：自宅、実家）。機器は使っている人、購入日、保証期限を記録します。",
+    "officeDescription": "置き場所は「拠点」と呼びます（例：東京オフィス）。機器は貸出・返却で記録します。",
+    "reminderPrefixHome": "家庭：",
+    "reminderPrefixOffice": "仕事："
+  }
+}

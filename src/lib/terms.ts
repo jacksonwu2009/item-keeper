@@ -4,15 +4,23 @@
  * 家庭场景的库第一次打开、还是空的时，「默认办公点」改叫「家」（db/settings.ts 的 prepareSceneDatabase）。
  * 鸿蒙版单机模式用同一套叫法；备份里的 scene 字段两边一样（lib/backup.ts）。
  */
+import { currentLanguage } from '../i18n/current';
+import { textIn } from '../i18n/i18n';
+
 export type Scene = 'home' | 'office';
 
 export const SCENES: readonly Scene[] = ['home', 'office'];
 
 export type Terms = {
-  /** 办公点 / 地点 */
+  /** 办公点 / 地点：标题、列表行里用（英文是 Offices / Places） */
   place: string;
+  /** 句子中间用的写法（英文小写单数 office / place）；中文和 place 一样 */
+  placeInline: string;
   newPlacePlaceholder: string;
-  /** 这个场景的库里第一个地点的名字（库里建的是「默认办公点」，家庭场景的库第一次打开时改成「家」） */
+  /**
+   * 这个场景的库里第一个地点的名字（库里建的是「默认办公点」，家庭场景的库第一次打开时改成「家」）。
+   * 是存进库里的值，不跟着语言变（显示时按 i18n/builtins 的办法翻，见 docs/i18n.md「存库的内置选项」）
+   */
   defaultPlaceName: string;
   /** 人员名单：员工名单 / 家庭成员 */
   roster: string;
@@ -25,27 +33,44 @@ export type Terms = {
   assignmentRecords: string;
 };
 
-const OFFICE_TERMS: Terms = {
-  place: '办公点',
-  newPlacePlaceholder: '新办公点名称，如 上海办公室',
-  defaultPlaceName: '默认办公点',
-  roster: '员工名单',
-  rosterHint: '领用设备时直接从名单里选；名单外的人也能手填。',
-  personNamePlaceholder: '姓名',
-  personNotePlaceholder: '备注（选填）',
-  assignmentRecords: '领用记录',
-};
+/**
+ * 叫法按当前语言（locales/<语言>/common.json 的 terms）：每次读的时候取，换了语言读到的就是新语言的。
+ * 只有 defaultPlaceName 是存库的值，固定写中文
+ */
+function sceneTerms(scene: 'office' | 'home', defaultPlaceName: string): Terms {
+  const text = (key: string) => textIn(currentLanguage(), `common.terms.${scene}.${key}`);
+  return {
+    get place() {
+      return text('place');
+    },
+    get placeInline() {
+      return text('placeInline');
+    },
+    get newPlacePlaceholder() {
+      return text('newPlacePlaceholder');
+    },
+    defaultPlaceName,
+    get roster() {
+      return text('roster');
+    },
+    get rosterHint() {
+      return text('rosterHint');
+    },
+    get personNamePlaceholder() {
+      return text('personNamePlaceholder');
+    },
+    get personNotePlaceholder() {
+      return text('personNotePlaceholder');
+    },
+    get assignmentRecords() {
+      return text('assignmentRecords');
+    },
+  };
+}
 
-const HOME_TERMS: Terms = {
-  place: '地点',
-  newPlacePlaceholder: '新地点名称，如 父母家',
-  defaultPlaceName: '家',
-  roster: '家庭成员',
-  rosterHint: '记谁在用时直接从名单里选；名单外的人也能手填。',
-  personNamePlaceholder: '名字，如 爸爸',
-  personNotePlaceholder: '备注（选填），如 关系',
-  assignmentRecords: '「谁在用」记录',
-};
+const OFFICE_TERMS: Terms = sceneTerms('office', '默认办公点'); // i18n-allow: 存库的值（库里建的第一个地点名）
+
+const HOME_TERMS: Terms = sceneTerms('home', '家'); // i18n-allow: 存库的值（家庭场景的库改成的地点名）
 
 export function termsFor(scene: Scene): Terms {
   return scene === 'home' ? HOME_TERMS : OFFICE_TERMS;
@@ -55,15 +80,34 @@ export function isScene(value: unknown): value is Scene {
   return value === 'home' || value === 'office';
 }
 
-export const SCENE_LABELS: Record<Scene, string> = { home: '家庭', office: '办公' };
+/** 两个场景的名字：按当前语言，读的时候取 */
+export const SCENE_LABELS: Readonly<Record<Scene, string>> = {
+  get home() {
+    return textIn(currentLanguage(), 'common.scene.home');
+  },
+  get office() {
+    return textIn(currentLanguage(), 'common.scene.office');
+  },
+};
 
-/** 两个场景同一时刻都有提醒、合成一条通知时，各自那部分前面加的字 */
-export const SCENE_REMINDER_PREFIX: Record<Scene, string> = { home: '家里：', office: '公司：' };
+/** 两个场景同一时刻都有提醒、合成一条通知时，各自那部分前面加的字（按排通知时的语言） */
+export const SCENE_REMINDER_PREFIX: Readonly<Record<Scene, string>> = {
+  get home() {
+    return textIn(currentLanguage(), 'common.scene.reminderPrefixHome');
+  },
+  get office() {
+    return textIn(currentLanguage(), 'common.scene.reminderPrefixOffice');
+  },
+};
 
 /** 选场景时（首次打开、设置里）每一项下面的说明 */
-export const SCENE_DESCRIPTIONS: Record<Scene, string> = {
-  home: '地点叫「地点」，比如家、父母家；设备记谁在用、什么时候买的、保修到哪天。',
-  office: '地点叫「办公点」，比如上海办公室；设备按领用、退还登记。',
+export const SCENE_DESCRIPTIONS: Readonly<Record<Scene, string>> = {
+  get home() {
+    return textIn(currentLanguage(), 'common.scene.homeDescription');
+  },
+  get office() {
+    return textIn(currentLanguage(), 'common.scene.officeDescription');
+  },
 };
 
 /**

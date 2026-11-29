@@ -4,6 +4,14 @@
  *
  * 单机版、联网版两个仓的这个文件一字不差，改了要两边一起改；鸿蒙版照这里的规则写。
  *
+ * 多语言（docs/i18n.md「报表的数」）：下面写的是简体中文、人民币（不传 fmt 时就按它，结果和原来一字不差）。
+ * 别的语言、币种只换这几处，规则不变：
+ * - 进位的档：中日韩每档 1 万倍（万 / 亿，繁体萬 / 億，日语万 / 億，韩语만 / 억）；别的语言每档 1000 倍（K / M / B）。
+ *   「写出来到了 10000 就换大一级」相应地变成「到了 1000 就换大一级」；
+ * - 小数点、千位分隔符按语言（i18n/format.ts）：柱子上的数不加分隔符，完整的数加（简体中文都不加）；
+ * - 「单位：」「元」、数和币种怎么排，按语言和币种（locales/<语言>/format.json、currency.json）；
+ *   选了「不显示币种」时金额只写数，图的单位只写「万」「K」这种，什么都不缩写时不写单位。
+ *
  * 一、柱状图
  * 1. 选单位（pickChartScale）：每张图按自己绝对值最大的那个数选一个单位，这张图里所有柱子都用这个单位。
  *    - 最大值不到 1 万：不缩写；
@@ -39,70 +47,91 @@
  * 再拼成字，不直接用 toFixed（它按二进制算，1.005 会写成 1.00）。
  */
 
-/** 单位：不缩写、万、亿 */
-export type NumberScale = { factor: 1 | 10000 | 100000000; name: '' | '万' | '亿' };
+import { currencyDecimals } from '../i18n/currencies';
+import {
+  attachCurrency,
+  currencyUnit,
+  localizeDigits,
+  roundedText,
+  SOURCE_FORMAT,
+  trimZeros,
+  withSign,
+  type FormatLocale,
+} from '../i18n/format';
+import { fixedT } from '../i18n/i18n';
+import type { Language } from '../i18n/languages';
 
-/** 一张图上的数是什么：金额（元），或者次数、件数这类（unit 写「次」「件」） */
+/** 单位：不缩写（factor 1，name 空串），或者万、亿 / K、M、B 这样的一档 */
+export type NumberScale = { factor: number; name: string };
+
+/** 一张图上的数是什么：金额，或者次数、件数这类（unit 写「次」「件」，调用方按语言给） */
 export type ChartMeasure = { kind: 'money' } | { kind: 'count'; unit: string };
 
-export const MONEY_UNIT = '元';
-
 const PLAIN: NumberScale = { factor: 1, name: '' };
-const WAN: NumberScale = { factor: 10000, name: '万' };
-const YI: NumberScale = { factor: 100000000, name: '亿' };
 
-function scaleOf(abs: number): NumberScale {
-  if (abs >= YI.factor) return YI;
-  if (abs >= WAN.factor) return WAN;
+/** 每种语言的进位：每档多少倍、各档叫什么（从小到大） */
+type ScaleSet = { step: number; levels: readonly NumberScale[] };
+
+function eastAsian(first: string, second: string): ScaleSet {
+  return { step: 10000, levels: [PLAIN, { factor: 10000, name: first }, { factor: 100000000, name: second }] };
+}
+
+const THOUSANDS: ScaleSet = {
+  step: 1000,
+  levels: [PLAIN, { factor: 1000, name: 'K' }, { factor: 1000000, name: 'M' }, { factor: 1000000000, name: 'B' }],
+};
+
+/** 中日韩的进位单位（万、亿这类）是数字的写法，不是界面文案，留在代码里 */
+const SCALE_SETS: Record<Language, ScaleSet> = {
+  'zh-Hans': eastAsian('万', '亿'), // i18n-allow: 进位单位
+  'zh-Hant': eastAsian('萬', '億'), // i18n-allow: 进位单位
+  ja: eastAsian('万', '億'), // i18n-allow: 进位单位
+  ko: eastAsian('만', '억'),
+  en: THOUSANDS,
+  vi: THOUSANDS,
+  th: THOUSANDS,
+  id: THOUSANDS,
+  es: THOUSANDS,
+  'pt-BR': THOUSANDS,
+};
+
+/** 这种语言的进位档（报表以外要缩写大数的地方也照这个） */
+export function scaleSet(lang: Language): ScaleSet {
+  return SCALE_SETS[lang];
+}
+
+function scaleOf(abs: number, set: ScaleSet): NumberScale {
+  for (let index = set.levels.length - 1; index > 0; index -= 1) {
+    const level = set.levels[index]!;
+    if (abs >= level.factor) return level;
+  }
   return PLAIN;
 }
 
 /**
- * 按四舍五入以后写出来的数选单位：先按原来的数选，用这个单位、保留 decimals 位写出来如果到了 10000，换大一级
- * （元 → 万，万 → 亿）。柱状图看最大的那个数、按整数写（到 10000 的时候一定在「100 以上写整数」那一档），
+ * 按四舍五入以后写出来的数选单位：先按原来的数选，用这个单位、保留 decimals 位写出来如果到了一档（1 万 / 1000），换大一级
+ * （元 → 万，万 → 亿）。柱状图看最大的那个数、按整数写（到一档的时候一定在「100 以上写整数」那一档），
  * 大数字按 2 位小数写
  */
-function scaleAfterRounding(abs: number, decimals: number): NumberScale {
-  const scale = scaleOf(abs);
-  if (scale === YI || Number(roundedText(abs, scale.factor, decimals)) < 10000) return scale;
-  return scale === PLAIN ? WAN : YI;
+function scaleAfterRounding(abs: number, decimals: number, lang: Language): NumberScale {
+  const set = SCALE_SETS[lang];
+  const scale = scaleOf(abs, set);
+  const index = set.levels.indexOf(scale);
+  if (index === set.levels.length - 1 || Number(roundedText(abs, scale.factor, decimals)) < set.step) return scale;
+  return set.levels[index + 1]!;
 }
 
 /** 按一张图里绝对值最大的数选单位 */
-export function pickChartScale(values: readonly number[]): NumberScale {
+export function pickChartScale(values: readonly number[], lang: Language = SOURCE_FORMAT.lang): NumberScale {
   let maxAbs = 0;
   for (const value of values) {
     if (Number.isFinite(value)) maxAbs = Math.max(maxAbs, Math.abs(value));
   }
-  return scaleAfterRounding(maxAbs, 0);
+  return scaleAfterRounding(maxAbs, 0, lang);
 }
 
-/**
- * abs ÷ factor 四舍五入到 decimals 位小数，写成字（不去掉末尾的 0）。abs 不是负数。
- * 先换成整数个最后一位再拼：toPrecision(15) 去掉乘除带进来的二进制误差（1.005 × 100 = 100.49999999999999 → 100.5）。
- */
-function roundedText(abs: number, factor: number, decimals: number): string {
-  const step = 10 ** decimals;
-  const scaled = Number(((abs * step) / factor).toPrecision(15));
-  const units = Math.round(scaled);
-  if (decimals === 0) return String(units);
-  const whole = Math.floor(units / step);
-  const fraction = String(units - whole * step).padStart(decimals, '0');
-  return `${whole}.${fraction}`;
-}
-
-/** 去掉小数末尾的 0 和小数点：66.0 → 66，1.50 → 1.5 */
-function trimZeros(text: string): string {
-  return text.includes('.') ? text.replace(/0+$/, '').replace(/\.$/, '') : text;
-}
-
-/** 负数前面加「-」；写出来是 0 的不加 */
-function withSign(value: number, text: string): string {
-  return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
-}
-
-/** 柱子上写的数（规则见文件开头「一、2」）；scale 是这张图用 pickChartScale 选的单位 */
-export function formatColumnValue(value: number, scale: NumberScale): string {
+/** 柱子上写的数（规则见文件开头「一、2」）；scale 是这张图用 pickChartScale 选的单位。不加千位分隔符 */
+export function formatColumnValue(value: number, scale: NumberScale, lang: Language = SOURCE_FORMAT.lang): string {
   if (!Number.isFinite(value) || value === 0) return '';
   const abs = Math.abs(value);
   if (scale.factor === 1) return withSign(value, roundedText(abs, 1, 0));
@@ -112,36 +141,78 @@ export function formatColumnValue(value: number, scale: NumberScale): string {
   else if (abs >= factor * 10) text = trimZeros(roundedText(abs, factor, 1));
   else if (abs >= factor / 100) text = trimZeros(roundedText(abs, factor, 2));
   else text = '<0.01';
-  return withSign(value, text);
+  return localizeDigits(withSign(value, text), lang, false);
 }
 
-/** 图标题右边的单位：「单位：万元」「单位：元」「单位：次」「单位：万次」 */
-export function chartUnitText(scale: NumberScale, measure: ChartMeasure): string {
-  return `单位：${scale.name}${measure.kind === 'money' ? MONEY_UNIT : measure.unit}`;
+/** 占位换掉以后空的那部分留下的多余空格去掉 */
+function tidy(text: string): string {
+  return text.replace(/\s{2,}/g, ' ').trim();
 }
 
-/** 完整的金额：保留 2 位小数（7648050.42、-12.30），不带「元」 */
-export function formatMoneyFull(value: number): string {
-  if (!Number.isFinite(value)) return '0.00';
-  return withSign(value, roundedText(Math.abs(value), 1, 2));
+/**
+ * 图标题右边的单位：「单位：万元」「单位：元」「单位：次」「单位：万次」/「Unit: $K」「Unit: K times」。
+ * 不显示币种、又没缩写时没有单位可写，返回空串（调用方不写这一段）
+ */
+export function chartUnitText(scale: NumberScale, measure: ChartMeasure, fmt: FormatLocale = SOURCE_FORMAT): string {
+  const t = fixedT(fmt.lang);
+  const unit =
+    measure.kind === 'money'
+      ? tidy(t('format.money.chartUnit', { scale: scale.name, unit: currencyUnit(fmt) }))
+      : tidy(t('format.count.chartUnit', { scale: scale.name, unit: measure.unit }));
+  return unit ? t('format.chartUnitLabel', { unit }) : '';
 }
 
-/** 点柱子弹出的小框里的数：金额 2 位小数 + 「元」，次数、件数整数 + 单位；数和单位分开给（数要加粗） */
-export function formatFullValue(value: number, measure: ChartMeasure): { number: string; unit: string } {
-  if (measure.kind === 'money') return { number: formatMoneyFull(value), unit: MONEY_UNIT };
+/** 完整的金额，不带币种：按币种的小数位（人民币 2 位：7648050.42、-12.30；日元 0 位），千位分隔符按语言 */
+export function formatMoneyFull(value: number, fmt: FormatLocale = SOURCE_FORMAT): string {
+  const decimals = currencyDecimals(fmt.currency);
+  if (!Number.isFinite(value)) return localizeDigits(roundedText(0, 1, decimals), fmt.lang);
+  return localizeDigits(withSign(value, roundedText(Math.abs(value), 1, decimals)), fmt.lang);
+}
+
+/** 点柱子弹出的小框里的数：金额 2 位小数 + 币种，次数、件数整数 + 单位；数和单位分开给（数要加粗） */
+export function formatFullValue(
+  value: number,
+  measure: ChartMeasure,
+  fmt: FormatLocale = SOURCE_FORMAT,
+): { number: string; unit: string } {
+  if (measure.kind === 'money') return { number: formatMoneyFull(value, fmt), unit: currencyUnit(fmt) };
   const number = Number.isFinite(value) ? withSign(value, roundedText(Math.abs(value), 1, 0)) : '0';
-  return { number, unit: measure.unit };
+  return { number: localizeDigits(number, fmt.lang), unit: measure.unit };
+}
+
+/**
+ * 小框里那一段怎么排：数前面的字（$、R$ ）、数（加粗）、数后面的字（ 元、 €、 次）。
+ * 金额按 format.json 的 money.full，次数、件数按 count.full；前后的空格已经带在 before / after 里
+ */
+export function fullValueParts(
+  value: number,
+  measure: ChartMeasure,
+  fmt: FormatLocale = SOURCE_FORMAT,
+): { before: string; number: string; after: string } {
+  const { number, unit } = formatFullValue(value, measure, fmt);
+  if (!unit) return { before: '', number, after: '' };
+  const marker = '\u0000';
+  const t = fixedT(fmt.lang);
+  const pattern =
+    measure.kind === 'money'
+      ? t('format.money.full', { amount: marker, unit })
+      : t('format.count.full', { amount: marker, unit });
+  const [before = '', after = ''] = pattern.split(marker);
+  return { before, number, after };
 }
 
 /**
  * 顶部大数字、「按分类」的金额（规则见文件开头「二」）：
- * text 是要显示的（「764.81 万」「7587.30 元」）；缩写了的 full 是完整的数（「7648050.42 元」），没缩写的是 null
+ * text 是要显示的（「764.81 万」「7587.30 元」/「$764.81K」）；缩写了的 full 是完整的数（「7648050.42 元」），没缩写的是 null
  */
-export function formatMoneyShort(value: number): { text: string; full: string | null } {
+export function formatMoneyShort(value: number, fmt: FormatLocale = SOURCE_FORMAT): { text: string; full: string | null } {
   const safe = Number.isFinite(value) ? value : 0;
   const abs = Math.abs(safe);
-  const scale = scaleAfterRounding(abs, 2);
-  const full = `${formatMoneyFull(safe)} ${MONEY_UNIT}`;
+  const scale = scaleAfterRounding(abs, 2, fmt.lang);
+  const full = attachCurrency(formatMoneyFull(safe, fmt), fmt);
   if (scale.factor === 1) return { text: full, full: null };
-  return { text: `${withSign(safe, roundedText(abs, scale.factor, 2))} ${scale.name}`, full };
+  const amount = localizeDigits(roundedText(abs, scale.factor, 2), fmt.lang);
+  const unit = currencyUnit(fmt);
+  const text = tidy(fixedT(fmt.lang)('format.money.short', { amount, scale: scale.name, unit }));
+  return { text: safe < 0 && /[1-9]/.test(amount) ? `-${text}` : text, full };
 }

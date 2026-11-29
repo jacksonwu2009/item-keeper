@@ -20,6 +20,8 @@ import { todayStr } from '../lib/dates';
 import { shareCsv } from '../lib/exportCsv';
 import { peekReportHome, preloadOtherPeriods, readReportHome, reportHomeKey, type ReportHomeData } from '../lib/reportHomeOpen';
 import { deviceTable, movementTable, PERIOD_OPTIONS, periodRange, reportFileName, stockTable, type CsvTable, type ReportPeriodKey } from '../lib/report';
+import type { FormatLocale } from '../i18n/format';
+import { useFormat } from '../i18n/locale';
 import { formatMoneyShort, type ChartMeasure } from '../lib/reportNumber';
 import { buildOverview, EMPTY_OVERVIEW_ROWS, isLossNote, type BarDatum, type ColumnDatum, type DeviceStatusFilter, type ReportDetailKind } from '../lib/reportOverview';
 import { KIND_LABEL } from '../lib/stock';
@@ -54,8 +56,8 @@ function purchaseCountLine(column: ColumnDatum) {
 }
 
 /** 顶部大数字里的金额：上万缩写成「764.81 万」，下面小字写完整的「7648050.42 元」；不到 1 万写「7587.30 元」 */
-function moneyStat(amount: number): Pick<StatItem, 'value' | 'detail'> {
-  const { text, full } = formatMoneyShort(amount);
+function moneyStat(amount: number, fmt: FormatLocale): Pick<StatItem, 'value' | 'detail'> {
+  const { text, full } = formatMoneyShort(amount, fmt);
   return { value: text, detail: full };
 }
 
@@ -80,6 +82,8 @@ export default function ReportScreen() {
   const colors = useColors();
   const styles = useReportStyles();
   const db = useSQLiteContext();
+  // 金额、柱子的标签按语言和币种写：换了重读（reportHomeKey 里也带着语言和币种）
+  const fmt = useFormat();
   const office = useOffice();
   const { scene, terms } = useScene();
   // 家庭场景：设备不看借出、在库和领用排行
@@ -107,7 +111,9 @@ export default function ReportScreen() {
         }),
         EARLY_DRAW_MS,
       ),
-    [afterOpen, db, officeFilter, periodKey],
+    // fmt：换了语言、币种要按新的重读
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [afterOpen, db, officeFilter, periodKey, fmt],
   );
   const [data, , loaded] = useFocusData(loader, ready ?? EMPTY_DATA, ready !== undefined);
   const switching = loaded && data.key !== key;
@@ -175,10 +181,10 @@ export default function ReportScreen() {
   );
   const purchaseStats = useMemo<StatItem[]>(
     () => [
-      { key: 'amount', label: '进货金额', ...moneyStat(overview.purchases.amount) },
+      { key: 'amount', label: '进货金额', ...moneyStat(overview.purchases.amount, fmt) },
       { key: 'count', label: '入库次数', value: String(overview.purchases.count) },
     ],
-    [overview.purchases],
+    [overview.purchases, fmt],
   );
   const consumptionStats = useMemo<StatItem[]>(
     () => [
@@ -191,9 +197,9 @@ export default function ReportScreen() {
         onPress: overview.consumption.losses.count > 0 ? () => openDetail('losses') : undefined,
         onPressIn: () => prepareDetail('losses'),
       },
-      { key: 'estimate', label: '估算损失', ...moneyStat(overview.consumption.losses.estimatedTotal) },
+      { key: 'estimate', label: '估算损失', ...moneyStat(overview.consumption.losses.estimatedTotal, fmt) },
     ],
-    [overview.consumption, openDetail, prepareDetail],
+    [overview.consumption, openDetail, prepareDetail, fmt],
   );
   const topConsumers = useMemo<BarDatum[]>(
     () => overview.consumption.top.map((row) => ({ key: String(row.productId), label: row.name, value: row.count, text: `${row.count} 次` })),

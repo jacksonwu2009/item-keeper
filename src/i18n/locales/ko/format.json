@@ -1,0 +1,70 @@
+{
+  "chartUnitLabel": "단위: {{unit}}",
+  "money": {
+    "full": "{{amount}}{{unit}}",
+    "short": "{{amount}}{{scale}} {{unit}}",
+    "chartUnit": "{{scale}} {{unit}}"
+  },
+  "count": {
+    "full": "{{amount}}{{unit}}",
+    "chartUnit": "{{scale}} {{unit}}"
+  },
+  "listSeparator": ", ",
+  "date": {
+    "full": "{{year}}년 {{month}}월 {{day}}일",
+    "fullWeekday": "{{year}}년 {{month}}월 {{day}}일 {{weekday}}",
+    "monthDay": "{{month}}월 {{day}}일",
+    "monthDayWeekday": "{{month}}월 {{day}}일 {{weekday}}",
+    "yearMonth": "{{year}}년 {{month}}월",
+    "month": "{{month}}월",
+    "day": "{{day}}일",
+    "dayRange": "{{start}}~{{end}}일",
+    "dateTime": "{{date}} {{time}}",
+    "months": {
+      "1": "1월",
+      "2": "2월",
+      "3": "3월",
+      "4": "4월",
+      "5": "5월",
+      "6": "6월",
+      "7": "7월",
+      "8": "8월",
+      "9": "9월",
+      "10": "10월",
+      "11": "11월",
+      "12": "12월"
+    },
+    "monthsShort": {
+      "1": "1월",
+      "2": "2월",
+      "3": "3월",
+      "4": "4월",
+      "5": "5월",
+      "6": "6월",
+      "7": "7월",
+      "8": "8월",
+      "9": "9월",
+      "10": "10월",
+      "11": "11월",
+      "12": "12월"
+    },
+    "weekdays": {
+      "0": "일요일",
+      "1": "월요일",
+      "2": "화요일",
+      "3": "수요일",
+      "4": "목요일",
+      "5": "금요일",
+      "6": "토요일"
+    },
+    "weekdaysShort": {
+      "0": "일",
+      "1": "월",
+      "2": "화",
+      "3": "수",
+      "4": "목",
+      "5": "금",
+      "6": "토"
+    }
+  }
+}

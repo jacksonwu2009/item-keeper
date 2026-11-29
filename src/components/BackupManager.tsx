@@ -12,6 +12,9 @@ import { useScene } from '../hooks/useScene';
 import { ALL_SCOPES, SCOPE_LABEL, type BackupData, type BackupScope, type BackupSummary } from '../lib/backup';
 import { notifyDataChanged } from '../lib/dataEvents';
 import { exportBackup, importBackup, pickBackup, readUndoSnapshot, undoLastImport } from '../lib/dataTransfer';
+import { currentLanguage } from '../i18n/current';
+import { formatDateTime as formatLocalDateTime } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
 import { diffDays, formatDateTime, toDateStr, todayStr } from '../lib/dates';
 import { stocktakesClearedByImport, type OpenStocktakeScope } from '../lib/stocktake';
 import { currentTerms, SCENE_LABELS } from '../lib/terms';
@@ -48,9 +51,10 @@ function describeReplaced(scope: readonly BackupScope[], counts: Counts): string
 
 /** 「上次备份：11月18日 15:20（3 天前）」；没导出过写明（设置页「导入导出」一行下面也用这句） */
 export function describeLastExport(lastExportAt: string | null): string {
-  if (!lastExportAt) return `上次备份：还没导出过（分类、${currentTerms().place}都全选，点「导出全部」导出一次就算）。`;
+  if (!lastExportAt) return i18n.t('settings.data.lastBackupNever', { place: currentTerms().placeInline });
   const days = diffDays(todayStr(), toDateStr(new Date(lastExportAt)));
-  return `上次备份：${formatDateTime(lastExportAt)}${days > 0 ? `（${days} 天前）` : ''}。`;
+  const time = formatLocalDateTime(new Date(lastExportAt), currentLanguage());
+  return days > 0 ? i18n.t('settings.data.lastBackupAgo', { time, count: days }) : i18n.t('settings.data.lastBackup', { time });
 }
 
 const EMPTY_COUNTS: Counts = { food: 0, daily: 0, devices: 0 };

@@ -1,0 +1,129 @@
+{
+  "saveFailedApp": "Gagal menyimpan. Pilih lagi setelah aplikasi dibuka ulang.",
+  "saveFailedWeb": "Gagal menyimpan. Pilih lagi saat membuka nanti.",
+  "daysUnit": "hari",
+  "sections": {
+    "offices": "Kantor",
+    "manage": "Kelola",
+    "reminders": "Pengingat",
+    "notifications": "Notifikasi",
+    "entry": "Input data",
+    "data": "Data",
+    "general": "Umum"
+  },
+  "offices": {
+    "manage": "Kelola kantor",
+    "hint": "Makanan, perlengkapan, dan peralatan masing-masing masuk ke satu kantor",
+    "count": "{{count}}"
+  },
+  "manage": {
+    "open": "Buka Kelola",
+    "adminHint": "Kantor, daftar karyawan (berdasarkan email kantor), dan anggota kantor diatur di Kelola; di ponsel hanya bisa dipilih.",
+    "ownerHint": "Anda penanggung jawab kantor: di Kelola Anda bisa menambah orang, mengubah anggota atau hanya-baca, dan mengelola daftar karyawan kantor Anda."
+  },
+  "reminders": {
+    "expiry": "Pengingat kedaluwarsa",
+    "expiryHint": "Ingatkan saat makanan atau perlengkapan hampir atau sudah kedaluwarsa",
+    "expiryHintHome": "Ingatkan saat makanan atau perlengkapan hampir atau sudah kedaluwarsa, dan sekali 30 hari sebelum garansi perangkat habis",
+    "lead": "Mulai ingatkan berapa hari sebelumnya",
+    "leadHint": "Jumlah hari untuk tiap barang bisa diatur terpisah di halaman edit.",
+    "leadValue_other": "{{count}} hari sebelumnya",
+    "leadSameDay": "Pada hari kedaluwarsa",
+    "lowStock": "Pengingat stok",
+    "lowStockHint": "Ingatkan untuk restok saat stok turun ke batas minimum",
+    "repeat": "Seberapa sering",
+    "repeatHint": "Pengingat diulang dengan jarak ini sampai masalahnya ditangani; di hari kedaluwarsa selalu ada pengingat.",
+    "repeatDaily": "Setiap hari",
+    "repeatWeekly": "Setiap minggu",
+    "repeatOption_other": "Tiap {{count}} hari",
+    "repeatValue_other": "Tiap {{count}} hari",
+    "time": "Waktu pengingat"
+  },
+  "notifications": {
+    "on": "Notifikasi sudah aktif.",
+    "denied": "Notifikasi dimatikan. Aktifkan di pengaturan sistem.",
+    "undetermined": "Notifikasi belum diizinkan, jadi pengingat tidak bisa dikirim.",
+    "openSettings": "Buka pengaturan",
+    "enable": "Aktifkan notifikasi",
+    "test": "Kirim notifikasi uji",
+    "testSent": "Notifikasi uji akan masuk dalam 3 detik.",
+    "testFailed": "Notifikasi uji gagal dikirim. Periksa izin notifikasi.",
+    "channelName": "Pengingat kedaluwarsa & stok",
+    "testTitle": "Notifikasi uji",
+    "testBody": "Jika pesan ini muncul, pengingat bisa diterima dengan baik."
+  },
+  "entry": {
+    "lowStockDefault": "Stok minimum bawaan untuk barang baru",
+    "onlineLookup": "Cari nama produk secara online setelah memindai",
+    "onlineLookupHint": "Hanya barcode yang dikirim ke basis data terbuka Open Food Facts. Beberapa produk lokal mungkin tidak ditemukan; ketik namanya sekali dan perangkat ini akan mengingatnya."
+  },
+  "data": {
+    "backup": "Impor & ekspor",
+    "backupReminder": "Pengingat cadangan",
+    "backupReminderValue_other": "Setelah {{count}} hari",
+    "backupReminderOff": "Nonaktif",
+    "backupReminderField": "Ingatkan jika tidak ada cadangan selama sekian hari",
+    "backupReminderHint": "Pengingat muncul jika cadangan belum diekspor selama jumlah hari ini; isi 0 untuk menonaktifkan. Baru dihitung sebagai cadangan jika semua kategori dan semua {{place}} dipilih di Impor & ekspor lalu ketuk Ekspor semua.",
+    "lastBackupNever": "Cadangan terakhir: belum pernah (pilih semua kategori dan semua {{place}}, lalu ketuk Ekspor semua sekali).",
+    "lastBackup": "Cadangan terakhir: {{time}}.",
+    "lastBackupAgo_other": "Cadangan terakhir: {{time}} ({{count}} hari lalu)."
+  },
+  "general": {
+    "colorMode": "Tampilan",
+    "language": "Bahasa",
+    "currency": "Mata uang",
+    "scene": "Mode penggunaan",
+    "sceneHint": "Untuk rumah atau kantor, datanya dicatat terpisah",
+    "placeHint": "Makanan, perlengkapan, dan peralatan masing-masing masuk ke satu {{place}}",
+    "rosterHintHome": "Pilih dari daftar ini saat mencatat siapa yang memakai",
+    "rosterHintOffice": "Pilih dari daftar ini saat mencatat peminjaman",
+    "peopleCount_other": "{{count}} orang",
+    "appVersion": "Item Keeper {{version}}"
+  },
+  "colorMode": {
+    "system": "Ikuti sistem",
+    "light": "Terang",
+    "dark": "Gelap",
+    "systemHint": "Terang atau gelap mengikuti pengaturan perangkat",
+    "lightHint": "Selalu terang",
+    "darkHint": "Selalu gelap",
+    "savedWeb": "Langsung berlaku dan hanya disimpan di browser ini.",
+    "savedApp": "Langsung berlaku dan hanya disimpan di ponsel ini.",
+    "savedScenes": "Langsung berlaku untuk mode rumah dan kantor."
+  },
+  "scene": {
+    "saveFailed": "Gagal menyimpan. Ketuk sekali lagi.",
+    "hint": "Data rumah dan kantor dicatat terpisah. Setelah beralih, yang tampil data satunya; pengingat keduanya tetap dikirim.",
+    "chooserTitle": "Di mana Anda akan memakai Item Keeper?",
+    "chooserSubtitle": "Rumah dan kantor dicatat terpisah; bisa diganti nanti di Pengaturan.",
+    "chooserFootnote": "Ubah di Pengaturan → Mode penggunaan.",
+    "homeTitle": "Di rumah",
+    "officeTitle": "Di kantor"
+  },
+  "language": {
+    "system": "Ikuti bahasa perangkat",
+    "systemWeb": "Ikuti bahasa browser",
+    "current": "Saat ini {{language}}",
+    "hintApp": "Langsung berlaku dan hanya disimpan di ponsel ini. Jika bahasa perangkat tidak ada di daftar, dipakai English.",
+    "hintWeb": "Langsung berlaku dan hanya disimpan di browser ini. Jika bahasa browser tidak ada di daftar, dipakai English.",
+    "names": {
+      "zh-Hans": "Tionghoa (Sederhana)",
+      "zh-Hant": "Tionghoa (Tradisional)",
+      "en": "Inggris",
+      "ja": "Jepang",
+      "ko": "Korea",
+      "vi": "Vietnam",
+      "th": "Thai",
+      "id": "Indonesia",
+      "es": "Spanyol",
+      "pt-BR": "Portugis (Brasil)"
+    }
+  },
+  "currency": {
+    "hintLocal": "Hanya mengubah mata uang yang tampil di samping jumlah, tanpa konversi. Hanya disimpan di ponsel ini.",
+    "hintCompany": "Ini mata uang perusahaan, diatur oleh admin.",
+    "hintAdmin": "Ini mata uang perusahaan. Jika diubah, semua orang di perusahaan melihat jumlah dengan mata uang ini. Hanya tampilan yang berubah, tanpa konversi.",
+    "saveFailed": "Gagal mengubah: {{reason}}",
+    "sample": "Contoh: {{sample}}"
+  }
+}

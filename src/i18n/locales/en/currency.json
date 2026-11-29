@@ -1,0 +1,29 @@
+{
+  "none": "Don't show currency",
+  "name": {
+    "CNY": "Chinese yuan",
+    "HKD": "Hong Kong dollar",
+    "TWD": "New Taiwan dollar",
+    "USD": "US dollar",
+    "EUR": "Euro",
+    "JPY": "Japanese yen",
+    "KRW": "South Korean won",
+    "VND": "Vietnamese dong",
+    "THB": "Thai baht",
+    "IDR": "Indonesian rupiah",
+    "BRL": "Brazilian real"
+  },
+  "unit": {
+    "CNY": "CN¥",
+    "HKD": "HK$",
+    "TWD": "NT$",
+    "USD": "$",
+    "EUR": "€",
+    "JPY": "¥",
+    "KRW": "₩",
+    "VND": "₫",
+    "THB": "฿",
+    "IDR": "Rp",
+    "BRL": "R$"
+  }
+}

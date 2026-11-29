@@ -1,0 +1,33 @@
+{
+  "back": "Voltar",
+  "terms": {
+    "office": {
+      "place": "Escritórios",
+      "placeInline": "escritório",
+      "newPlacePlaceholder": "Nome do escritório, ex.: Escritório São Paulo",
+      "roster": "Lista de funcionários",
+      "rosterHint": "Escolha na lista ao emprestar equipamentos; também dá para digitar um nome que não esteja nela.",
+      "personNamePlaceholder": "Nome",
+      "personNotePlaceholder": "Observação (opcional)",
+      "assignmentRecords": "registros de retirada"
+    },
+    "home": {
+      "place": "Locais",
+      "placeInline": "local",
+      "newPlacePlaceholder": "Nome do local, ex.: Casa dos pais",
+      "roster": "Membros da família",
+      "rosterHint": "Escolha na lista ao registrar quem está usando; também dá para digitar um nome que não esteja nela.",
+      "personNamePlaceholder": "Nome, ex.: Pai",
+      "personNotePlaceholder": "Observação (opcional), ex.: parentesco",
+      "assignmentRecords": "registros de \"quem está usando\""
+    }
+  },
+  "scene": {
+    "home": "Casa",
+    "office": "Escritório",
+    "homeDescription": "Os locais se chamam locais, como Casa ou Casa dos pais. Os aparelhos registram quem usa, quando foram comprados e até quando vai a garantia.",
+    "officeDescription": "Os locais se chamam escritórios, como Escritório São Paulo. Os equipamentos são registrados na retirada e na devolução.",
+    "reminderPrefixHome": "Casa: ",
+    "reminderPrefixOffice": "Escritório: "
+  }
+}

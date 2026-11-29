@@ -3,7 +3,9 @@ import Constants from 'expo-constants';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { router } from 'expo-router';
-import { Linking, View } from 'react-native';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { Linking, Platform, View } from 'react-native';
 import { Text } from '../../../components/Text';
 
 import { describeLastExport } from '../../../components/BackupManager';
@@ -18,7 +20,10 @@ import { DEFAULT_SETTINGS, getLastExportAt, getSettings, saveSettings, type AppS
 import { useFocusData } from '../../../hooks/useFocusData';
 import { useOffice } from '../../../hooks/useOffice';
 import { useScene } from '../../../hooks/useScene';
-import { COLOR_MODE_LABELS } from '../../../lib/colorMode';
+import { currencyName } from '../../../i18n/format';
+import { LANGUAGE_NATIVE_NAMES } from '../../../i18n/languages';
+import { useLocale } from '../../../i18n/locale';
+import { colorModeLabel } from '../../../lib/colorMode';
 import { formatTime } from '../../../lib/dates';
 import {
   getPermissionState,
@@ -31,32 +36,34 @@ import { SCENE_LABELS } from '../../../lib/terms';
 import { makeStyles, useColorMode, useColors } from '../../../hooks/useTheme';
 import { font } from '../../../theme';
 
-const REPEAT_OPTIONS = [
-  { value: 1, label: '每天' },
-  { value: 2, label: '每2天' },
-  { value: 3, label: '每3天' },
-  { value: 7, label: '每周' },
-];
+/** 「多久提醒一次」的几个选项（天数） */
+const REPEAT_DAYS = [1, 2, 3, 7];
+
+function repeatOptions(t: TFunction) {
+  return REPEAT_DAYS.map((days) => ({
+    value: days,
+    label:
+      days === 1
+        ? t('settings.reminders.repeatDaily')
+        : days === 7
+          ? t('settings.reminders.repeatWeekly')
+          : t('settings.reminders.repeatOption', { count: days }),
+  }));
+}
 
 /** 「多久提醒一次」一行右边：选项里有的用选项的说法，别的天数（比如导入来的）写「每 N 天」 */
-function repeatLabel(days: number): string {
-  return REPEAT_OPTIONS.find((option) => option.value === days)?.label ?? `每 ${days} 天`;
+function repeatLabel(t: TFunction, days: number): string {
+  return repeatOptions(t).find((option) => option.value === days)?.label ?? t('settings.reminders.repeatValue', { count: days });
 }
 
 /** 「到期前几天开始提醒」一行右边：0 天就是到期当天（和鸿蒙版一样的说法） */
-function expiryLeadSummary(days: number): string {
-  return days > 0 ? `到期前 ${days} 天` : '到期当天';
+function expiryLeadSummary(t: TFunction, days: number): string {
+  return days > 0 ? t('settings.reminders.leadValue', { count: days }) : t('settings.reminders.leadSameDay');
 }
 
 /** 备份提醒一行右边：0 是不提醒（和鸿蒙版一样的说法） */
-function backupReminderSummary(days: number): string {
-  return days > 0 ? `超过 ${days} 天提醒` : '不提醒';
-}
-
-const EXPIRY_LEAD_HINT = '单个物品可以在编辑页里另设天数。';
-const REPEAT_HINT = '问题没处理之前按这个间隔重复提醒；到期当天一定会提醒。';
-function backupReminderHint(place: string): string {
-  return `超过这么多天没导出备份就提醒，填 0 不提醒。在「导入导出」里分类、${place}都全选，点「导出全部」导出才算备份过。`;
+function backupReminderSummary(t: TFunction, days: number): string {
+  return days > 0 ? t('settings.data.backupReminderValue', { count: days }) : t('settings.data.backupReminderOff');
 }
 
 /** 点一行打开的改值面板：到期前几天、多久提醒一次、提醒时间、备份提醒天数、新物品默认库存下限 */
@@ -68,9 +75,13 @@ type ValueSheet = 'expiryLead' | 'repeat' | 'time' | 'backupDays' | 'lowStock' |
  * 分组顺序：提醒 → 通知 → 录入 → 数据 → 通用。「通用」放使用场景、办公点（家庭场景叫地点）、人员名单（员工名单 / 家庭成员）和颜色模式：都很少改，放最下面；
  * 办公点只有一个时右上角没有切换，这一行是加第二个的入口。
  * 提醒、备份提醒这些设置是当前场景自己的（两个场景各一个库），换了场景这里显示的是另一套。
- * 颜色模式是整个 App 一份（两个场景共用，只存在本机，见 hooks/useTheme），不在场景的库里。
+ * 语言、币种、颜色模式是整个 App 一份（两个场景共用，只存在本机，见 i18n/locale.ts、hooks/useTheme），不在场景的库里。
+ * 文案在 locales/<语言>/settings.json（docs/i18n.md）。
  */
 export default function SettingsScreen() {
+  const { t } = useTranslation();
+  const locale = useLocale();
+  const isWeb = Platform.OS === 'web';
   const colors = useColors();
   const setStyles = useSetStyles();
   const db = useSQLiteContext();
@@ -126,53 +137,53 @@ export default function SettingsScreen() {
 
   return (
     <Screen largeTitle>
-      <SectionTitle title="提醒" />
+      <SectionTitle title={t('settings.sections.reminders')} />
       <View style={setStyles.group}>
         <ListCard>
           <ToggleRow
-            title="到期提醒"
-            description={scene === 'home' ? '食品、日用品快到期和已过期时提醒；设备保修到期前 30 天也提醒一次' : '食品、日用品快到期和已过期时提醒'}
+            title={t('settings.reminders.expiry')}
+            description={scene === 'home' ? t('settings.reminders.expiryHintHome') : t('settings.reminders.expiryHint')}
             value={current.expiryEnabled}
             onChange={(value) => update({ expiryEnabled: value })}
           />
           {/* 关着到期提醒时，「到期前几天」用不上，不显示 */}
           {current.expiryEnabled ? (
             <ListRow
-              title="到期前几天开始提醒"
-              subtitle={EXPIRY_LEAD_HINT}
-              value={expiryLeadSummary(current.expiryLeadDays)}
+              title={t('settings.reminders.lead')}
+              subtitle={t('settings.reminders.leadHint')}
+              value={expiryLeadSummary(t, current.expiryLeadDays)}
               chevron
               onPress={() => setValueSheet('expiryLead')}
             />
           ) : null}
           <ToggleRow
-            title="库存提醒"
-            description="库存降到下限时提醒补货"
+            title={t('settings.reminders.lowStock')}
+            description={t('settings.reminders.lowStockHint')}
             value={current.lowStockEnabled}
             onChange={(value) => update({ lowStockEnabled: value })}
           />
           {/* 多久一次、几点提醒是到期提醒和库存提醒共用的：两个都关着时不显示 */}
           {reminderOn ? (
             <ListRow
-              title="多久提醒一次"
-              value={repeatLabel(current.repeatEveryDays)}
+              title={t('settings.reminders.repeat')}
+              value={repeatLabel(t, current.repeatEveryDays)}
               chevron
               onPress={() => setValueSheet('repeat')}
             />
           ) : null}
           {reminderOn ? (
             <ListRow
-              title="提醒时间"
+              title={t('settings.reminders.time')}
               value={formatTime(current.reminderHour, current.reminderMinute)}
               chevron
               onPress={() => setValueSheet('time')}
             />
           ) : null}
         </ListCard>
-        {reminderOn ? <Footnote>{REPEAT_HINT}</Footnote> : null}
+        {reminderOn ? <Footnote>{t('settings.reminders.repeatHint')}</Footnote> : null}
       </View>
 
-      <SectionTitle title="通知" />
+      <SectionTitle title={t('settings.sections.notifications')} />
       <Card>
         <View style={setStyles.permissionRow}>
           <Ionicons
@@ -182,28 +193,28 @@ export default function SettingsScreen() {
           />
           <Text style={setStyles.body}>
             {data.permission === 'granted'
-              ? '通知已开启。'
+              ? t('settings.notifications.on')
               : data.permission === 'denied'
-                ? '通知被关掉了，需要去系统设置里打开。'
-                : '还没允许通知，提醒发不出来。'}
+                ? t('settings.notifications.denied')
+                : t('settings.notifications.undetermined')}
           </Text>
         </View>
         <View style={setStyles.row}>
           {data.permission !== 'granted' ? (
             <Button
-              title={data.permission === 'denied' ? '去系统设置' : '开启通知'}
+              title={data.permission === 'denied' ? t('settings.notifications.openSettings') : t('settings.notifications.enable')}
               compact
               onPress={() => enableNotifications().catch(() => undefined)}
             />
           ) : (
             <Button
-              title="发一条测试通知"
+              title={t('settings.notifications.test')}
               compact
               variant="secondary"
               onPress={() =>
                 sendTestNotification()
-                  .then(() => setNotice('3 秒后会收到一条测试通知。'))
-                  .catch(() => setNotice('测试通知没发出去，请检查通知权限。'))
+                  .then(() => setNotice(t('settings.notifications.testSent')))
+                  .catch(() => setNotice(t('settings.notifications.testFailed')))
               }
             />
           )}
@@ -211,43 +222,43 @@ export default function SettingsScreen() {
         {notice ? <Text style={setStyles.hint}>{notice}</Text> : null}
       </Card>
 
-      <SectionTitle title="录入" />
+      <SectionTitle title={t('settings.sections.entry')} />
       <ListCard>
         <ListRow
-          title="新物品默认库存下限"
+          title={t('settings.entry.lowStockDefault')}
           value={String(current.defaultLowStockThreshold)}
           chevron
           onPress={() => setValueSheet('lowStock')}
         />
         <ToggleRow
-          title="扫码后联网查商品名"
-          description="只把条码发给 Open Food Facts 开放商品库；国产商品可能查不到，手填一次后本机就记住了。"
+          title={t('settings.entry.onlineLookup')}
+          description={t('settings.entry.onlineLookupHint')}
           value={current.onlineLookup}
           onChange={(value) => update({ onlineLookup: value })}
         />
       </ListCard>
 
-      <SectionTitle title="数据" />
+      <SectionTitle title={t('settings.sections.data')} />
       <ListCard>
         <ListRow
-          title="导入导出"
+          title={t('settings.data.backup')}
           subtitle={describeLastExport(data.lastExportAt)}
           chevron
           onPress={() => router.push('/backup')}
         />
         <ListRow
-          title="备份提醒"
-          value={backupReminderSummary(current.backupReminderDays)}
+          title={t('settings.data.backupReminder')}
+          value={backupReminderSummary(t, current.backupReminderDays)}
           chevron
           onPress={() => setValueSheet('backupDays')}
         />
       </ListCard>
 
-      <SectionTitle title="通用" />
+      <SectionTitle title={t('settings.sections.general')} />
       <ListCard>
         <ListRow
-          title="使用场景"
-          subtitle="家里用还是公司用，两边的数据分开记"
+          title={t('settings.general.scene')}
+          subtitle={t('settings.general.sceneHint')}
           value={SCENE_LABELS[scene]}
           chevron
           onPress={() => {
@@ -257,21 +268,37 @@ export default function SettingsScreen() {
         />
         <ListRow
           title={terms.place}
-          subtitle={`食品、日用品、设备都归到某个${terms.place}下`}
-          value={`${office.offices.length} 个`}
+          subtitle={t('settings.general.placeHint', { place: terms.placeInline })}
+          value={t('settings.offices.count', { count: office.offices.length })}
           chevron
           onPress={() => router.push('/offices')}
         />
         <ListRow
           title={terms.roster}
-          subtitle={scene === 'home' ? '记谁在用时直接从名单里选' : '登记领用时直接从名单里选'}
-          value={`${data.peopleCount} 人`}
+          subtitle={scene === 'home' ? t('settings.general.rosterHintHome') : t('settings.general.rosterHintOffice')}
+          value={t('settings.general.peopleCount', { count: data.peopleCount })}
           chevron
           onPress={() => router.push('/people')}
         />
         <ListRow
-          title="颜色模式"
-          value={COLOR_MODE_LABELS[colorMode]}
+          title={t('settings.general.language')}
+          value={
+            locale.languageSetting === 'system'
+              ? t(isWeb ? 'settings.language.systemWeb' : 'settings.language.system')
+              : LANGUAGE_NATIVE_NAMES[locale.languageSetting]
+          }
+          chevron
+          onPress={() => router.push('/language')}
+        />
+        <ListRow
+          title={t('settings.general.currency')}
+          value={currencyName(locale.currency, locale.language)}
+          chevron
+          onPress={() => router.push('/currency')}
+        />
+        <ListRow
+          title={t('settings.general.colorMode')}
+          value={colorModeLabel(colorMode)}
           chevron
           onPress={() => {
             setColorModeError(false);
@@ -280,38 +307,38 @@ export default function SettingsScreen() {
         />
       </ListCard>
 
-      <Text style={setStyles.footer}>物品管家 {Constants.expoConfig?.version ?? ''}</Text>
+      <Text style={setStyles.footer}>{t('settings.general.appVersion', { version: Constants.expoConfig?.version ?? '' })}</Text>
 
       {/* 改值面板：里面的输入框、分段、时间框和原来设置页里的一样，改了马上存；关掉面板行上就是新值 */}
       {valueSheet === 'expiryLead' ? (
-        <Sheet visible title="到期前几天开始提醒" onClose={closeSheet}>
+        <Sheet visible title={t('settings.reminders.lead')} onClose={closeSheet}>
           <IntegerField
-            accessibilityLabel="到期前几天开始提醒"
+            accessibilityLabel={t('settings.reminders.lead')}
             value={current.expiryLeadDays}
             onChange={(value) => (value === null ? undefined : update({ expiryLeadDays: value }))}
             min={0}
             max={90}
-            suffix="天"
-            hint={EXPIRY_LEAD_HINT}
+            suffix={t('settings.daysUnit')}
+            hint={t('settings.reminders.leadHint')}
           />
         </Sheet>
       ) : null}
       {valueSheet === 'repeat' ? (
-        <Sheet visible title="多久提醒一次" onClose={closeSheet}>
+        <Sheet visible title={t('settings.reminders.repeat')} onClose={closeSheet}>
           <View style={setStyles.group}>
             <Segmented
-              options={REPEAT_OPTIONS}
+              options={repeatOptions(t)}
               value={current.repeatEveryDays}
               onChange={(value) => update({ repeatEveryDays: value })}
             />
-            <Text style={setStyles.hint}>{REPEAT_HINT}</Text>
+            <Text style={setStyles.hint}>{t('settings.reminders.repeatHint')}</Text>
           </View>
         </Sheet>
       ) : null}
       {/* 提醒时间：点一行直接弹时、分滚轮 */}
       {valueSheet === 'time' ? (
         <TimePickerSheet
-          title="提醒时间"
+          title={t('settings.reminders.time')}
           hour={current.reminderHour}
           minute={current.reminderMinute}
           onChange={(hour, minute) => update({ reminderHour: hour, reminderMinute: minute })}
@@ -319,21 +346,21 @@ export default function SettingsScreen() {
         />
       ) : null}
       {valueSheet === 'backupDays' ? (
-        <Sheet visible title="备份提醒" onClose={closeSheet}>
+        <Sheet visible title={t('settings.data.backupReminder')} onClose={closeSheet}>
           <IntegerField
-            accessibilityLabel="超过几天没导出备份就提醒"
+            accessibilityLabel={t('settings.data.backupReminderField')}
             value={current.backupReminderDays}
             onChange={(value) => (value === null ? undefined : update({ backupReminderDays: value }))}
             min={0}
             max={365}
             step={10}
-            suffix="天"
-            hint={backupReminderHint(terms.place)}
+            suffix={t('settings.daysUnit')}
+            hint={t('settings.data.backupReminderHint', { place: terms.placeInline })}
           />
         </Sheet>
       ) : null}
       {valueSheet === 'scene' ? (
-        <Sheet visible title="使用场景" onClose={closeSheet}>
+        <Sheet visible title={t('settings.general.scene')} onClose={closeSheet}>
           <View style={setStyles.group}>
             <SceneOptions
               value={scene}
@@ -345,28 +372,28 @@ export default function SettingsScreen() {
                 // 换成功后整个界面按另一个场景的库重新挂上、重新读数据，这个面板也就没了
                 choose(next)
                   .then(closeSheet)
-                  .catch(() => setSceneError('没存上，请再点一次。'))
+                  .catch(() => setSceneError(t('settings.scene.saveFailed')))
                   .finally(() => setSceneBusy(false));
               }}
             />
             {sceneError ? <Text style={setStyles.error}>{sceneError}</Text> : null}
-            <Text style={setStyles.hint}>家庭和办公的数据分开记，切换后看到的是另一套；两边的提醒都照常发。</Text>
+            <Text style={setStyles.hint}>{t('settings.scene.hint')}</Text>
           </View>
         </Sheet>
       ) : null}
       {valueSheet === 'colorMode' ? (
-        <Sheet visible title="颜色模式" onClose={closeSheet}>
+        <Sheet visible title={t('settings.general.colorMode')} onClose={closeSheet}>
           <View style={setStyles.group}>
             <ColorModeOptions onSaveFailed={() => setColorModeError(true)} />
-            {colorModeError ? <Text style={setStyles.error}>没存上，重开 App 后要再选一次。</Text> : null}
-            <Text style={setStyles.hint}>选了马上生效，家庭和办公共用。</Text>
+            {colorModeError ? <Text style={setStyles.error}>{t('settings.saveFailedApp')}</Text> : null}
+            <Text style={setStyles.hint}>{t('settings.colorMode.savedScenes')}</Text>
           </View>
         </Sheet>
       ) : null}
       {valueSheet === 'lowStock' ? (
-        <Sheet visible title="新物品默认库存下限" onClose={closeSheet}>
+        <Sheet visible title={t('settings.entry.lowStockDefault')} onClose={closeSheet}>
           <IntegerField
-            accessibilityLabel="新物品默认库存下限"
+            accessibilityLabel={t('settings.entry.lowStockDefault')}
             value={current.defaultLowStockThreshold}
             onChange={(value) => (value === null ? undefined : update({ defaultLowStockThreshold: value }))}
             min={0}

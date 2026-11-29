@@ -1,0 +1,135 @@
+{
+  "saveFailedApp": "Couldn't save. You'll need to choose again after restarting the app.",
+  "saveFailedWeb": "Couldn't save. You'll need to choose again next time.",
+  "daysUnit": "days",
+  "sections": {
+    "offices": "Offices",
+    "manage": "Management",
+    "reminders": "Reminders",
+    "notifications": "Notifications",
+    "entry": "Adding items",
+    "data": "Data",
+    "general": "General"
+  },
+  "offices": {
+    "manage": "Manage offices",
+    "hint": "Each food item, supply and device belongs to one office",
+    "count": "{{count}}"
+  },
+  "manage": {
+    "open": "Open Management",
+    "adminHint": "Offices, the staff list (by work email) and office members are all set up in Management. On phones you can only pick from them.",
+    "ownerHint": "You manage an office: in Management you can add people to your offices, change members or make them read-only, and keep the staff list up to date."
+  },
+  "reminders": {
+    "expiry": "Expiry reminders",
+    "expiryHint": "Remind me when food or supplies are about to expire or have expired",
+    "expiryHintHome": "Remind me when food or supplies are about to expire or have expired, and once 30 days before a device's warranty ends",
+    "lead": "Days before expiry",
+    "leadHint": "You can set a different number of days for an item on its edit page.",
+    "leadValue_one": "{{count}} day before",
+    "leadValue_other": "{{count}} days before",
+    "leadSameDay": "On the expiry day",
+    "lowStock": "Low stock reminders",
+    "lowStockHint": "Remind me to restock when stock drops to the minimum",
+    "repeat": "How often",
+    "repeatHint": "Reminders repeat at this interval until the issue is dealt with. You'll always get one on the expiry day.",
+    "repeatDaily": "Daily",
+    "repeatWeekly": "Weekly",
+    "repeatOption_one": "Every {{count}} day",
+    "repeatOption_other": "Every {{count}} days",
+    "repeatValue_one": "Every {{count}} day",
+    "repeatValue_other": "Every {{count}} days",
+    "time": "Reminder time"
+  },
+  "notifications": {
+    "on": "Notifications are on.",
+    "denied": "Notifications are turned off. Turn them on in system settings.",
+    "undetermined": "Notifications aren't allowed yet, so reminders can't be sent.",
+    "openSettings": "Open settings",
+    "enable": "Turn on notifications",
+    "test": "Send a test notification",
+    "testSent": "You'll get a test notification in 3 seconds.",
+    "testFailed": "Couldn't send the test notification. Check the notification permission.",
+    "channelName": "Expiry & stock reminders",
+    "testTitle": "Test notification",
+    "testBody": "If you can see this, reminders are getting through."
+  },
+  "entry": {
+    "lowStockDefault": "Default minimum stock for new items",
+    "onlineLookup": "Look up product names online after scanning",
+    "onlineLookupHint": "Only the barcode is sent to the Open Food Facts database. Some local products may not be found; type the name once and this device will remember it."
+  },
+  "data": {
+    "backup": "Import & export",
+    "backupReminder": "Backup reminder",
+    "backupReminderValue_one": "After {{count}} day",
+    "backupReminderValue_other": "After {{count}} days",
+    "backupReminderOff": "Off",
+    "backupReminderField": "Remind me after this many days without a backup",
+    "backupReminderHint": "You'll get a reminder if no backup has been exported for this many days. Enter 0 to turn it off. A backup only counts when you select every category and every {{place}} in Import & export and choose Export all.",
+    "lastBackupNever": "Last backup: never (select every category and every {{place}}, then choose Export all once).",
+    "lastBackup": "Last backup: {{time}}.",
+    "lastBackupAgo_one": "Last backup: {{time}} ({{count}} day ago).",
+    "lastBackupAgo_other": "Last backup: {{time}} ({{count}} days ago)."
+  },
+  "general": {
+    "colorMode": "Appearance",
+    "language": "Language",
+    "currency": "Currency",
+    "scene": "Usage mode",
+    "sceneHint": "Home or work use. Each keeps its own data.",
+    "placeHint": "Each food item, supply and device belongs to one {{place}}",
+    "rosterHintHome": "Pick from this list when recording who's using something",
+    "rosterHintOffice": "Pick from this list when checking out equipment",
+    "peopleCount_one": "{{count}} person",
+    "peopleCount_other": "{{count}} people",
+    "appVersion": "Item Keeper {{version}}"
+  },
+  "colorMode": {
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark",
+    "systemHint": "Matches your device's light or dark setting",
+    "lightHint": "Always light",
+    "darkHint": "Always dark",
+    "savedWeb": "Takes effect right away and is saved only in this browser.",
+    "savedApp": "Takes effect right away and is saved only on this phone.",
+    "savedScenes": "Takes effect right away for both home and office."
+  },
+  "scene": {
+    "saveFailed": "Couldn't save. Please tap again.",
+    "hint": "Home and office data are kept separately. Switching shows the other set; reminders for both keep coming.",
+    "chooserTitle": "Where will you use Item Keeper?",
+    "chooserSubtitle": "Home and office are kept separately. You can switch later in Settings.",
+    "chooserFootnote": "Change it in Settings → Usage mode.",
+    "homeTitle": "At home",
+    "officeTitle": "At work / the office"
+  },
+  "language": {
+    "system": "Use device language",
+    "systemWeb": "Use browser language",
+    "current": "Currently {{language}}",
+    "hintApp": "Takes effect right away and is saved only on this phone. If your device language isn't listed, English is used.",
+    "hintWeb": "Takes effect right away and is saved only in this browser. If your browser language isn't listed, English is used.",
+    "names": {
+      "zh-Hans": "Simplified Chinese",
+      "zh-Hant": "Traditional Chinese",
+      "en": "English",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "vi": "Vietnamese",
+      "th": "Thai",
+      "id": "Indonesian",
+      "es": "Spanish",
+      "pt-BR": "Portuguese (Brazil)"
+    }
+  },
+  "currency": {
+    "hintLocal": "Only changes how amounts are labeled; amounts aren't converted. Saved only on this phone.",
+    "hintCompany": "This is your company's currency, set by an admin.",
+    "hintAdmin": "This is your company's currency. Changing it changes how amounts are shown for everyone in the company. Amounts aren't converted.",
+    "saveFailed": "Couldn't change it: {{reason}}",
+    "sample": "e.g. {{sample}}"
+  }
+}

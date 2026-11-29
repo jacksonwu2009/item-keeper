@@ -1,0 +1,33 @@
+{
+  "back": "Back",
+  "terms": {
+    "office": {
+      "place": "Offices",
+      "placeInline": "office",
+      "newPlacePlaceholder": "New office name, e.g. London office",
+      "roster": "Staff list",
+      "rosterHint": "Pick from this list when checking out equipment; you can also type a name that isn't on it.",
+      "personNamePlaceholder": "Name",
+      "personNotePlaceholder": "Note (optional)",
+      "assignmentRecords": "checkout records"
+    },
+    "home": {
+      "place": "Places",
+      "placeInline": "place",
+      "newPlacePlaceholder": "New place name, e.g. Parents' home",
+      "roster": "Household members",
+      "rosterHint": "Pick from this list when recording who's using something; you can also type a name that isn't on it.",
+      "personNamePlaceholder": "Name, e.g. Dad",
+      "personNotePlaceholder": "Note (optional), e.g. relationship",
+      "assignmentRecords": "who's-using records"
+    }
+  },
+  "scene": {
+    "home": "Home",
+    "office": "Office",
+    "homeDescription": "Locations are called places, like Home or Parents' home. Devices record who's using them, when they were bought and when the warranty ends.",
+    "officeDescription": "Locations are called offices, like London office. Equipment is checked out and returned.",
+    "reminderPrefixHome": "Home: ",
+    "reminderPrefixOffice": "Office: "
+  }
+}

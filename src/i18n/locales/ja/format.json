@@ -1,0 +1,70 @@
+{
+  "chartUnitLabel": "単位：{{unit}}",
+  "money": {
+    "full": "{{amount}}{{unit}}",
+    "short": "{{amount}}{{scale}}{{unit}}",
+    "chartUnit": "{{scale}}{{unit}}"
+  },
+  "count": {
+    "full": "{{amount}}{{unit}}",
+    "chartUnit": "{{scale}}{{unit}}"
+  },
+  "listSeparator": "、",
+  "date": {
+    "full": "{{year}}年{{month}}月{{day}}日",
+    "fullWeekday": "{{year}}年{{month}}月{{day}}日（{{weekdayShort}}）",
+    "monthDay": "{{month}}月{{day}}日",
+    "monthDayWeekday": "{{month}}月{{day}}日（{{weekdayShort}}）",
+    "yearMonth": "{{year}}年{{month}}月",
+    "month": "{{month}}月",
+    "day": "{{day}}日",
+    "dayRange": "{{start}}〜{{end}}日",
+    "dateTime": "{{date}} {{time}}",
+    "months": {
+      "1": "1月",
+      "2": "2月",
+      "3": "3月",
+      "4": "4月",
+      "5": "5月",
+      "6": "6月",
+      "7": "7月",
+      "8": "8月",
+      "9": "9月",
+      "10": "10月",
+      "11": "11月",
+      "12": "12月"
+    },
+    "monthsShort": {
+      "1": "1月",
+      "2": "2月",
+      "3": "3月",
+      "4": "4月",
+      "5": "5月",
+      "6": "6月",
+      "7": "7月",
+      "8": "8月",
+      "9": "9月",
+      "10": "10月",
+      "11": "11月",
+      "12": "12月"
+    },
+    "weekdays": {
+      "0": "日曜日",
+      "1": "月曜日",
+      "2": "火曜日",
+      "3": "水曜日",
+      "4": "木曜日",
+      "5": "金曜日",
+      "6": "土曜日"
+    },
+    "weekdaysShort": {
+      "0": "日",
+      "1": "月",
+      "2": "火",
+      "3": "水",
+      "4": "木",
+      "5": "金",
+      "6": "土"
+    }
+  }
+}

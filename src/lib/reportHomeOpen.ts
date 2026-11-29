@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { formatSignature } from '../i18n/current';
 import { loadOverviewRows } from '../db/reportOverview';
 import { getSettings } from '../db/settings';
 import { todayStr } from './dates';
@@ -29,9 +30,12 @@ export type ReportHomeData = {
   rowsJson: string;
 };
 
-/** 页面上区分「现在显示的是哪个条件的」：办公点（null 是全部）+ 时间段 */
+/**
+ * 页面上区分「现在显示的是哪个条件的」：办公点（null 是全部）+ 时间段 + 语言和币种
+ * （读出来的结果里金额、柱子的标签是按语言、币种写好的字，换了就要重读，不能接着用旧的）
+ */
 export function reportHomeKey(officeId: number | null, periodKey: ReportPeriodKey): string {
-  return `${officeId ?? 'all'}:${periodKey}`;
+  return `${officeId ?? 'all'}:${periodKey}:${formatSignature()}`;
 }
 
 /** 记在 pageReads 里的 key：条件 + 今天（过了零点「本月」「今年」等跟着变）。到期前几天在设置表里，改了算数据变了，会重读 */

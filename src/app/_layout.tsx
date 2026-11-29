@@ -6,11 +6,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppState, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { HeaderBackButton } from '../components/HeaderBackButton';
 import { OfficeProvider } from '../hooks/useOffice';
+import { onLanguageChange } from '../i18n/locale';
 import { SceneProvider } from '../hooks/useScene';
 import { IOS_LIQUID_GLASS } from '../lib/liquidGlass';
 import { rescheduleReminders, setupNotifications } from '../lib/notifications';
@@ -53,10 +55,22 @@ function ReminderKeeper() {
       subscription.remove();
     };
   }, [db]);
+  // 换了语言：通知渠道名、排好的通知的字都按新语言重来（通知的字按排的时候的语言写）
+  useEffect(
+    () =>
+      onLanguageChange(() => {
+        setupNotifications()
+          .then(() => rescheduleReminders(db))
+          .catch(() => undefined);
+      }),
+    [db],
+  );
   return null;
 }
 
 export default function RootLayout() {
+  // 换了语言整棵树跟着重画
+  const { t } = useTranslation();
   const colors = useColors();
   const scheme = useColorScheme();
   // 导航库自己画的部分（页面切换时垫的底、没单独设颜色的标题和按钮）也用这套颜色
@@ -101,7 +115,7 @@ export default function RootLayout() {
                 headerTintColor: IOS_LIQUID_GLASS ? colors.ink : colors.accent,
                 headerTitleStyle: { color: colors.ink, fontWeight: '700', fontSize: 20 },
                 headerShadowVisible: false,
-                headerBackTitle: '返回',
+                headerBackTitle: t('common.back'),
                 headerBackButtonDisplayMode: 'minimal',
                 contentStyle: { backgroundColor: colors.bg },
                 // 左上角：有上一页时是鸿蒙版那样的浅灰圆形返回按钮；没有上一页时和原来一样不放按钮。
