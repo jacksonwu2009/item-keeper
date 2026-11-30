@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../components/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +15,7 @@ import { Button } from '../components/ui';
 import { findDeviceBySerial } from '../db/devices';
 import { findByBarcode } from '../db/stock';
 import { useOffice } from '../hooks/useOffice';
-import { isProductBarcode, normalizeBarcodeInput, NOT_PRODUCT_BARCODE, PRODUCT_BARCODE_ERROR } from '../lib/barcode';
+import { isProductBarcode, normalizeBarcodeInput } from '../lib/barcode';
 import { parseDeviceCode } from '../lib/devicePresets';
 import { putScanResult } from '../lib/scanHandoff';
 import { isStockKind } from '../lib/stock';
@@ -31,6 +32,7 @@ import { cameraColors, CONTENT_MAX_WIDTH, font, radius } from '../theme';
  *   不带 target 时，登记过的序列号直接打开那台设备，没登记过的进新增页（带 template 时沿用那一台的信息）。
  */
 export default function ScanScreen() {
+  const { t } = useTranslation();
   const colors = useColors();
   const scanStyles = useScanStyles();
   const db = useSQLiteContext();
@@ -55,12 +57,12 @@ export default function ScanScreen() {
     if (!code || handled.current) return;
     if (productMode && !isProductBarcode(code)) {
       if (manual) {
-        setManualError(PRODUCT_BARCODE_ERROR);
+        setManualError(t('stock.barcode.invalid'));
         return;
       }
       // 扫到的不是商品条码：提示一下，过一会儿接着扫（相机会一直报同一个码，不能马上放开）
       handled.current = true;
-      setNotice(NOT_PRODUCT_BARCODE);
+      setNotice(t('stock.barcode.notProduct'));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
       setTimeout(() => {
         handled.current = false;
@@ -127,7 +129,7 @@ export default function ScanScreen() {
   const closeButton = (
     <CircleIconButton
       icon="close"
-      label="关闭扫码"
+      label={t('stock.scan.close')}
       onPress={() => router.back()}
       style={[scanStyles.corner, { top: insets.top + 8, left: insets.left + 16 }]}
     />
@@ -138,12 +140,12 @@ export default function ScanScreen() {
   const labelEntry = canScanLabel ? (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="没有条码？拍包装识别"
+      accessibilityLabel={t('stock.scan.noBarcodeScanLabel')}
       onPress={() => router.replace({ pathname: '/stock/new', params: { kind, scanLabel: '1' } })}
       style={({ pressed }) => [scanStyles.labelEntry, pressed && scanStyles.pressed]}
     >
       <Ionicons name="camera-outline" size={18} color={colors.accent} />
-      <Text style={scanStyles.labelEntryText}>没有条码？拍包装识别</Text>
+      <Text style={scanStyles.labelEntryText}>{t('stock.scan.noBarcodeScanLabel')}</Text>
       <Ionicons name="chevron-forward" size={16} color={colors.accent} />
     </Pressable>
   ) : null;
@@ -151,7 +153,7 @@ export default function ScanScreen() {
   // 手动输入：照鸿蒙版扫码页下面那张白色卡片，浅灰输入框加浅主色的「确定」胶囊
   const manualEntry = (
     <View style={scanStyles.manual}>
-      <Text style={scanStyles.manualLabel}>{deviceMode ? '扫不出来？手动输入序列号' : '扫不出来？手动输入条码'}</Text>
+      <Text style={scanStyles.manualLabel}>{deviceMode ? t('stock.scan.manualSerial') : t('stock.scan.manualBarcode')}</Text>
       <View style={scanStyles.manualRow}>
         <TextInput
           value={manualCode}
@@ -160,7 +162,7 @@ export default function ScanScreen() {
             setManualCode(productMode ? normalizeBarcodeInput(value) : value);
             setManualError(null);
           }}
-          placeholder={deviceMode ? '例如 C02XK1ABJGH5' : '例如 6901234567892'}
+          placeholder={t('stock.scan.example', { code: deviceMode ? 'C02XK1ABJGH5' : '6901234567892' })}
           placeholderTextColor={colors.faint}
           keyboardType={productMode ? 'number-pad' : 'default'}
           autoCapitalize="characters"
@@ -169,7 +171,7 @@ export default function ScanScreen() {
           onSubmitEditing={() => handleCode(manualCode, null, true)}
         />
         <Button
-          title="确定"
+          title={t('common.actions.ok')}
           variant="secondary"
           onPress={() => handleCode(manualCode, null, true)}
           disabled={!manualCode.trim()}
@@ -193,12 +195,12 @@ export default function ScanScreen() {
         <View style={scanStyles.permissionColumn}>
           <View style={scanStyles.permissionCard}>
             <Ionicons name="camera-outline" size={56} color={colors.accent} />
-            <Text style={scanStyles.permissionTitle}>需要相机权限才能扫码</Text>
-            <Text style={scanStyles.permissionText}>相机只用来识别条码，不会拍照或上传。</Text>
+            <Text style={scanStyles.permissionTitle}>{t('stock.scan.permissionTitle')}</Text>
+            <Text style={scanStyles.permissionText}>{t('stock.scan.permissionText')}</Text>
             {permission.canAskAgain ? (
-              <Button title="允许使用相机" onPress={() => requestPermission()} style={scanStyles.permissionButton} />
+              <Button title={t('stock.scan.allowCamera')} onPress={() => requestPermission()} style={scanStyles.permissionButton} />
             ) : (
-              <Button title="去系统设置开启" onPress={() => Linking.openSettings()} style={scanStyles.permissionButton} />
+              <Button title={t('stock.scan.openSettings')} onPress={() => Linking.openSettings()} style={scanStyles.permissionButton} />
             )}
           </View>
           {manualEntry}
@@ -222,22 +224,22 @@ export default function ScanScreen() {
         <View style={scanStyles.frame} />
         <Text style={scanStyles.tip}>
           {deviceMode
-            ? '扫包装盒标签上 Serial No. 的条码'
+            ? t('stock.scan.tipSerialBox')
             : productMode
-              ? '把商品条码放进框里'
+              ? t('stock.scan.tipProduct')
               : target?.startsWith('stocktake')
-                ? '扫物品或包装上的条码，设备扫序列号'
-                : '对准序列号条码或二维码'}
+                ? t('stock.scan.tipStocktake')
+                : t('stock.scan.tipSerial')}
         </Text>
         {deviceMode && !notice ? (
-          <Text style={scanStyles.subTip}>没有包装盒的，序列号在电脑「关于本机」里，可以在下面手动输入</Text>
+          <Text style={scanStyles.subTip}>{t('stock.scan.serialHint')}</Text>
         ) : null}
         {notice ? <Text style={scanStyles.notice}>{notice}</Text> : null}
       </View>
       {closeButton}
       <CircleIconButton
         icon={torch ? 'flashlight' : 'flashlight-outline'}
-        label={torch ? '关闭手电筒' : '打开手电筒'}
+        label={torch ? t('stock.scan.torchOff') : t('stock.scan.torchOn')}
         onPress={() => setTorch((value) => !value)}
         style={[scanStyles.corner, { top: insets.top + 8, right: insets.right + 16 }]}
       />

@@ -29,5 +29,14 @@
     "officeDescription": "장소는 '사무실'이라고 부릅니다(예: 서울 사무실). 장비는 대여·반납으로 기록합니다.",
     "reminderPrefixHome": "집: ",
     "reminderPrefixOffice": "회사: "
+  },
+  "actions": {
+    "cancel": "취소",
+    "delete": "삭제",
+    "save": "저장",
+    "edit": "편집",
+    "ok": "확인",
+    "open": "열기",
+    "retryLater": "다시 시도해 주세요."
   }
 }

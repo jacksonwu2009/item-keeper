@@ -23,7 +23,7 @@ function clean(value: string | null | undefined): string {
 
 /** 「北京市」→「北京」；「New York」原样 */
 function shortCity(city: string): string {
-  return city.length > 2 && city.endsWith('市') ? city.slice(0, -1) : city;
+  return city.length > 2 && city.endsWith('市') ? city.slice(0, -1) : city; // i18n-allow: 地址的规则
 }
 
 /** 门牌号、纯数字、和街道同名的不算地点名 */

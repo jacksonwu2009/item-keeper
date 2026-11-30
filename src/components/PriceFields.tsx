@@ -1,5 +1,8 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
+
+import { unitLabel } from '../i18n/builtins/stock';
 
 import {
   derivePrice,
@@ -35,6 +38,7 @@ export function PriceFields({
   /** 价格是自动带出来的（如按上次进价）：标在单价后面，人改过就不传 */
   tag?: ScanTag | null;
 }) {
+  const { t } = useTranslation();
   const priceStyles = usePriceStyles();
   const { unitText, totalText } = derivePrice(draft, qty);
   return (
@@ -42,29 +46,29 @@ export function PriceFields({
       <View style={priceStyles.row}>
         <View style={priceStyles.cell}>
           <NumberField
-            label={`单价（每${unit}）`}
+            label={t('stock.price.unitPricePer', { unit: unitLabel(unit) })}
             value={unitText}
             onChangeText={(text) => onChange({ source: 'unit', text })}
             decimals={UNIT_PRICE_DECIMALS}
             max={PRICE_MAX}
             buttons={false}
-            placeholder="选填"
+            placeholder={t('stock.form.optional')}
             tag={tag}
           />
         </View>
         <View style={priceStyles.cell}>
           <NumberField
-            label="总价"
+            label={t('stock.field.totalPrice')}
             value={totalText}
             onChangeText={(text) => onChange({ source: 'total', text })}
             decimals={TOTAL_PRICE_DECIMALS}
             max={PRICE_MAX}
             buttons={false}
-            placeholder="选填"
+            placeholder={t('stock.form.optional')}
           />
         </View>
       </View>
-      <Text style={priceStyles.hint}>{hint ?? '选填，建议填上。填单价自动算总价，填总价自动算单价。'}</Text>
+      <Text style={priceStyles.hint}>{hint ?? t('stock.price.hint')}</Text>
     </View>
   );
 }

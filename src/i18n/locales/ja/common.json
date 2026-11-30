@@ -29,5 +29,14 @@
     "officeDescription": "置き場所は「拠点」と呼びます（例：東京オフィス）。機器は貸出・返却で記録します。",
     "reminderPrefixHome": "家庭：",
     "reminderPrefixOffice": "仕事："
+  },
+  "actions": {
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "save": "保存",
+    "edit": "編集",
+    "ok": "OK",
+    "open": "開く",
+    "retryLater": "もう一度お試しください。"
   }
 }

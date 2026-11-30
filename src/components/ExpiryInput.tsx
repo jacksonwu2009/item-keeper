@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
 
@@ -63,6 +64,7 @@ export function ExpiryInput({
   /** 人动过这几格时调（换填法、选日期、填保质期、拍日期、点「同上次」「不记」）；打开时的初始值、fill 填的不算 */
   onEdit?: () => void;
 }) {
+  const { t } = useTranslation();
   const expiryStyles = useExpiryStyles();
   const [mode, setMode] = useState<ExpiryMode>(fill?.mode ?? initialMode);
   const [expiry, setExpiry] = useState<string | null>(fill ? fill.expiry : initialExpiry);
@@ -140,15 +142,15 @@ export function ExpiryInput({
   }
 
   const modeOptions: { value: ExpiryMode; label: string }[] = [
-    { value: 'date', label: '选到期日' },
-    { value: 'shelf', label: '生产日期+保质期' },
+    { value: 'date', label: t('stock.expiryInput.modeDate') },
+    { value: 'shelf', label: t('stock.expiryInput.modeShelf') },
   ];
-  if (allowNone) modeOptions.push({ value: 'none', label: '不记录' });
+  if (allowNone) modeOptions.push({ value: 'none', label: t('stock.expiryInput.modeNone') });
 
   const scanButton = (target: DateRole) =>
     canScan ? (
       <Button
-        title="拍日期"
+        title={t('stock.expiryInput.scanDate')}
         icon="camera-outline"
         variant="secondary"
         compact
@@ -169,7 +171,7 @@ export function ExpiryInput({
       />
       {mode === 'date' ? (
         <DateField
-          label="过期日期"
+          label={t('stock.field.expiryDate')}
           value={expiry}
           onChange={(value) => {
             setExpiry(value);
@@ -186,7 +188,7 @@ export function ExpiryInput({
           {tags.productionDate ? <ScanTagChip tag={tags.productionDate} /> : null}
           <View style={expiryStyles.keptSpacer} />
           <Button
-            title="不记"
+            title={t('stock.expiryInput.dropProduction')}
             variant="ghost"
             compact
             onPress={() => {
@@ -199,7 +201,7 @@ export function ExpiryInput({
       {mode === 'shelf' ? (
         <View style={expiryStyles.wrap}>
           <DateField
-            label="生产日期"
+            label={t('stock.field.productionDate')}
             value={productionDate}
             onChange={(value) => {
               setProductionDate(value);
@@ -220,7 +222,7 @@ export function ExpiryInput({
             />
           ) : null}
           <NumberField
-            label="保质期"
+            label={t('stock.field.shelfLife')}
             required
             value={shelfAmount}
             onChangeText={(value) => {
@@ -234,9 +236,9 @@ export function ExpiryInput({
           />
           <ChoiceChips
             options={[
-              { value: 'day', label: '天' },
-              { value: 'month', label: '个月' },
-              { value: 'year', label: '年' },
+              { value: 'day', label: t('stock.shelfLifeUnit.day') },
+              { value: 'month', label: t('stock.shelfLifeUnit.month') },
+              { value: 'year', label: t('stock.shelfLifeUnit.year') },
             ]}
             value={shelfUnit}
             onChange={(value) => {
@@ -248,13 +250,14 @@ export function ExpiryInput({
           {shelfLifeHint && !shelfEdited ? <Text style={expiryStyles.note}>{shelfLifeHint}</Text> : null}
           {result.expiry ? (
             <Text style={expiryStyles.computed}>
-              到期日：<Text style={expiryStyles.computedDate}>{formatDate(result.expiry)}</Text>
+              {t('stock.expiryInput.computed')}
+              <Text style={expiryStyles.computedDate}>{formatDate(result.expiry)}</Text>
             </Text>
           ) : null}
         </View>
       ) : null}
       {note ? <Text style={note.startsWith('✓') ? expiryStyles.confirmed : expiryStyles.scanNote}>{note}</Text> : null}
-      {mode === 'none' ? <Text style={expiryStyles.note}>不记过期日期，只按库存数量提醒。</Text> : null}
+      {mode === 'none' ? <Text style={expiryStyles.note}>{t('stock.expiryInput.noneHint')}</Text> : null}
       {scanTarget ? (
         <LabelCamera
           mode="date"

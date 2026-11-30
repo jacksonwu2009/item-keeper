@@ -29,5 +29,14 @@
     "officeDescription": "Locations are called offices, like London office. Equipment is checked out and returned.",
     "reminderPrefixHome": "Home: ",
     "reminderPrefixOffice": "Office: "
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "save": "Save",
+    "edit": "Edit",
+    "ok": "OK",
+    "open": "Open",
+    "retryLater": "Please try again."
   }
 }

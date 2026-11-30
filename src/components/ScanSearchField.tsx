@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { makeStyles, useColors } from '../hooks/useTheme';
@@ -12,12 +13,13 @@ import { useStyles } from './ui';
  */
 export function ScanSearchField({
   onScan,
-  scanLabel = '扫码',
+  scanLabel,
   style,
   onFocus,
   onBlur,
   ...inputProps
 }: TextInputProps & { onScan?: () => void; scanLabel?: string }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useStyles();
   const scanStyles = useScanStyles();
@@ -43,7 +45,7 @@ export function ScanSearchField({
           <View style={scanStyles.divider} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={scanLabel}
+            accessibilityLabel={scanLabel ?? t('stock.scan.scanButton')}
             onPress={onScan}
             hitSlop={4}
             style={({ pressed }) => [scanStyles.scan, pressed && scanStyles.scanPressed]}

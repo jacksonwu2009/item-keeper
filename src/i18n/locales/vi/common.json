@@ -29,5 +29,14 @@
     "officeDescription": "Nơi chốn gọi là \"văn phòng\", ví dụ Văn phòng Hà Nội; thiết bị ghi theo cấp phát và trả lại.",
     "reminderPrefixHome": "Nhà: ",
     "reminderPrefixOffice": "Công ty: "
+  },
+  "actions": {
+    "cancel": "Hủy",
+    "delete": "Xóa",
+    "save": "Lưu",
+    "edit": "Sửa",
+    "ok": "OK",
+    "open": "Mở",
+    "retryLater": "Vui lòng thử lại."
   }
 }

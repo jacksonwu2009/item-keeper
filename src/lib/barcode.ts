@@ -5,11 +5,13 @@
  * 手输、扫码、保存都用这里的判断；别的版本照这个规则、这几句话移植。
  */
 
-/** 手输的条码不合规时，框下面的提示 */
-export const PRODUCT_BARCODE_ERROR = '条码只能是 8–14 位数字';
+import { i18n } from '../i18n/i18n';
 
-/** 食品、日用品扫到的不是商品条码（二维码、带字母的码）时的提示 */
-export const NOT_PRODUCT_BARCODE = '这不是商品条码';
+/** 手输的条码不合规时，框下面的提示（简体原文，单测比对、别的模块拼句子用；给人看的按当前语言用 productBarcodeError） */
+export const PRODUCT_BARCODE_ERROR = '条码只能是 8–14 位数字'; // i18n-allow: 简体原文
+
+/** 食品、日用品扫到的不是商品条码（二维码、带字母的码）时的提示（简体原文；给人看的用 stock.barcode.notProduct） */
+export const NOT_PRODUCT_BARCODE = '这不是商品条码'; // i18n-allow: 简体原文
 
 const PRODUCT_BARCODE = /^[0-9]{8,14}$/;
 
@@ -30,11 +32,11 @@ export function normalizeBarcodeInput(text: string): string {
 export function productBarcodeError(code: string | null | undefined): string | null {
   const value = normalizeBarcodeInput(code ?? '');
   if (!value) return null;
-  return isProductBarcode(value) ? null : PRODUCT_BARCODE_ERROR;
+  return isProductBarcode(value) ? null : i18n.t('stock.barcode.invalid');
 }
 
-/** 改资料时，原来存的条码就不合规（改规则以前录的），还没改时的提示 */
-export const OLD_BARCODE_ERROR = '条码只能是 8–14 位数字，改成数字或清空才能保存';
+/** 改资料时，原来存的条码就不合规（改规则以前录的），还没改时的提示（简体原文，单测比对用） */
+export const OLD_BARCODE_ERROR = '条码只能是 8–14 位数字，改成数字或清空才能保存'; // i18n-allow: 简体原文
 
 /**
  * 条码框下面显示的提示，没有是 null：
@@ -45,6 +47,6 @@ export const OLD_BARCODE_ERROR = '条码只能是 8–14 位数字，改成数�
 export function barcodeFieldError(value: string, opened: string | null | undefined, touched: boolean): string | null {
   const error = productBarcodeError(value);
   if (!error) return null;
-  if (opened && value === opened) return OLD_BARCODE_ERROR;
+  if (opened && value === opened) return i18n.t('stock.barcode.oldInvalid');
   return touched || !/^[0-9]*$/.test(normalizeBarcodeInput(value)) ? error : null;
 }

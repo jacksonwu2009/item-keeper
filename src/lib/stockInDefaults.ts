@@ -2,17 +2,19 @@
  * 入库面板的默认值：按这个物品以前的记录带出过期日期的填法，带出的格子标「按上次」「按资料」，人能改。
  * 改入库价格时的说明文字。都是纯函数，有单测。
  */
+import { unitLabel } from '../i18n/builtins/stock';
+import { i18n } from '../i18n/i18n';
 import { formatDate, formatShortDate, parseDateStr, toDateStr, type ShelfLife } from './dates';
 import type { ExpiryFill } from './labelScan';
-import { formatQty } from './stock';
+import { displayQty } from './stock';
 
 export type ExpiryFillMode = 'date' | 'shelf' | 'none';
 
 /** 上一次入库：用到过期日期，和当时记的生产日期（按「生产日期+保质期」填的，或选到期日时拍照认出的；没记、老记录是 null） */
 export type LastStockIn = { expiryDate: string | null; productionDate?: string | null };
 
-/** 带出的到期日下面那句提示：上次那批的到期日只能当参考，新买的一般更晚，所以宁可偏早 */
-export const LAST_EXPIRY_NOTE = '按上次那批的到期日填的，请照包装上的改';
+/** 带出的到期日下面那句提示：上次那批的到期日只能当参考，新买的一般更晚，所以宁可偏早（简体原文，单测比对用；填进去的按当前语言） */
+export const LAST_EXPIRY_NOTE = '按上次那批的到期日填的，请照包装上的改'; // i18n-allow: 简体原文
 
 /**
  * 过期日期怎么默认填：
@@ -43,7 +45,7 @@ export function stockInExpiryDefaults({
       productionDate: null,
       shelfLife: life,
       tags: { shelfLife: 'saved' },
-      note: canScan ? '生产日期请照包装选，或点「拍日期」拍喷码' : '生产日期请照包装选',
+      note: canScan ? i18n.t('stock.stockIn.pickProductionOrScan') : i18n.t('stock.stockIn.pickProduction'),
     },
   });
   if (!last) {
@@ -60,7 +62,7 @@ export function stockInExpiryDefaults({
       productionDate: null,
       shelfLife: null,
       tags: { expiry: 'last' },
-      note: LAST_EXPIRY_NOTE,
+      note: i18n.t('stock.stockIn.lastExpiryNote'),
     },
   };
 }
@@ -81,7 +83,7 @@ export function lastProductionDate(last: LastStockIn | null): string | null {
  */
 export function sameAsLastLabel(lastDate: string | null, current: string | null): string | null {
   if (!lastDate || lastDate === current) return null;
-  return `同上次：${formatDate(lastDate)}`;
+  return i18n.t('stock.stockIn.sameAsLast', { date: formatDate(lastDate) });
 }
 
 /** 一条入库记录：哪天、几件（当时按什么单位填的），改价格时写在上面 */
@@ -102,10 +104,13 @@ export function enteredQtyOf(record: StockInRecord, baseUnit: string): { qty: nu
 /** 「11月20日入库 2 箱（48 瓶），2027年1月31日到期」：时间是 ISO（UTC），按手机本地日期显示 */
 export function describeStockIn(record: StockInRecord, baseUnit: string): string {
   const entered = enteredQtyOf(record, baseUnit);
+  const enteredText = `${displayQty(entered.qty)} ${unitLabel(entered.unit)}`;
   const qty =
     entered.unit === baseUnit
-      ? `${formatQty(entered.qty)} ${baseUnit}`
-      : `${formatQty(entered.qty)} ${entered.unit}（${formatQty(record.delta)} ${baseUnit}）`;
+      ? enteredText
+      : i18n.t('stock.qtyWithBase', { qty: enteredText, base: `${displayQty(record.delta)} ${unitLabel(baseUnit)}` });
   const day = formatShortDate(toDateStr(new Date(record.happenedAt)));
-  return `${day}入库 ${qty}${record.expiryDate ? `，${formatDate(record.expiryDate)}到期` : ''}`;
+  return record.expiryDate
+    ? i18n.t('stock.stockIn.recordWithExpiry', { day, qty, date: formatDate(record.expiryDate) })
+    : i18n.t('stock.stockIn.record', { day, qty });
 }

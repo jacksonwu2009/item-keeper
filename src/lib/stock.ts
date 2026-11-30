@@ -1,15 +1,26 @@
 /** 库存相关的纯函数。 */
 
+import { currentLanguage } from '../i18n/current';
+import { formatNumber } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
+import type { Language } from '../i18n/languages';
+
 export type StockKind = 'food' | 'daily';
 
-export const KIND_LABEL: Record<StockKind, string> = {
-  food: '食品',
-  daily: '日用品',
+/** 两个大类的名字：按当前语言，读的时候取 */
+export const KIND_LABEL: Readonly<Record<StockKind, string>> = {
+  get food() {
+    return i18n.t('stock.kind.food');
+  },
+  get daily() {
+    return i18n.t('stock.kind.daily');
+  },
 };
 
+/** 默认单位：存库的是中文原值，显示时用 i18n/builtins/stock 的 unitLabel */
 export const DEFAULT_UNITS: Record<StockKind, string[]> = {
-  food: ['件', '个', '袋', '盒', '瓶', '罐', '箱', '包', 'kg', '斤'],
-  daily: ['件', '个', '包', '卷', '瓶', '盒', '支', '块', '箱', '提'],
+  food: ['件', '个', '袋', '盒', '瓶', '罐', '箱', '包', 'kg', '斤'], // i18n-allow: 存库的值
+  daily: ['件', '个', '包', '卷', '瓶', '盒', '支', '块', '箱', '提'], // i18n-allow: 存库的值
 };
 
 export function isStockKind(value: unknown): value is StockKind {
@@ -21,8 +32,19 @@ export function roundQty(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+/** 数量的文字：放进输入框、拼进存库的文字用（不分语言）；给人看的用 displayQty */
 export function formatQty(value: number): string {
   return String(roundQty(value));
+}
+
+/** 给人看的数量：小数点、千位分隔符按语言（简体中文和 formatQty 一样） */
+export function displayQty(value: number, lang: Language = currentLanguage()): string {
+  return formatNumber(roundQty(value), lang);
+}
+
+/** 给人看的价格（不带币种，和原来一样）：至少 2 位、最多 4 位小数，小数点、千位分隔符按语言（简体中文和 lib/price 的 formatPrice 一样） */
+export function displayPrice(value: number, lang: Language = currentLanguage()): string {
+  return formatNumber(value, lang, { minDecimals: 2, maxDecimals: 4 });
 }
 
 export function parseQty(text: string): number | null {
@@ -136,19 +158,22 @@ export function allocationError(
 ): string | null {
   const byId = new Map(batches.map((batch) => [batch.id, batch]));
   const total = roundQty(batches.reduce((sum, batch) => sum + Math.max(batch.quantity, 0), 0));
-  if (amount > total) return `现有只有 ${total}，不能指定批次`;
+  if (amount > total) return i18n.t('stock.batchPick.moreThanStock', { total: displayQty(total) });
   let sum = 0;
   for (const allocation of allocations) {
-    if (!(allocation.quantity >= 0)) return '每一批出的数量不能小于 0';
+    if (!(allocation.quantity >= 0)) return i18n.t('stock.batchPick.negative');
     const batch = byId.get(allocation.batchId);
-    if (!batch) return '指定的批次已经没有了，请重新选';
+    if (!batch) return i18n.t('stock.batchPick.gone');
     if (allocation.quantity > batch.quantity) {
-      return `${batch.expiryDate ? `${batch.expiryDate} 到期的` : '不记过期日期的'}那一批只有 ${roundQty(batch.quantity)}`;
+      const qty = displayQty(batch.quantity);
+      return batch.expiryDate
+        ? i18n.t('stock.batchPick.batchOnlyHas', { date: batch.expiryDate, qty })
+        : i18n.t('stock.batchPick.noExpiryBatchOnlyHas', { qty });
     }
     sum = roundQty(sum + allocation.quantity);
   }
-  if (sum < roundQty(amount)) return `还差 ${roundQty(amount - sum)} 没分到批次`;
-  if (sum > roundQty(amount)) return `多分了 ${roundQty(sum - amount)}`;
+  if (sum < roundQty(amount)) return i18n.t('stock.batchPick.short', { qty: displayQty(amount - sum) });
+  if (sum > roundQty(amount)) return i18n.t('stock.batchPick.over', { qty: displayQty(sum - amount) });
   return null;
 }
 
@@ -224,5 +249,5 @@ export const NOTE_INPUT_MAX = 200;
 /** 出库记录的说明：原因，再跟上备注（「用掉，年会用」）；没填备注就只有原因。和出库单的记录一个写法 */
 export function outNote(reason: string, note: string): string {
   const extra = note.trim();
-  return extra ? `${reason}，${extra}` : reason;
+  return extra ? `${reason}，${extra}` : reason; // i18n-allow: 存库的写法（显示时用 movementNoteLabel 翻原因）
 }

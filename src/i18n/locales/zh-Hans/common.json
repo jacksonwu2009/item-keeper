@@ -29,5 +29,14 @@
     "officeDescription": "地点叫「办公点」，比如上海办公室；设备按领用、退还登记。",
     "reminderPrefixHome": "家里：",
     "reminderPrefixOffice": "公司："
+  },
+  "actions": {
+    "cancel": "取消",
+    "delete": "删除",
+    "save": "保存",
+    "edit": "编辑",
+    "ok": "确定",
+    "open": "打开",
+    "retryLater": "请重试"
   }
 }

@@ -6,6 +6,7 @@
 
 import * as Location from 'expo-location';
 
+import { i18n } from '../i18n/i18n';
 import { partsFromNominatim, type PlaceParts } from './placeName';
 
 export class LocateError extends Error {}
@@ -33,7 +34,7 @@ async function currentCoords(): Promise<{ latitude: number; longitude: number }>
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) {
     throw new LocateError(
-      permission.canAskAgain ? '没有允许使用位置，可以手动填名称' : '定位权限被关了，要用的话去系统设置里打开',
+      permission.canAskAgain ? i18n.t('stock.locate.denied') : i18n.t('stock.locate.blocked'),
     );
   }
   // 5 分钟内的上次位置够用了，起名不需要很准
@@ -42,7 +43,7 @@ async function currentCoords(): Promise<{ latitude: number; longitude: number }>
   const position = await withTimeout(
     Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
     LOCATE_TIMEOUT_MS,
-    '定位超时了，到窗边或打开 Wi-Fi 再试',
+    i18n.t('stock.locate.timeout'),
   );
   return position.coords;
 }
@@ -88,6 +89,6 @@ async function openStreetMapLookup(coords: { latitude: number; longitude: number
 export async function locatePlace(): Promise<PlaceParts> {
   const coords = await currentCoords();
   const parts = (await systemLookup(coords)) ?? (await openStreetMapLookup(coords));
-  if (!parts) throw new LocateError('定位到了，但查不出地名，请手动填名称');
+  if (!parts) throw new LocateError(i18n.t('stock.locate.noName'));
   return parts;
 }

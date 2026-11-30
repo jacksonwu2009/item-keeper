@@ -5,6 +5,7 @@
  * - 认出来的日期、保质期怎么填进「过期日期」那几格，哪几格标「识别」「没认出来」。
  */
 
+import { i18n } from '../i18n/i18n';
 import { addDays, expiryFromShelfLife, formatDate, formatShelfLife, type ShelfLife } from './dates';
 import type { LabelParseResult } from './labelParse';
 
@@ -52,20 +53,23 @@ export type ScanProblem = {
   tips: string[];
 };
 
-const RETAKE_TIPS = ['靠近一点，让字占满框，对好焦再拍', '避开灯光、窗户的反光，暗的地方打开补光', '拍的时候手别动'];
+/** 重拍的几条建议（按当前语言，调用时取） */
+function retakeTips(): string[] {
+  return [i18n.t('stock.labelScan.tipCloser'), i18n.t('stock.labelScan.tipGlare'), i18n.t('stock.labelScan.tipSteady')];
+}
 
 /** 拍背面标签：照片糊，或者名称、规格、保质期、日期一项都没认出来时提示重拍 */
 export function labelScanProblem(result: LabelParseResult): ScanProblem | null {
-  if (result.quality.poor) return { title: '照片有点糊，请重拍', tips: RETAKE_TIPS };
+  if (result.quality.poor) return { title: i18n.t('stock.labelScan.blurry'), tips: retakeTips() };
   const found = result.name || result.spec || result.shelfLife || result.dateElsewhere || result.dates.length;
-  if (!found) return { title: '没认出名称、规格、保质期', tips: ['对准包装背面印着「产品名称」「净含量」「保质期」的那块标签', ...RETAKE_TIPS] };
+  if (!found) return { title: i18n.t('stock.labelScan.nothingFound'), tips: [i18n.t('stock.labelScan.aimLabel'), ...retakeTips()] };
   return null;
 }
 
 /** 拍日期：照片糊，或者一个日期都没认出来时提示重拍 */
 export function dateScanProblem(result: LabelParseResult): ScanProblem | null {
-  if (result.quality.poor) return { title: '照片有点糊，请重拍', tips: RETAKE_TIPS };
-  if (!result.dates.length) return { title: '没认出日期', tips: ['只框住印着日期的那一小块（瓶盖、封口、袋边上的喷码）', ...RETAKE_TIPS] };
+  if (result.quality.poor) return { title: i18n.t('stock.labelScan.blurry'), tips: retakeTips() };
+  if (!result.dates.length) return { title: i18n.t('stock.labelScan.noDate'), tips: [i18n.t('stock.labelScan.aimDate'), ...retakeTips()] };
   return null;
 }
 
@@ -88,8 +92,6 @@ export type ExpiryFill = {
   note: string | null;
 };
 
-/** 到期日是按先后填的（喷码上两个日期旁边都没写字）时，日期下面的提示 */
-export const BY_ORDER_NOTE = '按先后填的，请核对';
 
 /**
  * 认出来的日期、保质期怎么填进过期日期那几格：
@@ -122,7 +124,7 @@ export function planExpiryFill({
       productionDate: dates.production,
       shelfLife,
       tags: { productionDate: 'recognized', ...(shelfTag ? { shelfLife: shelfTag } : {}) },
-      note: '✓ 按保质期算出的到期日和印着的到期日一致',
+      note: i18n.t('stock.labelScan.shelfMatches'),
     };
   }
   if (dates.expiry) {
@@ -132,7 +134,8 @@ export function planExpiryFill({
       productionDate: dates.production,
       shelfLife,
       tags: { expiry: 'recognized', ...(dates.production ? { productionDate: 'recognized' as const } : {}) },
-      note: dates.byOrder ? BY_ORDER_NOTE : null,
+      // 到期日是按先后填的（喷码上两个日期旁边都没写字）：提示核对
+      note: dates.byOrder ? i18n.t('stock.labelScan.byOrder') : null,
     };
   }
   if (dates.production) {
@@ -142,7 +145,7 @@ export function planExpiryFill({
       productionDate: dates.production,
       shelfLife,
       tags: { productionDate: 'recognized', ...(shelfTag ? { shelfLife: shelfTag } : {}) },
-      note: shelfLife ? null : '没认出保质期，请照包装上写的填',
+      note: shelfLife ? null : i18n.t('stock.labelScan.noShelfLife'),
     };
   }
   return {
@@ -152,8 +155,8 @@ export function planExpiryFill({
     shelfLife,
     tags: { productionDate: 'missing', ...(shelfTag ? { shelfLife: shelfTag } : {}) },
     note: dateElsewhere
-      ? `标签上写「${dateElsewhere}」——点「拍日期」单独拍喷码，或者手动选`
-      : '没认出生产日期——点「拍日期」拍喷码，或者手动选',
+      ? i18n.t('stock.labelScan.dateElsewhere', { text: dateElsewhere })
+      : i18n.t('stock.labelScan.noProductionDate'),
   };
 }
 
@@ -162,5 +165,6 @@ export function describeShelfCheck(production: string, shelfLife: ShelfLife | nu
   if (!shelfLife) return null;
   const expiry = expiryFromShelfLife(production, shelfLife.amount, shelfLife.unit);
   const matched = others.some((other) => other === expiry || other === addDays(expiry, 1));
-  return `按保质期 ${formatShelfLife(shelfLife)}算：${formatDate(expiry)} 到期${matched ? '，✓ 和喷码上的另一个日期一致' : ''}`;
+  const params = { shelfLife: formatShelfLife(shelfLife), date: formatDate(expiry) };
+  return matched ? i18n.t('stock.labelScan.shelfCheckMatched', params) : i18n.t('stock.labelScan.shelfCheck', params);
 }

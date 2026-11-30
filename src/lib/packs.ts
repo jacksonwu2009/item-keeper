@@ -5,7 +5,11 @@
  * 入库出库时可以按任一单位填，换算成最小单位入账；显示时再拆成「2 箱 2 瓶」方便看。
  */
 
-import { formatQty, roundQty } from './stock';
+import { unitLabel } from '../i18n/builtins/stock';
+import { currentLanguage } from '../i18n/current';
+import { i18n } from '../i18n/i18n';
+import type { Language } from '../i18n/languages';
+import { displayQty, roundQty } from './stock';
 
 export type PackUnit = {
   /** 包装单位名，如 箱 */
@@ -22,10 +26,10 @@ export type UnitOption = { value: string; label: string; size: number };
 export function unitOptions(baseUnit: string, packs: PackUnit[]): UnitOption[] {
   const sorted = [...packs].sort((a, b) => b.size - a.size);
   return [
-    { value: baseUnit, label: baseUnit, size: 1 },
+    { value: baseUnit, label: unitLabel(baseUnit), size: 1 },
     ...sorted.map((pack) => ({
       value: pack.unit,
-      label: `${pack.unit}（${formatQty(pack.size)} ${baseUnit}）`,
+      label: i18n.t('stock.packs.option', { unit: unitLabel(pack.unit), qty: displayQty(pack.size), baseUnit: unitLabel(baseUnit) }),
       size: pack.size,
     })),
   ];
@@ -42,7 +46,7 @@ export function toBaseQty(qty: number, unit: string, baseUnit: string, packs: Pa
  * 把最小单位的数量拆成「2 箱 2 瓶」。只在包装都是整数倍、数量是整数、
  * 并且至少能凑出一个包装时返回，否则返回 null（直接显示最小单位就够了）。
  */
-export function formatBreakdown(qty: number, baseUnit: string, packs: PackUnit[]): string | null {
+export function formatBreakdown(qty: number, baseUnit: string, packs: PackUnit[], lang: Language = currentLanguage()): string | null {
   const usable = packs.filter((pack) => Number.isInteger(pack.size) && pack.size > 1).sort((a, b) => b.size - a.size);
   if (!usable.length || !Number.isInteger(roundQty(qty)) || qty < usable[usable.length - 1].size) return null;
   let remaining = roundQty(qty);
@@ -50,11 +54,11 @@ export function formatBreakdown(qty: number, baseUnit: string, packs: PackUnit[]
   for (const pack of usable) {
     const count = Math.floor(remaining / pack.size);
     if (count > 0) {
-      parts.push(`${count} ${pack.unit}`);
+      parts.push(`${displayQty(count, lang)} ${unitLabel(pack.unit, lang)}`);
       remaining -= count * pack.size;
     }
   }
-  if (remaining > 0) parts.push(`${remaining} ${baseUnit}`);
+  if (remaining > 0) parts.push(`${displayQty(remaining, lang)} ${unitLabel(baseUnit, lang)}`);
   return parts.join(' ');
 }
 
@@ -62,8 +66,8 @@ export function formatBreakdown(qty: number, baseUnit: string, packs: PackUnit[]
 export function describePacks(baseUnit: string, packs: PackUnit[]): string {
   return [...packs]
     .sort((a, b) => b.size - a.size)
-    .map((pack) => `1 ${pack.unit} = ${formatQty(pack.size)} ${baseUnit}`)
-    .join('，');
+    .map((pack) => `1 ${unitLabel(pack.unit)} = ${displayQty(pack.size)} ${unitLabel(baseUnit)}`)
+    .join(i18n.t('stock.separator'));
 }
 
 /** 校验包装规格，返回给用户看的错误，没问题返回 null。 */
@@ -71,21 +75,22 @@ export function validatePacks(baseUnit: string, packs: PackUnit[]): string | nul
   const seen = new Set<string>([baseUnit.trim()]);
   for (const pack of packs) {
     const unit = pack.unit.trim();
-    if (!unit) return '包装单位名称不能为空';
+    if (!unit) return i18n.t('stock.packs.unitEmpty');
+    const shown = unitLabel(unit);
     if (seen.has(unit)) {
-      return unit === baseUnit.trim() ? `包装单位不能和最小单位「${unit}」同名` : `包装单位「${unit}」重复了`;
+      return unit === baseUnit.trim() ? i18n.t('stock.packs.sameAsBase', { unit: shown }) : i18n.t('stock.packs.duplicate', { unit: shown });
     }
     seen.add(unit);
-    if (!Number.isFinite(pack.size) || pack.size <= 0) return `「1 ${unit}」等于多少${baseUnit}要填大于 0 的数`;
-    if (pack.size === 1) return `「1 ${unit} = 1 ${baseUnit}」没有意义，不用设这个包装`;
+    if (!Number.isFinite(pack.size) || pack.size <= 0) return i18n.t('stock.packs.sizePositive', { unit: shown, baseUnit: unitLabel(baseUnit) });
+    if (pack.size === 1) return i18n.t('stock.packs.sizeOne', { unit: shown, baseUnit: unitLabel(baseUnit) });
   }
   const barcodes = packs.map((pack) => pack.barcode?.trim()).filter((code): code is string => !!code);
-  if (new Set(barcodes).size !== barcodes.length) return '两个包装用了同一个条码';
+  if (new Set(barcodes).size !== barcodes.length) return i18n.t('stock.packs.sameBarcode');
   return null;
 }
 
 /** 没设包装规格时举的例子：「1 箱 = 12 瓶」；最小单位就是箱时换成提 */
 export function packExample(baseUnit: string): string {
-  const pack = ['箱', '提', '包'].find((unit) => unit !== baseUnit) ?? '箱';
-  return `1 ${pack} = 12 ${baseUnit}`;
+  const pack = ['箱', '提', '包'].find((unit) => unit !== baseUnit) ?? '箱'; // i18n-allow: 存库的单位
+  return `1 ${unitLabel(pack)} = 12 ${unitLabel(baseUnit)}`;
 }

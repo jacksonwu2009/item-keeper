@@ -1,6 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { isProductBarcode, PRODUCT_BARCODE_ERROR } from '../lib/barcode';
+import { unitLabel } from '../i18n/builtins/stock';
+import { i18n } from '../i18n/i18n';
+import { isProductBarcode } from '../lib/barcode';
 import { todayStr, type ShelfLife, type ShelfLifeUnit } from '../lib/dates';
 import type { PackUnit } from '../lib/packs';
 import { perBaseUnitPrice, roundTotalPrice, roundUnitPrice, type EntryPrice } from '../lib/price';
@@ -205,7 +207,7 @@ export async function findByBarcode(
 function assertProductBarcodes(input: StockProductInput): void {
   for (const code of [input.barcode, ...input.packs.map((pack) => pack.barcode)]) {
     const value = code?.trim();
-    if (value && !isProductBarcode(value)) throw new Error(PRODUCT_BARCODE_ERROR);
+    if (value && !isProductBarcode(value)) throw new Error(i18n.t('stock.barcode.invalid'));
   }
 }
 
@@ -214,11 +216,15 @@ async function assertBarcodesFree(db: SQLiteDatabase, input: StockProductInput, 
   const own = [input.barcode, ...input.packs.map((pack) => pack.barcode)]
     .map((code) => code?.trim())
     .filter((code): code is string => !!code);
-  if (new Set(own).size !== own.length) throw new Error('物品条码和包装条码不能相同');
+  if (new Set(own).size !== own.length) throw new Error(i18n.t('stock.barcode.sameAsPack'));
   for (const code of own) {
     const match = await findByBarcode(db, code, input.officeId);
     if (match && match.product.id !== selfId) {
-      throw new Error(`条码 ${code} 已经给「${match.product.name}」${match.pack ? `的${match.pack.unit}` : ''}用了`);
+      throw new Error(
+        match.pack
+          ? i18n.t('stock.barcode.usedByPack', { code, name: match.product.name, unit: unitLabel(match.pack.unit) })
+          : i18n.t('stock.barcode.usedBy', { code, name: match.product.name }),
+      );
     }
   }
 }
@@ -285,7 +291,7 @@ function productParams(input: StockProductInput) {
     input.name.trim(),
     emptyToNull(input.category),
     emptyToNull(input.spec),
-    input.unit.trim() || '件',
+    input.unit.trim() || '件', // i18n-allow: 存库的值
     emptyToNull(input.location),
     input.lowStockThreshold,
     input.expiryLeadDays,
@@ -494,12 +500,14 @@ export async function updateBatch(db: SQLiteDatabase, batchId: number, batch: Ba
       batch.expiryDate,
       batchId,
     ]);
+    // 调整记录的备注存简体原文，不跟着界面语言变
     const changes: string[] = [];
-    if (quantity !== before.quantity) changes.push(`数量 ${before.quantity} → ${quantity}`);
+    if (quantity !== before.quantity) changes.push(`数量 ${before.quantity} → ${quantity}`); // i18n-allow: 存库的值
     if (batch.expiryDate !== before.expiryDate) {
-      changes.push(`过期日期 ${before.expiryDate ?? '无'} → ${batch.expiryDate ?? '无'}`);
+      changes.push(`过期日期 ${before.expiryDate ?? '无'} → ${batch.expiryDate ?? '无'}`); // i18n-allow: 存库的值
     }
     if (changes.length) {
+      // i18n-allow: 存库的值
       await recordMovement(db, before.productId, 'adjust', quantity - before.quantity, batch.expiryDate, changes.join('，'));
     }
   });
@@ -510,6 +518,7 @@ export async function deleteBatch(db: SQLiteDatabase, batchId: number): Promise<
     const before = await getBatch(db, batchId);
     if (!before) return;
     await db.runAsync('DELETE FROM stock_batch WHERE id = ?', [batchId]);
+    // i18n-allow: 存库的值（显示时 movementNoteLabel 翻）
     await recordMovement(db, before.productId, 'adjust', -before.quantity, before.expiryDate, '删除这一批');
   });
 }
@@ -537,8 +546,8 @@ export async function updateMovementPrice(db: SQLiteDatabase, movementId: number
     'SELECT type, delta FROM stock_movement WHERE id = ?',
     [movementId],
   );
-  if (!movement) throw new Error('这条记录不存在了');
-  if (movement.type !== 'in' || !(movement.delta > 0)) throw new Error('只有入库记录能改价格');
+  if (!movement) throw new Error(i18n.t('stock.price.recordMissing'));
+  if (movement.type !== 'in' || !(movement.delta > 0)) throw new Error(i18n.t('stock.price.onlyStockIn'));
   await db.runAsync('UPDATE stock_movement SET unit_price = ?, total_price = ? WHERE id = ?', [
     price ? roundUnitPrice(price.unitPrice) : null,
     price ? roundTotalPrice(price.totalPrice) : null,

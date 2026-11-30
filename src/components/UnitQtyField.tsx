@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
 
+import { unitLabel } from '../i18n/builtins/stock';
+import { useFormat } from '../i18n/locale';
 import { toBaseQty, unitOptions, type PackUnit } from '../lib/packs';
-import { formatQty, parseQty } from '../lib/stock';
+import { displayQty, parseQty } from '../lib/stock';
 import { makeStyles } from '../hooks/useTheme';
 import { font } from '../theme';
 import { NumberField } from './NumberField';
@@ -45,12 +48,14 @@ export function UnitQtyField({
   /** 输入框下面再放的一行（见 NumberField 的 footer） */
   footer?: ReactNode;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const unitStyles = useUnitStyles();
   const options = unitOptions(baseUnit, packs);
   const current = options.some((option) => option.value === unit) ? unit : baseUnit;
   const qty = parseQty(qtyText);
   const base = qty === null ? null : toBaseQty(qty, current, baseUnit, packs);
-  const conversion = current !== baseUnit && base !== null && qty !== null && qty > 0 ? `= ${formatQty(base)} ${baseUnit}` : null;
+  const conversion = current !== baseUnit && base !== null && qty !== null && qty > 0 ? `= ${displayQty(base, lang)} ${unitLabel(baseUnit, lang)}` : null;
   // 当前单位 1 个是几个最小单位（按箱填时 1 箱 = 24 瓶），上限按它换算，保留两位小数往下取
   const factor = toBaseQty(1, current, baseUnit, packs);
   const maxInUnit = max === undefined || !factor ? undefined : Math.floor((max / factor) * 100 + 1e-9) / 100;
@@ -59,7 +64,7 @@ export function UnitQtyField({
     <View style={unitStyles.wrap}>
       {options.length > 1 ? (
         <View style={unitStyles.wrap}>
-          <Label>按什么单位</Label>
+          <Label>{t('stock.qtyField.unitPicker')}</Label>
           <ChoiceChips
             options={options.map((option) => ({ value: option.value, label: option.label }))}
             value={current}
@@ -68,12 +73,12 @@ export function UnitQtyField({
         </View>
       ) : null}
       <NumberField
-        label={`${label}（${current}）`}
+        label={t('stock.labelWithUnit', { label, unit: unitLabel(current, lang) })}
         value={qtyText}
         onChangeText={onQtyText}
         decimals={2}
         max={maxInUnit ?? 1000000}
-        suffix={current}
+        suffix={unitLabel(current, lang)}
         error={error}
         hint={conversion ?? hint}
         autoFocus={autoFocus}
