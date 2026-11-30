@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, View } from 'react-native';
 import { Text } from './Text';
 
 import { ALL_OFFICES } from '../db/offices';
 import { useOffice } from '../hooks/useOffice';
-import { useTerms } from '../hooks/useScene';
+import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { font, radius } from '../theme';
 import { Button, ChoiceChips, Label, Sheet } from './ui';
@@ -16,16 +17,26 @@ export function OfficeSwitcher() {
   const colors = useColors();
   const switcherStyles = useSwitcherStyles();
   const office = useOffice();
-  const terms = useTerms();
+  const { scene } = useScene();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   if (!office.multiple) return null;
+  const home = scene === 'home';
+  const place = t(`common.terms.${scene}.placeInline`);
+  const allName = t(`common.terms.${scene}.allPlaces`);
 
   const options = [
-    { id: ALL_OFFICES, name: `全部${terms.place}`, detail: `${office.offices.length} 个${terms.place}` },
+    {
+      id: ALL_OFFICES,
+      name: allName,
+      detail: home
+        ? t('offices.switcher.placeCount', { count: office.offices.length })
+        : t('offices.switcher.officeCount', { count: office.offices.length }),
+    },
     ...office.offices.map((item) => ({
       id: item.id,
-      name: item.name,
-      detail: `物品 ${item.productCount} 样 · 设备 ${item.deviceCount} 种`,
+      name: office.officeName(item.id),
+      detail: t('offices.counts', { products: item.productCount, devices: item.deviceCount }),
     })),
   ];
 
@@ -33,7 +44,7 @@ export function OfficeSwitcher() {
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`当前${terms.place}：${office.currentName ?? `全部${terms.place}`}，点按切换`}
+        accessibilityLabel={t('offices.switcher.current', { place, name: office.currentName ?? allName })}
         onPress={() => {
           office.reload().catch(() => undefined);
           setOpen(true);
@@ -43,11 +54,11 @@ export function OfficeSwitcher() {
       >
         <Ionicons name="business-outline" size={16} color={colors.accent} />
         <Text style={switcherStyles.triggerText} numberOfLines={1}>
-          {office.currentName ?? '全部'}
+          {office.currentName ?? t('offices.switcher.all')}
         </Text>
         <Ionicons name="chevron-down" size={14} color={colors.accent} />
       </Pressable>
-      <Sheet visible={open} title={`切换${terms.place}`} onClose={() => setOpen(false)}>
+      <Sheet visible={open} title={t('offices.switcher.title', { place })} onClose={() => setOpen(false)}>
         <View style={switcherStyles.list}>
           {options.map((item) => {
             const selected = item.id === office.currentId;
@@ -76,7 +87,7 @@ export function OfficeSwitcher() {
           })}
         </View>
         <Button
-          title={`管理${terms.place}`}
+          title={home ? t('offices.switcher.managePlaces') : t('offices.switcher.manageOffices')}
           variant="ghost"
           icon="settings-outline"
           onPress={() => {
@@ -94,13 +105,14 @@ export function OfficeSwitcher() {
 export function OfficeChooser({ value, onChange }: { value: number; onChange: (id: number) => void }) {
   const switcherStyles = useSwitcherStyles();
   const office = useOffice();
-  const terms = useTerms();
+  const { scene } = useScene();
+  const { t } = useTranslation();
   if (!office.multiple) return null;
   return (
     <View style={switcherStyles.chooser}>
-      <Label>{terms.place}</Label>
+      <Label>{t(`common.terms.${scene}.placeLabel`)}</Label>
       <ChoiceChips
-        options={office.offices.map((item) => ({ value: item.id, label: item.name }))}
+        options={office.offices.map((item) => ({ value: item.id, label: office.officeName(item.id) }))}
         value={value}
         onChange={onChange}
       />

@@ -1,12 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, View } from 'react-native';
 import { Text } from './Text';
 
 import { createOffice, deleteOffice, OFFICE_NAME_MAX, renameOffice, type Office } from '../db/offices';
 import { useOffice } from '../hooks/useOffice';
-import { useTerms } from '../hooks/useScene';
+import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { font } from '../theme';
 import { PlaceNameSuggest } from './PlaceNameSuggest';
@@ -19,7 +20,9 @@ export function OfficeManager() {
   const managerStyles = useManagerStyles();
   const db = useSQLiteContext();
   const office = useOffice();
-  const terms = useTerms();
+  const { scene } = useScene();
+  const { t } = useTranslation();
+  const place = t(`common.terms.${scene}.placeInline`);
   const [newName, setNewName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<Office | null>(null);
@@ -41,22 +44,22 @@ export function OfficeManager() {
       // 从一个办公点变成多个时，原来那个自动成了当前办公点，新加的不用切过去
       if (!office.multiple) await office.select(office.offices[0]?.id ?? id);
     } catch (addError) {
-      setError(addError instanceof Error ? addError.message : '添加失败，请重试');
+      setError(addError instanceof Error ? addError.message : t('common.addFailed'));
     }
   }
 
   function confirmDelete(item: Office) {
-    Alert.alert(`删除「${item.name}」？`, `只能删除里面没有东西的${terms.place}。`, [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('offices.manager.deleteTitle', { name: office.officeName(item.id) }), t('offices.manager.deleteMessage', { place }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: '删除',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteOffice(db, item.id);
             await office.reload();
           } catch (deleteError) {
-            setError(deleteError instanceof Error ? deleteError.message : '删除失败，请重试');
+            setError(deleteError instanceof Error ? deleteError.message : t('common.deleteFailed'));
           }
         },
       },
@@ -66,23 +69,25 @@ export function OfficeManager() {
   // 说明在卡片上面（和鸿蒙版办公点页一样）；分组卡片里每个办公点、添加各占一行，行间画分隔线
   return (
     <>
-      <Footnote>
-        食品、日用品、设备都归到某个{terms.place}下。有多个{terms.place}时，各页右上角可以切换，也可以看全部{terms.place}。
-      </Footnote>
+      <Footnote>{t('offices.manager.intro', { place })}</Footnote>
       <GroupCard>
         {office.offices.map((item) => (
           <View key={item.id} style={managerStyles.row}>
             <View style={managerStyles.rowText}>
-              <Text style={managerStyles.name}>{item.name}</Text>
+              <Text style={managerStyles.name}>{office.officeName(item.id)}</Text>
               <Text style={managerStyles.meta}>
-                物品 {item.productCount} 样 · 设备 {item.deviceCount} 种
+                {t('offices.counts', { products: item.productCount, devices: item.deviceCount })}
               </Text>
             </View>
-            <IconButton icon="create-outline" label={`给${item.name}改名`} onPress={() => setRenaming(item)} />
+            <IconButton
+              icon="create-outline"
+              label={t('offices.manager.renameLabel', { name: office.officeName(item.id) })}
+              onPress={() => setRenaming(item)}
+            />
             {office.offices.length > 1 ? (
               <IconButton
                 icon="trash-outline"
-                label={`删除${item.name}`}
+                label={t('offices.manager.deleteLabel', { name: office.officeName(item.id) })}
                 color={colors.danger}
                 onPress={() => confirmDelete(item)}
               />
@@ -93,9 +98,9 @@ export function OfficeManager() {
           <Field
             value={newName}
             onChangeText={setNewName}
-            placeholder={terms.newPlacePlaceholder}
+            placeholder={t(`common.terms.${scene}.newPlacePlaceholder`)}
             maxLength={OFFICE_NAME_MAX}
-            right={<Button title="添加" compact disabled={!newName.trim()} onPress={() => add()} />}
+            right={<Button title={t('common.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
           />
           <PlaceNameSuggest existingNames={office.offices.map((item) => item.name)} onPick={setNewName} />
         </View>
@@ -129,23 +134,32 @@ function RenameSheet({
   onSave: (name: string) => Promise<void>;
 }) {
   const managerStyles = useManagerStyles();
-  const terms = useTerms();
+  const { scene } = useScene();
+  const { t } = useTranslation();
+  const place = t(`common.terms.${scene}.placeInline`);
   const [name, setName] = useState(office.name);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Sheet visible title={`${terms.place}改名`} onClose={onClose}>
-      <Field label="名称" value={name} onChangeText={setName} maxLength={OFFICE_NAME_MAX} autoFocus error={error} />
+    <Sheet visible title={t('offices.manager.renameTitle', { place })} onClose={onClose}>
+      <Field
+        label={t('offices.manager.nameLabel')}
+        value={name}
+        onChangeText={setName}
+        maxLength={OFFICE_NAME_MAX}
+        autoFocus
+        error={error}
+      />
       <PlaceNameSuggest existingNames={otherNames} onPick={setName} />
-      <Text style={managerStyles.hint}>别的手机按名称认{terms.place}，改名后，从别的手机导过来的同名数据会对不上，记得让对方也改成一样的名字。</Text>
+      <Text style={managerStyles.hint}>{t('offices.manager.renameImportHint', { place })}</Text>
       <Button
-        title="保存"
+        title={t('common.save')}
         disabled={!name.trim()}
         onPress={async () => {
           setError(null);
           try {
             await onSave(name);
           } catch (saveError) {
-            setError(saveError instanceof Error ? saveError.message : '保存失败，请重试');
+            setError(saveError instanceof Error ? saveError.message : t('common.saveFailed'));
           }
         }}
       />

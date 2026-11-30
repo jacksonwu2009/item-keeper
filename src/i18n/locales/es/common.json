@@ -9,7 +9,9 @@
       "rosterHint": "Elige de la lista al prestar un equipo; también puedes escribir un nombre que no esté.",
       "personNamePlaceholder": "Nombre",
       "personNotePlaceholder": "Nota (opcional)",
-      "assignmentRecords": "registros de préstamo"
+      "assignmentRecords": "registros de préstamo",
+      "placeLabel": "Oficina",
+      "allPlaces": "Todas las oficinas"
     },
     "home": {
       "place": "Lugares",
@@ -19,7 +21,9 @@
       "rosterHint": "Elige de la lista al anotar quién lo usa; también puedes escribir un nombre que no esté.",
       "personNamePlaceholder": "Nombre, p. ej., Papá",
       "personNotePlaceholder": "Nota (opcional), p. ej., parentesco",
-      "assignmentRecords": "registros de \"quién lo usa\""
+      "assignmentRecords": "registros de \"quién lo usa\"",
+      "placeLabel": "Lugar",
+      "allPlaces": "Todos los lugares"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los equipos se registran al prestarlos y devolverlos.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Oficina: "
-  }
+  },
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "save": "Guardar",
+  "edit": "Editar",
+  "add": "Añadir",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo",
+  "loadFailed": "No se pudieron cargar los datos. Inténtalo de nuevo",
+  "addFailed": "No se pudo añadir. Inténtalo de nuevo",
+  "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo"
 }

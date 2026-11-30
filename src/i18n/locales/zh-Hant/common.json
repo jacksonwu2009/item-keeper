@@ -9,7 +9,9 @@
       "rosterHint": "領用設備時直接從名單裡選；名單外的人也能手動填寫。",
       "personNamePlaceholder": "姓名",
       "personNotePlaceholder": "備註（選填）",
-      "assignmentRecords": "領用紀錄"
+      "assignmentRecords": "領用紀錄",
+      "placeLabel": "辦公點",
+      "allPlaces": "全部辦公點"
     },
     "home": {
       "place": "地點",
@@ -19,7 +21,9 @@
       "rosterHint": "記誰在用時直接從名單裡選；名單外的人也能手動填寫。",
       "personNamePlaceholder": "名字，如 爸爸",
       "personNotePlaceholder": "備註（選填），如 關係",
-      "assignmentRecords": "「誰在用」紀錄"
+      "assignmentRecords": "「誰在用」紀錄",
+      "placeLabel": "地點",
+      "allPlaces": "全部地點"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "地點叫「辦公點」，比如台北辦公室；設備按領用、歸還登記。",
     "reminderPrefixHome": "家裡：",
     "reminderPrefixOffice": "公司："
-  }
+  },
+  "cancel": "取消",
+  "delete": "刪除",
+  "save": "儲存",
+  "edit": "編輯",
+  "add": "新增",
+  "saveFailed": "儲存失敗，請重試",
+  "loadFailed": "沒能讀到資料，請重試",
+  "addFailed": "新增失敗，請重試",
+  "deleteFailed": "刪除失敗，請重試"
 }

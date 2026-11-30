@@ -9,7 +9,9 @@
       "rosterHint": "Pick from this list when checking out equipment; you can also type a name that isn't on it.",
       "personNamePlaceholder": "Name",
       "personNotePlaceholder": "Note (optional)",
-      "assignmentRecords": "checkout records"
+      "assignmentRecords": "checkout records",
+      "placeLabel": "Office",
+      "allPlaces": "All offices"
     },
     "home": {
       "place": "Places",
@@ -19,7 +21,9 @@
       "rosterHint": "Pick from this list when recording who's using something; you can also type a name that isn't on it.",
       "personNamePlaceholder": "Name, e.g. Dad",
       "personNotePlaceholder": "Note (optional), e.g. relationship",
-      "assignmentRecords": "who's-using records"
+      "assignmentRecords": "who's-using records",
+      "placeLabel": "Place",
+      "allPlaces": "All places"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "Locations are called offices, like London office. Equipment is checked out and returned.",
     "reminderPrefixHome": "Home: ",
     "reminderPrefixOffice": "Office: "
-  }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "edit": "Edit",
+  "add": "Add",
+  "saveFailed": "Couldn’t save. Try again",
+  "loadFailed": "Couldn’t load data. Try again",
+  "addFailed": "Couldn’t add. Try again",
+  "deleteFailed": "Couldn’t delete. Try again"
 }

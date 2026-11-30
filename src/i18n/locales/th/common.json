@@ -9,7 +9,9 @@
       "rosterHint": "เลือกจากรายชื่อเมื่อเบิกอุปกรณ์ หรือพิมพ์ชื่อคนที่ไม่อยู่ในรายชื่อเองก็ได้",
       "personNamePlaceholder": "ชื่อ",
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ)",
-      "assignmentRecords": "บันทึกการเบิกใช้"
+      "assignmentRecords": "บันทึกการเบิกใช้",
+      "placeLabel": "สำนักงาน",
+      "allPlaces": "ทุกสำนักงาน"
     },
     "home": {
       "place": "สถานที่",
@@ -19,7 +21,9 @@
       "rosterHint": "เลือกจากรายชื่อเมื่อบันทึกว่าใครกำลังใช้ หรือพิมพ์ชื่อคนที่ไม่อยู่ในรายชื่อเองก็ได้",
       "personNamePlaceholder": "ชื่อ เช่น พ่อ",
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ) เช่น ความสัมพันธ์",
-      "assignmentRecords": "บันทึก \"ใครกำลังใช้\""
+      "assignmentRecords": "บันทึก \"ใครกำลังใช้\"",
+      "placeLabel": "สถานที่",
+      "allPlaces": "ทุกสถานที่"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "เรียกที่เก็บของว่า \"สำนักงาน\" เช่น สำนักงานกรุงเทพฯ อุปกรณ์บันทึกตามการเบิกและการคืน",
     "reminderPrefixHome": "บ้าน: ",
     "reminderPrefixOffice": "ที่ทำงาน: "
-  }
+  },
+  "cancel": "ยกเลิก",
+  "delete": "ลบ",
+  "save": "บันทึก",
+  "edit": "แก้ไข",
+  "add": "เพิ่ม",
+  "saveFailed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
+  "loadFailed": "โหลดข้อมูลไม่ได้ ลองอีกครั้ง",
+  "addFailed": "เพิ่มไม่สำเร็จ ลองอีกครั้ง",
+  "deleteFailed": "ลบไม่สำเร็จ ลองอีกครั้ง"
 }

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from './Text';
 
@@ -43,7 +44,9 @@ export function PersonPicker({
 }) {
   const colors = useColors();
   const pickerStyles = usePickerStyles();
-  const { scene, terms } = useScene();
+  const { scene } = useScene();
+  const { t } = useTranslation();
+  const rosterName = t(`common.terms.${scene}.roster`);
   /** 打开时框里的名字（修改已有记录时是原来的使用人）：没改过就不按它过滤 */
   const [initialValue] = useState(value.trim());
   const query = value.trim();
@@ -62,8 +65,8 @@ export function PersonPicker({
       {names.length ? (
         <ChoiceChips options={names.map((name) => ({ value: name, label: name }))} value={query} onChange={onChange} />
       ) : null}
-      {hiddenCount > 0 ? <Text style={pickerStyles.hint}>还有 {hiddenCount} 个人，输入名字缩小范围。</Text> : null}
-      {roster.length ? null : <Text style={pickerStyles.hint}>可以在设置 → 通用 → {terms.roster}里加人</Text>}
+      {hiddenCount > 0 ? <Text style={pickerStyles.hint}>{t('offices.picker.moreByName', { count: hiddenCount })}</Text> : null}
+      {roster.length ? null : <Text style={pickerStyles.hint}>{t('offices.picker.addInSettings', { roster: rosterName })}</Text>}
       {needsRosterAdd(roster, value) ? (
         <Pressable
           accessibilityRole="checkbox"
@@ -74,7 +77,7 @@ export function PersonPicker({
         >
           <Ionicons name={addToRoster ? 'checkbox' : 'square-outline'} size={20} color={addToRoster ? colors.accent : colors.faint} />
           <View style={pickerStyles.checkText}>
-            <Text style={pickerStyles.checkLabel}>同时加到{terms.roster}</Text>
+            <Text style={pickerStyles.checkLabel}>{t('offices.picker.alsoAddTo', { roster: rosterName })}</Text>
           </View>
         </Pressable>
       ) : null}

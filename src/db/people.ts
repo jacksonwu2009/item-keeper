@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { i18n } from '../i18n/i18n';
 import { currentTerms } from '../lib/terms';
 
 /**
@@ -12,8 +13,6 @@ export const PERSON_NAME_MAX = 20;
 export const PERSON_NOTE_MAX = 100;
 export const PERSON_EMAIL_MAX = 100;
 export const DEPARTMENT_NAME_MAX = 20;
-/** 名单页里没有部门的人那一组的标题（放在最后） */
-export const NO_DEPARTMENT_LABEL = '未分部门';
 
 export type Person = {
   id: number;
@@ -101,7 +100,8 @@ export function groupPeopleByDepartment(
     }))
     .filter((group) => group.people.length > 0);
   const unassigned = people.filter((person) => person.departmentId === null || !known.has(person.departmentId));
-  if (unassigned.length) groups.push({ departmentId: null, title: NO_DEPARTMENT_LABEL, people: unassigned });
+  // 没有部门的人那一组放在最后，标题按调用时的语言写
+  if (unassigned.length) groups.push({ departmentId: null, title: i18n.t('offices.department.unassigned'), people: unassigned });
   return groups;
 }
 
@@ -114,10 +114,10 @@ export function personSubtitle(person: Pick<Person, 'note' | 'email'>, withEmail
 /** 校验并整理姓名、备注；不对时抛错，错误信息直接给用户看 */
 export function cleanPerson(name: string, note: string | null | undefined): { name: string; note: string | null } {
   const cleanName = name.trim();
-  if (!cleanName) throw new Error('请填写姓名');
-  if (cleanName.length > PERSON_NAME_MAX) throw new Error(`姓名最多 ${PERSON_NAME_MAX} 个字`);
+  if (!cleanName) throw new Error(i18n.t('offices.people.nameRequired'));
+  if (cleanName.length > PERSON_NAME_MAX) throw new Error(i18n.t('offices.people.nameTooLong', { max: PERSON_NAME_MAX }));
   const cleanNote = note?.trim() ? note.trim() : null;
-  if (cleanNote && cleanNote.length > PERSON_NOTE_MAX) throw new Error(`备注最多 ${PERSON_NOTE_MAX} 个字`);
+  if (cleanNote && cleanNote.length > PERSON_NOTE_MAX) throw new Error(i18n.t('offices.people.noteTooLong', { max: PERSON_NOTE_MAX }));
   return { name: cleanName, note: cleanNote };
 }
 
@@ -130,8 +130,8 @@ export function looksLikeEmail(text: string): boolean {
 export function cleanEmail(email: string | null | undefined): string | null {
   const clean = email?.trim().toLowerCase() ?? '';
   if (!clean) return null;
-  if (clean.length > PERSON_EMAIL_MAX) throw new Error(`邮箱最多 ${PERSON_EMAIL_MAX} 个字`);
-  if (!looksLikeEmail(clean)) throw new Error('邮箱格式不对，应该像 name@example.com');
+  if (clean.length > PERSON_EMAIL_MAX) throw new Error(i18n.t('offices.people.emailTooLong', { max: PERSON_EMAIL_MAX }));
+  if (!looksLikeEmail(clean)) throw new Error(i18n.t('offices.people.badEmailExample'));
   return clean;
 }
 
@@ -152,7 +152,7 @@ async function assertNameFree(db: SQLiteDatabase, name: string, exceptId?: numbe
     rows.filter((row) => row.id !== exceptId),
     name,
   );
-  if (existing) throw new Error(`${currentTerms().roster}里已经有「${existing.name}」了`);
+  if (existing) throw new Error(i18n.t('offices.people.nameTaken', { roster: currentTerms().roster, name: existing.name }));
 }
 
 /** 邮箱不要求唯一，但名单里别人已经用了这个邮箱时拦下（多半是同一个人加了两次） */
@@ -162,13 +162,13 @@ async function assertEmailFree(db: SQLiteDatabase, email: string | null, exceptI
     'SELECT name FROM person WHERE email = ? COLLATE NOCASE AND id != ? ORDER BY sort, id',
     [email, exceptId ?? -1],
   );
-  if (owner) throw new Error(`这个邮箱已经是「${owner.name}」的了`);
+  if (owner) throw new Error(i18n.t('offices.people.emailOwned', { name: owner.name }));
 }
 
 async function assertDepartmentExists(db: SQLiteDatabase, departmentId: number | null): Promise<void> {
   if (departmentId === null) return;
   const row = await db.getFirstAsync<{ id: number }>('SELECT id FROM department WHERE id = ?', [departmentId]);
-  if (!row) throw new Error('这个部门已经删掉了，请重新选');
+  if (!row) throw new Error(i18n.t('offices.department.goneChooseAgain'));
 }
 
 async function insertPerson(db: SQLiteDatabase, entry: PersonRow): Promise<number> {
@@ -222,7 +222,7 @@ export async function updatePerson(
     `SELECT ${COLUMNS} FROM person p LEFT JOIN department d ON d.id = p.department_id WHERE p.id = ?`,
     [id],
   );
-  if (!existing) throw new Error(`这个人已经不在${currentTerms().roster}里了`);
+  if (!existing) throw new Error(i18n.t('offices.people.notInRoster', { roster: currentTerms().roster }));
   const entry = cleanPerson(name, note);
   const email = details.email === undefined ? existing.email : cleanEmail(details.email);
   const departmentId = details.departmentId === undefined ? existing.departmentId : details.departmentId;
@@ -271,8 +271,8 @@ export async function ensurePerson(db: SQLiteDatabase, name: string): Promise<vo
 /** 校验并整理部门名称；不对时抛错，错误信息直接给用户看 */
 export function cleanDepartmentName(name: string): string {
   const clean = name.trim();
-  if (!clean) throw new Error('请填写部门名称');
-  if (clean.length > DEPARTMENT_NAME_MAX) throw new Error(`部门名称最多 ${DEPARTMENT_NAME_MAX} 个字`);
+  if (!clean) throw new Error(i18n.t('offices.department.nameEmpty'));
+  if (clean.length > DEPARTMENT_NAME_MAX) throw new Error(i18n.t('offices.department.nameTooLong', { max: DEPARTMENT_NAME_MAX }));
   return clean;
 }
 
@@ -291,7 +291,7 @@ async function assertDepartmentNameFree(db: SQLiteDatabase, name: string, except
     rows.filter((row) => row.id !== exceptId),
     name,
   );
-  if (existing) throw new Error(`已经有「${existing.name}」这个部门了`);
+  if (existing) throw new Error(i18n.t('offices.department.nameExists', { name: existing.name }));
 }
 
 async function insertDepartment(db: SQLiteDatabase, name: string): Promise<number> {
@@ -314,7 +314,7 @@ export async function addDepartment(db: SQLiteDatabase, name: string): Promise<n
 export async function renameDepartment(db: SQLiteDatabase, id: number, name: string): Promise<void> {
   const clean = cleanDepartmentName(name);
   const existing = await db.getFirstAsync<{ id: number }>('SELECT id FROM department WHERE id = ?', [id]);
-  if (!existing) throw new Error('这个部门已经删掉了');
+  if (!existing) throw new Error(i18n.t('offices.department.gone'));
   await assertDepartmentNameFree(db, clean, id);
   await db.runAsync('UPDATE department SET name = ? WHERE id = ?', [clean, id]);
 }

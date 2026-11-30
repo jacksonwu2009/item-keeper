@@ -1,6 +1,9 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { deleteStocktakesOfOffice } from './stocktake';
+import { officeDisplayName } from '../i18n/builtins/offices';
+import { currentLanguage } from '../i18n/current';
+import { i18n } from '../i18n/i18n';
 import { currentTerms } from '../lib/terms';
 
 export type Office = {
@@ -27,15 +30,15 @@ export async function listOffices(db: SQLiteDatabase): Promise<Office[]> {
 
 function cleanName(name: string): string {
   const trimmed = name.trim();
-  const { place } = currentTerms();
-  if (!trimmed) throw new Error(`请填${place}名称`);
-  if (trimmed.length > OFFICE_NAME_MAX) throw new Error(`${place}名称最多 ${OFFICE_NAME_MAX} 个字`);
+  const place = currentTerms().placeInline;
+  if (!trimmed) throw new Error(i18n.t('offices.error.nameRequired', { place }));
+  if (trimmed.length > OFFICE_NAME_MAX) throw new Error(i18n.t('offices.error.nameTooLong', { place, max: OFFICE_NAME_MAX }));
   return trimmed;
 }
 
 async function assertNameFree(db: SQLiteDatabase, name: string, selfId: number | null): Promise<void> {
   const existing = await db.getFirstAsync<{ id: number }>('SELECT id FROM office WHERE name = ?', [name]);
-  if (existing && existing.id !== selfId) throw new Error(`已经有叫「${name}」的${currentTerms().place}了`);
+  if (existing && existing.id !== selfId) throw new Error(i18n.t('offices.error.nameTaken', { name, place: currentTerms().placeInline }));
 }
 
 export async function createOffice(db: SQLiteDatabase, name: string): Promise<number> {
@@ -61,9 +64,16 @@ export async function deleteOffice(db: SQLiteDatabase, id: number): Promise<void
   const offices = await listOffices(db);
   const office = offices.find((item) => item.id === id);
   if (!office) return;
-  if (offices.length <= 1) throw new Error(`至少要留一个${currentTerms().place}`);
+  if (offices.length <= 1) throw new Error(i18n.t('offices.error.keepOne', { place: currentTerms().placeInline }));
   if (office.productCount > 0 || office.deviceCount > 0) {
-    throw new Error(`「${office.name}」里还有 ${office.productCount} 样物品、${office.deviceCount} 种设备，先移走或删掉再删${currentTerms().place}`);
+    throw new Error(
+      i18n.t('offices.error.notEmpty', {
+        name: officeDisplayName(office.name, currentLanguage()),
+        products: office.productCount,
+        devices: office.deviceCount,
+        place: currentTerms().placeInline,
+      }),
+    );
   }
   await db.withTransactionAsync(async () => {
     // 盘点记录跟着办公点走，办公点没了就一起删

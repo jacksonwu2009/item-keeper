@@ -9,7 +9,9 @@
       "rosterHint": "機器を貸し出すときにリストから選べます。リストにない人は手入力もできます。",
       "personNamePlaceholder": "氏名",
       "personNotePlaceholder": "メモ（任意）",
-      "assignmentRecords": "貸出記録"
+      "assignmentRecords": "貸出記録",
+      "placeLabel": "拠点",
+      "allPlaces": "すべての拠点"
     },
     "home": {
       "place": "場所",
@@ -19,7 +21,9 @@
       "rosterHint": "使っている人を記録するときにリストから選べます。リストにない人は手入力もできます。",
       "personNamePlaceholder": "名前（例：お父さん）",
       "personNotePlaceholder": "メモ（任意、例：続柄）",
-      "assignmentRecords": "「使用者」の記録"
+      "assignmentRecords": "「使用者」の記録",
+      "placeLabel": "場所",
+      "allPlaces": "すべての場所"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "置き場所は「拠点」と呼びます（例：東京オフィス）。機器は貸出・返却で記録します。",
     "reminderPrefixHome": "家庭：",
     "reminderPrefixOffice": "仕事："
-  }
+  },
+  "cancel": "キャンセル",
+  "delete": "削除",
+  "save": "保存",
+  "edit": "編集",
+  "add": "追加",
+  "saveFailed": "保存できませんでした。もう一度お試しください",
+  "loadFailed": "データを読み込めませんでした。もう一度お試しください",
+  "addFailed": "追加できませんでした。もう一度お試しください",
+  "deleteFailed": "削除できませんでした。もう一度お試しください"
 }

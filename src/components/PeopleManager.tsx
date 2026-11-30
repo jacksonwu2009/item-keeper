@@ -1,5 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 
@@ -32,8 +33,6 @@ import { Button, Card, ChoiceChips, Field, IconButton, Label, SectionTitle, Shee
 
 /** 部门那排选项最后一个「+ 新部门」的值（部门编号都是正数） */
 const NEW_DEPARTMENT = -1;
-const EMAIL_PLACEHOLDER = '邮箱（选填）';
-const NEW_DEPARTMENT_PLACEHOLDER = '新部门名称';
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -48,7 +47,8 @@ function errorText(error: unknown, fallback: string): string {
 export function PeopleManager() {
   const peopleStyles = usePeopleStyles();
   const db = useSQLiteContext();
-  const { scene, terms } = useScene();
+  const { scene } = useScene();
+  const { t } = useTranslation();
   const office = scene === 'office';
   const loader = useCallback(async () => {
     const [people, departments] = await Promise.all([listPersons(db), listDepartments(db)]);
@@ -81,7 +81,7 @@ export function PeopleManager() {
       setNote('');
       await reload();
     } catch (addError) {
-      setError(errorText(addError, '添加失败，请重试'));
+      setError(errorText(addError, t('common.addFailed')));
     }
   }
 
@@ -99,11 +99,11 @@ export function PeopleManager() {
 
   return (
     <>
-      <Footnote>{terms.rosterHint}</Footnote>
+      <Footnote>{t(`common.terms.${scene}.rosterHint`)}</Footnote>
       <Card>
         {office ? (
           <View style={peopleStyles.field}>
-            <Label>部门</Label>
+            <Label>{t('offices.department.label')}</Label>
             <DepartmentChips
               departments={departments}
               value={selectedDepartment}
@@ -113,38 +113,46 @@ export function PeopleManager() {
           </View>
         ) : null}
         <Field
-          label="姓名"
+          label={t('offices.people.name')}
           required
           value={name}
           onChangeText={setName}
-          placeholder={terms.personNamePlaceholder}
+          placeholder={t(`common.terms.${scene}.personNamePlaceholder`)}
           maxLength={PERSON_NAME_MAX}
         />
         {office ? <EmailField value={email} onChangeText={setEmail} /> : null}
-        <Field label="备注" value={note} onChangeText={setNote} placeholder={terms.personNotePlaceholder} maxLength={PERSON_NOTE_MAX} />
+        <Field
+          label={t('offices.people.note')}
+          value={note}
+          onChangeText={setNote}
+          placeholder={t(`common.terms.${scene}.personNotePlaceholder`)}
+          maxLength={PERSON_NOTE_MAX}
+        />
         {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
-        <Button title="添加" icon="person-add-outline" disabled={!name.trim()} onPress={() => add()} />
+        <Button title={t('common.add')} icon="person-add-outline" disabled={!name.trim()} onPress={() => add()} />
       </Card>
 
       {office ? (
         <ListCard>
           <ListRow
-            title="管理部门"
-            value={departments.length ? `${departments.length} 个` : '还没有'}
+            title={t('offices.department.manage')}
+            value={departments.length ? t('offices.department.count', { count: departments.length }) : t('offices.department.noneYet')}
             chevron
             onPress={() => setManaging(true)}
           />
         </ListCard>
       ) : null}
 
-      <SectionTitle title={`${terms.roster}（${people.length} 人）`} />
+      <SectionTitle
+        title={t('offices.people.rosterTitle', { roster: t(`common.terms.${scene}.roster`), count: people.length })}
+      />
       {!people.length ? (
-        <Footnote>名单里还没有人。</Footnote>
+        <Footnote>{t('offices.people.rosterEmpty')}</Footnote>
       ) : office ? (
         groupPeopleByDepartment(people, departments).map((group) => (
           <View key={group.departmentId ?? 'none'} style={peopleStyles.group}>
             <Text style={peopleStyles.groupTitle}>
-              {group.title}（{group.people.length} 人）
+              {t('offices.department.groupTitle', { name: group.title, count: group.people.length })}
             </Text>
             <ListCard>{group.people.map(personRow)}</ListCard>
           </View>
@@ -179,12 +187,13 @@ export function PeopleManager() {
 }
 
 function EmailField({ value, onChangeText }: { value: string; onChangeText: (text: string) => void }) {
+  const { t } = useTranslation();
   return (
     <Field
-      label="邮箱"
+      label={t('offices.people.email')}
       value={value}
       onChangeText={onChangeText}
-      placeholder={EMAIL_PLACEHOLDER}
+      placeholder={t('offices.people.emailOptional')}
       maxLength={PERSON_EMAIL_MAX}
       keyboardType="email-address"
       autoCapitalize="none"
@@ -210,6 +219,7 @@ function DepartmentChips({
   /** 建部门，返回编号（重名、太长时抛错） */
   onCreate: (name: string) => Promise<number>;
 }) {
+  const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -223,7 +233,7 @@ function DepartmentChips({
       setDraft('');
       setAdding(false);
     } catch (createError) {
-      setError(errorText(createError, '添加失败，请重试'));
+      setError(errorText(createError, t('common.addFailed')));
     } finally {
       setBusy(false);
     }
@@ -234,7 +244,7 @@ function DepartmentChips({
       <ChoiceChips
         options={[
           ...departments.map((department) => ({ value: department.id, label: department.name })),
-          { value: NEW_DEPARTMENT, label: '+ 新部门' },
+          { value: NEW_DEPARTMENT, label: `+ ${t('offices.department.newOption')}` },
         ]}
         value={value}
         onChange={(next) => {
@@ -250,12 +260,12 @@ function DepartmentChips({
         <Field
           value={draft}
           onChangeText={setDraft}
-          placeholder={NEW_DEPARTMENT_PLACEHOLDER}
+          placeholder={t('offices.department.newName')}
           maxLength={DEPARTMENT_NAME_MAX}
           autoFocus
           error={error}
           onSubmitEditing={() => (draft.trim() ? create() : undefined)}
-          right={<Button title="添加" compact loading={busy} disabled={!draft.trim()} onPress={() => create()} />}
+          right={<Button title={t('common.add')} compact loading={busy} disabled={!draft.trim()} onPress={() => create()} />}
         />
       ) : null}
     </>
@@ -282,7 +292,9 @@ function PersonSheet({
 }) {
   const peopleStyles = usePeopleStyles();
   const db = useSQLiteContext();
-  const { terms } = useScene();
+  const { scene } = useScene();
+  const { t } = useTranslation();
+  const records = t(`common.terms.${scene}.assignmentRecords`);
   const [name, setName] = useState(person.name);
   const [email, setEmail] = useState(person.email ?? '');
   const [note, setNote] = useState(person.note ?? '');
@@ -298,7 +310,7 @@ function PersonSheet({
       // 家庭场景不显示部门、邮箱，不传就不动
       await onSave(name, note, office ? { departmentId: selectedDepartment, email } : {});
     } catch (saveError) {
-      setError(errorText(saveError, '保存失败，请重试'));
+      setError(errorText(saveError, t('common.saveFailed')));
       setBusy(false);
     }
   }
@@ -307,30 +319,38 @@ function PersonSheet({
   async function confirmSave() {
     const nextName = name.trim();
     if (nextName === person.name) return save();
-    const records = await countAssignmentsNamed(db, person.name).catch(() => 0);
-    if (!records) return save();
-    Alert.alert(`把「${person.name}」改成「${nextName}」？`, `已有的 ${records} 条${terms.assignmentRecords}里的名字也一起改。`, [
-      { text: '取消', style: 'cancel' },
-      { text: '改名', onPress: () => save() },
-    ]);
+    const count = await countAssignmentsNamed(db, person.name).catch(() => 0);
+    if (!count) return save();
+    Alert.alert(
+      t('offices.people.renameTitle', { from: person.name, to: nextName }),
+      t('offices.people.renameMessage', { count, records }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('offices.people.renameAction'), onPress: () => save() },
+      ],
+    );
   }
 
   function confirmDelete() {
-    Alert.alert(`从${terms.roster}里删除「${person.name}」？`, `只从名单里删，已有的${terms.assignmentRecords}不动。`, [
-      { text: '取消', style: 'cancel' },
-      {
-        text: '删除',
-        style: 'destructive',
-        onPress: () => onDelete().catch((deleteError) => setError(errorText(deleteError, '删除失败，请重试'))),
-      },
-    ]);
+    Alert.alert(
+      t('offices.people.removeTitle', { roster: t(`common.terms.${scene}.roster`), name: person.name }),
+      t('offices.people.removeMessage', { records }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => onDelete().catch((deleteError) => setError(errorText(deleteError, t('common.deleteFailed')))),
+        },
+      ],
+    );
   }
 
   return (
     <Sheet visible title={person.name} onClose={onClose}>
       {office ? (
         <View style={peopleStyles.field}>
-          <Label>部门</Label>
+          <Label>{t('offices.department.label')}</Label>
           <DepartmentChips
             departments={departments}
             value={selectedDepartment}
@@ -339,13 +359,25 @@ function PersonSheet({
           />
         </View>
       ) : null}
-      <Field label="姓名" required value={name} onChangeText={setName} maxLength={PERSON_NAME_MAX} />
+      <Field label={t('offices.people.name')} required value={name} onChangeText={setName} maxLength={PERSON_NAME_MAX} />
       {office ? <EmailField value={email} onChangeText={setEmail} /> : null}
-      <Field label="备注" value={note} onChangeText={setNote} placeholder={terms.personNotePlaceholder} maxLength={PERSON_NOTE_MAX} />
+      <Field
+        label={t('offices.people.note')}
+        value={note}
+        onChangeText={setNote}
+        placeholder={t(`common.terms.${scene}.personNotePlaceholder`)}
+        maxLength={PERSON_NOTE_MAX}
+      />
       {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
       <View style={peopleStyles.actions}>
-        <Button title="删除" variant="danger" disabled={busy} onPress={confirmDelete} style={peopleStyles.flex} />
-        <Button title="保存" loading={busy} disabled={!name.trim()} onPress={() => confirmSave()} style={peopleStyles.flex} />
+        <Button title={t('common.delete')} variant="danger" disabled={busy} onPress={confirmDelete} style={peopleStyles.flex} />
+        <Button
+          title={t('common.save')}
+          loading={busy}
+          disabled={!name.trim()}
+          onPress={() => confirmSave()}
+          style={peopleStyles.flex}
+        />
       </View>
     </Sheet>
   );
@@ -368,6 +400,7 @@ function DepartmentsSheet({
   const colors = useColors();
   const peopleStyles = usePeopleStyles();
   const db = useSQLiteContext();
+  const { t } = useTranslation();
   const [newName, setNewName] = useState('');
   const [renaming, setRenaming] = useState<number | null>(null);
   const [renameText, setRenameText] = useState('');
@@ -386,11 +419,11 @@ function DepartmentsSheet({
   }
 
   async function add() {
-    if (await run(() => addDepartment(db, newName), '添加失败，请重试')) setNewName('');
+    if (await run(() => addDepartment(db, newName), t('common.addFailed'))) setNewName('');
   }
 
   async function saveRename(department: Department) {
-    if (await run(() => renameDepartment(db, department.id, renameText), '保存失败，请重试')) setRenaming(null);
+    if (await run(() => renameDepartment(db, department.id, renameText), t('common.saveFailed'))) setRenaming(null);
   }
 
   function startRename(department: Department) {
@@ -401,23 +434,23 @@ function DepartmentsSheet({
 
   function confirmDelete(department: Department) {
     const message = department.personCount
-      ? `${department.personCount} 人会变成未分部门，人员和领用记录都不删。`
-      : '这个部门还没有人。';
-    Alert.alert(`删除部门「${department.name}」？`, message, [
-      { text: '取消', style: 'cancel' },
+      ? t('offices.department.deleteWithPeople', { count: department.personCount })
+      : t('offices.department.deleteNoPeople');
+    Alert.alert(t('offices.department.deleteTitle', { name: department.name }), message, [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: '删除',
+        text: t('common.delete'),
         style: 'destructive',
         onPress: () => {
           if (renaming === department.id) setRenaming(null);
-          run(() => deleteDepartment(db, department.id), '删除失败，请重试').catch(() => undefined);
+          run(() => deleteDepartment(db, department.id), t('common.deleteFailed')).catch(() => undefined);
         },
       },
     ]);
   }
 
   return (
-    <Sheet visible title="管理部门" onClose={onClose}>
+    <Sheet visible title={t('offices.department.manage')} onClose={onClose}>
       {departments.length ? (
         <View style={peopleStyles.departmentList}>
           {departments.map((department, index) => (
@@ -432,8 +465,13 @@ function DepartmentsSheet({
                     onSubmitEditing={() => (renameText.trim() ? saveRename(department) : undefined)}
                     right={
                       <>
-                        <Button title="保存" compact disabled={!renameText.trim()} onPress={() => saveRename(department)} />
-                        <Button title="取消" compact variant="secondary" onPress={() => setRenaming(null)} />
+                        <Button
+                          title={t('common.save')}
+                          compact
+                          disabled={!renameText.trim()}
+                          onPress={() => saveRename(department)}
+                        />
+                        <Button title={t('common.cancel')} compact variant="secondary" onPress={() => setRenaming(null)} />
                       </>
                     }
                   />
@@ -442,12 +480,18 @@ function DepartmentsSheet({
                 <>
                   <View style={peopleStyles.departmentText}>
                     <Text style={peopleStyles.departmentName}>{department.name}</Text>
-                    <Text style={peopleStyles.departmentMeta}>{department.personCount} 人</Text>
+                    <Text style={peopleStyles.departmentMeta}>
+                      {t('offices.department.peopleCount', { count: department.personCount })}
+                    </Text>
                   </View>
-                  <IconButton icon="create-outline" label={`给${department.name}改名`} onPress={() => startRename(department)} />
+                  <IconButton
+                    icon="create-outline"
+                    label={t('offices.department.renameLabel', { name: department.name })}
+                    onPress={() => startRename(department)}
+                  />
                   <IconButton
                     icon="trash-outline"
-                    label={`删除${department.name}`}
+                    label={t('offices.department.deleteLabel', { name: department.name })}
                     color={colors.danger}
                     onPress={() => confirmDelete(department)}
                   />
@@ -457,16 +501,16 @@ function DepartmentsSheet({
           ))}
         </View>
       ) : (
-        <Text style={peopleStyles.hint}>还没有部门。建好以后，加人、改人时可以选部门。</Text>
+        <Text style={peopleStyles.hint}>{t('offices.department.emptyHint')}</Text>
       )}
       <Field
-        label="新建部门"
+        label={t('offices.department.newLabel')}
         value={newName}
         onChangeText={setNewName}
-        placeholder={NEW_DEPARTMENT_PLACEHOLDER}
+        placeholder={t('offices.department.newName')}
         maxLength={DEPARTMENT_NAME_MAX}
         onSubmitEditing={() => (newName.trim() ? add() : undefined)}
-        right={<Button title="添加" compact disabled={!newName.trim()} onPress={() => add()} />}
+        right={<Button title={t('common.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
       />
       {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
     </Sheet>

@@ -1,12 +1,15 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
 
 import { DEVICE_CATEGORIES, type DeviceInput } from '../db/devices';
 import { useOffice } from '../hooks/useOffice';
 import { useScene } from '../hooks/useScene';
-import { formatDate } from '../lib/dates';
+import { deviceCategoryLabel } from '../i18n/builtins/devices';
+import { formatDate } from '../i18n/format';
+import { useFormat } from '../i18n/locale';
 import {
   composeChip,
   hasComputerConfig,
@@ -33,7 +36,17 @@ import { OfficeChooser } from './OfficeSwitcher';
 import { Button, Card, ChoiceChips, Field, IconButton, Label, Screen, SectionTitle, Segmented } from './ui';
 
 const SCAN_TARGET = 'device-form-serial';
-const ACCESSORY_SUGGESTIONS = ['充电器', '电源线', '鼠标', '键盘', '扩展坞', '数据线', '电脑包', '耳机'];
+/** 配件建议（文案键）：点了按当前语言填进配件名称框，之后就是用户填的内容 */
+const ACCESSORY_SUGGESTIONS = [
+  'devices.category.charger',
+  'devices.accessory.powerCord',
+  'devices.category.mouse',
+  'devices.category.keyboard',
+  'devices.category.dock',
+  'devices.accessory.dataCable',
+  'devices.accessory.laptopBag',
+  'devices.category.headphones',
+] as const;
 
 type WarrantyMode = 'none' | 'period' | 'date';
 type AccessoryRow = { key: number; name: string; quantity: number | null };
@@ -61,6 +74,8 @@ export function DeviceForm({
   const colors = useColors();
   const formStyles = useFormStyles();
   const office = useOffice();
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   // 家庭场景：类别、配件建议换成家里常见的
   const home = useScene().scene === 'home';
   const categoryList = home ? HOME_DEVICE_CATEGORIES : DEVICE_CATEGORIES;
@@ -106,23 +121,28 @@ export function DeviceForm({
   const accessoryList = accessories.map((row) => ({ name: row.name.trim(), quantity: row.quantity ?? 0 }));
 
   const errors = {
-    name: name.trim() ? null : '请填写名称',
-    quantity: quantity === null ? `请填数量（${Math.max(1, minQuantity)} 到 9999）` : null,
+    name: name.trim() ? null : t('devices.form.nameRequired'),
+    quantity: quantity === null ? t('devices.form.quantityRequired', { min: Math.max(1, minQuantity) }) : null,
     warranty:
       warrantyMode === 'period' && warrantyAmount === null
-        ? '请填保修期（1 到 120）'
+        ? t('devices.form.warrantyPeriodRequired')
         : warrantyMode === 'period' && !purchaseDate
-        ? '按保修期算需要先填购买日期'
+        ? t('devices.form.warrantyNeedsPurchaseDate')
         : warrantyMode === 'date' && !warrantyDate
-          ? '请选择保修到期日'
+          ? t('devices.form.warrantyDateRequired')
           : warrantyUntil && purchaseDate && warrantyUntil < purchaseDate
-            ? '保修到期日不能早于购买日期'
+            ? t('devices.form.warrantyBeforePurchase')
             : null,
     accessories: validateAccessories(accessoryList),
   };
   const hasErrors = Object.values(errors).some(Boolean);
   const shown = (message: string | null) => (showErrors ? message : null);
-  const categories = Array.from(new Set([...categoryList, category])).map((value) => ({ value, label: value }));
+  // 选项的值是存库的原值，显示按当前语言；用户自己填过的类别原样显示
+  const categories = Array.from(new Set([...categoryList, category])).map((value) => ({
+    value,
+    label: deviceCategoryLabel(value, lang),
+  }));
+  const accessorySuggestions = (home ? HOME_ACCESSORY_SUGGESTIONS : ACCESSORY_SUGGESTIONS).map((key) => t(key));
 
   function addAccessory(accessoryName: string) {
     setAccessories((rows) => [...rows, { key: ++accessoryKey, name: accessoryName, quantity: 1 }]);
@@ -177,7 +197,7 @@ export function DeviceForm({
         accessories: accessoryList,
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : '保存失败，请重试');
+      setSubmitError(error instanceof Error ? error.message : t('common.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -187,7 +207,7 @@ export function DeviceForm({
     <Screen>
       {presets && presets.length > 0 ? (
         <View style={formStyles.group}>
-          <Label>快速选择</Label>
+          <Label>{t('devices.form.quickPick')}</Label>
           <ChoiceChips
             options={presets.slice(0, 14).map((preset, index) => ({ value: index, label: presetLabel(preset) }))}
             value={selectedPresetIndex}
@@ -196,32 +216,43 @@ export function DeviceForm({
               applyPreset(presets[index]);
             }}
           />
-          <Text style={formStyles.hint}>前面是登记过的，选了自动填类别、名称、配置和配件，再按实际改。</Text>
+          <Text style={formStyles.hint}>{t('devices.form.quickPickHint')}</Text>
         </View>
       ) : null}
       <OfficeChooser value={officeId} onChange={setOfficeId} />
       <Card style={formStyles.card}>
         <View style={formStyles.group}>
-          <Label>类别</Label>
+          <Label>{t('devices.field.category')}</Label>
           <ChoiceChips options={categories} value={category} onChange={setCategory} />
         </View>
         <Field
-          label="名称"
+          label={t('devices.field.name')}
           required
           value={name}
           onChangeText={setName}
-          placeholder={home ? '如 客厅电视' : '如 MacBook Pro 14 英寸'}
+          placeholder={home ? t('devices.form.namePlaceholderHome') : t('devices.form.namePlaceholder')}
           error={shown(errors.name)}
         />
         <Field
-          label="型号"
+          label={t('devices.field.model')}
           value={model}
           onChangeText={setModel}
-          placeholder={showConfig ? '型号编号等，如 MRX33CH/A，可不填' : home ? '如 KD-65X85L，可不填' : '如 U2723QE，可不填'}
+          placeholder={
+            showConfig
+              ? t('devices.form.modelPlaceholderComputer')
+              : home
+                ? t('devices.form.modelPlaceholderHome')
+                : t('devices.form.modelPlaceholder')
+          }
         />
         {showConfig ? (
           <View style={formStyles.config}>
-            <Field label="芯片" value={chip} onChangeText={setChip} placeholder="如 M3 Pro、i7-1260P" />
+            <Field
+              label={t('devices.field.chip')}
+              value={chip}
+              onChangeText={setChip}
+              placeholder={t('devices.form.chipPlaceholder')}
+            />
             {isMacName(name) ? (
               <>
                 <ChoiceChips
@@ -231,20 +262,30 @@ export function DeviceForm({
                 />
                 {chipParts.generation ? (
                   <ChoiceChips
-                    options={MAC_CHIP_TIERS.map((value) => ({ value, label: value || '标准' }))}
+                    options={MAC_CHIP_TIERS.map((value) => ({ value, label: value || t('devices.form.chipStandard') }))}
                     value={chipParts.tier}
                     onChange={(tier) => setChip(composeChip(chipParts.generation, tier))}
                   />
                 ) : null}
               </>
             ) : null}
-            <Field label="内存" value={memory} onChangeText={setMemory} placeholder="如 16G" />
+            <Field
+              label={t('devices.field.memory')}
+              value={memory}
+              onChangeText={setMemory}
+              placeholder={t('devices.form.memoryPlaceholder')}
+            />
             <ChoiceChips
               options={MEMORY_OPTIONS.map((value) => ({ value, label: value }))}
               value={normalizeCapacity(memory)}
               onChange={setMemory}
             />
-            <Field label="硬盘" value={storage} onChangeText={setStorage} placeholder="如 512G" />
+            <Field
+              label={t('devices.field.storage')}
+              value={storage}
+              onChangeText={setStorage}
+              placeholder={t('devices.form.storagePlaceholder')}
+            />
             <ChoiceChips
               options={STORAGE_OPTIONS.map((value) => ({ value, label: value }))}
               value={normalizeCapacity(storage)}
@@ -253,54 +294,60 @@ export function DeviceForm({
           </View>
         ) : null}
         <Field
-          label="序列号"
+          label={t('devices.field.serialNo')}
           value={serialNo}
           onChangeText={setSerialNo}
-          placeholder="可不填；多台同款建议分开登记"
+          placeholder={t('devices.form.serialPlaceholder')}
           autoCapitalize="characters"
           right={
             <IconButton
               icon="barcode-outline"
-              label="扫描序列号"
+              label={t('devices.form.scanSerial')}
               onPress={() => router.push({ pathname: '/scan', params: { target: SCAN_TARGET, mode: 'device' } })}
             />
           }
         />
         <IntegerField
-          label="数量"
+          label={t('devices.field.quantity')}
           value={quantity}
           onChange={setQuantity}
           min={Math.max(1, minQuantity)}
           max={9999}
-          suffix="件"
-          hint={minQuantity > 1 ? (home ? `目前有 ${minQuantity} 件在用，数量不能比这个少` : `目前借出 ${minQuantity} 件，数量不能比这个少`) : undefined}
+          suffix={t('devices.unit')}
+          hint={
+            minQuantity > 1
+              ? home
+                ? t('devices.form.quantityBelowInUse', { count: minQuantity })
+                : t('devices.edit.quantityBelowOut', { count: minQuantity })
+              : undefined
+          }
           error={shown(errors.quantity)}
         />
       </Card>
 
-      <SectionTitle title="购买与保修" />
+      <SectionTitle title={t('devices.form.purchaseSection')} />
       <Card style={formStyles.card}>
         <DateField
-          label="购买日期"
+          label={t('devices.field.purchaseDate')}
           value={purchaseDate}
           onChange={setPurchaseDate}
           clearable
-          placeholder="可不填"
+          placeholder={t('devices.form.optional')}
         />
         <Field
-          label="发票号"
+          label={t('devices.field.invoiceNo')}
           value={invoiceNo}
           onChangeText={setInvoiceNo}
-          placeholder="可不填"
+          placeholder={t('devices.form.optional')}
           autoCapitalize="characters"
         />
         <View style={formStyles.group}>
-          <Label>保修</Label>
+          <Label>{t('devices.field.warranty')}</Label>
           <Segmented
             options={[
-              { value: 'none', label: '不记录' },
-              { value: 'period', label: '按保修期算' },
-              { value: 'date', label: '选到期日' },
+              { value: 'none', label: t('devices.form.warrantyNone') },
+              { value: 'period', label: t('devices.form.warrantyByPeriod') },
+              { value: 'date', label: t('devices.form.warrantyByDate') },
             ]}
             value={warrantyMode}
             onChange={setWarrantyMode}
@@ -308,11 +355,17 @@ export function DeviceForm({
         </View>
         {warrantyMode === 'period' ? (
           <View style={formStyles.group}>
-            <IntegerField label="保修期" value={warrantyAmount} onChange={setWarrantyAmount} min={1} max={120} />
+            <IntegerField
+              label={t('devices.field.warrantyPeriod')}
+              value={warrantyAmount}
+              onChange={setWarrantyAmount}
+              min={1}
+              max={120}
+            />
             <ChoiceChips
               options={[
-                { value: 'year', label: '年' },
-                { value: 'month', label: '个月' },
+                { value: 'year', label: t('devices.form.years') },
+                { value: 'month', label: t('devices.form.months') },
               ]}
               value={warrantyUnit}
               onChange={setWarrantyUnit}
@@ -320,11 +373,11 @@ export function DeviceForm({
           </View>
         ) : null}
         {warrantyMode === 'date' ? (
-          <DateField label="保修到期日" required value={warrantyDate} onChange={setWarrantyDate} />
+          <DateField label={t('devices.field.warrantyUntil')} required value={warrantyDate} onChange={setWarrantyDate} />
         ) : null}
         {warrantyMode !== 'none' && warrantyUntil && !errors.warranty ? (
           <Text style={formStyles.computed}>
-            保修到 <Text style={formStyles.computedDate}>{formatDate(warrantyUntil)}</Text>
+            {t('devices.warranty.until', { date: formatDate(warrantyUntil, 'full', lang) })}
           </Text>
         ) : null}
         {warrantyMode !== 'none' && errors.warranty ? (
@@ -332,20 +385,16 @@ export function DeviceForm({
         ) : null}
       </Card>
 
-      <SectionTitle title="配件" />
+      <SectionTitle title={t('devices.field.accessories')} />
       <Card>
-        <Text style={formStyles.hint}>
-          {home
-            ? '随这件设备一起的东西，比如遥控器、充电器。数量按每件设备配几个填。'
-            : '随这件设备一起领走、一起退还的东西，比如充电器、扩展坞。数量按每件设备配几个填。单独借的备用鼠标、键盘，建议另外登记成设备。'}
-        </Text>
+        <Text style={formStyles.hint}>{home ? t('devices.form.accessoriesHintHome') : t('devices.form.accessoriesHint')}</Text>
         {accessories.map((row) => (
           <View key={row.key} style={formStyles.accessoryRow}>
             <View style={formStyles.accessoryName}>
               <Field
                 value={row.name}
                 onChangeText={(value) => updateAccessory(row.key, { name: value })}
-                placeholder="配件名称"
+                placeholder={t('devices.field.accessoryName')}
                 maxLength={20}
               />
             </View>
@@ -355,12 +404,12 @@ export function DeviceForm({
                 onChange={(value) => updateAccessory(row.key, { quantity: value })}
                 min={1}
                 max={9999}
-                accessibilityLabel={`${row.name || '配件'}数量`}
+                accessibilityLabel={t('devices.form.accessoryQuantityLabel', { name: row.name || t('devices.field.accessories') })}
               />
             </View>
             <IconButton
               icon="trash-outline"
-              label={`删除配件${row.name}`}
+              label={t('devices.form.removeAccessory', { name: row.name })}
               color={colors.danger}
               onPress={() => setAccessories((rows) => rows.filter((candidate) => candidate.key !== row.key))}
             />
@@ -369,11 +418,11 @@ export function DeviceForm({
         {shown(errors.accessories) ? <Text style={formStyles.error}>{errors.accessories}</Text> : null}
         <ChoiceChips
           options={[
-            ...(home ? HOME_ACCESSORY_SUGGESTIONS : ACCESSORY_SUGGESTIONS)
+            ...accessorySuggestions
               .filter((value) => !accessories.some((row) => row.name.trim() === value))
               .slice(0, 5)
               .map((value) => ({ value, label: `+ ${value}` })),
-            { value: '', label: '+ 其他' },
+            { value: '', label: `+ ${t('devices.form.otherAccessory')}` },
           ]}
           value={null}
           onChange={addAccessory}
@@ -382,10 +431,10 @@ export function DeviceForm({
 
       <Card>
         <Field
-          label="备注"
+          label={t('devices.field.note')}
           value={note}
           onChangeText={setNote}
-          placeholder="存放位置等"
+          placeholder={t('devices.form.notePlaceholder')}
           multiline
           style={formStyles.noteInput}
         />
@@ -394,7 +443,7 @@ export function DeviceForm({
       <Button title={submitLabel} onPress={() => submit(onSubmit)} loading={busy} />
       {onSubmitAndNext ? (
         <Button
-          title="保存并扫下一台"
+          title={t('devices.form.saveAndScanNext')}
           icon="barcode-outline"
           variant="secondary"
           onPress={() => submit(onSubmitAndNext)}
@@ -402,9 +451,7 @@ export function DeviceForm({
         />
       ) : null}
       {onSubmitAndNext ? (
-        <Text style={[formStyles.hint, formStyles.centered]}>
-          同款批量登记：下一台沿用这台的名称、配置、配件、购买日期、发票号和保修，只换序列号。
-        </Text>
+        <Text style={[formStyles.hint, formStyles.centered]}>{t('devices.form.saveAndScanNextHint')}</Text>
       ) : null}
     </Screen>
   );
@@ -420,7 +467,6 @@ const useFormStyles = makeStyles((colors) => ({
   centered: { textAlign: 'center' },
   error: { fontSize: font.small, color: colors.danger },
   computed: { fontSize: font.small, color: colors.accent, fontWeight: '500' },
-  computedDate: { fontWeight: '600' },
   accessoryRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   accessoryName: { flex: 1, minWidth: 0 },
   accessoryQty: { width: 140 },

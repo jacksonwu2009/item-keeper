@@ -9,7 +9,9 @@
       "rosterHint": "Pilih dari daftar saat meminjamkan peralatan; nama di luar daftar juga bisa diketik.",
       "personNamePlaceholder": "Nama",
       "personNotePlaceholder": "Catatan (opsional)",
-      "assignmentRecords": "catatan peminjaman"
+      "assignmentRecords": "catatan peminjaman",
+      "placeLabel": "Kantor",
+      "allPlaces": "Semua kantor"
     },
     "home": {
       "place": "Lokasi",
@@ -19,7 +21,9 @@
       "rosterHint": "Pilih dari daftar saat mencatat siapa yang memakai; nama di luar daftar juga bisa diketik.",
       "personNamePlaceholder": "Nama, mis. Ayah",
       "personNotePlaceholder": "Catatan (opsional), mis. hubungan",
-      "assignmentRecords": "catatan \"siapa yang memakai\""
+      "assignmentRecords": "catatan \"siapa yang memakai\"",
+      "placeLabel": "Lokasi",
+      "allPlaces": "Semua lokasi"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "Tempat disebut \"kantor\", misalnya Kantor Jakarta. Peralatan dicatat saat dipinjam dan dikembalikan.",
     "reminderPrefixHome": "Rumah: ",
     "reminderPrefixOffice": "Kantor: "
-  }
+  },
+  "cancel": "Batal",
+  "delete": "Hapus",
+  "save": "Simpan",
+  "edit": "Ubah",
+  "add": "Tambah",
+  "saveFailed": "Gagal menyimpan, coba lagi",
+  "loadFailed": "Gagal memuat data, coba lagi",
+  "addFailed": "Gagal menambah, coba lagi",
+  "deleteFailed": "Gagal menghapus, coba lagi"
 }

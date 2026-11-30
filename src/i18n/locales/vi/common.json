@@ -9,7 +9,9 @@
       "rosterHint": "Chọn từ danh sách khi cấp phát thiết bị; người ngoài danh sách cũng có thể nhập tay.",
       "personNamePlaceholder": "Họ tên",
       "personNotePlaceholder": "Ghi chú (không bắt buộc)",
-      "assignmentRecords": "hồ sơ cấp phát"
+      "assignmentRecords": "hồ sơ cấp phát",
+      "placeLabel": "Văn phòng",
+      "allPlaces": "Tất cả văn phòng"
     },
     "home": {
       "place": "Địa điểm",
@@ -19,7 +21,9 @@
       "rosterHint": "Chọn từ danh sách khi ghi ai đang dùng; người ngoài danh sách cũng có thể nhập tay.",
       "personNamePlaceholder": "Tên, VD: Bố",
       "personNotePlaceholder": "Ghi chú (không bắt buộc), VD: quan hệ",
-      "assignmentRecords": "hồ sơ \"ai đang dùng\""
+      "assignmentRecords": "hồ sơ \"ai đang dùng\"",
+      "placeLabel": "Địa điểm",
+      "allPlaces": "Tất cả địa điểm"
     }
   },
   "scene": {
@@ -29,5 +33,14 @@
     "officeDescription": "Nơi chốn gọi là \"văn phòng\", ví dụ Văn phòng Hà Nội; thiết bị ghi theo cấp phát và trả lại.",
     "reminderPrefixHome": "Nhà: ",
     "reminderPrefixOffice": "Công ty: "
-  }
+  },
+  "cancel": "Hủy",
+  "delete": "Xóa",
+  "save": "Lưu",
+  "edit": "Sửa",
+  "add": "Thêm",
+  "saveFailed": "Lưu không thành công, hãy thử lại",
+  "loadFailed": "Không đọc được dữ liệu, hãy thử lại",
+  "addFailed": "Thêm không thành công, hãy thử lại",
+  "deleteFailed": "Xóa không thành công, hãy thử lại"
 }
