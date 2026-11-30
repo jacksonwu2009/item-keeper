@@ -1,1 +1,32 @@
-{}
+{
+  "headline": {
+    "attention_other": "Ada {{count}} barang yang perlu ditangani",
+    "allClear": "Tidak ada yang perlu ditangani"
+  },
+  "notifications": {
+    "off": "Notifikasi belum aktif. Aktifkan agar barang yang segera kedaluwarsa dan stok menipis diingatkan setiap hari pukul {{time}}.",
+    "openSettings": "Aktifkan di pengaturan sistem",
+    "enable": "Aktifkan notifikasi"
+  },
+  "backup": {
+    "noticeIos": "{{status}}. Data hanya tersimpan di ponsel ini; ekspor salinannya ke iCloud Drive atau kirim ke diri sendiri agar bisa dipulihkan jika ponsel hilang atau diganti.",
+    "notice": "{{status}}. Data hanya tersimpan di ponsel ini; ekspor salinannya ke penyimpanan cloud atau kirim ke diri sendiri agar bisa dipulihkan jika ponsel hilang atau diganti.",
+    "export": "Ekspor sekarang"
+  },
+  "tiles": {
+    "borrowed": "Perangkat dipinjam",
+    "warrantySoon": "Garansi segera habis"
+  },
+  "next": {
+    "scheduled_other": "Pengingat berikutnya: {{date}} {{time}} ({{repeat}}, mulai {{count}} hari sebelum kedaluwarsa)",
+    "none": "Tidak ada pengingat dalam 60 hari ke depan.",
+    "daily": "setiap hari",
+    "everyDays_other": "setiap {{count}} hari"
+  },
+  "warrantyUntil": "Garansi sampai {{date}}",
+  "empty": {
+    "noItems": "Belum ada yang dicatat. Buka Makanan atau Kebutuhan harian untuk memindai barang masuk, atau daftarkan komputer dan aksesori di Perangkat.",
+    "noItemsHome": "Belum ada yang dicatat. Buka Makanan atau Kebutuhan harian untuk memindai barang masuk, atau daftarkan peralatan rumah dan perangkat digital di Perangkat.",
+    "allGood": "Tidak ada barang kedaluwarsa, segera kedaluwarsa, atau stok menipis."
+  }
+}

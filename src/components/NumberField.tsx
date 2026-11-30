@@ -1,9 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, TextInput, View, type StyleProp, type TextStyle } from 'react-native';
 import { Text } from './Text';
 
+import { formatNumber } from '../i18n/format';
+import { useFormat } from '../i18n/locale';
 import type { ScanTag } from '../lib/labelScan';
 import {
   HOLD_START_MS,
@@ -77,9 +80,12 @@ export function NumberField({
   countButtons = false,
   footer,
 }: NumberFieldProps) {
+  const { t } = useTranslation();
   const colors = useColors();
   const numberStyles = useNumberStyles();
   const current = parseNumberText(value);
+  const decreaseLabel = label ? t('common.number.decreaseLabeled', { label }) : t('common.number.decrease');
+  const increaseLabel = label ? t('common.number.increaseLabeled', { label }) : t('common.number.increase');
   const atMin = current !== null && current <= min;
   const atMax = current !== null && current >= max;
   const options = { min, max, decimals };
@@ -110,14 +116,14 @@ export function NumberField({
         {countButtons ? (
           <CountStepButton
             sign={-1}
-            label={`减少${label ?? ''}`}
+            label={decreaseLabel}
             disabled={disabled || atMin || current === null}
             onStep={() => countStep(-step)}
           />
         ) : buttons ? (
           <StepButton
             icon="remove"
-            label={`减少${label ?? ''}`}
+            label={decreaseLabel}
             disabled={disabled || atMin || current === null}
             onPress={() => onChangeText(stepNumberText(value, -step, options))}
           />
@@ -145,14 +151,14 @@ export function NumberField({
         {countButtons ? (
           <CountStepButton
             sign={1}
-            label={`增加${label ?? ''}`}
+            label={increaseLabel}
             disabled={disabled || atMax}
             onStep={() => countStep(step)}
           />
         ) : buttons ? (
           <StepButton
             icon="add"
-            label={`增加${label ?? ''}`}
+            label={increaseLabel}
             disabled={disabled || atMax}
             onPress={() => onChangeText(stepNumberText(value, step, options))}
           />
@@ -285,6 +291,8 @@ export function IntegerField({
   min?: number;
   max?: number;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const [text, setText] = useState(value === null ? '' : String(value));
   const [lastValue, setLastValue] = useState(value);
   // 外部改了值（比如重置）时同步输入框；外部变成 null 是我们自己报的，不动输入框
@@ -302,7 +310,7 @@ export function IntegerField({
       decimals={0}
       min={min}
       max={max}
-      error={outOfRange ? `请填 ${min} 到 ${max} 之间的数` : error}
+      error={outOfRange ? t('common.number.range', { min: formatNumber(min, lang), max: formatNumber(max, lang) }) : error}
       onChangeText={(next) => {
         setText(next);
         const number = parseNumberText(next);

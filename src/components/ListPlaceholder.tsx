@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type DimensionValue, type StyleProp, type ViewStyle } from 'react-native';
 
 import { makeStyles } from '../hooks/useTheme';
@@ -37,10 +38,11 @@ export function ListPlaceholder({
   trailing?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { t } = useTranslation();
   const styles = usePlaceholderStyles();
   const flat = variant === 'flat';
   return (
-    <View accessibilityLabel="正在读取" style={[flat ? null : styles.card, style]}>
+    <View accessibilityLabel={t('common.loading')} style={[flat ? null : styles.card, style]}>
       {Array.from({ length: rows }, (_, index) => (
         <View key={index}>
           {!flat && index > 0 ? <View style={styles.divider} /> : null}

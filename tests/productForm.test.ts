@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { DISCARD_EDIT_MESSAGE, DISCARD_EDIT_TITLE, leaveEditPage, type DiscardButton } from '../src/lib/discardEdit';
+import { leaveEditPage, type DiscardButton } from '../src/lib/discardEdit';
 import {
   draftShelfLife,
   productFormChanged,
@@ -114,9 +114,7 @@ describe('编辑物品页：返回时问不问「放弃修改？」', () => {
     const { left, asked } = run(false);
     assert.equal(left(), 0);
     assert.equal(asked.length, 1);
-    assert.equal(asked[0].title, DISCARD_EDIT_TITLE);
     assert.equal(asked[0].title, '放弃修改？');
-    assert.equal(asked[0].message, DISCARD_EDIT_MESSAGE);
     assert.equal(asked[0].message, '改过的内容不会保存');
     assert.deepEqual(
       asked[0].buttons.map((button) => [button.text, button.style]),

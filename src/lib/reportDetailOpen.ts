@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { loadDetailPage } from '../db/reportOverview';
+import { formatSignature } from '../i18n/current';
 import { getSettings } from '../db/settings';
 import { todayStr } from './dates';
 import { peekPage, prefetchPage, readPage } from './pageReads';
@@ -64,14 +65,15 @@ export function detailQueryOf(open: DetailOpenParams, base: DetailBase, leadDays
 
 /** 这个条件的第一页：数据没变过、同样条件读过（或正在读）的就用那一份 */
 export function readDetailFirstPage(db: SQLiteDatabase, query: ReportDetailQuery): Promise<ReportDetailPage> {
-  return readPage(db, `报表明细|${JSON.stringify(query)}`, () => loadDetailPage(db, query, 0, DETAIL_PAGE_SIZE));
+  return readPage(db, `报表明细|${JSON.stringify(query)}`, () => loadDetailPage(db, query, 0, DETAIL_PAGE_SIZE)); // i18n-allow: 缓存的键
 }
 
 /** 打开明细页时要的：到期前几天（快到期名单用，读设置）、时间段、第一页的条件和结果 */
 export type DetailOpening = { base: DetailBase; leadDays: number; query: ReportDetailQuery; page: ReportDetailPage };
 
+/** 读好的里面有按语言写的时间段名字：键带上语言和币种，换了就重读 */
 function openingKey(open: DetailOpenParams, today: string): string {
-  return `报表明细打开|${open.kind}|${open.officeId ?? 'all'}|${open.periodKey}|${open.deviceStatus}|${today}`;
+  return `报表明细打开|${open.kind}|${open.officeId ?? 'all'}|${open.periodKey}|${open.deviceStatus}|${today}|${formatSignature()}`; // i18n-allow: 缓存的键
 }
 
 async function loadOpening(db: SQLiteDatabase, open: DetailOpenParams): Promise<DetailOpening> {

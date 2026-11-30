@@ -1,1 +1,35 @@
-{}
+{
+  "headline": {
+    "attention_one": "{{count}} thing needs attention",
+    "attention_other": "{{count}} things need attention",
+    "allClear": "Nothing needs attention"
+  },
+  "notifications": {
+    "off": "Notifications are off. Turn them on to get a reminder every day at {{time}} about items expiring soon or low on stock.",
+    "openSettings": "Turn on in Settings",
+    "enable": "Turn on notifications"
+  },
+  "backup": {
+    "noticeIos": "{{status}}. Your data is only on this phone. Export a copy to iCloud Drive or send it to yourself so you can get it back if you lose or replace your phone.",
+    "notice": "{{status}}. Your data is only on this phone. Export a copy to cloud storage or send it to yourself so you can get it back if you lose or replace your phone.",
+    "export": "Export"
+  },
+  "tiles": {
+    "borrowed": "Checked-out devices",
+    "warrantySoon": "Warranty ending"
+  },
+  "next": {
+    "scheduled_one": "Next reminder: {{date}} at {{time}} ({{repeat}}, from {{count}} day before expiry)",
+    "scheduled_other": "Next reminder: {{date}} at {{time}} ({{repeat}}, from {{count}} days before expiry)",
+    "none": "No reminders in the next 60 days.",
+    "daily": "daily",
+    "everyDays_one": "every {{count}} day",
+    "everyDays_other": "every {{count}} days"
+  },
+  "warrantyUntil": "Warranty until {{date}}",
+  "empty": {
+    "noItems": "Nothing recorded yet. Scan items in under Food or Household, or register computers and accessories under Devices.",
+    "noItemsHome": "Nothing recorded yet. Scan items in under Food or Household, or register appliances and electronics under Devices.",
+    "allGood": "Nothing expired, expiring soon or low on stock."
+  }
+}

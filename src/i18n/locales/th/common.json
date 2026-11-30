@@ -9,7 +9,9 @@
       "rosterHint": "เลือกจากรายชื่อเมื่อเบิกอุปกรณ์ หรือพิมพ์ชื่อคนที่ไม่อยู่ในรายชื่อเองก็ได้",
       "personNamePlaceholder": "ชื่อ",
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ)",
-      "assignmentRecords": "บันทึกการเบิกใช้"
+      "assignmentRecords": "บันทึกการเบิกใช้",
+      "placeField": "สำนักงาน",
+      "allPlaces": "ทุกสำนักงาน"
     },
     "home": {
       "place": "สถานที่",
@@ -19,7 +21,9 @@
       "rosterHint": "เลือกจากรายชื่อเมื่อบันทึกว่าใครกำลังใช้ หรือพิมพ์ชื่อคนที่ไม่อยู่ในรายชื่อเองก็ได้",
       "personNamePlaceholder": "ชื่อ เช่น พ่อ",
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ) เช่น ความสัมพันธ์",
-      "assignmentRecords": "บันทึก \"ใครกำลังใช้\""
+      "assignmentRecords": "บันทึก \"ใครกำลังใช้\"",
+      "placeField": "สถานที่",
+      "allPlaces": "ทุกสถานที่"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "เรียกที่เก็บของว่า \"สำนักงาน\" เช่น สำนักงานกรุงเทพฯ อุปกรณ์บันทึกตามการเบิกและการคืน",
     "reminderPrefixHome": "บ้าน: ",
     "reminderPrefixOffice": "ที่ทำงาน: "
+  },
+  "all": "ทั้งหมด",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "กำลังโหลด",
+  "loadFailed": "โหลดข้อมูลไม่ได้",
+  "loadFailedRetry": "โหลดข้อมูลไม่ได้ โปรดลองอีกครั้ง",
+  "copyFailed": "คัดลอกไม่ได้ โปรดเลือกข้อความด้านบนแล้วคัดลอกเอง",
+  "qrScanHint": "สแกนคิวอาร์โค้ดนี้ด้วยแอปยืนยันตัวตน",
+  "actions": {
+    "close": "ปิด",
+    "cancel": "ยกเลิก",
+    "confirm": "ตกลง",
+    "clear": "ล้าง",
+    "delete": "ลบ",
+    "edit": "แก้ไข",
+    "undo": "เลิกทำ",
+    "retry": "ลองอีกครั้ง",
+    "copy": "คัดลอก",
+    "copied": "คัดลอกแล้ว",
+    "more": "เพิ่มเติม",
+    "addManually": "เพิ่มเอง"
+  },
+  "nav": {
+    "home": "หน้าแรก",
+    "backToHome": "กลับหน้าแรก"
+  },
+  "kind": {
+    "food": "อาหาร",
+    "daily": "ของใช้"
+  },
+  "tabs": {
+    "home": "การเตือน",
+    "devices": "อุปกรณ์",
+    "settings": "ตั้งค่า"
+  },
+  "screens": {
+    "manage": "การจัดการ",
+    "newProduct": "เพิ่มสิ่งของ",
+    "editProduct": "แก้ไขสิ่งของ",
+    "newDevice": "เพิ่มอุปกรณ์",
+    "editDevice": "แก้ไขอุปกรณ์",
+    "orders": "เอกสาร",
+    "stockIn": "ใบรับเข้า",
+    "stockOut": "ใบเบิกออก",
+    "transfer": "ใบโอนย้าย",
+    "stocktake": "ตรวจนับ",
+    "backup": "นำเข้าและส่งออก"
+  },
+  "status": {
+    "expired": "หมดอายุแล้ว",
+    "expiring": "ใกล้หมดอายุ",
+    "lowStock": "สต็อกต่ำ",
+    "warrantySoon": "ประกันใกล้หมด",
+    "warrantyExpired": "หมดประกันแล้ว"
+  },
+  "alert": {
+    "webChoice": "กด \"ตกลง\" เพื่อ: {{action}}"
+  },
+  "discardEdit": {
+    "title": "ทิ้งการแก้ไขไหม",
+    "message": "สิ่งที่แก้ไขจะไม่ถูกบันทึก",
+    "keepEditing": "แก้ไขต่อ",
+    "discard": "ทิ้ง"
+  },
+  "swipe": {
+    "hint": "กดค้างเพื่อแก้ไข ปัดซ้ายเพื่อลบ"
+  },
+  "scanTag": {
+    "recognized": "จดจำได้",
+    "missing": "จดจำไม่ได้",
+    "last": "ตามครั้งก่อน",
+    "saved": "ตามข้อมูลที่บันทึก"
+  },
+  "number": {
+    "max": "ต้องไม่เกิน {{max}}",
+    "range": "กรอกตัวเลขระหว่าง {{min}} ถึง {{max}}",
+    "decrease": "ลด",
+    "decreaseLabeled": "ลด{{label}}",
+    "increase": "เพิ่ม",
+    "increaseLabeled": "เพิ่ม{{label}}"
+  },
+  "export": {
+    "shareTitle": "บันทึกหรือส่งตาราง",
+    "shareUnavailable": "มือถือเครื่องนี้ไม่รองรับการแชร์ของระบบ จึงบันทึกตารางไม่ได้"
+  },
+  "dates": {
+    "today": "วันนี้",
+    "daysLater_other": "อีก {{count}} วัน",
+    "daysAgo_other": "{{count}} วันที่แล้ว",
+    "expiredDays_other": "หมดอายุมา {{count}} วัน",
+    "dueToday": "หมดอายุวันนี้",
+    "dueTomorrow": "หมดอายุพรุ่งนี้",
+    "dueInDays_other": "หมดอายุในอีก {{count}} วัน",
+    "shelfLifeDays_other": "{{count}} วัน",
+    "shelfLifeMonths_other": "{{count}} เดือน",
+    "shelfLifeYears_other": "{{count}} ปี"
+  },
+  "datePicker": {
+    "chooseDate": "เลือกวันที่",
+    "chooseTime": "เลือกเวลา",
+    "notSet": "ยังไม่ได้ตั้ง",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "วันที่",
+    "timeLabel": "เวลา",
+    "pick": "เลือก{{label}}",
+    "required": "โปรดเลือก{{label}}",
+    "year": "{{year}}",
+    "yearColumn": "ปี",
+    "monthColumn": "เดือน",
+    "dayColumn": "วัน",
+    "hourColumn": "ชั่วโมง",
+    "minuteColumn": "นาที",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "ปีก่อนหน้า",
+    "nextYear": "ปีถัดไป",
+    "prevMonth": "เดือนก่อนหน้า",
+    "nextMonth": "เดือนถัดไป",
+    "backToDays": "{{year}} กลับไปเลือกวัน",
+    "chooseMonth": "{{month}} แตะเพื่อเลือกปีและเดือน",
+    "selected": "เลือกอยู่",
+    "unavailable": "เลือกไม่ได้",
+    "dateA11y": "{{label}}: {{value}} พิมพ์ได้โดยตรง เช่น 2027-05-20 กดลูกศรลงเพื่อเปิดปฏิทิน",
+    "timeA11y": "{{label}}: {{value}} พิมพ์ได้โดยตรง เช่น 09:30 กดลูกศรลงเพื่อเปิดตัวเลือก",
+    "dateHint": "กรอกวันที่แบบ 2027-05-20",
+    "unreadable": "อ่านวันที่นี้ไม่ได้ {{hint}}",
+    "noSuchDay": "ไม่มีวันนี้ ({{text}}) {{hint}}",
+    "notBefore": "ต้องไม่ก่อน {{date}}",
+    "timeHint": "กรอกเวลาแบบ 09:30",
+    "noSuchTime": "ไม่มีเวลานี้ กรอกเวลาแบบ 09:30"
   }
 }

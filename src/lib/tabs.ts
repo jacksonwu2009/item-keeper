@@ -1,3 +1,5 @@
+import { i18n } from '../i18n/i18n';
+
 /** 底部标签的顺序（路由名和地址一一对应），左右滑动按这个顺序切换。纯函数，有单测。 */
 
 // 每个标签是 app/(tabs) 下的一个文件夹（自己有 _layout，iOS 上包一层系统导航栏），路由名就是文件夹名；
@@ -7,13 +9,23 @@ export const TAB_PATHS = ['/', '/food', '/daily', '/devices', '/settings'] as co
 
 export type TabRoute = (typeof TAB_ROUTES)[number];
 
-/** 标签的标题：底部标签栏的字、页面标题栏（iOS 上是系统大标题）都用这个 */
-export const TAB_TITLES: Record<TabRoute, string> = {
-  '(home)': '提醒',
-  food: '食品',
-  daily: '日用品',
-  devices: '设备',
-  settings: '设置',
+/** 标签的标题：底部标签栏的字、页面标题栏（iOS 上是系统大标题）都用这个。每次读时按当前语言取（用的组件要调 useTranslation，换了语言才重画） */
+export const TAB_TITLES: Readonly<Record<TabRoute, string>> = {
+  get '(home)'() {
+    return i18n.t('common.tabs.home');
+  },
+  get food() {
+    return i18n.t('common.kind.food');
+  },
+  get daily() {
+    return i18n.t('common.kind.daily');
+  },
+  get devices() {
+    return i18n.t('common.tabs.devices');
+  },
+  get settings() {
+    return i18n.t('common.tabs.settings');
+  },
 };
 
 /** 滑过这么远，或者甩得这么快，才算要切换 */

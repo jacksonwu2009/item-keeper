@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../../components/Text';
 
@@ -14,6 +15,8 @@ import { useFocusData } from '../../../hooks/useFocusData';
 import { useOffice } from '../../../hooks/useOffice';
 import { useScene } from '../../../hooks/useScene';
 import { backupMessage, backupStatus } from '../../../lib/backupReminder';
+import { formatDate } from '../../../i18n/format';
+import { useFormat } from '../../../i18n/locale';
 import { formatShortDate, formatTime, todayStr } from '../../../lib/dates';
 import { getPermissionState, requestPermission, rescheduleReminders, type PermissionState } from '../../../lib/notifications';
 import {
@@ -32,7 +35,6 @@ import { splashHomeDrawn, useSplashSettled } from '../../../lib/splash';
 import { makeStyles, useColors } from '../../../hooks/useTheme';
 import { font, radius } from '../../../theme';
 
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 /** 窗口至少这么宽（平板、电脑）时四个数字排一行，手机上两行两列 */
 const TILES_ONE_ROW_MIN_WIDTH = 600;
 /** 首页读好、在前台这么久（毫秒）没离开，才先把报表首页读好：刚回到首页马上点别处时，不让它排在别的页面读数前面 */
@@ -65,6 +67,8 @@ const EMPTY_SUMMARY: ReminderSummary = {
 };
 
 export default function RemindersScreen() {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const colors = useColors();
   const dash = useDashStyles();
   const db = useSQLiteContext();
@@ -134,24 +138,24 @@ export default function RemindersScreen() {
     await reload();
   }
 
-  const repeatText = settings.repeatEveryDays === 1 ? '每天' : `每 ${settings.repeatEveryDays} 天`;
+  const repeatText = settings.repeatEveryDays === 1 ? t('home.next.daily') : t('home.next.everyDays', { count: settings.repeatEveryDays });
+  const reminderTime = formatTime(settings.reminderHour, settings.reminderMinute);
 
   return (
     <Screen largeTitle showsScrollBar={splashSettled}>
       <View>
-        <Text style={dash.date}>
-          {now.getMonth() + 1}月{now.getDate()}日 星期{WEEKDAYS[now.getDay()]}
-        </Text>
+        <Text style={dash.date}>{formatDate({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() }, 'monthDayWeekday', lang)}</Text>
         <Text style={dash.headline}>
-          {!loaded ? '　' : attention > 0 ? `有 ${attention} 样东西要处理` : '暂时没有要处理的'}
+          {/* 还没读到时放一个全角空格占住这一行的高度（i18n-allow: 占位的空格，不是文案） */}
+          {!loaded ? '\u3000' : attention > 0 ? t('home.headline.attention', { count: attention }) : t('home.headline.allClear')}
         </Text>
       </View>
 
       <View style={dash.shortcuts}>
-        <Shortcut title="盘点" icon="clipboard-outline" onPress={() => router.push('/stocktake')} />
+        <Shortcut title={t('common.screens.stocktake')} icon="clipboard-outline" onPress={() => router.push('/stocktake')} />
         {/* 手指按下就开始读报表首页要的（lib/reportHomeOpen），打开时多半已经读好，不放占位 */}
         <Shortcut
-          title="报表"
+          title={t('report.title')}
           icon="bar-chart-outline"
           onPress={() => router.push('/report')}
           onPressIn={() => prefetchReportHome(db, officeFilter)}
@@ -162,10 +166,10 @@ export default function RemindersScreen() {
         <Card style={dash.permission}>
           <View style={dash.permissionRow}>
             <Ionicons name="notifications-off-outline" size={22} color={colors.warn} />
-            <Text style={dash.permissionText}>通知还没开。开启后，快到期和库存不足会在每天 {formatTime(settings.reminderHour, settings.reminderMinute)} 提醒你。</Text>
+            <Text style={dash.permissionText}>{t('home.notifications.off', { time: reminderTime })}</Text>
           </View>
           <Button
-            title={permission === 'denied' ? '去系统设置开启' : '开启通知'}
+            title={permission === 'denied' ? t('home.notifications.openSettings') : t('home.notifications.enable')}
             compact
             onPress={() => enableNotifications().catch(() => undefined)}
             style={dash.noticeButton}
@@ -178,11 +182,13 @@ export default function RemindersScreen() {
           <View style={dash.permissionRow}>
             <Ionicons name="cloud-upload-outline" size={22} color={colors.warn} />
             <Text style={dash.permissionText}>
-              {backupMessage(backup)}。数据只存在这台手机上，导出一份存到{Platform.OS === 'ios' ? ' iCloud 云盘' : '网盘'}或发给自己，手机丢了、换了也能找回来。
+              {Platform.OS === 'ios'
+                ? t('home.backup.noticeIos', { status: backupMessage(backup) })
+                : t('home.backup.notice', { status: backupMessage(backup) })}
             </Text>
           </View>
           {/* 导入导出现在是设置里点进去的单独页面，直接打开它 */}
-          <Button title="去导出" compact onPress={() => router.push('/backup')} style={dash.noticeButton} />
+          <Button title={t('home.backup.export')} compact onPress={() => router.push('/backup')} style={dash.noticeButton} />
         </Card>
       ) : null}
 
@@ -190,7 +196,7 @@ export default function RemindersScreen() {
           （回到这一页重读时照旧显示上次读到的，不再出现占位） */}
       <View style={dash.tiles}>
         <Tile
-          label="已过期"
+          label={t('common.status.expired')}
           value={loaded ? expired.count : null}
           tone="danger"
           inOneRow={tilesInOneRow}
@@ -198,7 +204,7 @@ export default function RemindersScreen() {
           onPressIn={() => prefetchGroup('expired')}
         />
         <Tile
-          label="快到期"
+          label={t('common.status.expiring')}
           value={loaded ? expiring.count : null}
           tone="warn"
           inOneRow={tilesInOneRow}
@@ -206,7 +212,7 @@ export default function RemindersScreen() {
           onPressIn={() => prefetchGroup('expiring')}
         />
         <Tile
-          label="库存不足"
+          label={t('common.status.lowStock')}
           value={loaded ? lowStock.count : null}
           tone="warn"
           inOneRow={tilesInOneRow}
@@ -214,7 +220,7 @@ export default function RemindersScreen() {
           onPressIn={() => prefetchGroup('lowStock')}
         />
         <Tile
-          label={home ? '快过保' : '借出设备'}
+          label={home ? t('home.tiles.warrantySoon') : t('home.tiles.borrowed')}
           value={!loaded ? null : home ? warrantySoon.count : summary.borrowed}
           tone={home ? 'warn' : 'info'}
           inOneRow={tilesInOneRow}
@@ -226,8 +232,13 @@ export default function RemindersScreen() {
       {loaded ? (
         <Text style={dash.next}>
           {nextReminderDay
-            ? `下次提醒：${formatShortDate(nextReminderDay)} ${formatTime(settings.reminderHour, settings.reminderMinute)}（${repeatText}，到期前 ${settings.expiryLeadDays} 天起）`
-            : '近 60 天没有要发的提醒。'}
+            ? t('home.next.scheduled', {
+                date: formatShortDate(nextReminderDay),
+                time: reminderTime,
+                repeat: repeatText,
+                count: settings.expiryLeadDays,
+              })
+            : t('home.next.none')}
         </Text>
       ) : (
         <View style={dash.nextPlaceholder}>
@@ -292,7 +303,7 @@ export default function RemindersScreen() {
                 subtitle={[
                   showOffice && office.officeName(device.officeId),
                   device.category,
-                  device.warrantyUntil && `保修到 ${shortDateIn(device.warrantyUntil, today)}`,
+                  device.warrantyUntil && t('home.warrantyUntil', { date: shortDateIn(device.warrantyUntil, today) }),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -311,11 +322,7 @@ export default function RemindersScreen() {
         <Card style={dash.allGood}>
           <Ionicons name="checkmark-circle-outline" size={28} color={colors.ok} />
           <Text style={dash.allGoodText}>
-            {summary.productCount === 0
-              ? home
-                ? '还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记家电和数码产品。'
-                : '还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记电脑和配件。'
-              : '没有过期、快到期或库存不足的东西。'}
+            {summary.productCount === 0 ? (home ? t('home.empty.noItemsHome') : t('home.empty.noItems')) : t('home.empty.allGood')}
           </Text>
         </Card>
       ) : null}

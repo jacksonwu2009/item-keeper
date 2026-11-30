@@ -9,7 +9,9 @@
       "rosterHint": "領用設備時直接從名單裡選；名單外的人也能手動填寫。",
       "personNamePlaceholder": "姓名",
       "personNotePlaceholder": "備註（選填）",
-      "assignmentRecords": "領用紀錄"
+      "assignmentRecords": "領用紀錄",
+      "placeField": "辦公點",
+      "allPlaces": "全部辦公點"
     },
     "home": {
       "place": "地點",
@@ -19,7 +21,9 @@
       "rosterHint": "記誰在用時直接從名單裡選；名單外的人也能手動填寫。",
       "personNamePlaceholder": "名字，如 爸爸",
       "personNotePlaceholder": "備註（選填），如 關係",
-      "assignmentRecords": "「誰在用」紀錄"
+      "assignmentRecords": "「誰在用」紀錄",
+      "placeField": "地點",
+      "allPlaces": "全部地點"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "地點叫「辦公點」，比如台北辦公室；設備按領用、歸還登記。",
     "reminderPrefixHome": "家裡：",
     "reminderPrefixOffice": "公司："
+  },
+  "all": "全部",
+  "appName": "物品管家",
+  "phraseSeparator": "，",
+  "loading": "讀取中",
+  "loadFailed": "無法讀取資料",
+  "loadFailedRetry": "無法讀取資料，請重試",
+  "copyFailed": "沒有複製成功，請手動選取上面的文字複製。",
+  "qrScanHint": "用驗證器 App 掃描這個 QR 碼",
+  "actions": {
+    "close": "關閉",
+    "cancel": "取消",
+    "confirm": "確定",
+    "clear": "清除",
+    "delete": "刪除",
+    "edit": "編輯",
+    "undo": "復原",
+    "retry": "重試",
+    "copy": "複製",
+    "copied": "已複製",
+    "more": "更多",
+    "addManually": "手動新增"
+  },
+  "nav": {
+    "home": "首頁",
+    "backToHome": "回到首頁"
+  },
+  "kind": {
+    "food": "食品",
+    "daily": "日用品"
+  },
+  "tabs": {
+    "home": "提醒",
+    "devices": "設備",
+    "settings": "設定"
+  },
+  "screens": {
+    "manage": "管理",
+    "newProduct": "新增物品",
+    "editProduct": "編輯物品",
+    "newDevice": "新增設備",
+    "editDevice": "編輯設備",
+    "orders": "單據",
+    "stockIn": "入庫單",
+    "stockOut": "出庫單",
+    "transfer": "調撥單",
+    "stocktake": "盤點",
+    "backup": "匯入匯出"
+  },
+  "status": {
+    "expired": "已過期",
+    "expiring": "快到期",
+    "lowStock": "庫存不足",
+    "warrantySoon": "保固快到期",
+    "warrantyExpired": "已過保固"
+  },
+  "alert": {
+    "webChoice": "按「確定」：{{action}}"
+  },
+  "discardEdit": {
+    "title": "放棄修改？",
+    "message": "修改的內容不會儲存",
+    "keepEditing": "繼續編輯",
+    "discard": "放棄"
+  },
+  "swipe": {
+    "hint": "長按編輯，向左滑刪除"
+  },
+  "scanTag": {
+    "recognized": "辨識",
+    "missing": "沒認出來",
+    "last": "同上次",
+    "saved": "依資料"
+  },
+  "number": {
+    "max": "不能超過 {{max}}",
+    "range": "請填 {{min}} 到 {{max}} 之間的數字",
+    "decrease": "減少",
+    "decreaseLabeled": "減少{{label}}",
+    "increase": "增加",
+    "increaseLabeled": "增加{{label}}"
+  },
+  "export": {
+    "shareTitle": "儲存或傳送表格",
+    "shareUnavailable": "這支手機不支援系統分享，無法把表格存出去"
+  },
+  "dates": {
+    "today": "今天",
+    "daysLater_other": "{{count}} 天後",
+    "daysAgo_other": "{{count}} 天前",
+    "expiredDays_other": "已過期 {{count}} 天",
+    "dueToday": "今天到期",
+    "dueTomorrow": "明天到期",
+    "dueInDays_other": "{{count}} 天後到期",
+    "shelfLifeDays_other": "{{count}} 天",
+    "shelfLifeMonths_other": "{{count}} 個月",
+    "shelfLifeYears_other": "{{count}} 年"
+  },
+  "datePicker": {
+    "chooseDate": "選擇日期",
+    "chooseTime": "選擇時間",
+    "notSet": "未設定",
+    "fieldValue": "{{label}}：{{value}}",
+    "dateLabel": "日期",
+    "timeLabel": "時間",
+    "pick": "選擇{{label}}",
+    "required": "請選擇{{label}}",
+    "year": "{{year}}年",
+    "yearColumn": "年",
+    "monthColumn": "月",
+    "dayColumn": "日",
+    "hourColumn": "時",
+    "minuteColumn": "分",
+    "hourItem": "{{hour}} 時",
+    "minuteItem": "{{minute}} 分",
+    "prevYear": "上一年",
+    "nextYear": "下一年",
+    "prevMonth": "上個月",
+    "nextMonth": "下個月",
+    "backToDays": "{{year}}，回到日期",
+    "chooseMonth": "{{month}}，點一下選擇年份和月份",
+    "selected": "已選",
+    "unavailable": "無法選擇",
+    "dateA11y": "{{label}}：{{value}}。可以直接輸入，例如 2027-05-20，按向下鍵開啟日曆",
+    "timeA11y": "{{label}}：{{value}}。可以直接輸入，例如 09:30，按向下鍵開啟選擇",
+    "dateHint": "日期請寫成 2027-05-20 這樣",
+    "unreadable": "看不懂這個日期，{{hint}}",
+    "noSuchDay": "沒有這一天（{{text}}），{{hint}}",
+    "notBefore": "不能早於{{date}}",
+    "timeHint": "時間請寫成 09:30 這樣",
+    "noSuchTime": "沒有這個時間，時間請寫成 09:30 這樣"
   }
 }

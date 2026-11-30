@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Tabs } from 'expo-router';
 import type { BottomTabBarButtonProps, BottomTabNavigationOptions } from 'expo-router/tabs';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Easing, Platform, Pressable, useWindowDimensions, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -59,6 +60,8 @@ function TabBarButtonWithoutRipple({
 const PRELOAD_TABS = Platform.OS !== 'web';
 
 export default function TabsLayout() {
+  // 标签的标题按当前语言（TAB_TITLES 每次读时取）：换了语言跟着重画
+  useTranslation();
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();

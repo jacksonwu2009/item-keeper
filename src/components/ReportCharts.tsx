@@ -360,7 +360,7 @@ export const ColumnChart = memo(function ColumnChart({
           const height = max > 0 && column.value > 0 ? Math.max(Math.round((column.value / max) * COLUMN_HEIGHT), 2) : 0;
           const isSelected = index === selectedIndex;
           const info = describe(column);
-          const a11y = `${info.line} ${info.full.before}${info.full.number}${info.full.after}${info.extra ? `，${info.extra}` : ''}`;
+          const a11y = `${info.line} ${info.full.before}${info.full.number}${info.full.after}${info.extra ? `${t('common.phraseSeparator')}${info.extra}` : ''}`;
           return (
             <Pressable
               key={column.key}

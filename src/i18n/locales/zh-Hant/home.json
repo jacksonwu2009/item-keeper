@@ -1,1 +1,32 @@
-{}
+{
+  "headline": {
+    "attention_other": "有 {{count}} 樣東西要處理",
+    "allClear": "目前沒有要處理的"
+  },
+  "notifications": {
+    "off": "通知還沒開。開啟後，快到期和庫存不足會在每天 {{time}} 提醒你。",
+    "openSettings": "去系統設定開啟",
+    "enable": "開啟通知"
+  },
+  "backup": {
+    "noticeIos": "{{status}}。資料只存在這支手機上，匯出一份存到 iCloud 雲碟或傳給自己，手機遺失、換新也能找回來。",
+    "notice": "{{status}}。資料只存在這支手機上，匯出一份存到雲端硬碟或傳給自己，手機遺失、換新也能找回來。",
+    "export": "去匯出"
+  },
+  "tiles": {
+    "borrowed": "借出設備",
+    "warrantySoon": "保固快到期"
+  },
+  "next": {
+    "scheduled_other": "下次提醒：{{date}} {{time}}（{{repeat}}，到期前 {{count}} 天起）",
+    "none": "近 60 天沒有要發的提醒。",
+    "daily": "每天",
+    "everyDays_other": "每 {{count}} 天"
+  },
+  "warrantyUntil": "保固到 {{date}}",
+  "empty": {
+    "noItems": "還沒有記錄東西。到「食品」「日用品」掃碼入庫，或在「設備」裡登記電腦和配件。",
+    "noItemsHome": "還沒有記錄東西。到「食品」「日用品」掃碼入庫，或在「設備」裡登記家電和數位產品。",
+    "allGood": "沒有過期、快到期或庫存不足的東西。"
+  }
+}

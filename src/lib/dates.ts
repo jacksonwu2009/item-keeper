@@ -3,6 +3,10 @@
  * 天数加减走 UTC 运算，避免夏令时把一天算成 23 或 25 小时。
  */
 
+import { currentLanguage } from '../i18n/current';
+import { formatDate as formatDateIn, formatDateTime as formatDateTimeIn } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -42,7 +46,7 @@ export function daysInMonth(year: number, month: number): number {
 
 function mustParse(value: string): DateParts {
   const parts = parseDateStr(value);
-  if (!parts) throw new Error(`无效日期：${value}`);
+  if (!parts) throw new Error(`无效日期：${value}`); // i18n-allow: 开发用的报错
   return parts;
 }
 
@@ -95,11 +99,12 @@ export type ShelfLifeUnit = 'day' | 'month' | 'year';
 /** 保质期：数量 + 单位，如 12 个月 */
 export type ShelfLife = { amount: number; unit: ShelfLifeUnit };
 
-const SHELF_LIFE_UNIT_LABEL: Record<ShelfLifeUnit, string> = { day: '天', month: '个月', year: '年' };
-
-/** 「12 个月」「180 天」「3 年」 */
+/** 「12 个月」「180 天」「3 年」（按当前语言） */
 export function formatShelfLife(shelfLife: ShelfLife): string {
-  return `${shelfLife.amount} ${SHELF_LIFE_UNIT_LABEL[shelfLife.unit]}`;
+  const count = shelfLife.amount;
+  if (shelfLife.unit === 'day') return i18n.t('common.dates.shelfLifeDays', { count });
+  if (shelfLife.unit === 'month') return i18n.t('common.dates.shelfLifeMonths', { count });
+  return i18n.t('common.dates.shelfLifeYears', { count });
 }
 
 /**
@@ -108,43 +113,43 @@ export function formatShelfLife(shelfLife: ShelfLife): string {
  * 保质期 N 个月 / 年：到期日是生产日期加 N 个月 / 年的前一天。
  */
 export function expiryFromShelfLife(productionDate: string, amount: number, unit: ShelfLifeUnit): string {
-  if (!Number.isFinite(amount) || amount <= 0) throw new Error('保质期必须大于 0');
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('保质期必须大于 0'); // i18n-allow: 开发用的报错（调用前已检查）
   if (unit === 'day') return addDays(productionDate, amount - 1);
   const end = unit === 'month' ? addMonths(productionDate, amount) : addYears(productionDate, amount);
   return addDays(end, -1);
 }
 
+/** 「2026年11月29日」（按当前语言，见 i18n/format.ts 的 full）；空写「—」，读不出来的原样返回 */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return '—';
   const parts = parseDateStr(value);
   if (!parts) return value;
-  return `${parts.year}年${parts.month}月${parts.day}日`;
+  return formatDateIn(parts, 'full', currentLanguage());
 }
 
+/** 「11月29日」（按当前语言，见 i18n/format.ts 的 monthDay） */
 export function formatShortDate(value: string | null | undefined): string {
   if (!value) return '—';
   const parts = parseDateStr(value);
   if (!parts) return value;
-  return `${parts.month}月${parts.day}日`;
+  return formatDateIn(parts, 'monthDay', currentLanguage());
 }
 
-/** 距离到期还有几天的说法：已过期 3 天 / 今天到期 / 明天到期 / 5 天后到期。 */
+/** 距离到期还有几天的说法：已过期 3 天 / 今天到期 / 明天到期 / 5 天后到期（按当前语言）。 */
 export function describeDaysLeft(daysLeft: number): string {
-  if (daysLeft < 0) return `已过期 ${-daysLeft} 天`;
-  if (daysLeft === 0) return '今天到期';
-  if (daysLeft === 1) return '明天到期';
-  return `${daysLeft} 天后到期`;
+  if (daysLeft < 0) return i18n.t('common.dates.expiredDays', { count: -daysLeft });
+  if (daysLeft === 0) return i18n.t('common.dates.dueToday');
+  if (daysLeft === 1) return i18n.t('common.dates.dueTomorrow');
+  return i18n.t('common.dates.dueInDays', { count: daysLeft });
 }
 
 export function formatTime(hour: number, minute: number): string {
   return `${pad2(hour)}:${pad2(minute)}`;
 }
 
-/** ISO 时间戳显示成本地的「11月18日 09:30」，不是今年的带上年份。 */
+/** ISO 时间戳显示成本地的「11月18日 09:30」，不是今年的带上年份（按当前语言）。 */
 export function formatDateTime(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const time = `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-  const day = `${date.getMonth() + 1}月${date.getDate()}日`;
-  return date.getFullYear() === now.getFullYear() ? `${day} ${time}` : `${date.getFullYear()}年${day} ${time}`;
+  return formatDateTimeIn(date, currentLanguage(), now);
 }

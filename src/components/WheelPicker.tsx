@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   Modal,
@@ -15,6 +16,8 @@ import {
 import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { formatDate, monthName } from '../i18n/format';
+import { useFormat } from '../i18n/locale';
 import { formatTime, todayStr } from '../lib/dates';
 import {
   describeWheelDate,
@@ -227,6 +230,7 @@ function WheelSheet({
   actions: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const wheelStyles = useWheelStyles();
   const uiStyles = useUiStyles();
@@ -238,13 +242,13 @@ function WheelSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={[uiStyles.flex, uiStyles.sheetOverlay]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="关闭" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.actions.close')} />
         <View style={[uiStyles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={uiStyles.sheetHeader}>
             <Text style={uiStyles.sheetTitle}>{title}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="关闭"
+              accessibilityLabel={t('common.actions.close')}
               onPress={onClose}
               hitSlop={4}
               style={({ pressed }) => [uiStyles.sheetClose, pressed && uiStyles.sheetClosePressed]}
@@ -280,6 +284,8 @@ export function DateWheelSheet({
   onConfirm: (value: string | null) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const wheelStyles = useWheelStyles();
   const [today] = useState(() => todayStr());
   const [years] = useState(() => wheelYears({ today, value, minimumDate }));
@@ -299,35 +305,35 @@ export function DateWheelSheet({
       onClose={onClose}
       actions={
         <>
-          {clearable ? <Button title="清除" variant="ghost" style={wheelStyles.minorAction} onPress={() => onConfirm(null)} /> : null}
+          {clearable ? <Button title={t('common.actions.clear')} variant="ghost" style={wheelStyles.minorAction} onPress={() => onConfirm(null)} /> : null}
           <Button
-            title="今天"
+            title={t('common.dates.today')}
             variant="secondary"
             style={wheelStyles.minorAction}
             disabled={todayBlocked}
             onPress={() => setSelection(initialWheelDate(today, today, minimumDate))}
           />
-          <Button title="确定" style={wheelStyles.mainAction} onPress={() => onConfirm(wheelDateToStr(selection))} />
+          <Button title={t('common.actions.confirm')} style={wheelStyles.mainAction} onPress={() => onConfirm(wheelDateToStr(selection))} />
         </>
       }
     >
       <WheelGroup>
         <WheelColumn
-          accessibilityLabel="年"
-          items={years.map((year) => ({ label: `${year}年`, disabled: isYearDisabled(year, minimumDate) }))}
+          accessibilityLabel={t('common.datePicker.yearColumn')}
+          items={years.map((year) => ({ label: t('common.datePicker.year', { year }), disabled: isYearDisabled(year, minimumDate) }))}
           selectedIndex={Math.max(0, years.indexOf(selection.year))}
           onSelect={(index) => update({ year: years[index] })}
         />
         <WheelColumn
-          accessibilityLabel="月"
-          items={months.map((month) => ({ label: `${month}月`, disabled: isMonthDisabled(selection.year, month, minimumDate) }))}
+          accessibilityLabel={t('common.datePicker.monthColumn')}
+          items={months.map((month) => ({ label: monthName(month, lang, true), disabled: isMonthDisabled(selection.year, month, minimumDate) }))}
           selectedIndex={selection.month - 1}
           onSelect={(index) => update({ month: months[index] })}
         />
         <WheelColumn
-          accessibilityLabel="日"
+          accessibilityLabel={t('common.datePicker.dayColumn')}
           items={days.map((day) => ({
-            label: `${day}日`,
+            label: formatDate({ year: selection.year, month: selection.month, day }, 'day', lang),
             disabled: isDayDisabled({ year: selection.year, month: selection.month, day }, minimumDate),
           }))}
           selectedIndex={selection.day - 1}
@@ -353,6 +359,7 @@ export function TimeWheelSheet({
   onConfirm: (hour: number, minute: number) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const wheelStyles = useWheelStyles();
   const [hours] = useState(wheelHours);
   const [minutes] = useState(() => wheelMinutes(minute));
@@ -363,18 +370,18 @@ export function TimeWheelSheet({
       title={title}
       preview={formatTime(selection.hour, selection.minute)}
       onClose={onClose}
-      actions={<Button title="确定" style={wheelStyles.mainAction} onPress={() => onConfirm(selection.hour, selection.minute)} />}
+      actions={<Button title={t('common.actions.confirm')} style={wheelStyles.mainAction} onPress={() => onConfirm(selection.hour, selection.minute)} />}
     >
       <WheelGroup narrow>
         <WheelColumn
-          accessibilityLabel="时"
-          items={hours.map((value) => ({ label: `${String(value).padStart(2, '0')} 时` }))}
+          accessibilityLabel={t('common.datePicker.hourColumn')}
+          items={hours.map((value) => ({ label: t('common.datePicker.hourItem', { hour: String(value).padStart(2, '0') }) }))}
           selectedIndex={Math.max(0, hours.indexOf(selection.hour))}
           onSelect={(index) => setSelection((current) => ({ ...current, hour: hours[index] }))}
         />
         <WheelColumn
-          accessibilityLabel="分"
-          items={minutes.map((value) => ({ label: `${String(value).padStart(2, '0')} 分` }))}
+          accessibilityLabel={t('common.datePicker.minuteColumn')}
+          items={minutes.map((value) => ({ label: t('common.datePicker.minuteItem', { minute: String(value).padStart(2, '0') }) }))}
           selectedIndex={Math.max(0, minutes.indexOf(selection.minute))}
           onSelect={(index) => setSelection((current) => ({ ...current, minute: minutes[index] }))}
         />

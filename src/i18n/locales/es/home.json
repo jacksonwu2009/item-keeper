@@ -1,1 +1,35 @@
-{}
+{
+  "headline": {
+    "attention_one": "{{count}} cosa por revisar",
+    "attention_other": "{{count}} cosas por revisar",
+    "allClear": "Nada pendiente por ahora"
+  },
+  "notifications": {
+    "off": "Las notificaciones están desactivadas. Actívalas para recibir cada día a las {{time}} un aviso de lo que caduca pronto o tiene poco stock.",
+    "openSettings": "Activar en Ajustes",
+    "enable": "Activar notificaciones"
+  },
+  "backup": {
+    "noticeIos": "{{status}}. Los datos solo están en este teléfono: exporta una copia a iCloud Drive o envíatela para recuperarlos si pierdes o cambias de teléfono.",
+    "notice": "{{status}}. Los datos solo están en este teléfono: exporta una copia a la nube o envíatela para recuperarlos si pierdes o cambias de teléfono.",
+    "export": "Exportar"
+  },
+  "tiles": {
+    "borrowed": "Dispositivos prestados",
+    "warrantySoon": "Garantía por vencer"
+  },
+  "next": {
+    "scheduled_one": "Próximo aviso: {{date}} a las {{time}} ({{repeat}}, desde {{count}} día antes de caducar)",
+    "scheduled_other": "Próximo aviso: {{date}} a las {{time}} ({{repeat}}, desde {{count}} días antes de caducar)",
+    "none": "No hay avisos en los próximos 60 días.",
+    "daily": "cada día",
+    "everyDays_one": "cada {{count}} día",
+    "everyDays_other": "cada {{count}} días"
+  },
+  "warrantyUntil": "Garantía hasta el {{date}}",
+  "empty": {
+    "noItems": "Aún no hay nada. Ve a Alimentos u Hogar para escanear y dar entrada, o registra ordenadores y accesorios en Dispositivos.",
+    "noItemsHome": "Aún no hay nada. Ve a Alimentos u Hogar para escanear y dar entrada, o registra electrodomésticos y aparatos electrónicos en Dispositivos.",
+    "allGood": "Nada caducado, a punto de caducar ni con poco stock."
+  }
+}

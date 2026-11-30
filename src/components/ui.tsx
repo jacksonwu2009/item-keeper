@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Children, isValidElement, useState, type ComponentProps, type ComponentRef, type ReactNode, type Ref } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -181,11 +182,12 @@ export function Button({
  * 食品、日用品、设备三个列表页都用它，文字按各自的意思传（扫码入库 / 扫码录入）。
  */
 export function ListActions({ scanTitle, onScan, onAdd }: { scanTitle: string; onScan: () => void; onAdd: () => void }) {
+  const { t } = useTranslation();
   const styles = useStyles();
   return (
     <View style={styles.listActions}>
       <Button title={scanTitle} icon="barcode-outline" onPress={onScan} style={styles.listAction} />
-      <Button title="手动添加" icon="add" variant="secondary" onPress={onAdd} style={styles.listAction} />
+      <Button title={t('common.actions.addManually')} icon="add" variant="secondary" onPress={onAdd} style={styles.listAction} />
     </View>
   );
 }
@@ -217,17 +219,12 @@ export function IconButton({
   );
 }
 
-const SCAN_TAG_CHIP: Record<ScanTag, { text: string; tone: Tone }> = {
-  recognized: { text: '识别', tone: 'info' },
-  missing: { text: '没认出来', tone: 'warn' },
-  last: { text: '按上次', tone: 'neutral' },
-  saved: { text: '按资料', tone: 'neutral' },
-};
+const SCAN_TAG_TONE: Record<ScanTag, Tone> = { recognized: 'info', missing: 'warn', last: 'neutral', saved: 'neutral' };
 
 /** 自动填的格子：标签后面的小字「识别」（蓝）、「没认出来」（黄）、「按上次」「按资料」（灰） */
 export function ScanTagChip({ tag }: { tag: ScanTag }) {
-  const chip = SCAN_TAG_CHIP[tag];
-  return <Chip text={chip.text} tone={chip.tone} />;
+  const { t } = useTranslation();
+  return <Chip text={t(`common.scanTag.${tag}`)} tone={SCAN_TAG_TONE[tag]} />;
 }
 
 /** 照片里认出来的格子：浅蓝底、蓝边（照效果图） */
@@ -348,6 +345,7 @@ export function ChoiceChips<T extends string | number>({
   value: T | null;
   onChange: (value: T) => void;
 }) {
+  const { t } = useTranslation();
   const styles = useStyles();
   return (
     <View style={styles.choiceWrap}>
@@ -358,7 +356,7 @@ export function ChoiceChips<T extends string | number>({
             key={String(option.value)}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            accessibilityLabel={option.mark ? `${option.label}，${option.mark}` : undefined}
+            accessibilityLabel={option.mark ? `${option.label}${t('common.phraseSeparator')}${option.mark}` : undefined}
             onPress={() => onChange(option.value)}
             style={[styles.choice, selected && styles.choiceSelected, option.mark ? styles.choiceMarked : null]}
           >
@@ -556,6 +554,7 @@ export function Sheet({
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -563,13 +562,13 @@ export function Sheet({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView style={[styles.flex, styles.sheetOverlay]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {/* 铺满整个底层：宽屏上面板两边空出来的地方点了也关掉，和点面板上面一样 */}
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="关闭" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('common.actions.close')} />
         <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <View style={styles.sheetHeader}>
             <Text style={styles.sheetTitle}>{title}</Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="关闭"
+              accessibilityLabel={t('common.actions.close')}
               onPress={onClose}
               hitSlop={4}
               style={({ pressed }) => [styles.sheetClose, pressed && styles.sheetClosePressed]}

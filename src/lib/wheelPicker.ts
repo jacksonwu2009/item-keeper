@@ -2,6 +2,9 @@
  * 安卓日期、时间滚轮面板（components/WheelPicker.tsx）用的纯逻辑：年份范围、按最早日期灰掉和夹取、日数跟着年月变、
  * 面板上方那一行的文字、分钟档位、按滚动位置算停在第几行。纯函数，有单测。日期一律是本地日期字符串 YYYY-MM-DD（见 dates.ts）。
  */
+import { currentLanguage } from '../i18n/current';
+import { formatDate } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
 import { daysInMonth, diffDays, parseDateStr } from './dates';
 
 /** 年份滚轮从哪一年开始 */
@@ -10,8 +13,6 @@ export const WHEEL_FIRST_YEAR = 2000;
 export const WHEEL_YEARS_AHEAD = 30;
 /** 分钟几分钟一档，和 iOS 系统滚轮的 minuteInterval 一样 */
 export const WHEEL_MINUTE_STEP = 5;
-
-const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
 /** 滚轮上选中的年、月、日（month 从 1 开始） */
 export type WheelDate = { year: number; month: number; day: number };
@@ -22,7 +23,7 @@ function pad2(value: number): string {
 
 export function toWheelDate(value: string): WheelDate {
   const parts = parseDateStr(value);
-  if (!parts) throw new Error(`无效日期：${value}`);
+  if (!parts) throw new Error(`无效日期：${value}`); // i18n-allow: 开发用的报错
   return parts;
 }
 
@@ -109,13 +110,16 @@ export function initialWheelDate(value: string | null, today: string, minimumDat
   return toWheelDate(minimumDate && start < minimumDate ? minimumDate : start);
 }
 
-/** 面板上方那一行：2027年5月20日 星期四 · 180 天后 / 今天 / 3 天前 */
+/** 面板上方那一行：2027年5月20日 星期四 · 180 天后 / 今天 / 3 天前（按当前语言） */
 export function describeWheelDate(date: string, today: string): string {
-  const { year, month, day } = toWheelDate(date);
-  const weekday = WEEKDAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   const daysFromToday = diffDays(date, today);
-  const distance = daysFromToday === 0 ? '今天' : daysFromToday > 0 ? `${daysFromToday} 天后` : `${-daysFromToday} 天前`;
-  return `${year}年${month}月${day}日 ${weekday} · ${distance}`;
+  const distance =
+    daysFromToday === 0
+      ? i18n.t('common.dates.today')
+      : daysFromToday > 0
+        ? i18n.t('common.dates.daysLater', { count: daysFromToday })
+        : i18n.t('common.dates.daysAgo', { count: -daysFromToday });
+  return `${formatDate(toWheelDate(date), 'fullWeekday', currentLanguage())} · ${distance}`;
 }
 
 export function wheelHours(): number[] {

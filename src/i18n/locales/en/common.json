@@ -9,7 +9,9 @@
       "rosterHint": "Pick from this list when checking out equipment; you can also type a name that isn't on it.",
       "personNamePlaceholder": "Name",
       "personNotePlaceholder": "Note (optional)",
-      "assignmentRecords": "checkout records"
+      "assignmentRecords": "checkout records",
+      "placeField": "Office",
+      "allPlaces": "All offices"
     },
     "home": {
       "place": "Places",
@@ -19,7 +21,9 @@
       "rosterHint": "Pick from this list when recording who's using something; you can also type a name that isn't on it.",
       "personNamePlaceholder": "Name, e.g. Dad",
       "personNotePlaceholder": "Note (optional), e.g. relationship",
-      "assignmentRecords": "who's-using records"
+      "assignmentRecords": "who's-using records",
+      "placeField": "Place",
+      "allPlaces": "All places"
     }
   },
   "scene": {
@@ -29,5 +33,143 @@
     "officeDescription": "Locations are called offices, like London office. Equipment is checked out and returned.",
     "reminderPrefixHome": "Home: ",
     "reminderPrefixOffice": "Office: "
+  },
+  "all": "All",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "Loading",
+  "loadFailed": "Couldn't load data",
+  "loadFailedRetry": "Couldn't load data. Please try again.",
+  "copyFailed": "Couldn't copy. Select the text above and copy it manually.",
+  "qrScanHint": "Scan this QR code with your authenticator app",
+  "actions": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "OK",
+    "clear": "Clear",
+    "delete": "Delete",
+    "edit": "Edit",
+    "undo": "Undo",
+    "retry": "Retry",
+    "copy": "Copy",
+    "copied": "Copied",
+    "more": "More",
+    "addManually": "Add manually"
+  },
+  "nav": {
+    "home": "Home",
+    "backToHome": "Back to home"
+  },
+  "kind": {
+    "food": "Food",
+    "daily": "Household"
+  },
+  "tabs": {
+    "home": "Reminders",
+    "devices": "Devices",
+    "settings": "Settings"
+  },
+  "screens": {
+    "manage": "Management",
+    "newProduct": "New item",
+    "editProduct": "Edit item",
+    "newDevice": "New device",
+    "editDevice": "Edit device",
+    "orders": "Orders",
+    "stockIn": "Stock-in order",
+    "stockOut": "Stock-out order",
+    "transfer": "Transfer order",
+    "stocktake": "Stocktake",
+    "backup": "Import & export"
+  },
+  "status": {
+    "expired": "Expired",
+    "expiring": "Expiring soon",
+    "lowStock": "Low stock",
+    "warrantySoon": "Warranty ending soon",
+    "warrantyExpired": "Warranty expired"
+  },
+  "alert": {
+    "webChoice": "Click OK to: {{action}}"
+  },
+  "discardEdit": {
+    "title": "Discard changes?",
+    "message": "Your changes won't be saved.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
+  },
+  "swipe": {
+    "hint": "Long press to edit, swipe left to delete"
+  },
+  "scanTag": {
+    "recognized": "Recognized",
+    "missing": "Not recognized",
+    "last": "Same as last",
+    "saved": "From saved info"
+  },
+  "number": {
+    "max": "Can't exceed {{max}}",
+    "range": "Enter a number from {{min}} to {{max}}",
+    "decrease": "Decrease",
+    "decreaseLabeled": "Decrease {{label}}",
+    "increase": "Increase",
+    "increaseLabeled": "Increase {{label}}"
+  },
+  "export": {
+    "shareTitle": "Save or send spreadsheet",
+    "shareUnavailable": "This phone doesn't support system sharing, so the spreadsheet can't be saved."
+  },
+  "dates": {
+    "today": "Today",
+    "daysLater_one": "in {{count}} day",
+    "daysLater_other": "in {{count}} days",
+    "daysAgo_one": "{{count}} day ago",
+    "daysAgo_other": "{{count}} days ago",
+    "expiredDays_one": "Expired {{count}} day ago",
+    "expiredDays_other": "Expired {{count}} days ago",
+    "dueToday": "Expires today",
+    "dueTomorrow": "Expires tomorrow",
+    "dueInDays_one": "Expires in {{count}} day",
+    "dueInDays_other": "Expires in {{count}} days",
+    "shelfLifeDays_one": "{{count}} day",
+    "shelfLifeDays_other": "{{count}} days",
+    "shelfLifeMonths_one": "{{count}} month",
+    "shelfLifeMonths_other": "{{count}} months",
+    "shelfLifeYears_one": "{{count}} year",
+    "shelfLifeYears_other": "{{count}} years"
+  },
+  "datePicker": {
+    "chooseDate": "Choose date",
+    "chooseTime": "Choose time",
+    "notSet": "Not set",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "Date",
+    "timeLabel": "Time",
+    "pick": "{{label}} picker",
+    "required": "{{label}} is required",
+    "year": "{{year}}",
+    "yearColumn": "Year",
+    "monthColumn": "Month",
+    "dayColumn": "Day",
+    "hourColumn": "Hour",
+    "minuteColumn": "Minute",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "Previous year",
+    "nextYear": "Next year",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "backToDays": "{{year}}, back to days",
+    "chooseMonth": "{{month}}, tap to choose year and month",
+    "selected": "selected",
+    "unavailable": "unavailable",
+    "dateA11y": "{{label}}: {{value}}. You can type a date like 2027-05-20, or press the down arrow to open the calendar",
+    "timeA11y": "{{label}}: {{value}}. You can type a time like 09:30, or press the down arrow to open the picker",
+    "dateHint": "Enter dates like 2027-05-20",
+    "unreadable": "Can't read this date. {{hint}}",
+    "noSuchDay": "There's no such date ({{text}}). {{hint}}",
+    "notBefore": "Can't be earlier than {{date}}",
+    "timeHint": "Enter times like 09:30",
+    "noSuchTime": "There's no such time. Enter times like 09:30"
   }
 }

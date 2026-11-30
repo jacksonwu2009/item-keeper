@@ -9,7 +9,9 @@
       "rosterHint": "機器を貸し出すときにリストから選べます。リストにない人は手入力もできます。",
       "personNamePlaceholder": "氏名",
       "personNotePlaceholder": "メモ（任意）",
-      "assignmentRecords": "貸出記録"
+      "assignmentRecords": "貸出記録",
+      "placeField": "拠点",
+      "allPlaces": "すべての拠点"
     },
     "home": {
       "place": "場所",
@@ -19,7 +21,9 @@
       "rosterHint": "使っている人を記録するときにリストから選べます。リストにない人は手入力もできます。",
       "personNamePlaceholder": "名前（例：お父さん）",
       "personNotePlaceholder": "メモ（任意、例：続柄）",
-      "assignmentRecords": "「使用者」の記録"
+      "assignmentRecords": "「使用者」の記録",
+      "placeField": "場所",
+      "allPlaces": "すべての場所"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "置き場所は「拠点」と呼びます（例：東京オフィス）。機器は貸出・返却で記録します。",
     "reminderPrefixHome": "家庭：",
     "reminderPrefixOffice": "仕事："
+  },
+  "all": "すべて",
+  "appName": "Item Keeper",
+  "phraseSeparator": "、",
+  "loading": "読み込み中",
+  "loadFailed": "データを読み込めませんでした",
+  "loadFailedRetry": "データを読み込めませんでした。もう一度お試しください。",
+  "copyFailed": "コピーできませんでした。上の文字を選択して手動でコピーしてください。",
+  "qrScanHint": "認証アプリでこの QR コードをスキャンしてください",
+  "actions": {
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "confirm": "OK",
+    "clear": "クリア",
+    "delete": "削除",
+    "edit": "編集",
+    "undo": "元に戻す",
+    "retry": "再試行",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "more": "もっと見る",
+    "addManually": "手動で追加"
+  },
+  "nav": {
+    "home": "ホーム",
+    "backToHome": "ホームに戻る"
+  },
+  "kind": {
+    "food": "食品",
+    "daily": "日用品"
+  },
+  "tabs": {
+    "home": "リマインダー",
+    "devices": "機器",
+    "settings": "設定"
+  },
+  "screens": {
+    "manage": "管理",
+    "newProduct": "物品を追加",
+    "editProduct": "物品を編集",
+    "newDevice": "機器を追加",
+    "editDevice": "機器を編集",
+    "orders": "伝票",
+    "stockIn": "入庫伝票",
+    "stockOut": "出庫伝票",
+    "transfer": "移動伝票",
+    "stocktake": "棚卸し",
+    "backup": "インポート・エクスポート"
+  },
+  "status": {
+    "expired": "期限切れ",
+    "expiring": "期限間近",
+    "lowStock": "在庫不足",
+    "warrantySoon": "保証期限間近",
+    "warrantyExpired": "保証切れ"
+  },
+  "alert": {
+    "webChoice": "「OK」で実行：{{action}}"
+  },
+  "discardEdit": {
+    "title": "変更を破棄しますか？",
+    "message": "変更内容は保存されません",
+    "keepEditing": "編集を続ける",
+    "discard": "破棄"
+  },
+  "swipe": {
+    "hint": "長押しで編集、左にスワイプで削除"
+  },
+  "scanTag": {
+    "recognized": "認識",
+    "missing": "認識できず",
+    "last": "前回と同じ",
+    "saved": "登録情報"
+  },
+  "number": {
+    "max": "{{max}} 以下にしてください",
+    "range": "{{min}}〜{{max}} の数を入力してください",
+    "decrease": "減らす",
+    "decreaseLabeled": "{{label}}を減らす",
+    "increase": "増やす",
+    "increaseLabeled": "{{label}}を増やす"
+  },
+  "export": {
+    "shareTitle": "表を保存または送信",
+    "shareUnavailable": "この端末はシステムの共有に対応していないため、表を保存できません"
+  },
+  "dates": {
+    "today": "今日",
+    "daysLater_other": "{{count}}日後",
+    "daysAgo_other": "{{count}}日前",
+    "expiredDays_other": "{{count}}日前に期限切れ",
+    "dueToday": "今日が期限",
+    "dueTomorrow": "明日が期限",
+    "dueInDays_other": "あと{{count}}日で期限",
+    "shelfLifeDays_other": "{{count}}日",
+    "shelfLifeMonths_other": "{{count}}か月",
+    "shelfLifeYears_other": "{{count}}年"
+  },
+  "datePicker": {
+    "chooseDate": "日付を選択",
+    "chooseTime": "時刻を選択",
+    "notSet": "未設定",
+    "fieldValue": "{{label}}：{{value}}",
+    "dateLabel": "日付",
+    "timeLabel": "時刻",
+    "pick": "{{label}}を選択",
+    "required": "{{label}}を選択してください",
+    "year": "{{year}}年",
+    "yearColumn": "年",
+    "monthColumn": "月",
+    "dayColumn": "日",
+    "hourColumn": "時",
+    "minuteColumn": "分",
+    "hourItem": "{{hour}}時",
+    "minuteItem": "{{minute}}分",
+    "prevYear": "前の年",
+    "nextYear": "次の年",
+    "prevMonth": "前の月",
+    "nextMonth": "次の月",
+    "backToDays": "{{year}}、日付に戻る",
+    "chooseMonth": "{{month}}、タップして年と月を選択",
+    "selected": "選択中",
+    "unavailable": "選択不可",
+    "dateA11y": "{{label}}：{{value}}。2027-05-20 のように直接入力できます。下矢印キーでカレンダーを開きます",
+    "timeA11y": "{{label}}：{{value}}。09:30 のように直接入力できます。下矢印キーで選択画面を開きます",
+    "dateHint": "日付は 2027-05-20 のように入力してください",
+    "unreadable": "この日付は読み取れません。{{hint}}",
+    "noSuchDay": "存在しない日付です（{{text}}）。{{hint}}",
+    "notBefore": "{{date}}より前にはできません",
+    "timeHint": "時刻は 09:30 のように入力してください",
+    "noSuchTime": "存在しない時刻です。時刻は 09:30 のように入力してください"
   }
 }

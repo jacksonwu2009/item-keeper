@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../components/Text';
@@ -16,22 +17,26 @@ import { useOffice } from '../hooks/useOffice';
 import { EARLY_DRAW_MS, useOpenTransition } from '../hooks/useOpenTransition';
 import { useScene } from '../hooks/useScene';
 import { makeStyles, useColors } from '../hooks/useTheme';
-import { PERIOD_OPTIONS, type ReportPeriodKey } from '../lib/report';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
+import { isPeriodKey, type ReportPeriodKey } from '../lib/report';
 import {
   DETAIL_PAGE_SIZE,
-  DETAIL_TITLE,
-  DEVICE_STATUS_OPTIONS,
   detailListsProducts,
   detailRowView,
+  detailTitle,
   detailUsesPeriod,
+  deviceStatusOptions,
   isDetailKind,
+  isDeviceStatus,
+  kindLabel,
   searchKeyword,
   type DetailRowView,
   type DeviceStatusFilter,
   type ReportDetailItem,
   type ReportDetailPage,
 } from '../lib/reportOverview';
-import { KIND_LABEL, type StockKind } from '../lib/stock';
+import type { StockKind } from '../lib/stock';
 import { font, radius } from '../theme';
 
 /** 搜索框停止输入多久后才查 */
@@ -54,14 +59,6 @@ type Loaded = {
 };
 
 const EMPTY: Loaded = { key: '', rows: [], nextOffset: null, total: null };
-
-function isPeriodKey(value: unknown): value is ReportPeriodKey {
-  return PERIOD_OPTIONS.some((option) => option.value === value);
-}
-
-function isDeviceStatus(value: unknown): value is DeviceStatusFilter {
-  return DEVICE_STATUS_OPTIONS.some((option) => option.value === value);
-}
 
 function openRow(row: DetailRowView) {
   if (row.productId !== null) router.push({ pathname: '/stock/[id]', params: { id: String(row.productId) } });
@@ -87,11 +84,12 @@ function rowLayout(_: ArrayLike<DetailRowView> | null | undefined, index: number
  * 没读好的一打开就读库：挂上后 0.15 秒内读好的直接画（EARLY_DRAW_MS），再晚的等打开动画结束才把第一页画出来，先显示筛选和占位。换筛选、再次打开同样条件时数据没变过就用上次读好的（lib/pageReads）。
  */
 export default function ReportDetailScreen() {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useDetailStyles();
   const db = useSQLiteContext();
   const office = useOffice();
-  const { scene, terms } = useScene();
+  const { scene } = useScene();
   // 家庭场景：设备不写借出
   const lending = scene !== 'home';
   const params = useLocalSearchParams<{ kind?: string; office?: string; period?: string; status?: string }>();
@@ -186,10 +184,10 @@ export default function ReportDetailScreen() {
         setData({ key, rows: toRows(page.items), nextOffset: page.nextOffset, total: page.total });
       },
       (reason: unknown) => {
-        if (current === generation.current) setError(reason instanceof Error ? reason.message : '没能读到数据，请重试');
+        if (current === generation.current) setError(reason instanceof Error && reason.message ? errorText(reason, currentLanguage()) : t('common.loadFailedRetry'));
       },
     );
-  }, [db, query, key, toRows, afterOpen]);
+  }, [db, query, key, toRows, afterOpen, t]);
 
   const loadMore = useCallback(() => {
     if (!query || data.key !== key || data.nextOffset === null || pendingOffset.current === data.nextOffset) return;
@@ -231,21 +229,20 @@ export default function ReportDetailScreen() {
 
   const firstLoad = data.key === '' && !error;
   const switching = data.key !== '' && data.key !== key;
-  const officeText = officeId === null ? (office.multiple ? `全部${terms.place}` : (office.offices[0]?.name ?? '')) : office.officeName(officeId);
-  const scope = [officeText, detailUsesPeriod(kind) ? base.label : '现在'].filter(Boolean).join(' · ');
-  // 家庭场景不分借出、在库
-  const statusOptions = useMemo(
-    () => (lending ? DEVICE_STATUS_OPTIONS : DEVICE_STATUS_OPTIONS.filter((option) => option.value !== 'out' && option.value !== 'inStock')),
-    [lending],
-  );
+  const officeText =
+    officeId === null ? (office.multiple ? t(`common.terms.${scene}.allPlaces`) : (office.offices[0]?.name ?? '')) : office.officeName(officeId);
+  const scope = [officeText, detailUsesPeriod(kind) ? base.label : t('report.detail.now')].filter(Boolean).join(' · ');
   const categoryOptions = useMemo(
-    () => [{ value: '', label: products ? '全部分类' : '全部类别' }, ...categories.map((value) => ({ value, label: value }))],
-    [categories, products],
+    () => [
+      { value: '', label: products ? t('report.detail.allCategories') : t('report.detail.allDeviceCategories') },
+      ...categories.map((value) => ({ value, label: value })),
+    ],
+    [categories, products, t],
   );
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: DETAIL_TITLE[kind] }} />
+      <Stack.Screen options={{ title: detailTitle(kind) }} />
       <View style={styles.filters}>
         <View style={styles.scopeRow}>
           <Text style={styles.scope} numberOfLines={1}>
@@ -254,11 +251,13 @@ export default function ReportDetailScreen() {
           {switching || firstLoad ? (
             <ActivityIndicator size="small" color={colors.accent} />
           ) : data.total !== null ? (
-            <Text style={styles.total}>共 {data.total} 条</Text>
+            <Text style={styles.total}>{t('report.detail.total', { count: data.total })}</Text>
           ) : null}
         </View>
         <SearchField
-          placeholder={products ? '搜索名称' : lending ? '搜索名称、型号、序列号或使用人' : '搜索名称、型号、序列号或谁在用'}
+          placeholder={
+            products ? t('report.detail.searchProducts') : lending ? t('report.detail.searchDevices') : t('report.detail.searchDevicesHome')
+          }
           value={text}
           onChangeText={setText}
           returnKeyType="search"
@@ -267,16 +266,16 @@ export default function ReportDetailScreen() {
         {products ? (
           <Segmented
             options={[
-              { value: 'all' as KindFilter, label: '全部' },
-              { value: 'food' as KindFilter, label: KIND_LABEL.food },
-              { value: 'daily' as KindFilter, label: KIND_LABEL.daily },
+              { value: 'all' as KindFilter, label: t('common.all') },
+              { value: 'food' as KindFilter, label: kindLabel('food') },
+              { value: 'daily' as KindFilter, label: kindLabel('daily') },
             ]}
             value={kindFilter}
             onChange={chooseKind}
           />
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <ChoiceChips options={statusOptions} value={deviceStatus} onChange={setDeviceStatus} />
+            <ChoiceChips options={deviceStatusOptions(lending)} value={deviceStatus} onChange={setDeviceStatus} />
           </ScrollView>
         )}
         {categories.length >= 2 || firstLoad ? (
@@ -307,7 +306,7 @@ export default function ReportDetailScreen() {
           firstLoad ? (
             <ListPlaceholder rows={PLACEHOLDER_ROWS} rowHeight={ROW_HEIGHT} />
           ) : switching ? undefined : (
-            <Empty icon="search-outline" title="没有符合条件的" text="换个关键词或筛选条件试试。" />
+            <Empty icon="search-outline" title={t('report.detail.noMatch')} text={t('report.detail.noMatchHint')} />
           )
         }
         ListFooterComponent={
@@ -316,7 +315,7 @@ export default function ReportDetailScreen() {
               <ActivityIndicator size="small" color={colors.accent} />
             </View>
           ) : data.rows.length > 0 && data.nextOffset === null ? (
-            <Text style={styles.end}>已经到底了</Text>
+            <Text style={styles.end}>{t('report.detail.end')}</Text>
           ) : undefined
         }
       />

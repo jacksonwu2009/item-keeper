@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet } from 'react-native';
 
 import { CircleIconButton } from './CircleIconButton';
@@ -7,7 +8,8 @@ import { CircleIconButton } from './CircleIconButton';
  * 点了回上一页（和原来的系统返回按钮一样）；没有上一页时 _layout 不放这个按钮（和原来一样）。
  */
 export function HeaderBackButton({ onPress }: { onPress: () => void }) {
-  return <CircleIconButton icon="chevron-back" label="返回" onPress={onPress} style={backStyles.button} />;
+  const { t } = useTranslation();
+  return <CircleIconButton icon="chevron-back" label={t('common.back')} onPress={onPress} style={backStyles.button} />;
 }
 
 const backStyles = StyleSheet.create({

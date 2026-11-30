@@ -9,7 +9,9 @@
       "rosterHint": "Chọn từ danh sách khi cấp phát thiết bị; người ngoài danh sách cũng có thể nhập tay.",
       "personNamePlaceholder": "Họ tên",
       "personNotePlaceholder": "Ghi chú (không bắt buộc)",
-      "assignmentRecords": "hồ sơ cấp phát"
+      "assignmentRecords": "hồ sơ cấp phát",
+      "placeField": "Văn phòng",
+      "allPlaces": "Tất cả văn phòng"
     },
     "home": {
       "place": "Địa điểm",
@@ -19,7 +21,9 @@
       "rosterHint": "Chọn từ danh sách khi ghi ai đang dùng; người ngoài danh sách cũng có thể nhập tay.",
       "personNamePlaceholder": "Tên, VD: Bố",
       "personNotePlaceholder": "Ghi chú (không bắt buộc), VD: quan hệ",
-      "assignmentRecords": "hồ sơ \"ai đang dùng\""
+      "assignmentRecords": "hồ sơ \"ai đang dùng\"",
+      "placeField": "Địa điểm",
+      "allPlaces": "Tất cả địa điểm"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "Nơi chốn gọi là \"văn phòng\", ví dụ Văn phòng Hà Nội; thiết bị ghi theo cấp phát và trả lại.",
     "reminderPrefixHome": "Nhà: ",
     "reminderPrefixOffice": "Công ty: "
+  },
+  "all": "Tất cả",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "Đang tải",
+  "loadFailed": "Không tải được dữ liệu",
+  "loadFailedRetry": "Không tải được dữ liệu, vui lòng thử lại.",
+  "copyFailed": "Không sao chép được. Hãy tự chọn đoạn chữ ở trên để sao chép.",
+  "qrScanHint": "Quét mã QR này bằng ứng dụng xác thực",
+  "actions": {
+    "close": "Đóng",
+    "cancel": "Hủy",
+    "confirm": "OK",
+    "clear": "Bỏ chọn",
+    "delete": "Xóa",
+    "edit": "Sửa",
+    "undo": "Hoàn tác",
+    "retry": "Thử lại",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "more": "Xem thêm",
+    "addManually": "Thêm thủ công"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "backToHome": "Về trang chủ"
+  },
+  "kind": {
+    "food": "Thực phẩm",
+    "daily": "Đồ dùng"
+  },
+  "tabs": {
+    "home": "Nhắc nhở",
+    "devices": "Thiết bị",
+    "settings": "Cài đặt"
+  },
+  "screens": {
+    "manage": "Quản lý",
+    "newProduct": "Thêm mặt hàng",
+    "editProduct": "Sửa mặt hàng",
+    "newDevice": "Thêm thiết bị",
+    "editDevice": "Sửa thiết bị",
+    "orders": "Phiếu",
+    "stockIn": "Phiếu nhập",
+    "stockOut": "Phiếu xuất",
+    "transfer": "Phiếu điều chuyển",
+    "stocktake": "Kiểm kê",
+    "backup": "Nhập & xuất"
+  },
+  "status": {
+    "expired": "Đã hết hạn",
+    "expiring": "Sắp hết hạn",
+    "lowStock": "Sắp hết hàng",
+    "warrantySoon": "Sắp hết bảo hành",
+    "warrantyExpired": "Hết bảo hành"
+  },
+  "alert": {
+    "webChoice": "Nhấn OK để: {{action}}"
+  },
+  "discardEdit": {
+    "title": "Bỏ thay đổi?",
+    "message": "Những gì đã sửa sẽ không được lưu",
+    "keepEditing": "Tiếp tục sửa",
+    "discard": "Bỏ"
+  },
+  "swipe": {
+    "hint": "Nhấn giữ để sửa, vuốt sang trái để xóa"
+  },
+  "scanTag": {
+    "recognized": "Đã nhận diện",
+    "missing": "Không nhận ra",
+    "last": "Như lần trước",
+    "saved": "Theo thông tin đã lưu"
+  },
+  "number": {
+    "max": "Không được vượt quá {{max}}",
+    "range": "Nhập số từ {{min}} đến {{max}}",
+    "decrease": "Giảm",
+    "decreaseLabeled": "Giảm {{label}}",
+    "increase": "Tăng",
+    "increaseLabeled": "Tăng {{label}}"
+  },
+  "export": {
+    "shareTitle": "Lưu hoặc gửi bảng tính",
+    "shareUnavailable": "Điện thoại này không hỗ trợ chia sẻ của hệ thống nên không lưu được bảng tính"
+  },
+  "dates": {
+    "today": "Hôm nay",
+    "daysLater_other": "{{count}} ngày nữa",
+    "daysAgo_other": "{{count}} ngày trước",
+    "expiredDays_other": "Đã hết hạn {{count}} ngày",
+    "dueToday": "Hết hạn hôm nay",
+    "dueTomorrow": "Hết hạn ngày mai",
+    "dueInDays_other": "Còn {{count}} ngày hết hạn",
+    "shelfLifeDays_other": "{{count}} ngày",
+    "shelfLifeMonths_other": "{{count}} tháng",
+    "shelfLifeYears_other": "{{count}} năm"
+  },
+  "datePicker": {
+    "chooseDate": "Chọn ngày",
+    "chooseTime": "Chọn giờ",
+    "notSet": "Chưa đặt",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "Ngày",
+    "timeLabel": "Giờ",
+    "pick": "Chọn {{label}}",
+    "required": "Hãy chọn {{label}}",
+    "year": "{{year}}",
+    "yearColumn": "Năm",
+    "monthColumn": "Tháng",
+    "dayColumn": "Ngày",
+    "hourColumn": "Giờ",
+    "minuteColumn": "Phút",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "Năm trước",
+    "nextYear": "Năm sau",
+    "prevMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "backToDays": "{{year}}, quay lại chọn ngày",
+    "chooseMonth": "{{month}}, chạm để chọn năm và tháng",
+    "selected": "đã chọn",
+    "unavailable": "không chọn được",
+    "dateA11y": "{{label}}: {{value}}. Có thể gõ trực tiếp, ví dụ 2027-05-20; nhấn mũi tên xuống để mở lịch",
+    "timeA11y": "{{label}}: {{value}}. Có thể gõ trực tiếp, ví dụ 09:30; nhấn mũi tên xuống để mở bảng chọn",
+    "dateHint": "Nhập ngày theo dạng 2027-05-20",
+    "unreadable": "Không đọc được ngày này. {{hint}}",
+    "noSuchDay": "Không có ngày này ({{text}}). {{hint}}",
+    "notBefore": "Không được sớm hơn {{date}}",
+    "timeHint": "Nhập giờ theo dạng 09:30",
+    "noSuchTime": "Không có giờ này. Nhập giờ theo dạng 09:30"
   }
 }
