@@ -1,5 +1,6 @@
 {
   "back": "Atrás",
+  "noMatch": "No hay resultados para «{{keyword}}»",
   "terms": {
     "office": {
       "place": "Oficinas",

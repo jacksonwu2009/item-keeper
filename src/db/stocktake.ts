@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { i18n } from '../i18n/i18n';
 import { todayStr } from '../lib/dates';
 import { roundQty } from '../lib/stock';
 import { currentScene, currentTerms } from '../lib/terms';
@@ -18,7 +19,6 @@ import {
 } from '../lib/stocktake';
 import {
   cleanScopeText,
-  NOTHING_PICKED,
   normalizePicks,
   parseCategories,
   parseLocations,
@@ -186,7 +186,7 @@ function runExclusively<T>(task: () => Promise<T>): Promise<T> {
 /** 盘点单不是进行中时给用户看的原因 */
 async function notOpenReason(db: SQLiteDatabase, stocktakeId: number): Promise<string> {
   const stocktake = await getStocktake(db, stocktakeId);
-  return stocktake ? '这次盘点已经结束了' : '找不到这次盘点';
+  return stocktake ? i18n.t('stocktake.errors.ended') : i18n.t('stocktake.errors.notFound');
 }
 
 export async function getStocktake(db: SQLiteDatabase, id: number): Promise<Stocktake | null> {
@@ -385,8 +385,8 @@ export async function startStocktake(
   picks: Partial<StocktakePicks> | null = null,
 ): Promise<number> {
   const selected = parseKinds(serializeKinds(kinds));
-  if (!selected.length) throw new Error('请至少选一个分类');
-  if (await getOpenStocktake(db, officeId)) throw new Error(`这个${currentTerms().place}有一次盘点还没完成，先完成或放弃它`);
+  if (!selected.length) throw new Error(i18n.t('stocktake.errors.pickKind'));
+  if (await getOpenStocktake(db, officeId)) throw new Error(i18n.t('stocktake.errors.openExists', { place: currentTerms().placeInline }));
 
   const scope = normalizePicks(picks);
   const { productWhere, productParams, deviceWhere, deviceParams } = pickedWhere(officeId, selected, scope);
@@ -396,7 +396,7 @@ export async function startStocktake(
     [...productParams, ...deviceParams],
   );
   if (!counted?.products && !counted?.devices) {
-    throw new Error(scope.categories || scope.locations ? NOTHING_PICKED : '所选分类里还没有东西，不用盘');
+    throw new Error(scope.categories || scope.locations ? i18n.t('stocktake.scope.nothingPicked') : i18n.t('stocktake.errors.nothingInKinds'));
   }
 
   let stocktakeId = 0;
@@ -417,8 +417,9 @@ export async function startStocktake(
       );
     }
     if (counted.devices) {
-      // 名称带上型号：「名称（型号）」，没有型号（空、空字符串）只写名称
+      // 名称带上型号：「名称（型号）」，没有型号（空、空字符串）只写名称；单位存「件」，显示时按语言（lib/stocktake 的 itemUnit）
       await db.runAsync(
+        // i18n-allow: 存库的值（设备名称里型号的括号、设备的单位）
         `INSERT INTO stocktake_item (stocktake_id, item_type, item_id, kind, name, unit)
          SELECT ?, 'device', d.id, 'devices',
                 CASE WHEN d.model IS NULL OR d.model = '' THEN d.name ELSE d.name || '（' || d.model || '）' END, '件'
@@ -434,8 +435,8 @@ export async function startStocktake(
 
 async function assertOpen(db: SQLiteDatabase, stocktakeId: number): Promise<void> {
   const stocktake = await getStocktake(db, stocktakeId);
-  if (!stocktake) throw new Error('找不到这次盘点');
-  if (stocktake.status !== 'open') throw new Error('这次盘点已经结束了');
+  if (!stocktake) throw new Error(i18n.t('stocktake.errors.notFound'));
+  if (stocktake.status !== 'open') throw new Error(i18n.t('stocktake.errors.ended'));
 }
 
 /**
@@ -444,12 +445,12 @@ async function assertOpen(db: SQLiteDatabase, stocktakeId: number): Promise<void
  */
 export async function recordCount(db: SQLiteDatabase, itemId: number, countedQty: number): Promise<void> {
   const item = await getItem(db, itemId);
-  if (!item) throw new Error('找不到这一项');
+  if (!item) throw new Error(i18n.t('stocktake.errors.itemNotFound'));
   await assertOpen(db, item.stocktakeId);
-  if (item.absence === 'deleted') throw new Error('这一项已经删除了，不用盘');
-  if (item.absence === 'moved') throw new Error(`这一项已经移到别的${currentTerms().place}或分类了，不用在这里盘`);
-  if (!(countedQty >= 0)) throw new Error('实盘数量不能小于 0');
-  if (item.itemType === 'device' && !Number.isInteger(countedQty)) throw new Error('设备数量要是整数');
+  if (item.absence === 'deleted') throw new Error(i18n.t('stocktake.errors.itemDeleted'));
+  if (item.absence === 'moved') throw new Error(i18n.t('stocktake.errors.itemMoved', { place: currentTerms().placeInline }));
+  if (!(countedQty >= 0)) throw new Error(i18n.t('stocktake.errors.countNegative'));
+  if (item.itemType === 'device' && !Number.isInteger(countedQty)) throw new Error(i18n.t('stocktake.errors.deviceInteger'));
   await db.runAsync('UPDATE stocktake_item SET counted_qty = ?, expected_qty = ?, counted_at = ? WHERE id = ?', [
     roundQty(countedQty),
     item.bookQty,
@@ -555,7 +556,7 @@ export function finishStocktake(db: SQLiteDatabase, stocktakeId: number): Promis
         if (plan.newBatchQty > 0) {
           await db.runAsync(
             'INSERT INTO stock_batch (product_id, quantity, expiry_date, added_on, note) VALUES (?, ?, NULL, ?, ?)',
-            [item.itemId, plan.newBatchQty, todayStr(), '盘点多出'],
+            [item.itemId, plan.newBatchQty, todayStr(), '盘点多出'], // i18n-allow: 存库的值（批次备注）
           );
         }
         if (plan.applied !== 0) {
@@ -572,7 +573,7 @@ export function finishStocktake(db: SQLiteDatabase, stocktakeId: number): Promis
       }
       result = { ...summarizeCounts(items), adjustedProducts, deviceDifferences };
     });
-    if (!result) throw new Error('完成盘点失败，请重试');
+    if (!result) throw new Error(i18n.t('stocktake.errors.finishFailed'));
     return result;
   });
 }

@@ -1,6 +1,7 @@
 /**
  * 盘点的纯函数：差异怎么算、怎么分类统计、盘盈盘亏怎么落到批次上、导出表格。有单测。
  */
+import { i18n } from '../i18n/i18n';
 import { toCsv } from './csv';
 import { formatQty, planConsumption, roundQty, type BatchForConsume } from './stock';
 import { currentTerms } from './terms';
@@ -10,17 +11,42 @@ export type StocktakeStatus = 'open' | 'done' | 'cancelled';
 
 export const STOCKTAKE_KINDS: StocktakeKind[] = ['food', 'daily', 'devices'];
 
-export const STOCKTAKE_KIND_LABEL: Record<StocktakeKind, string> = {
-  food: '食品',
-  daily: '日用品',
-  devices: '设备',
+/** 大类的名字：每次读时按当前语言取 */
+export const STOCKTAKE_KIND_LABEL: Readonly<Record<StocktakeKind, string>> = {
+  get food() {
+    return i18n.t('stocktake.kind.food');
+  },
+  get daily() {
+    return i18n.t('stocktake.kind.daily');
+  },
+  get devices() {
+    return i18n.t('stocktake.kind.devices');
+  },
 };
 
-export const STOCKTAKE_STATUS_LABEL: Record<StocktakeStatus, string> = {
-  open: '进行中',
-  done: '已完成',
-  cancelled: '已放弃',
+/** 盘点单状态的名字：每次读时按当前语言取 */
+export const STOCKTAKE_STATUS_LABEL: Readonly<Record<StocktakeStatus, string>> = {
+  get open() {
+    return i18n.t('stocktake.status.open');
+  },
+  get done() {
+    return i18n.t('stocktake.status.done');
+  },
+  get cancelled() {
+    return i18n.t('stocktake.status.cancelled');
+  },
 };
+
+/**
+ * 句子里要单独加样式的数（「这次要盘 1286 样」里放大的 1286）：先用这个看不见的记号占位翻出整句，
+ * 再用 splitAtNumber 按记号拆成数前、数后两段，中间放加了样式的数。各语言数放在句子哪里都行
+ */
+export const NUMBER_MARK = '\u2063';
+
+export function splitAtNumber(text: string): [string, string] {
+  const at = text.indexOf(NUMBER_MARK);
+  return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + NUMBER_MARK.length)];
+}
 
 export function isStocktakeKind(value: unknown): value is StocktakeKind {
   return value === 'food' || value === 'daily' || value === 'devices';
@@ -37,7 +63,7 @@ export function parseKinds(text: string | null | undefined): StocktakeKind[] {
 }
 
 export function describeKinds(kinds: readonly StocktakeKind[]): string {
-  return kinds.map((kind) => STOCKTAKE_KIND_LABEL[kind]).join('、');
+  return kinds.map((kind) => STOCKTAKE_KIND_LABEL[kind]).join(i18n.t('format.listSeparator'));
 }
 
 /**
@@ -48,7 +74,9 @@ export function describeKinds(kinds: readonly StocktakeKind[]): string {
 export type Absence = 'deleted' | 'moved' | null;
 
 export function absenceLabel(absence: Exclude<Absence, null>): string {
-  return absence === 'deleted' ? '已经删除，完成时跳过' : `已移到别的${currentTerms().place}或分类，完成时跳过`;
+  return absence === 'deleted'
+    ? i18n.t('stocktake.absence.deleted')
+    : i18n.t('stocktake.absence.moved', { place: currentTerms().placeInline });
 }
 
 /** 每一项的盘点结果 */
@@ -113,9 +141,11 @@ export function previewFinish(
 /** 列表上的差异标签文字：盘盈 +2 瓶 / 盘亏 -1 瓶 / 相符 / 未盘 */
 export function describeDifference(item: CountedValues, unit: string): string {
   const difference = countDifference(item);
-  if (difference === null) return '未盘';
-  if (difference === 0) return '相符';
-  return difference > 0 ? `盘盈 +${difference} ${unit}` : `盘亏 ${difference} ${unit}`;
+  if (difference === null) return i18n.t('stocktake.state.uncounted');
+  if (difference === 0) return i18n.t('stocktake.state.match');
+  return difference > 0
+    ? i18n.t('stocktake.difference.surplus', { quantity: difference, unit })
+    : i18n.t('stocktake.difference.deficit', { quantity: -difference, unit });
 }
 
 /**
@@ -127,8 +157,9 @@ export function describeAgainstBook(counted: number | null, book: number): { sta
   const state = countState(values);
   const difference = Math.abs(countDifference(values) ?? 0);
   if (state === 'uncounted') return { state, text: '' };
-  if (state === 'match') return { state, text: '一样' };
-  return { state, text: `${state === 'deficit' ? '少' : '多'} ${formatQty(difference)}` };
+  if (state === 'match') return { state, text: i18n.t('stocktake.against.same') };
+  const quantity = formatQty(difference);
+  return { state, text: state === 'deficit' ? i18n.t('stocktake.against.less', { quantity }) : i18n.t('stocktake.against.more', { quantity }) };
 }
 
 /** 盘点单上的筛选 */
@@ -193,10 +224,15 @@ export function planAdjustment(batches: readonly BatchForConsume[], difference: 
 
 /** 出入库记录里的备注 */
 export function adjustmentNote(expectedQty: number, countedQty: number, applied: number): string {
-  const base = `盘点：账面 ${roundQty(expectedQty)}，实盘 ${roundQty(countedQty)}`;
+  const base = `盘点：账面 ${roundQty(expectedQty)}，实盘 ${roundQty(countedQty)}`; // i18n-allow: 存库的记录说明
   const wanted = roundQty(countedQty - expectedQty);
   // 清点之后又出库了，现在的库存不够扣
-  return wanted < 0 && applied > wanted ? `${base}（库存只够扣 ${-applied}）` : base;
+  return wanted < 0 && applied > wanted ? `${base}（库存只够扣 ${-applied}）` : base; // i18n-allow: 存库的记录说明
+}
+
+/** 一项的单位：设备库里存的是「件」，按当前语言显示；物品是用户填的单位，原样 */
+export function itemUnit(item: { itemType: 'product' | 'device'; unit: string }): string {
+  return item.itemType === 'device' ? i18n.t('stocktake.deviceUnit') : item.unit;
 }
 
 export type CsvItem = CountedValues & {
@@ -210,21 +246,31 @@ export type CsvItem = CountedValues & {
 /** 盘点表「是否已调整库存」一列 */
 export function describeAdjustment(item: CsvItem, status: StocktakeStatus): string {
   const state = countState(item);
-  if (status !== 'done' || state === 'uncounted') return '否';
-  if (state === 'match') return '不需要';
-  if (item.itemType === 'device') return '否（设备要手动处理）';
+  if (status !== 'done' || state === 'uncounted') return i18n.t('stocktake.csv.no');
+  if (state === 'match') return i18n.t('stocktake.csv.notNeeded');
+  if (item.itemType === 'device') return i18n.t('stocktake.csv.noDevice');
   // 完成时物品已删除或移走，跳过了，adjusted_qty 没写
-  if (item.adjustedQty === null) return '否（物品已删除或移走）';
-  if (item.adjustedQty === 0) return '否（库存已经是 0，没法再扣）';
-  return `是（${item.adjustedQty > 0 ? '+' : ''}${roundQty(item.adjustedQty)}）`;
+  if (item.adjustedQty === null) return i18n.t('stocktake.csv.noGone');
+  if (item.adjustedQty === 0) return i18n.t('stocktake.csv.noZero');
+  return adjustedYes(item.adjustedQty);
 }
 
-const STATE_LABEL: Record<CountState, string> = {
-  uncounted: '未盘',
-  match: '相符',
-  surplus: '盘盈',
-  deficit: '盘亏',
-};
+/** 「是（+3）」：调了多少，正数带「+」 */
+function adjustedYes(adjusted: number): string {
+  return i18n.t('stocktake.csv.yes', { quantity: `${adjusted > 0 ? '+' : ''}${roundQty(adjusted)}` });
+}
+
+/** 盘点结果的名字（未盘、相符、盘盈、盘亏），按当前语言 */
+export function stateLabel(state: CountState): string {
+  return i18n.t(STATE_KEY[state]);
+}
+
+const STATE_KEY = {
+  uncounted: 'stocktake.state.uncounted',
+  match: 'stocktake.state.match',
+  surplus: 'stocktake.state.surplus',
+  deficit: 'stocktake.state.deficit',
+} as const satisfies Record<CountState, string>;
 
 /** 导出盘点明细，给 Excel 打开 */
 export function buildStocktakeCsv(items: readonly CsvItem[], status: StocktakeStatus): string {
@@ -233,15 +279,27 @@ export function buildStocktakeCsv(items: readonly CsvItem[], status: StocktakeSt
     return [
       STOCKTAKE_KIND_LABEL[item.kind],
       item.name,
-      item.unit,
+      itemUnit(item),
       state === 'uncounted' ? null : item.expectedQty,
       item.countedQty,
       countDifference(item),
-      STATE_LABEL[state],
+      stateLabel(state),
       describeAdjustment(item, status),
     ];
   });
-  return toCsv(['大类', '名称', '单位', '账面数量', '实盘数量', '差异', '结果', '是否已调整库存'], rows);
+  return toCsv(
+    [
+      i18n.t('stocktake.csv.kind'),
+      i18n.t('stocktake.csv.name'),
+      i18n.t('stocktake.csv.unit'),
+      i18n.t('stocktake.csv.book'),
+      i18n.t('stocktake.csv.counted'),
+      i18n.t('stocktake.csv.difference'),
+      i18n.t('stocktake.csv.result'),
+      i18n.t('stocktake.csv.adjusted'),
+    ],
+    rows,
+  );
 }
 
 export type OpenStocktakeScope = { officeName: string | null; kinds: readonly StocktakeKind[] };

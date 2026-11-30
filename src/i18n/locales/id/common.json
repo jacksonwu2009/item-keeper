@@ -1,5 +1,6 @@
 {
   "back": "Kembali",
+  "noMatch": "Tidak ada hasil untuk “{{keyword}}”",
   "terms": {
     "office": {
       "place": "Kantor",

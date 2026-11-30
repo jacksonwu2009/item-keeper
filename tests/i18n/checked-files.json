@@ -115,8 +115,35 @@
       "src/lib/devicePresets.ts",
       "src/lib/warranty.ts"
     ],
-    "orders": [],
-    "stocktake": [],
+    "orders": [
+      "src/app/orders/index.tsx",
+      "src/app/orders/record/[uid].tsx",
+      "src/app/orders/stock-in.tsx",
+      "src/app/orders/stock-out.tsx",
+      "src/app/orders/transfer.tsx",
+      "src/components/OrderItemPicker.tsx",
+      "src/components/OrderParts.tsx",
+      "src/db/orders.shared.ts",
+      "src/db/orders.ts",
+      "src/db/orders.web.ts",
+      "src/db/reversal.shared.ts",
+      "src/db/reversal.ts",
+      "src/db/reversal.web.ts",
+      "src/lib/orderDraft.ts",
+      "src/lib/ordersOpen.ts",
+      "src/lib/reversal.ts"
+    ],
+    "stocktake": [
+      "src/app/stocktake/[id].tsx",
+      "src/app/stocktake/index.tsx",
+      "src/components/CheckListSheet.tsx",
+      "src/db/stocktake.shared.ts",
+      "src/db/stocktake.ts",
+      "src/db/stocktake.web.ts",
+      "src/lib/stocktake.ts",
+      "src/lib/stocktakeOpen.ts",
+      "src/lib/stocktakeScope.ts"
+    ],
     "report": [
       "src/app/report.tsx",
       "src/app/report-detail.tsx",

@@ -1,5 +1,6 @@
 {
   "back": "Back",
+  "noMatch": "No results for “{{keyword}}”",
   "terms": {
     "office": {
       "place": "Offices",
