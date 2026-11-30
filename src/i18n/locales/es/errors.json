@@ -35,7 +35,8 @@
     "out_of_range": "{{label}} está fuera de rango ({{min}} a {{max}}).",
     "out_of_range_below": "{{label}} está fuera de rango (mínimo {{min}} y menos de {{max}}).",
     "required": "Rellena {{label}}",
-    "too_long": "{{label}} supera los {{max}} caracteres."
+    "too_long": "{{label}} supera los {{max}} caracteres.",
+    "too_many_items": "{{label}} admite como máximo {{max}} elementos."
   },
   "payload": {
     "invalid": "Contenido de la operación no válido."
@@ -202,7 +203,8 @@
     "batch_missing": "Cada asignación por lote necesita un ID de lote o una fecha de caducidad.",
     "duplicate_batch": "El mismo lote aparece dos veces en la asignación por lote.",
     "quantity_not_positive": "La cantidad asignada a este lote debe ser mayor que 0.",
-    "sum_mismatch": "El total de la asignación por lote ({{sum}}) no coincide con la cantidad ({{quantity}})."
+    "sum_mismatch": "El total de la asignación por lote ({{sum}}) no coincide con la cantidad ({{quantity}}).",
+    "too_many_batches": "La asignación por lote admite como máximo {{max}} lotes."
   },
   "transfer": {
     "bad_line_kind": "El tipo debe ser product (artículo) o device (dispositivo).",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "Prestados ahora: {{lent}}. La cantidad no puede ser menor.",
     "serial_taken": "El número de serie {{serial}} ya está registrado: \"{{name}}\"",
     "serial_taken_elsewhere": "El número de serie {{serial}} ya está registrado en otra oficina.",
-    "warranty_before_purchase": "El fin de la garantía no puede ser anterior a la fecha de compra."
+    "warranty_before_purchase": "El fin de la garantía no puede ser anterior a la fecha de compra.",
+    "zero_quantity_not_allowed": "La cantidad del dispositivo no puede ser 0. Para quitarlo, elimínalo."
   },
   "assignment": {
     "not_enough_in_stock": "Solo quedan {{available}} en stock; no se pueden prestar {{quantity}}.",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit y after requieren movements.",
     "movement_limit_out_of_range": "movementLimit debe estar entre 1 y {{max}}.",
     "offset_negative": "offset no puede ser menor que 0.",
+    "param_below_minimum": "{{name}} debe ser al menos 1.",
     "too_many_rows": "Más de {{max}} filas, por encima de lo que se puede leer de una vez."
   },
   "report": {

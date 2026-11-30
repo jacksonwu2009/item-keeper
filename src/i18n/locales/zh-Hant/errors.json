@@ -35,7 +35,8 @@
     "out_of_range": "{{label}}超出範圍（{{min}} 到 {{max}}）",
     "out_of_range_below": "{{label}}超出範圍（{{min}} 到 {{max}} 以內）",
     "required": "請填寫{{label}}",
-    "too_long": "{{label}}太長了，最多 {{max}} 個字"
+    "too_long": "{{label}}太長了，最多 {{max}} 個字",
+    "too_many_items": "{{label}}最多 {{max}} 個"
   },
   "payload": {
     "invalid": "操作內容不對"
@@ -202,7 +203,8 @@
     "batch_missing": "按批次分配的每一項要帶批次編號或到期日",
     "duplicate_batch": "同一批在按批次分配裡出現了兩次",
     "quantity_not_positive": "這一批分配的數量要大於 0",
-    "sum_mismatch": "按批次分配的合計 {{sum}} 和數量 {{quantity}} 對不上"
+    "sum_mismatch": "按批次分配的合計 {{sum}} 和數量 {{quantity}} 對不上",
+    "too_many_batches": "按批次分配最多 {{max}} 批"
   },
   "transfer": {
     "bad_line_kind": "類型只能是 product（物品）或 device（設備）",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "目前領用出去 {{lent}} 件，數量不能比這個少",
     "serial_taken": "序號 {{serial}} 已經登記過：「{{name}}」",
     "serial_taken_elsewhere": "序號 {{serial}} 已在別的辦公點登記過",
-    "warranty_before_purchase": "保固到期日不能早於購買日期"
+    "warranty_before_purchase": "保固到期日不能早於購買日期",
+    "zero_quantity_not_allowed": "設備數量不能改成 0，要刪除請用刪除"
   },
   "assignment": {
     "not_enough_in_stock": "在庫只剩 {{available}} 件，不能領用 {{quantity}} 件",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit、after 要和 movements 一起要",
     "movement_limit_out_of_range": "movementLimit 要在 1 到 {{max}} 之間",
     "offset_negative": "offset 不能小於 0",
+    "param_below_minimum": "{{name}} 至少是 1",
     "too_many_rows": "{{what}}超過 {{max}} 筆，超過了一次能讀取的上限{{hint}}"
   },
   "report": {

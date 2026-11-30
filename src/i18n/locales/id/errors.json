@@ -35,7 +35,8 @@
     "out_of_range": "{{label}} di luar rentang ({{min}} sampai {{max}}).",
     "out_of_range_below": "{{label}} di luar rentang (minimal {{min}} dan kurang dari {{max}}).",
     "required": "Harap isi {{label}}",
-    "too_long": "{{label}} terlalu panjang (maks. {{max}} karakter)."
+    "too_long": "{{label}} terlalu panjang (maks. {{max}} karakter).",
+    "too_many_items": "{{label}} maksimal {{max}} entri."
   },
   "payload": {
     "invalid": "Isi operasi tidak valid."
@@ -202,7 +203,8 @@
     "batch_missing": "Setiap alokasi per batch harus menyertakan ID batch atau tanggal kedaluwarsa.",
     "duplicate_batch": "Batch yang sama muncul dua kali di alokasi per batch.",
     "quantity_not_positive": "Jumlah yang dialokasikan ke batch ini harus lebih dari 0.",
-    "sum_mismatch": "Total alokasi per batch {{sum}} tidak sama dengan jumlah {{quantity}}."
+    "sum_mismatch": "Total alokasi per batch {{sum}} tidak sama dengan jumlah {{quantity}}.",
+    "too_many_batches": "Alokasi per batch maksimal {{max}} batch."
   },
   "transfer": {
     "bad_line_kind": "Jenis harus product (barang) atau device (perangkat).",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "Sedang dipinjam: {{lent}}. Jumlah tidak boleh kurang dari itu.",
     "serial_taken": "Nomor seri {{serial}} sudah terdaftar: \"{{name}}\"",
     "serial_taken_elsewhere": "Nomor seri {{serial}} sudah terdaftar di kantor lain.",
-    "warranty_before_purchase": "Tanggal akhir garansi tidak boleh sebelum tanggal pembelian."
+    "warranty_before_purchase": "Tanggal akhir garansi tidak boleh sebelum tanggal pembelian.",
+    "zero_quantity_not_allowed": "Jumlah perangkat tidak bisa diubah ke 0. Untuk menghapus, gunakan Hapus."
   },
   "assignment": {
     "not_enough_in_stock": "Stok tersisa hanya {{available}}, tidak bisa meminjamkan {{quantity}}.",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit dan after memerlukan movements.",
     "movement_limit_out_of_range": "movementLimit harus antara 1 dan {{max}}.",
     "offset_negative": "offset tidak boleh kurang dari 0.",
+    "param_below_minimum": "{{name}} minimal 1.",
     "too_many_rows": "Lebih dari {{max}} baris, melebihi batas sekali baca."
   },
   "report": {

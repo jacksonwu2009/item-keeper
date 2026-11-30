@@ -35,7 +35,8 @@
     "out_of_range": "{{label}}อยู่นอกช่วง ({{min}} ถึง {{max}})",
     "out_of_range_below": "{{label}}อยู่นอกช่วง (ตั้งแต่ {{min}} แต่น้อยกว่า {{max}})",
     "required": "โปรดกรอก{{label}}",
-    "too_long": "{{label}}ยาวเกินไป (สูงสุด {{max}} ตัวอักษร)"
+    "too_long": "{{label}}ยาวเกินไป (สูงสุด {{max}} ตัวอักษร)",
+    "too_many_items": "{{label}}มีได้สูงสุด {{max}} รายการ"
   },
   "payload": {
     "invalid": "ข้อมูลการดำเนินการไม่ถูกต้อง"
@@ -202,7 +203,8 @@
     "batch_missing": "การแบ่งตามล็อตแต่ละรายการต้องมีรหัสล็อตหรือวันหมดอายุ",
     "duplicate_batch": "ล็อตเดียวกันอยู่ในการแบ่งตามล็อตสองครั้ง",
     "quantity_not_positive": "จำนวนที่แบ่งให้ล็อตนี้ต้องมากกว่า 0",
-    "sum_mismatch": "ยอดรวมการแบ่งตามล็อต {{sum}} ไม่ตรงกับจำนวน {{quantity}}"
+    "sum_mismatch": "ยอดรวมการแบ่งตามล็อต {{sum}} ไม่ตรงกับจำนวน {{quantity}}",
+    "too_many_batches": "การแบ่งตามล็อตมีได้สูงสุด {{max}} ล็อต"
   },
   "transfer": {
     "bad_line_kind": "ประเภทต้องเป็น product (สินค้า) หรือ device (อุปกรณ์)",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "ตอนนี้เบิกใช้อยู่ {{lent}} จำนวนต้องไม่น้อยกว่านี้",
     "serial_taken": "หมายเลขซีเรียล {{serial}} ลงทะเบียนแล้ว: \"{{name}}\"",
     "serial_taken_elsewhere": "หมายเลขซีเรียล {{serial}} ลงทะเบียนที่สำนักงานอื่นแล้ว",
-    "warranty_before_purchase": "วันหมดประกันต้องไม่ก่อนวันที่ซื้อ"
+    "warranty_before_purchase": "วันหมดประกันต้องไม่ก่อนวันที่ซื้อ",
+    "zero_quantity_not_allowed": "เปลี่ยนจำนวนอุปกรณ์เป็น 0 ไม่ได้ หากต้องการเอาออกโปรดใช้การลบ"
   },
   "assignment": {
     "not_enough_in_stock": "เหลือในคลังเพียง {{available}} เบิกใช้ {{quantity}} ไม่ได้",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit, after ต้องใช้พร้อม movements",
     "movement_limit_out_of_range": "movementLimit ต้องอยู่ระหว่าง 1 ถึง {{max}}",
     "offset_negative": "offset ต้องไม่น้อยกว่า 0",
+    "param_below_minimum": "{{name}} ต้องอย่างน้อย 1",
     "too_many_rows": "เกิน {{max}} แถว เกินขีดจำกัดที่อ่านได้ในครั้งเดียว"
   },
   "report": {

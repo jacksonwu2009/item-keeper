@@ -335,6 +335,20 @@ describe('服务端的错误', () => {
     assert.equal(serverErrorText({ code: 'field.required', params: { field: 'other', label: '备注' } }, '请填写备注', 'en'), 'Please fill in 备注');
   });
 
+  it('简体中文照用服务端的 label（比通用的译名具体），繁体和其他语言换成译名', () => {
+    i18n.addResource('zh-Hans', 'translation', 'errors.fields.testDepartmentId', '编号');
+    i18n.addResource('zh-Hant', 'translation', 'errors.fields.testDepartmentId', '編號');
+    i18n.addResource('en', 'translation', 'errors.fields.testDepartmentId', 'ID');
+    const detail = { code: 'field.required', params: { field: 'testDepartmentId', label: '部门编号' } };
+    assert.equal(serverErrorText(detail, '请填写部门编号', 'zh-Hans'), '请填写部门编号');
+    assert.equal(serverErrorText(detail, '请填写部门编号', 'zh-Hant'), '請填寫編號');
+    assert.equal(serverErrorText(detail, '请填写部门编号', 'en'), 'Please fill in ID');
+    // 推送被拒的「第 N 行：原因」里面一层也一样
+    const rejected = { reason: '原文', code: 'common.line_rejected', params: { line: 2 }, inner: detail };
+    assert.equal(rejectionText(rejected, 'zh-Hans'), '第 2 行：请填写部门编号');
+    assert.equal(rejectionText(rejected, 'en'), 'Line 2: Please fill in ID');
+  });
+
   it('导入预览一行的提醒：messageCodes 和 messages 一一对应，老服务端没有 messageCodes', () => {
     const row = { messages: ['服务器出错了，请稍后再试', '新的提醒'], messageCodes: [{ code: 'common.internal_error' }, { code: 'import.new_thing' }] };
     assert.deepEqual(previewMessageTexts(row, 'ko'), ['서버에 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.', '新的提醒']);

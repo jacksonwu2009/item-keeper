@@ -35,7 +35,8 @@
     "out_of_range": "{{label}}が範囲外です（{{min}}〜{{max}}）。",
     "out_of_range_below": "{{label}}が範囲外です（{{min}} 以上 {{max}} 未満）。",
     "required": "{{label}}を入力してください",
-    "too_long": "{{label}}が長すぎます（最大 {{max}} 文字）。"
+    "too_long": "{{label}}が長すぎます（最大 {{max}} 文字）。",
+    "too_many_items": "{{label}}は最大 {{max}} 件です。"
   },
   "payload": {
     "invalid": "操作の内容が正しくありません。"
@@ -202,7 +203,8 @@
     "batch_missing": "ロット別の割り当てには、それぞれロット ID か期限日が必要です。",
     "duplicate_batch": "同じロットがロット別の割り当てに 2 回出てきます。",
     "quantity_not_positive": "このロットに割り当てる数量は 0 より大きくしてください。",
-    "sum_mismatch": "ロット別の割り当ての合計 {{sum}} が数量 {{quantity}} と合いません。"
+    "sum_mismatch": "ロット別の割り当ての合計 {{sum}} が数量 {{quantity}} と合いません。",
+    "too_many_batches": "ロット別の割り当ては最大 {{max}} ロットです。"
   },
   "transfer": {
     "bad_line_kind": "種類は product（品目）または device（機器）にしてください。",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "現在 {{lent}} 個貸出中のため、数量をそれより少なくできません。",
     "serial_taken": "シリアル番号 {{serial}} はすでに登録されています：「{{name}}」",
     "serial_taken_elsewhere": "シリアル番号 {{serial}} はすでに別の拠点で登録されています。",
-    "warranty_before_purchase": "保証期限を購入日より前にはできません。"
+    "warranty_before_purchase": "保証期限を購入日より前にはできません。",
+    "zero_quantity_not_allowed": "機器の数量を 0 にはできません。不要な場合は削除してください。"
   },
   "assignment": {
     "not_enough_in_stock": "在庫は {{available}} 個しかないため、{{quantity}} 個は貸し出せません。",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit と after は movements と一緒に指定してください。",
     "movement_limit_out_of_range": "movementLimit は 1〜{{max}} にしてください。",
     "offset_negative": "offset は 0 未満にできません。",
+    "param_below_minimum": "{{name}} は 1 以上にしてください。",
     "too_many_rows": "{{max}} 件を超えていて、一度に読み込める上限を超えています。"
   },
   "report": {

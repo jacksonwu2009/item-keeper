@@ -35,7 +35,8 @@
     "out_of_range": "{{label}} is out of range ({{min}} to {{max}}).",
     "out_of_range_below": "{{label}} is out of range (at least {{min}} and less than {{max}}).",
     "required": "Please fill in {{label}}",
-    "too_long": "{{label}} is too long (max {{max}} characters)."
+    "too_long": "{{label}} is too long (max {{max}} characters).",
+    "too_many_items": "{{label}} can have at most {{max}} entries."
   },
   "payload": {
     "invalid": "Invalid operation content."
@@ -202,7 +203,8 @@
     "batch_missing": "Each batch allocation needs a batch ID or expiry date.",
     "duplicate_batch": "The same batch appears twice in the batch allocation.",
     "quantity_not_positive": "The quantity allocated to this batch must be greater than 0.",
-    "sum_mismatch": "The batch allocation total {{sum}} doesn't match the quantity {{quantity}}."
+    "sum_mismatch": "The batch allocation total {{sum}} doesn't match the quantity {{quantity}}.",
+    "too_many_batches": "Batch allocation can have at most {{max}} batches."
   },
   "transfer": {
     "bad_line_kind": "Type must be product (item) or device.",
@@ -244,7 +246,8 @@
     "quantity_below_lent": "{{lent}} are checked out, so the quantity can't be lower than that.",
     "serial_taken": "Serial number {{serial}} is already registered: \"{{name}}\"",
     "serial_taken_elsewhere": "Serial number {{serial}} is already registered at another office.",
-    "warranty_before_purchase": "Warranty end date can't be earlier than the purchase date."
+    "warranty_before_purchase": "Warranty end date can't be earlier than the purchase date.",
+    "zero_quantity_not_allowed": "Device quantity can't be 0. To remove it, delete it."
   },
   "assignment": {
     "not_enough_in_stock": "Only {{available}} left in stock; can't check out {{quantity}}.",
@@ -353,6 +356,7 @@
     "movement_limit_needs_movements": "movementLimit and after require movements.",
     "movement_limit_out_of_range": "movementLimit must be between 1 and {{max}}.",
     "offset_negative": "offset can't be less than 0.",
+    "param_below_minimum": "{{name}} must be at least 1.",
     "too_many_rows": "Over {{max}} rows, more than can be read at once."
   },
   "report": {
