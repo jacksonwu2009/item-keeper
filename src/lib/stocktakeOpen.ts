@@ -19,7 +19,7 @@ export type StocktakePage = {
 export const EMPTY_STOCKTAKE_PAGE: StocktakePage = { stocktake: null, items: [], packsByProduct: new Map() };
 
 function stocktakeKey(stocktakeId: number): string {
-  return `盘点|${stocktakeId}`;
+  return `盘点|${stocktakeId}`; // i18n-allow: 缓存的键
 }
 
 async function loadStocktakePage(db: SQLiteDatabase, stocktakeId: number): Promise<StocktakePage> {

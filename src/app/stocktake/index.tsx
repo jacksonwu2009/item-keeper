@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import { useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { Text } from '../../components/Text';
@@ -21,7 +22,11 @@ import {
 import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
 import { useScene, useTerms } from '../../hooks/useScene';
-import { formatDate, toDateStr } from '../../lib/dates';
+import { toDateStr } from '../../lib/dates';
+import { formatDate, formatNumber } from '../../i18n/format';
+import { useFormat } from '../../i18n/locale';
+import { errorText } from '../../i18n/serverErrors';
+import type { Language } from '../../i18n/languages';
 import { prefetchStocktakePage } from '../../lib/stocktakeOpen';
 import {
   categoryChoices,
@@ -49,6 +54,8 @@ import {
   describeKinds,
   STOCKTAKE_KIND_LABEL,
   STOCKTAKE_KINDS,
+  NUMBER_MARK,
+  splitAtNumber,
   STOCKTAKE_STATUS_LABEL,
   type StocktakeKind,
 } from '../../lib/stocktake';
@@ -60,9 +67,6 @@ const COUNTING_HINT_DELAY_MS = 300;
 
 /** 开始盘点面板「这次要盘 N 样（…）」那句的内容 */
 type CountLine = { total: number; detail: string };
-
-/** 开始盘点面板里，有一次盘点还没完成的地点名字后面那个小圆点，读屏时念这句 */
-const OPEN_MARK = '有一次盘点还没完成';
 
 /** 提示卡出现、收起的过渡时长（毫秒）：面板跟着一点点变高、变矮，不一下跳过去 */
 const OPEN_CARD_MS = 250;
@@ -80,12 +84,13 @@ function readAndOpenStocktake(db: SQLiteDatabase, id: number) {
 }
 
 /** 时间是 ISO（UTC），按手机本地日期显示 */
-function localDay(iso: string): string {
-  return formatDate(toDateStr(new Date(iso)));
+function localDay(iso: string, lang: Language): string {
+  return formatDate(toDateStr(new Date(iso)), 'full', lang);
 }
 
 /** 盘点列表：进行中的在最上面，下面是历史。 */
 export default function StocktakeListScreen() {
+  const { t } = useTranslation();
   const listStyles = useListStyles();
   const db = useSQLiteContext();
   const office = useOffice();
@@ -104,18 +109,16 @@ export default function StocktakeListScreen() {
 
   return (
     <View style={listStyles.screen}>
-      <Stack.Screen options={{ title: '盘点' }} />
+      <Stack.Screen options={{ title: t('stocktake.title') }} />
       <Screen>
         <Card style={listStyles.intro}>
-          <Text style={listStyles.introText}>
-            对着实物一样样数，把数到的数量填进去。完成时，有差异的物品按实盘数调整库存（每项记一条出入库记录）；设备只记下差异，不自动改数量。
-          </Text>
-          <Button title="开始盘点" icon="clipboard-outline" onPress={() => setStarting(true)} />
+          <Text style={listStyles.introText}>{t('stocktake.list.intro')}</Text>
+          <Button title={t('stocktake.list.start')} icon="clipboard-outline" onPress={() => setStarting(true)} />
         </Card>
 
         {openEntries.length > 0 ? (
           <>
-            <SectionTitle title="进行中" />
+            <SectionTitle title={t('stocktake.status.open')} />
             <CardList>
               {openEntries.map((entry, index) => (
                 <EntryRow key={entry.id} entry={entry} first={index === 0} showOffice={showOffice} />
@@ -124,9 +127,9 @@ export default function StocktakeListScreen() {
           </>
         ) : null}
 
-        <SectionTitle title="历史" />
+        <SectionTitle title={t('stocktake.list.history')} />
         {loaded && history.length === 0 ? (
-          <Empty icon="time-outline" title="还没有盘点记录" text="完成或放弃的盘点会列在这里。" />
+          <Empty icon="time-outline" title={t('stocktake.list.empty')} text={t('stocktake.list.emptyHint')} />
         ) : (
           <CardList>
             {history.map((entry, index) => (
@@ -164,15 +167,19 @@ export default function StocktakeListScreen() {
 }
 
 function EntryRow({ entry, first, showOffice }: { entry: StocktakeListEntry; first: boolean; showOffice: boolean }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const listStyles = useListStyles();
   const cardListStyles = useCardListStyles();
   const terms = useTerms();
   const db = useSQLiteContext();
   const { summary } = entry;
   const subtitle = [
-    showOffice ? (entry.officeName ?? `已删除的${terms.place}`) : null,
+    showOffice ? (entry.officeName ?? t('stocktake.list.deletedPlace', { place: terms.placeInline })) : null,
     describeKinds(entry.kinds),
-    entry.status === 'open' ? `已盘 ${summary.counted} / ${summary.total}` : `共 ${summary.total} 项`,
+    entry.status === 'open'
+      ? t('stocktake.progress', { counted: summary.counted, total: summary.total })
+      : t('stocktake.list.itemCount', { count: summary.total }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -181,16 +188,16 @@ function EntryRow({ entry, first, showOffice }: { entry: StocktakeListEntry; fir
     // 手指一碰到这一行就开始读盘点页要的，页面打开时多半已经读好（lib/stocktakeOpen）
     <CardListRow first={first} onPress={() => openStocktake(entry.id)} onTouchStart={() => prefetchStocktakePage(db, entry.id)} chevron>
       <View style={cardListStyles.main}>
-        <Text style={listStyles.rowTitle}>{localDay(entry.startedAt)} 开始</Text>
+        <Text style={listStyles.rowTitle}>{t('stocktake.startedAt', { time: localDay(entry.startedAt, fmt.lang) })}</Text>
         <Text style={listStyles.rowSub}>{subtitle}</Text>
       </View>
       <View style={listStyles.chips}>
-        {entry.status === 'open' ? <RowChip text="继续" tone="accent" /> : null}
+        {entry.status === 'open' ? <RowChip text={t('stocktake.list.continue')} tone="accent" /> : null}
         {entry.status === 'cancelled' ? <RowChip text={STOCKTAKE_STATUS_LABEL.cancelled} tone="neutral" /> : null}
-        {entry.status === 'done' && summary.surplus > 0 ? <RowChip text={`盘盈 ${summary.surplus}`} tone="ok" /> : null}
-        {entry.status === 'done' && summary.deficit > 0 ? <RowChip text={`盘亏 ${summary.deficit}`} tone="danger" /> : null}
+        {entry.status === 'done' && summary.surplus > 0 ? <RowChip text={t('stocktake.list.surplusCount', { value: summary.surplus })} tone="ok" /> : null}
+        {entry.status === 'done' && summary.deficit > 0 ? <RowChip text={t('stocktake.list.deficitCount', { value: summary.deficit })} tone="danger" /> : null}
         {entry.status === 'done' && summary.surplus === 0 && summary.deficit === 0 ? (
-          <RowChip text="全部相符" tone="ok" />
+          <RowChip text={t('stocktake.list.allMatch')} tone="ok" />
         ) : null}
       </View>
     </CardListRow>
@@ -222,6 +229,8 @@ function StartSheet({
   cancelOpen: (id: number) => Promise<void>;
   start: (officeId: number, kinds: StocktakeKind[], picks: StocktakePicks) => Promise<number>;
 }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const listStyles = useListStyles();
   const office = useOffice();
   const { scene, terms } = useScene();
@@ -287,7 +296,7 @@ function StartSheet({
   // 只有数失败了才不让挑：没有各分类、位置的样数，选项面板列不出来
   const scopeFailed = scopeLoaded && groups === null;
   const productKinds = kinds.filter((kind) => kind !== 'devices');
-  const officePrefix = office.multiple ? `${office.officeName(officeId)} · ` : '';
+  const officeLabel = office.multiple ? office.officeName(officeId) : null;
   // 选到的地点有一次盘点还没完成：显示提示卡，下面几项变淡、不能点，不显示「开始」
   const openHere = openList.find((entry) => entry.officeId === officeId) ?? null;
   const hasOpen = (id: number) => openList.some((entry) => entry.officeId === id);
@@ -323,7 +332,7 @@ function StartSheet({
     } catch (caught) {
       // 开始时才发现这个地点已经有一次没完成的：同样显示提示卡
       if (await refreshOpen()) return;
-      setError(caught instanceof Error ? caught.message : '开始盘点失败，请重试');
+      setError(caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.startFailed'));
     } finally {
       setBusy(false);
     }
@@ -331,9 +340,9 @@ function StartSheet({
 
   /** 提示卡上的「放弃它，重新开始」：确认框的文案和盘点页的「放弃这次盘点」一样；放弃后面板留着，提示卡收起，可以直接开始 */
   function confirmCancel(open: StocktakeListEntry) {
-    Alert.alert('放弃这次盘点？', '已经填的数量不会用来改库存，盘点单会留在历史里。', [
-      { text: '不放弃', style: 'cancel' },
-      { text: '放弃', style: 'destructive', onPress: () => void cancelOpenStocktake(open.id) },
+    Alert.alert(t('stocktake.cancel.title'), t('stocktake.cancel.text'), [
+      { text: t('stocktake.cancel.keep'), style: 'cancel' },
+      { text: t('stocktake.cancel.confirm'), style: 'destructive', onPress: () => void cancelOpenStocktake(open.id) },
     ]);
   }
 
@@ -343,7 +352,7 @@ function StartSheet({
       await cancelOpen(id);
       setOpenList((list) => list.filter((entry) => entry.id !== id));
     } catch (caught) {
-      Alert.alert('没能放弃', caught instanceof Error ? caught.message : '请重试');
+      Alert.alert(t('stocktake.cancel.failed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
       // 可能已经在别处完成、放弃了：重新读一遍，提示卡跟着对上
       await refreshOpen();
     } finally {
@@ -355,12 +364,12 @@ function StartSheet({
   const keysToLocations = (keys: string[]) => normalizeLocations(keys.map(parseLocationKey));
 
   return (
-    <Sheet visible title="开始盘点" onClose={onClose}>
+    <Sheet visible title={t('stocktake.list.start')} onClose={onClose}>
       {office.multiple ? (
         <View style={listStyles.group}>
           <Label>{terms.place}</Label>
           <ChoiceChips
-            options={office.offices.map((item) => ({ value: item.id, label: item.name, mark: hasOpen(item.id) ? OPEN_MARK : null }))}
+            options={office.offices.map((item) => ({ value: item.id, label: item.name, mark: hasOpen(item.id) ? t('stocktake.scope.openTitle') : null }))}
             value={officeId}
             onChange={(next) => {
               if (next === officeId) return;
@@ -380,7 +389,7 @@ function StartSheet({
           <OpenStocktakeCard
             title={openStocktakeTitle(office.multiple ? office.officeName(shown.officeId) : null)}
             detail={describeOpenStocktake(shown)}
-            place={terms.place}
+            place={terms.placeInline}
             cancelling={cancelling}
             onContinue={() => onContinue(shown.id)}
             onCancel={() => confirmCancel(shown)}
@@ -390,69 +399,73 @@ function StartSheet({
       {/* 有提示卡时这三项变淡、不能点（读屏也跳过）；样子照旧留着，放弃那一次之后接着用 */}
       <PickGroups progress={openProgress} locked={showOpenCard}>
         <View style={listStyles.group}>
-          <Label>盘哪些</Label>
+          <Label>{t('stocktake.start.whatToCount')}</Label>
           <MultiChips
             options={STOCKTAKE_KINDS.map((kind) => ({ value: kind, label: STOCKTAKE_KIND_LABEL[kind] }))}
             values={kinds}
             onChange={changeKinds}
           />
           <Text style={listStyles.hint}>
-            {scene === 'home' ? '设备盘的是一共有几件（谁在用的也算）。' : '设备盘的是在库数量（总数减去借出的）。'}
+            {scene === 'home' ? t('stocktake.start.devicesHintHome') : t('stocktake.start.devicesHint')}
           </Text>
         </View>
         <View style={listStyles.group}>
-          <Label>分类</Label>
+          <Label>{t('stocktake.start.category')}</Label>
           <PickField
             text={describeCategories(categories, 2)}
             picked={categories?.length ?? 0}
-            placeholder={kinds.length ? '全部' : '先选盘哪些'}
+            placeholder={kinds.length ? t('stocktake.scope.all') : t('stocktake.start.pickKindsFirst')}
             disabled={!kinds.length || scopeFailed}
             onPress={() => setPicker('category')}
           />
         </View>
         <View style={listStyles.group}>
-          <Label>存放位置</Label>
+          <Label>{t('stocktake.start.location')}</Label>
           <PickField
             text={describeLocations(locations, 2)}
             picked={locations?.length ?? 0}
-            placeholder={productKinds.length ? '全部' : '只盘设备时不按位置挑'}
+            placeholder={productKinds.length ? t('stocktake.scope.all') : t('stocktake.start.noLocationForDevices')}
             disabled={!productKinds.length || scopeFailed}
             onPress={() => setPicker('location')}
           />
-          <Text style={listStyles.hint}>不选就是全部。分类和存放位置同时选时，盘两样都符合的。</Text>
+          <Text style={listStyles.hint}>{t('stocktake.start.pickHint')}</Text>
         </View>
       </PickGroups>
       <CountLineBox
         line={shownLine}
         counting={counting}
-        note={showOpenCard ? '放弃时会再确认一次；已经填的数量不会用来改库存，那一次会留在历史里。' : null}
+        note={showOpenCard ? t('stocktake.start.openNote') : null}
       />
       {error ? <Text style={listStyles.error}>{error}</Text> : null}
       {/* 有提示卡时「开始」收起来：这时点了也开不了，要先接着盘或放弃那一次 */}
       <Collapsible progress={startProgress} visible={!showOpenCard}>
-        <Button title="开始" loading={busy} disabled={kinds.length === 0} onPress={() => submit()} />
+        <Button title={t('stocktake.start.submit')} loading={busy} disabled={kinds.length === 0} onPress={() => submit()} />
       </Collapsible>
 
       {/* 选分类、选位置是叠在开始盘点面板上的第二层面板；还没数完时点了，数完再打开 */}
       {picker === 'category' && groups ? (
         <CheckListSheet
-          title="选分类"
-          searchPlaceholder="搜分类"
+          title={t('stocktake.start.pickCategories')}
+          searchPlaceholder={t('stocktake.start.searchCategories')}
           groups={categoryChoices(groups, kinds, locations).map((group) => ({
             key: group.kind,
-            title: `${STOCKTAKE_KIND_LABEL[group.kind]}（${officePrefix}共 ${group.total} 样）`,
+            title: officeLabel
+              ? t('stocktake.start.kindGroupAt', { kind: STOCKTAKE_KIND_LABEL[group.kind], office: officeLabel, count: group.total })
+              : t('stocktake.start.kindGroup', { kind: STOCKTAKE_KIND_LABEL[group.kind], count: group.total }),
             options: group.choices.map((choice) => ({
               key: categoryKey(choice.kind, choice.category),
               label: categoryLabel(choice.category),
-              detail: `${choice.count} 样`,
+              detail: t('stocktake.start.itemCount', { count: choice.count }),
             })),
           }))}
           initial={(categories ?? []).map((entry) => categoryKey(entry.kind, entry.category))}
-          note={locations ? '样数只算已选存放位置里的。' : null}
-          hint={kinds.includes('devices') ? '设备按类别挑。没选分类的大类整类都盘。' : '没选分类的大类整类都盘。'}
+          note={locations ? t('stocktake.start.countInLocations') : null}
+          hint={kinds.includes('devices') ? t('stocktake.start.categoryHintDevices') : t('stocktake.start.categoryHint')}
           confirmTitle={(keys) => {
             const total = countPicked(groups, kinds, { categories: keysToCategories(keys), locations }).total;
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部分类，${total} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllCategories', { count: total });
           }}
           onConfirm={(keys) => {
             setCategories(keysToCategories(keys));
@@ -463,25 +476,29 @@ function StartSheet({
       ) : null}
       {picker === 'location' && groups ? (
         <CheckListSheet
-          title="选存放位置"
-          searchPlaceholder="搜位置"
+          title={t('stocktake.start.pickLocations')}
+          searchPlaceholder={t('stocktake.start.searchLocations')}
           groups={[
             {
               key: 'locations',
-              title: `${officePrefix}${describeKinds(productKinds)}里填过的位置`,
+              title: officeLabel
+                ? t('stocktake.start.usedLocationsAt', { office: officeLabel, kinds: describeKinds(productKinds) })
+                : t('stocktake.start.usedLocations', { kinds: describeKinds(productKinds) }),
               options: locationChoices(groups, kinds, categories).map((choice) => ({
                 key: locationKey(choice.location),
                 label: locationLabel(choice.location),
-                detail: `${choice.count} 样`,
+                detail: t('stocktake.start.itemCount', { count: choice.count }),
               })),
             },
           ]}
           initial={(locations ?? []).map(locationKey)}
-          note={categories ? '样数只算已选分类里的。' : null}
-          hint={kinds.includes('devices') ? '设备没有存放位置。选了位置时，设备不参与这次盘点。' : null}
+          note={categories ? t('stocktake.start.countInCategories') : null}
+          hint={kinds.includes('devices') ? t('stocktake.start.locationHintDevices') : null}
           confirmTitle={(keys) => {
             const total = countPicked(groups, kinds, { categories, locations: keysToLocations(keys) }).total;
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部位置，${total} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllLocations', { count: total });
           }}
           onConfirm={(keys) => {
             setLocations(keysToLocations(keys));
@@ -579,15 +596,16 @@ function OpenStocktakeCard({
   onContinue: () => void;
   onCancel: () => void;
 }) {
+  const { t } = useTranslation();
   const listStyles = useListStyles();
   return (
     <View style={listStyles.openCard}>
       <Text style={listStyles.openTitle}>{title}</Text>
       <Text style={listStyles.openText}>{detail}</Text>
-      <Text style={listStyles.openText}>一个{place}同时只能有一次盘点。可以接着盘，或者放弃那一次再重新开始。</Text>
+      <Text style={listStyles.openText}>{t('stocktake.start.oneAtATime', { place })}</Text>
       <View style={listStyles.openActions}>
-        <Button title="接着盘那一次" disabled={cancelling} onPress={onContinue} style={listStyles.openAction} fitText />
-        <Button title="放弃它，重新开始" variant="secondary" loading={cancelling} onPress={onCancel} style={listStyles.openAction} fitText />
+        <Button title={t('stocktake.start.continueOpen')} disabled={cancelling} onPress={onContinue} style={listStyles.openAction} fitText />
+        <Button title={t('stocktake.start.cancelAndRestart')} variant="secondary" loading={cancelling} onPress={onCancel} style={listStyles.openAction} fitText />
       </View>
     </View>
   );
@@ -599,7 +617,12 @@ function OpenStocktakeCard({
  * 有提示卡时这里换成 note（放弃时会再确认一次…），也在这两行里
  */
 function CountLineBox({ line, counting, note }: { line: CountLine | null; counting: boolean; note: string | null }) {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const listStyles = useListStyles();
+  const [beforeNumber, afterNumber] = line
+    ? splitAtNumber(t('stocktake.start.toCount', { count: line.total, number: NUMBER_MARK, detail: line.detail }))
+    : ['', ''];
   return (
     <View style={listStyles.countBox}>
       <Text style={[listStyles.count, listStyles.countReserve]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -612,12 +635,19 @@ function CountLineBox({ line, counting, note }: { line: CountLine | null; counti
           </Text>
         ) : line ? (
           <Text style={listStyles.count} numberOfLines={2}>
-            这次要盘 <Text style={listStyles.countNumber}>{line.total}</Text> 样{line.detail}
-            {counting ? <Text style={listStyles.counting}>{'  '}正在数…</Text> : null}
+            {beforeNumber}
+            <Text style={listStyles.countNumber}>{formatNumber(line.total, fmt.lang)}</Text>
+            {afterNumber}
+            {counting ? (
+              <Text style={listStyles.counting}>
+                {'  '}
+                {t('stocktake.start.counting')}
+              </Text>
+            ) : null}
           </Text>
         ) : counting ? (
           <Text style={[listStyles.count, listStyles.counting]} numberOfLines={1}>
-            正在数要盘几样…
+            {t('stocktake.start.countingTotal')}
           </Text>
         ) : null}
       </View>
@@ -639,6 +669,7 @@ function PickField({
   disabled: boolean;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const listStyles = useListStyles();
   return (
@@ -652,7 +683,7 @@ function PickField({
       <Text style={[listStyles.pickText, !text && listStyles.pickPlaceholder]} numberOfLines={1}>
         {text ?? placeholder}
       </Text>
-      {picked > 0 ? <Text style={listStyles.pickCount}>已选 {picked} 个</Text> : null}
+      {picked > 0 ? <Text style={listStyles.pickCount}>{t('stocktake.start.pickedCount', { value: picked })}</Text> : null}
       <Ionicons name="chevron-forward" size={16} color={colors.faint} />
     </Pressable>
   );

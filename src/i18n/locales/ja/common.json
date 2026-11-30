@@ -1,5 +1,6 @@
 {
   "back": "戻る",
+  "noMatch": "「{{keyword}}」は見つかりません",
   "terms": {
     "office": {
       "place": "拠点",

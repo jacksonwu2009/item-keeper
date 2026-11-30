@@ -1,5 +1,6 @@
 {
   "back": "返回",
+  "noMatch": "找不到「{{keyword}}」",
   "terms": {
     "office": {
       "place": "辦公點",

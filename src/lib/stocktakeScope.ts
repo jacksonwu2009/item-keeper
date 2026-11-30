@@ -1,4 +1,7 @@
-import { formatDateTime } from './dates';
+import { formatDateTime } from '../i18n/format';
+import { currentLanguage } from '../i18n/current';
+import { fixedT, i18n } from '../i18n/i18n';
+import { SOURCE_LANGUAGE } from '../i18n/languages';
 import {
   describeKinds,
   isStocktakeKind,
@@ -34,11 +37,22 @@ export type StocktakePicks = {
 
 export const NO_PICKS: StocktakePicks = { categories: null, locations: null };
 
-export const NO_CATEGORY_LABEL = '没选分类';
-export const NO_LOCATION_LABEL = '没填位置';
+/**
+ * 「这次挑出来没有要盘的东西」：挑了分类或位置、一样都挑不出来时拦下。
+ * 这里是简体原文（单测对照用）；抛给界面的用 i18n.t('stocktake.scope.nothingPicked')，跟着当前语言
+ */
+export const NOTHING_PICKED = fixedT(SOURCE_LANGUAGE)('stocktake.scope.nothingPicked');
 
-/** 「这次挑出来没有要盘的东西」：挑了分类或位置、一样都挑不出来时拦下 */
-export const NOTHING_PICKED = '这次挑出来没有要盘的东西';
+/** 「前几个等 N 类 / 处」用哪句 */
+export type ScopeMoreKey = 'stocktake.scope.moreCategories' | 'stocktake.scope.moreLocations';
+
+function noCategoryLabel(): string {
+  return i18n.t('stocktake.scope.noCategory');
+}
+
+function noLocationLabel(): string {
+  return i18n.t('stocktake.scope.noLocation');
+}
 
 /** 分类、位置比较前的样子：去掉首尾空白，空串（和不是字符串的）当 null */
 export function cleanScopeText(value: unknown): string | null {
@@ -228,39 +242,40 @@ export function locationChoices(groups: readonly ScopeGroup[], kinds: readonly S
 function categoryLabels(categories: readonly StocktakeCategory[]): string[] {
   const kindsByName = new Map<string, Set<StocktakeKind>>();
   for (const entry of categories) {
-    const name = entry.category ?? NO_CATEGORY_LABEL;
+    const name = entry.category ?? noCategoryLabel();
     kindsByName.set(name, (kindsByName.get(name) ?? new Set()).add(entry.kind));
   }
   return categories.map((entry) => {
-    const name = entry.category ?? NO_CATEGORY_LABEL;
-    return (kindsByName.get(name)?.size ?? 0) > 1 ? `${name}（${STOCKTAKE_KIND_LABEL[entry.kind]}）` : name;
+    const name = entry.category ?? noCategoryLabel();
+    return (kindsByName.get(name)?.size ?? 0) > 1 ? i18n.t('stocktake.scope.nameWithKind', { name, kind: STOCKTAKE_KIND_LABEL[entry.kind] }) : name;
   });
 }
 
 export function categoryLabel(category: string | null): string {
-  return category ?? NO_CATEGORY_LABEL;
+  return category ?? noCategoryLabel();
 }
 
 export function locationLabel(location: string | null): string {
-  return location ?? NO_LOCATION_LABEL;
+  return location ?? noLocationLabel();
 }
 
 /** 名字连起来，超过 max 个时写「前几个等 N 类」 */
-function joinNames(names: readonly string[], max: number, unit: string): string {
-  if (names.length <= max) return names.join('、');
-  return `${names.slice(0, max).join('、')}等 ${names.length} ${unit}`;
+function joinNames(names: readonly string[], max: number, more: ScopeMoreKey): string {
+  const separator = i18n.t('format.listSeparator');
+  if (names.length <= max) return names.join(separator);
+  return i18n.t(more, { names: names.slice(0, max).join(separator), count: names.length });
 }
 
 /** 盘点范围里的分类（页面顶上、结果页的「范围」）：「零食、饮料冲调」，多了写「零食、饮料冲调、乳品等 5 类」；不挑为 null */
 export function describeCategories(categories: readonly StocktakeCategory[] | null, max = 3): string | null {
   if (!categories || !categories.length) return null;
-  return joinNames(categoryLabels(categories), max, '类');
+  return joinNames(categoryLabels(categories), max, 'stocktake.scope.moreCategories');
 }
 
 /** 盘点范围里的存放位置：「茶水间、仓库 A 货架 2」，多了写「…等 N 处」；不挑为 null */
 export function describeLocations(locations: readonly StocktakeLocation[] | null, max = 3): string | null {
   if (!locations || !locations.length) return null;
-  return joinNames(locations.map(locationLabel), max, '处');
+  return joinNames(locations.map(locationLabel), max, 'stocktake.scope.moreLocations');
 }
 
 // ---- 开始盘点面板：选到的办公点已经有一次没完成的盘点时，面板里那张提示卡 ----
@@ -276,7 +291,7 @@ export type OpenStocktakeBrief = {
 
 /** 提示卡标题：有几个办公点时写是哪个办公点（「广州有一次盘点还没完成」）；只有一个办公点时 placeName 传 null，不写名字 */
 export function openStocktakeTitle(placeName: string | null): string {
-  return `${placeName ?? ''}有一次盘点还没完成`;
+  return placeName === null ? i18n.t('stocktake.scope.openTitle') : i18n.t('stocktake.scope.openTitleAt', { name: placeName });
 }
 
 /**
@@ -285,12 +300,12 @@ export function openStocktakeTitle(placeName: string | null): string {
  */
 export function describeOpenStocktake(open: OpenStocktakeBrief, now: Date = new Date()): string {
   return [
-    `${formatDateTime(open.startedAt, now)} 开始`,
+    i18n.t('stocktake.startedAt', { time: formatDateTime(new Date(open.startedAt), currentLanguage(), now) }),
     describeKinds(open.kinds),
     describeCategories(open.categories),
     describeLocations(open.locations),
     // 「已盘 37 / 9000」整段不断开，排不下时一起挪到下一行：「已」「盘」之间加一个看不见、不让断行的字符（U+2060），空格用不换行的空格（U+00A0）
-    `已\u2060盘\u00A0${open.summary.counted}\u00A0/\u00A0${open.summary.total}`,
+    i18n.t('stocktake.scope.openProgress', { counted: open.summary.counted, total: open.summary.total }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -303,9 +318,9 @@ export function describeOpenStocktake(open: OpenStocktakeBrief, now: Date = new 
 export function describePickedCount(count: ScopeCount, kinds: readonly StocktakeKind[], picks: StocktakePicks = NO_PICKS): string {
   const devicesOut = kinds.includes('devices') && !!picks.locations?.length;
   const parts = STOCKTAKE_KINDS.filter((kind) => kinds.includes(kind)).map((kind) =>
-    kind === 'devices' && devicesOut ? '设备不参与' : `${STOCKTAKE_KIND_LABEL[kind]} ${count.byKind[kind]}`,
+    kind === 'devices' && devicesOut ? i18n.t('stocktake.scope.devicesExcluded') : `${STOCKTAKE_KIND_LABEL[kind]} ${count.byKind[kind]}`,
   );
-  return parts.length > 1 || devicesOut ? `（${parts.join('、')}）` : '';
+  return parts.length > 1 || devicesOut ? i18n.t('stocktake.scope.pickedBreakdown', { parts: parts.join(i18n.t('format.listSeparator')) }) : '';
 }
 
 // ---- 盘点页里的「按分类看」「按存放位置看」：只改列表里显示哪些，不改盘点范围 ----
@@ -360,7 +375,7 @@ export function groupViewItems<T extends ViewItem>(items: readonly T[], byCatego
   if (!byCategory) {
     return STOCKTAKE_KINDS.map((kind) => {
       const data = items.filter((item) => item.kind === kind);
-      return { key: kind, kind, title: `${STOCKTAKE_KIND_LABEL[kind]}（${data.length}）`, data };
+      return { key: kind, kind, title: i18n.t('stocktake.scope.groupTitle', { kind: STOCKTAKE_KIND_LABEL[kind], count: data.length }), data };
     }).filter((section) => section.data.length > 0);
   }
   const buckets = new Map<string, { kind: StocktakeKind; category: string | null; data: T[] }>();
@@ -378,7 +393,11 @@ export function groupViewItems<T extends ViewItem>(items: readonly T[], byCatego
     .map(([key, bucket]) => ({
       key,
       kind: bucket.kind,
-      title: `${STOCKTAKE_KIND_LABEL[bucket.kind]} · ${categoryLabel(bucket.category)}（${bucket.data.length}）`,
+      title: i18n.t('stocktake.scope.groupTitleCategory', {
+        kind: STOCKTAKE_KIND_LABEL[bucket.kind],
+        category: categoryLabel(bucket.category),
+        count: bucket.data.length,
+      }),
       data: bucket.data,
     }));
 }
@@ -438,7 +457,7 @@ export function viewLocationOptions(items: readonly ViewItem[]): ViewLocationOpt
 }
 
 /** 下拉按钮上的字：「分类：全部」「分类：零食等 2 类」「位置：茶水间」 */
-export function describeViewPick(names: readonly string[], unit: string): string {
-  if (!names.length) return '全部';
-  return names.length === 1 ? names[0] : `${names[0]}等 ${names.length} ${unit}`;
+export function describeViewPick(names: readonly string[], more: ScopeMoreKey): string {
+  if (!names.length) return i18n.t('stocktake.scope.all');
+  return names.length === 1 ? names[0] : i18n.t(more, { names: names[0], count: names.length });
 }

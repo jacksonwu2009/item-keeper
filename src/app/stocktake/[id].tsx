@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import type { TFunction } from 'i18next';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, SectionList, StyleSheet, View, type SectionListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../../components/Text';
@@ -40,7 +42,10 @@ import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
 import { useScene, useTerms } from '../../hooks/useScene';
 import { notifyDataChanged } from '../../lib/dataEvents';
-import { formatDateTime, todayStr } from '../../lib/dates';
+import { todayStr } from '../../lib/dates';
+import { formatDateTime, formatNumber } from '../../i18n/format';
+import { useFormat } from '../../i18n/locale';
+import { errorText } from '../../i18n/serverErrors';
 import { shareCsv } from '../../lib/exportCsv';
 import { rescheduleReminders } from '../../lib/notifications';
 import { formatBreakdown, toBaseQty, type PackUnit } from '../../lib/packs';
@@ -55,9 +60,12 @@ import {
   describeAgainstBook,
   describeDifference,
   describeKinds,
+  itemUnit,
+  NUMBER_MARK,
   previewFinish,
   STOCKTAKE_KIND_LABEL,
   STOCKTAKE_STATUS_LABEL,
+  splitAtNumber,
   summarizeCounts,
   type CountState,
   type ItemFilter,
@@ -91,11 +99,12 @@ const STATE_TONE: Record<CountState, Tone> = {
   deficit: 'danger',
 };
 
-const FILTERS: { value: ItemFilter; label: string }[] = [
-  { value: 'all', label: '全部' },
-  { value: 'uncounted', label: '未盘' },
-  { value: 'different', label: '有差异' },
-];
+const FILTER_VALUES: readonly ItemFilter[] = ['all', 'uncounted', 'different'];
+
+function filterLabel(filter: ItemFilter, t: TFunction): string {
+  if (filter === 'all') return t('stocktake.scope.all');
+  return filter === 'uncounted' ? t('stocktake.state.uncounted') : t('stocktake.page.filterDifferent');
+}
 
 type CountTarget = { itemId: number; unit: string | null };
 
@@ -111,11 +120,10 @@ const FLOAT_BAR_HEIGHT = 57;
 /** 列表底下留的空：浮条，再加上浮条上方的「回到顶部」按钮 */
 const LIST_BOTTOM_SPACE = FLOAT_BAR_SPACE + SCROLL_TOP_SIZE + SCROLL_TOP_MARGIN;
 
-/** 按分类、按位置看时说明「只筛列表」 */
-const VIEW_HINT = '只改列表里显示哪些，不改这次盘点的范围；已经填的数量都保留。';
-
 
 export default function StocktakeScreen() {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const pageStyles = usePageStyles();
   const db = useSQLiteContext();
   const office = useOffice();
@@ -189,11 +197,11 @@ export default function StocktakeScreen() {
   const openItem = useCallback((item: StocktakeItem) => {
     setMessage(null);
     if (item.absence) {
-      Alert.alert(item.name, `${absenceLabel(item.absence)}，不用盘。`);
+      Alert.alert(item.name, t('stocktake.page.absentSkip', { reason: absenceLabel(item.absence) }));
       return;
     }
     setCountTarget({ itemId: item.id, unit: null });
-  }, []);
+  }, [t]);
 
   const renderItem = useCallback<SectionListRenderItem<StocktakeItem, ItemSection>>(
     ({ item, index, section }) => (
@@ -210,18 +218,22 @@ export default function StocktakeScreen() {
       findStocktakeItemByCode(db, stocktakeId, code)
         .then((found) => {
           if (found) setCountTarget({ itemId: found.itemId, unit: found.packUnit });
-          else Alert.alert('不在这次盘点里', `条码 ${code} 对不上这次盘点的任何一项。`);
+          else Alert.alert(t('stocktake.page.notInStocktake'), t('stocktake.page.codeNoMatch', { code }));
         })
         .catch(() => undefined);
-    }, [db, stocktakeId, scanTarget]),
+    }, [db, stocktakeId, scanTarget, t]),
   );
 
-  if (!loaded) return <Stack.Screen options={{ title: '盘点' }} />;
+  if (!loaded) return <Stack.Screen options={{ title: t('stocktake.title') }} />;
   if (!stocktake) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: '盘点' }} />
-        <Empty icon="help-circle-outline" title="找不到这次盘点" text={`可能所在的${terms.place}已经删除了。`} />
+        <Stack.Screen options={{ title: t('stocktake.title') }} />
+        <Empty
+          icon="help-circle-outline"
+          title={t('stocktake.errors.notFound')}
+          text={t('stocktake.page.notFoundHint', { place: terms.placeInline })}
+        />
       </Screen>
     );
   }
@@ -252,7 +264,7 @@ export default function StocktakeScreen() {
     try {
       await action();
     } catch (caught) {
-      Alert.alert(failTitle, caught instanceof Error ? caught.message : '请重试');
+      Alert.alert(failTitle, caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
       await reload().catch(() => undefined);
     } finally {
       actionRunning.current = false;
@@ -263,58 +275,62 @@ export default function StocktakeScreen() {
   function confirmFinish() {
     if (busy) return;
     if (summary.counted === 0) {
-      Alert.alert('还没有盘任何一项', '点一行填上数到的数量，或者扫码找到它。');
+      Alert.alert(t('stocktake.page.nothingCountedTitle'), t('stocktake.page.nothingCountedText'));
       return;
     }
     const preview = previewFinish(items);
     const lines = [
-      `盘盈 ${preview.surplus} 项、盘亏 ${preview.deficit} 项、相符 ${preview.match} 项。`,
-      preview.uncounted > 0 ? `还有 ${preview.uncounted} 项没盘，这些不调整。` : null,
-      preview.absent > 0 ? `已删除或移走 ${preview.absent} 项，这些不调整。` : null,
-      preview.deviceDifferences > 0 ? `${preview.deviceDifferences} 种设备有差异，只记录，不自动改数量。` : null,
-      '完成后物品按实盘数调整库存，不能撤销。',
+      t('stocktake.page.finishSummary', { surplus: preview.surplus, deficit: preview.deficit, match: preview.match }),
+      preview.uncounted > 0 ? t('stocktake.page.finishUncounted', { count: preview.uncounted }) : null,
+      preview.absent > 0 ? t('stocktake.page.finishAbsent', { count: preview.absent }) : null,
+      preview.deviceDifferences > 0 ? t('stocktake.page.finishDevices', { count: preview.deviceDifferences }) : null,
+      t('stocktake.page.finishIrreversible'),
     ].filter(Boolean);
-    Alert.alert('完成盘点？', lines.join('\n'), [
-      { text: '再看看', style: 'cancel' },
+    Alert.alert(t('stocktake.page.finishTitle'), lines.join('\n'), [
+      { text: t('stocktake.page.lookAgain'), style: 'cancel' },
       {
-        text: '完成',
+        text: t('stocktake.page.finish'),
         onPress: () =>
           runAction(async () => {
             await finishStocktake(db, stocktakeId);
             rescheduleReminders(db).catch(() => undefined);
             notifyDataChanged();
             await reload();
-          }, '没能完成'),
+          }, t('stocktake.page.finishFailed')),
       },
     ]);
   }
 
   function confirmCancel() {
     if (busy) return;
-    Alert.alert('放弃这次盘点？', '已经填的数量不会用来改库存，盘点单会留在历史里。', [
-      { text: '不放弃', style: 'cancel' },
+    Alert.alert(t('stocktake.cancel.title'), t('stocktake.cancel.text'), [
+      { text: t('stocktake.cancel.keep'), style: 'cancel' },
       {
-        text: '放弃',
+        text: t('stocktake.cancel.confirm'),
         style: 'destructive',
         onPress: () =>
           runAction(async () => {
             await cancelStocktake(db, stocktakeId);
             router.back();
-          }, '没能放弃'),
+          }, t('stocktake.cancel.failed')),
       },
     ]);
   }
 
+  const tallyText = viewTally
+    ? splitAtNumber(t('stocktake.page.viewTally', { count: viewTally.total, number: NUMBER_MARK, counted: viewTally.counted }))
+    : ['', ''];
+  const floatText = splitAtNumber(t('stocktake.page.floatProgress', { number: NUMBER_MARK, total: summary.total }));
   const header = (
     <View style={pageStyles.header}>
       <Card style={pageStyles.summary}>
         <Text style={pageStyles.meta}>
-          {scopeText} · {formatDateTime(stocktake.startedAt)} 开始
+          {scopeText} · {t('stocktake.startedAt', { time: formatDateTime(new Date(stocktake.startedAt), fmt.lang) })}
         </Text>
         <Text style={pageStyles.progress}>
-          已盘 {summary.counted} / 共 {summary.total}
+          {t('stocktake.page.progressOf', { counted: summary.counted, total: summary.total })}
         </Text>
-        <View style={pageStyles.bar} accessibilityLabel={`已盘 ${summary.counted} 项，共 ${summary.total} 项`}>
+        <View style={pageStyles.bar} accessibilityLabel={t('stocktake.page.progressA11y', { counted: summary.counted, total: summary.total })}>
           <View
             style={[
               pageStyles.barFill,
@@ -323,27 +339,35 @@ export default function StocktakeScreen() {
           />
         </View>
         <View style={pageStyles.chips}>
-          {summary.surplus > 0 ? <Chip text={`盘盈 ${summary.surplus}`} tone="info" /> : null}
-          {summary.deficit > 0 ? <Chip text={`盘亏 ${summary.deficit}`} tone="danger" /> : null}
-          {summary.match > 0 ? <Chip text={`相符 ${summary.match}`} tone="ok" /> : null}
+          {summary.surplus > 0 ? <Chip text={t('stocktake.list.surplusCount', { value: summary.surplus })} tone="info" /> : null}
+          {summary.deficit > 0 ? <Chip text={t('stocktake.list.deficitCount', { value: summary.deficit })} tone="danger" /> : null}
+          {summary.match > 0 ? <Chip text={t('stocktake.list.matchCount', { value: summary.match })} tone="ok" /> : null}
         </View>
         {message ? <Text style={pageStyles.message}>{message}</Text> : null}
       </Card>
 
-      <ChoiceChips options={FILTERS} value={filter} onChange={setFilter} />
+      <ChoiceChips
+        options={FILTER_VALUES.map((value) => ({ value, label: filterLabel(value, t) }))}
+        value={filter}
+        onChange={setFilter}
+      />
       {items.length > 0 ? (
         <View style={pageStyles.viewRow}>
           <ViewDropdown
-            label={`分类：${describeViewPick(
-              [...(viewFilter.categories ?? [])].map((key) => categoryLabel(parseCategoryKey(key)?.category ?? null)),
-              '类',
-            )}`}
+            label={t('stocktake.page.categoryPick', {
+              value: describeViewPick(
+                [...(viewFilter.categories ?? [])].map((key) => categoryLabel(parseCategoryKey(key)?.category ?? null)),
+                'stocktake.scope.moreCategories',
+              ),
+            })}
             active={!!viewFilter.categories}
             onPress={() => setViewPicker('category')}
           />
           {hasProducts ? (
             <ViewDropdown
-              label={`位置：${describeViewPick([...(viewFilter.locations ?? [])].map(locationLabel), '处')}`}
+              label={t('stocktake.page.locationPick', {
+                value: describeViewPick([...(viewFilter.locations ?? [])].map(locationLabel), 'stocktake.scope.moreLocations'),
+              })}
               active={!!viewFilter.locations}
               onPress={() => setViewPicker('location')}
             />
@@ -354,9 +378,9 @@ export default function StocktakeScreen() {
       <ScanSearchField
         value={keyword}
         onChangeText={setKeyword}
-        placeholder="搜名称、条码、序列号"
+        placeholder={t('stocktake.page.search')}
         returnKeyType="search"
-        scanLabel="扫码找物品"
+        scanLabel={t('stocktake.page.scanFind')}
         onScan={() => {
           setMessage(null);
           router.push({ pathname: '/scan', params: { target: scanTarget } });
@@ -366,11 +390,13 @@ export default function StocktakeScreen() {
       {viewTally ? (
         <View style={pageStyles.viewLine}>
           <Text style={pageStyles.sub}>
-            筛出 <Text style={pageStyles.viewCount}>{viewTally.total}</Text> 样，已盘 {viewTally.counted}
+            {tallyText[0]}
+            <Text style={pageStyles.viewCount}>{formatNumber(viewTally.total, fmt.lang)}</Text>
+            {tallyText[1]}
             {' · '}
           </Text>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setViewFilter(NO_VIEW_FILTER)}>
-            <Text style={pageStyles.link}>清除筛选</Text>
+            <Text style={pageStyles.link}>{t('stocktake.page.clearView')}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -378,7 +404,7 @@ export default function StocktakeScreen() {
       {sections.length === 0 ? (
         <Card>
           <Text style={pageStyles.sub}>
-            {filter === 'uncounted' && !keyword && !viewing ? '都盘完了，可以点下面的「完成盘点」。' : '没有符合条件的。'}
+            {filter === 'uncounted' && !keyword && !viewing ? t('stocktake.page.allCounted') : t('stocktake.page.noMatch')}
           </Text>
         </Card>
       ) : null}
@@ -387,7 +413,7 @@ export default function StocktakeScreen() {
 
   return (
     <View style={pageStyles.screen}>
-      <Stack.Screen options={{ title: '盘点' }} />
+      <Stack.Screen options={{ title: t('stocktake.title') }} />
       {/* 几千项时只画看得见的几行：按分类分组的 SectionList，每行是 memo 的 ItemRow */}
       <SectionList
         ref={listRef}
@@ -410,35 +436,42 @@ export default function StocktakeScreen() {
       <View pointerEvents="box-none" style={[pageStyles.floatWrap, { bottom: insets.bottom + FLOAT_BAR_BOTTOM }]}>
         <View style={pageStyles.floatBar} onLayout={(event) => setFloatBarHeight(event.nativeEvent.layout.height)}>
           <Text style={pageStyles.floatText} numberOfLines={1}>
-            已盘 <Text style={pageStyles.floatCount}>{summary.counted}</Text> / {summary.total}
+            {floatText[0]}
+            <Text style={pageStyles.floatCount}>{formatNumber(summary.counted, fmt.lang)}</Text>
+            {floatText[1]}
           </Text>
-          <Button title="放弃" variant="secondary" compact disabled={busy} onPress={confirmCancel} />
-          <Button title="完成盘点" icon="checkmark" compact loading={busy} disabled={busy} onPress={confirmFinish} />
+          <Button title={t('stocktake.cancel.confirm')} variant="secondary" compact disabled={busy} onPress={confirmCancel} />
+          <Button title={t('stocktake.page.finishButton')} icon="checkmark" compact loading={busy} disabled={busy} onPress={confirmFinish} />
         </View>
       </View>
 
       {viewPicker === 'category' ? (
         <CheckListSheet
-          title="按分类看"
+          title={t('stocktake.page.byCategory')}
           groups={viewCategories.map((group) => ({
             key: group.kind,
-            title: `${STOCKTAKE_KIND_LABEL[group.kind]}（已盘 ${group.counted} / ${group.total}）`,
+            title: t('stocktake.page.kindProgress', { kind: STOCKTAKE_KIND_LABEL[group.kind], counted: group.counted, total: group.total }),
             options: group.options.map((option) => ({
               key: option.key,
               label: categoryLabel(option.category),
               detail: `${option.counted} / ${option.total}`,
             })),
           }))}
-          allRow={{ label: '全部分类', detail: `已盘 ${summary.counted} / ${summary.total}` }}
+          allRow={{
+            label: t('stocktake.page.allCategories'),
+            detail: t('stocktake.progress', { counted: summary.counted, total: summary.total }),
+          }}
           initial={[...(viewFilter.categories ?? [])]}
-          hint={VIEW_HINT}
+          hint={t('stocktake.page.viewHint')}
           confirmTitle={(keys) => {
             const picked = new Set(keys);
             const total = viewCategories.reduce(
               (sum, group) => sum + group.options.reduce((inner, option) => inner + (picked.has(option.key) ? option.total : 0), 0),
               0,
             );
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部分类，${summary.total} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllCategories', { count: summary.total });
           }}
           onConfirm={(keys) => {
             setViewFilter((current) => ({ ...current, categories: keys.length ? new Set(keys) : null }));
@@ -449,8 +482,8 @@ export default function StocktakeScreen() {
       ) : null}
       {viewPicker === 'location' ? (
         <CheckListSheet
-          title="按存放位置看"
-          searchPlaceholder={viewLocations.length > 8 ? '搜位置' : undefined}
+          title={t('stocktake.page.byLocation')}
+          searchPlaceholder={viewLocations.length > 8 ? t('stocktake.start.searchLocations') : undefined}
           groups={[
             {
               key: 'locations',
@@ -461,13 +494,18 @@ export default function StocktakeScreen() {
               })),
             },
           ]}
-          allRow={{ label: '全部位置', detail: `已盘 ${summary.counted} / ${summary.total}` }}
+          allRow={{
+            label: t('stocktake.page.allLocations'),
+            detail: t('stocktake.progress', { counted: summary.counted, total: summary.total }),
+          }}
           initial={[...(viewFilter.locations ?? [])].map(locationKey)}
-          hint={hasDevices ? `${VIEW_HINT}按位置看时不显示设备（设备没有存放位置）。` : VIEW_HINT}
+          hint={hasDevices ? t('stocktake.page.viewHintLocations') : t('stocktake.page.viewHint')}
           confirmTitle={(keys) => {
             const picked = new Set(keys.map(parseLocationKey));
             const total = viewLocations.reduce((sum, option) => sum + (picked.has(option.location) ? option.total : 0), 0);
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部位置，${summary.total} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllLocations', { count: summary.total });
           }}
           onConfirm={(keys) => {
             setViewFilter((current) => ({ ...current, locations: keys.length ? new Set(keys.map(parseLocationKey)) : null }));
@@ -487,7 +525,7 @@ export default function StocktakeScreen() {
           onClose={() => setCountTarget(null)}
           onSave={async (countedQty) => {
             await saveCount(counting.id, countedQty);
-            setMessage(`${counting.name}：已记 ${formatQty(countedQty)} ${counting.unit}`);
+            setMessage(t('stocktake.page.savedCount', { name: counting.name, quantity: formatQty(countedQty), unit: itemUnit(counting) }));
           }}
           onClear={async () => {
             await clearCount(db, counting.id);
@@ -552,21 +590,23 @@ const ItemRow = memo(function ItemRow({
   last: boolean;
   onOpen: (item: StocktakeItem) => void;
 }) {
+  const { t } = useTranslation();
   const pageStyles = usePageStyles();
   const cardListStyles = useCardListStyles();
   const state = countState(item);
+  const unit = itemUnit(item);
   // 说明里带上存放位置（照着位置找东西）；设备、没填位置的不写
   const where = item.location ? `${item.location} · ` : '';
   const detail =
     item.countedQty === null
-      ? `${where}账面 ${formatQty(item.bookQty)} ${item.unit}`
-      : `${where}清点时账面 ${formatQty(item.expectedQty ?? 0)}，实盘 ${formatQty(item.countedQty)} ${item.unit}`;
+      ? where + t('stocktake.page.bookLine', { quantity: formatQty(item.bookQty), unit })
+      : where + t('stocktake.page.countedLine', { book: formatQty(item.expectedQty ?? 0), counted: formatQty(item.countedQty), unit });
   return (
     <View style={[pageStyles.rowCard, first ? pageStyles.rowCardFirst : pageStyles.rowCardJoined, last && pageStyles.rowCardLast]}>
       <CardListRow
         first={first}
         onPress={() => onOpen(item)}
-        accessibilityLabel={`${item.name}，${detail}，${describeDifference(item, item.unit)}`}
+        accessibilityLabel={t('stocktake.page.rowA11y', { name: item.name, detail, difference: describeDifference(item, unit) })}
       >
         <View style={cardListStyles.main}>
           <Text style={pageStyles.rowTitle} numberOfLines={2}>
@@ -576,7 +616,7 @@ const ItemRow = memo(function ItemRow({
             {item.absence ? absenceLabel(item.absence) : detail}
           </Text>
         </View>
-        <RowChip text={describeDifference(item, item.unit)} tone={STATE_TONE[state]} />
+        <RowChip text={describeDifference(item, itemUnit(item))} tone={STATE_TONE[state]} />
       </CardListRow>
     </View>
   );
@@ -599,6 +639,8 @@ function CountSheet({
   onClear: () => Promise<void>;
 }) {
   const sheetStyles = useSheetStyles();
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const { scene, terms } = useScene();
   // 家庭场景设备盘一共有几件，办公场景盘在库
   const home = scene === 'home';
@@ -612,12 +654,15 @@ function CountSheet({
   const baseQty = qty === null ? null : isDevice ? qty : toBaseQty(qty, entryUnit, item.unit, packs);
   const qtyError =
     baseQty === null
-      ? '请填数到的数量（没有就填 0）'
+      ? t('stocktake.errors.enterCount')
       : isDevice && !Number.isInteger(baseQty)
-        ? '设备数量要是整数'
+        ? t('stocktake.errors.deviceInteger')
         : null;
   const breakdown = formatBreakdown(item.bookQty, item.unit, packs);
-  const bookText = `${isDevice ? (home ? '一共' : '在库') : '账面'} ${formatQty(item.bookQty)} ${item.unit}${breakdown ? `（${breakdown}）` : ''}`;
+  const bookLabel = isDevice ? (home ? t('stocktake.page.totalHome') : t('stocktake.page.inStock')) : t('stocktake.page.book');
+  const bookText = breakdown
+    ? t('stocktake.page.bookTextBreakdown', { label: bookLabel, quantity: formatQty(item.bookQty), unit: itemUnit(item), breakdown })
+    : t('stocktake.page.bookText', { label: bookLabel, quantity: formatQty(item.bookQty), unit: itemUnit(item) });
 
   async function save(value: number) {
     setBusy(true);
@@ -625,7 +670,7 @@ function CountSheet({
     try {
       await onSave(value);
     } catch (caught) {
-      setSaveError(caught instanceof Error ? caught.message : '保存失败，请重试');
+      setSaveError(caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -636,21 +681,21 @@ function CountSheet({
       <Text style={sheetStyles.book}>{bookText}</Text>
       {isDevice ? (
         <NumberField
-          label={home ? '实际有几件' : '实际在库（件）'}
+          label={home ? t('stocktake.page.actualTotalHome') : t('stocktake.page.actualInStock')}
           value={qtyText}
           onChangeText={setQtyText}
-          suffix="件"
+          suffix={t('stocktake.deviceUnit')}
           max={99999}
-          placeholder="数到几件"
+          placeholder={t('stocktake.page.countPlaceholder')}
           error={showErrors ? qtyError : null}
-          hint={home ? '谁在用的也算上。' : `借出去的不算，只数${terms.place}里的。`}
+          hint={home ? t('stocktake.page.deviceHintHome') : t('stocktake.page.deviceHint', { place: terms.placeInline })}
           autoFocus
           countButtons
           footer={
             <BookLine
-              label={home ? '一共' : '在库'}
+              label={home ? t('stocktake.page.totalHome') : t('stocktake.page.inStock')}
               book={item.bookQty}
-              unit={item.unit}
+              unit={itemUnit(item)}
               counted={baseQty}
               onFill={() => setQtyText(formatQty(item.bookQty))}
             />
@@ -658,7 +703,7 @@ function CountSheet({
         />
       ) : (
         <UnitQtyField
-          label="实盘数量"
+          label={t('stocktake.fields.countedQty')}
           baseUnit={item.unit}
           packs={packs}
           qtyText={qtyText}
@@ -670,9 +715,9 @@ function CountSheet({
           countButtons
           footer={
             <BookLine
-              label="账面"
+              label={t('stocktake.page.book')}
               book={item.bookQty}
-              unit={item.unit}
+              unit={itemUnit(item)}
               counted={baseQty}
               onFill={() => {
                 // 账面数按最小单位：正按箱数的，换回按瓶再填
@@ -686,14 +731,14 @@ function CountSheet({
       {saveError ? <Text style={sheetStyles.error}>{saveError}</Text> : null}
       <View style={sheetStyles.actions}>
         <Button
-          title="和账面一样"
+          title={t('stocktake.page.sameAsBook')}
           variant="secondary"
           disabled={busy}
           onPress={() => save(item.bookQty)}
           style={sheetStyles.flex}
         />
         <Button
-          title="保存"
+          title={t('stocktake.page.save')}
           loading={busy}
           style={sheetStyles.flex}
           onPress={() => {
@@ -704,7 +749,7 @@ function CountSheet({
         />
       </View>
       {item.countedQty !== null ? (
-        <Button title="改回未盘" variant="ghost" compact disabled={busy} onPress={() => onClear().catch(() => undefined)} />
+        <Button title={t('stocktake.page.uncount')} variant="ghost" compact disabled={busy} onPress={() => onClear().catch(() => undefined)} />
       ) : null}
     </Sheet>
   );
@@ -729,10 +774,11 @@ function BookLine({
   counted: number | null;
   onFill: () => void;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const sheetStyles = useSheetStyles();
   const against = describeAgainstBook(counted, book);
-  const bookText = `${label} ${formatQty(book)} ${unit}`;
+  const bookText = t('stocktake.page.bookText', { label, quantity: formatQty(book), unit });
   return (
     <View style={sheetStyles.bookLine}>
       <Text style={sheetStyles.bookLineText}>
@@ -747,12 +793,12 @@ function BookLine({
       {against.state === 'uncounted' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`填入${label}数 ${formatQty(book)} ${unit}`}
+          accessibilityLabel={t('stocktake.page.fillA11y', { label, quantity: formatQty(book), unit })}
           hitSlop={10}
           onPress={onFill}
           style={({ pressed }) => pressed && sheetStyles.fillPressed}
         >
-          <Text style={sheetStyles.fill}>填入 {formatQty(book)}</Text>
+          <Text style={sheetStyles.fill}>{t('stocktake.page.fill', { quantity: formatQty(book) })}</Text>
         </Pressable>
       ) : null}
     </View>
@@ -774,6 +820,8 @@ function ResultView({
   const colors = useColors();
   const pageStyles = usePageStyles();
   const cardListStyles = useCardListStyles();
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const home = useScene().scene === 'home';
   const [exporting, setExporting] = useState(false);
   const summary = summarizeCounts(items);
@@ -788,10 +836,10 @@ function ResultView({
   async function exportCsv() {
     setExporting(true);
     try {
-      const name = ['盘点', officeLabel, todayStr(new Date(stocktake.startedAt))].filter(Boolean).join('-');
-      await shareCsv(name, buildStocktakeCsv(items, stocktake.status), '保存或发送盘点表');
+      const name = [t('stocktake.title'), officeLabel, todayStr(new Date(stocktake.startedAt))].filter(Boolean).join('-');
+      await shareCsv(name, buildStocktakeCsv(items, stocktake.status), t('stocktake.result.shareTitle'));
     } catch (caught) {
-      Alert.alert('导出失败', caught instanceof Error ? caught.message : '请重试');
+      Alert.alert(t('stocktake.result.exportFailed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
     } finally {
       setExporting(false);
     }
@@ -799,40 +847,43 @@ function ResultView({
 
   return (
     <View style={pageStyles.screen}>
-      <Stack.Screen options={{ title: done ? '盘点结果' : '已放弃的盘点' }} />
+      <Stack.Screen options={{ title: done ? t('stocktake.result.title') : t('stocktake.result.cancelledTitle') }} />
       <Screen>
         {/* 照鸿蒙版 StocktakeResultView：上面是状态、范围、时间的分组卡片，下面一张卡片放四个大数字和说明 */}
         <GroupCard>
           <Chip text={STOCKTAKE_STATUS_LABEL[stocktake.status]} tone={done ? 'ok' : 'neutral'} />
-          <InfoRow label="范围" value={scopeText} />
-          <InfoRow label="开始" value={formatDateTime(stocktake.startedAt)} />
+          <InfoRow label={t('stocktake.result.scope')} value={scopeText} />
+          <InfoRow label={t('stocktake.result.started')} value={formatDateTime(new Date(stocktake.startedAt), fmt.lang)} />
           {stocktake.finishedAt ? (
-            <InfoRow label={done ? '完成' : '放弃'} value={formatDateTime(stocktake.finishedAt)} />
+            <InfoRow
+              label={done ? t('stocktake.result.finished') : t('stocktake.result.cancelled')}
+              value={formatDateTime(new Date(stocktake.finishedAt), fmt.lang)}
+            />
           ) : null}
         </GroupCard>
         <Card style={pageStyles.summary}>
           <View style={pageStyles.tiles}>
-            <Tile label="盘盈" value={summary.surplus} tone={colors.info} />
-            <Tile label="盘亏" value={summary.deficit} tone={colors.danger} />
-            <Tile label="相符" value={summary.match} tone={colors.ok} />
-            <Tile label="未盘" value={summary.uncounted} tone={colors.ink} />
+            <Tile label={t('stocktake.state.surplus')} value={summary.surplus} tone={colors.info} />
+            <Tile label={t('stocktake.state.deficit')} value={summary.deficit} tone={colors.danger} />
+            <Tile label={t('stocktake.state.match')} value={summary.match} tone={colors.ok} />
+            <Tile label={t('stocktake.state.uncounted')} value={summary.uncounted} tone={colors.ink} />
           </View>
           {done ? (
-            <Text style={pageStyles.sub}>有差异的物品已按实盘数调整库存，每项在物品的出入库记录里记了一条「调整」。</Text>
+            <Text style={pageStyles.sub}>{t('stocktake.result.adjusted')}</Text>
           ) : (
-            <Text style={pageStyles.sub}>这次盘点已放弃，库存没有改动。</Text>
+            <Text style={pageStyles.sub}>{t('stocktake.result.noChange')}</Text>
           )}
           {done && deviceDifferences > 0 ? (
             <Text style={pageStyles.warn}>
-              {deviceDifferences} 种设备有差异，设备数量没有自动改，请到设备里手动处理（{home ? '改数量或删除' : '改数量、登记领用或删除'}）。
+              {t(home ? 'stocktake.result.devicesManualHome' : 'stocktake.result.devicesManual', { count: deviceDifferences })}
             </Text>
           ) : null}
         </Card>
 
-        <SectionTitle title={`差异（${differences.length}）`} />
+        <SectionTitle title={t('stocktake.result.differences', { count: differences.length })} />
         {differences.length === 0 ? (
           <Card>
-            <Text style={pageStyles.sub}>{summary.counted > 0 ? '盘到的都和账面一致。' : '一项都没有盘。'}</Text>
+            <Text style={pageStyles.sub}>{summary.counted > 0 ? t('stocktake.result.allMatched') : t('stocktake.result.noneCounted')}</Text>
           </Card>
         ) : (
           <CardList>
@@ -841,12 +892,12 @@ function ResultView({
               const adjustedNote =
                 item.itemType === 'device'
                   ? item.present
-                    ? '设备，需要手动处理'
-                    : '设备已删除或移走'
+                    ? t('stocktake.result.deviceManual')
+                    : t('stocktake.result.deviceGone')
                   : done && item.adjustedQty !== null && item.adjustedQty !== difference
-                    ? `实际调整 ${formatQty(item.adjustedQty)}（清点后库存变了，只能扣到 0）`
+                    ? t('stocktake.result.partialAdjust', { quantity: formatQty(item.adjustedQty) })
                     : done && item.adjustedQty === null
-                      ? '物品已删除或移走，没有调整'
+                      ? t('stocktake.result.productGone')
                       : null;
               return (
                 <CardListRow key={item.id} first={index === 0} style={pageStyles.differenceRow}>
@@ -855,12 +906,16 @@ function ResultView({
                       {item.name}
                     </Text>
                     <Text style={pageStyles.sub}>
-                      {STOCKTAKE_KIND_LABEL[item.kind]} · 账面 {formatQty(item.expectedQty ?? 0)} → 实盘{' '}
-                      {formatQty(item.countedQty ?? 0)} {item.unit}
+                      {t('stocktake.result.rowDetail', {
+                        kind: STOCKTAKE_KIND_LABEL[item.kind],
+                        book: formatQty(item.expectedQty ?? 0),
+                        counted: formatQty(item.countedQty ?? 0),
+                        unit: itemUnit(item),
+                      })}
                     </Text>
                     {adjustedNote ? <Text style={pageStyles.note}>{adjustedNote}</Text> : null}
                   </View>
-                  <Chip text={describeDifference(item, item.unit)} tone={STATE_TONE[countState(item)]} />
+                  <Chip text={describeDifference(item, itemUnit(item))} tone={STATE_TONE[countState(item)]} />
                 </CardListRow>
               );
             })}
@@ -868,7 +923,7 @@ function ResultView({
         )}
 
         <Button
-          title="导出 CSV（全部明细）"
+          title={t('stocktake.result.exportCsv')}
           icon="share-outline"
           variant="secondary"
           loading={exporting}

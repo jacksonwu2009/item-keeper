@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
 import { makeStyles, useColors } from '../hooks/useTheme';
@@ -43,6 +44,7 @@ export function CheckListSheet({
   onConfirm: (keys: string[]) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const checkStyles = useCheckStyles();
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set(initial));
   const [keyword, setKeyword] = useState('');
@@ -68,7 +70,7 @@ export function CheckListSheet({
 
   const footer = (
     <View style={checkStyles.actions}>
-      <Button title="清空" variant="secondary" onPress={() => setSelected(new Set())} style={checkStyles.clear} />
+      <Button title={t('stocktake.checkList.clear')} variant="secondary" onPress={() => setSelected(new Set())} style={checkStyles.clear} />
       <Button title={confirmTitle(ordered)} onPress={() => onConfirm(ordered)} style={checkStyles.confirm} />
     </View>
   );
@@ -101,7 +103,7 @@ export function CheckListSheet({
           </View>
         </View>
       ))}
-      {needle && visible.length === 0 ? <Text style={checkStyles.hint}>没有找到「{keyword.trim()}」</Text> : null}
+      {needle && visible.length === 0 ? <Text style={checkStyles.hint}>{t('common.noMatch', { keyword: keyword.trim() })}</Text> : null}
       {hint ? <Text style={checkStyles.hint}>{hint}</Text> : null}
     </Sheet>
   );
@@ -120,6 +122,7 @@ function CheckRow({
   detail?: string;
   onPress: () => void;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const cardListStyles = useCardListStyles();
   const checkStyles = useCheckStyles();
@@ -129,7 +132,7 @@ function CheckRow({
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked }}
-        accessibilityLabel={detail ? `${label}，${detail}` : label}
+        accessibilityLabel={detail ? t('stocktake.checkList.rowA11y', { label, detail }) : label}
         onPress={onPress}
         style={({ pressed }) => [checkStyles.row, pressed && checkStyles.rowPressed]}
       >

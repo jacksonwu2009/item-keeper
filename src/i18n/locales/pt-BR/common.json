@@ -1,5 +1,6 @@
 {
   "back": "Voltar",
+  "noMatch": "Nenhum resultado para “{{keyword}}”",
   "terms": {
     "office": {
       "place": "Escritórios",
