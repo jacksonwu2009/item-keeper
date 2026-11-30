@@ -5,7 +5,7 @@
 import { describeDaysLeft } from './dates';
 import { searchKeyword } from './listSearch';
 import type { ExpiryEntry, LowStockEntry } from './reminderPlan';
-import { formatQty, isStockKind, KIND_LABEL } from './stock';
+import { formatQty } from './stock';
 import { warrantyStatus } from './warranty';
 import { compareDefault } from './collate';
 
@@ -45,28 +45,29 @@ export function shortDateIn(date: string, today: string): string {
   return date.slice(0, 4) === today.slice(0, 4) ? `${month}月${day}日` : `${year}年${month}月${day}日`;
 }
 
-/** 这一组里食品、日用品都有时才在每行写分类；只有一种就不写 */
+/** 这一组里食品、日用品都有（明细页显示大类切换）；只有一种就不显示 */
 export function showKindFor(entries: readonly { product: { kind?: string } }[]): boolean {
   return new Set(entries.map((entry) => entry.product.kind)).size > 1;
 }
 
-function kindOf(product: { kind?: string }): string | null {
-  return isStockKind(product.kind) ? KIND_LABEL[product.kind] : null;
-}
-
 export type RowText = { subtitle: string; chip: string };
 
-/** 已过期、快到期的一行：下面一行写哪天到期，右边标签写还有几天和这批剩多少 */
-export function expiryRowText(entry: ExpiryEntry, today: string, showKind: boolean): RowText {
-  const subtitle = [showKind ? kindOf(entry.product) : null, `${shortDateIn(entry.expiryDate, today)}到期`]
+/** 下面一行开头写分类、存放位置（没有的不写）；不写大类（明细页上面有大类切换，看分类也知道） */
+function placeOf(product: { category?: string | null; location?: string | null }): (string | null)[] {
+  return [product.category ?? null, product.location ?? null];
+}
+
+/** 已过期、快到期的一行（提醒首页、明细页）：下面一行写分类、位置、哪天到期，右边标签写还有几天和这批剩多少 */
+export function expiryRowText(entry: ExpiryEntry, today: string): RowText {
+  const subtitle = [...placeOf(entry.product), `${shortDateIn(entry.expiryDate, today)}到期`]
     .filter(Boolean)
     .join(' · ');
   return { subtitle, chip: `${describeDaysLeft(entry.daysLeft)} · ${formatQty(entry.quantity)} ${entry.product.unit}` };
 }
 
-/** 库存不足的一行：下面一行写下限，右边标签写剩多少 */
-export function lowStockRowText(entry: LowStockEntry, showKind: boolean): RowText {
-  const subtitle = [showKind ? kindOf(entry.product) : null, `下限 ${formatQty(entry.product.lowStockThreshold ?? 0)} ${entry.unit}`]
+/** 库存不足的一行（提醒首页、明细页）：下面一行写分类、位置、下限，右边标签写剩多少 */
+export function lowStockRowText(entry: LowStockEntry): RowText {
+  const subtitle = [...placeOf(entry.product), `下限 ${formatQty(entry.product.lowStockThreshold ?? 0)} ${entry.unit}`]
     .filter(Boolean)
     .join(' · ');
   return { subtitle, chip: `剩 ${formatQty(entry.qty)} ${entry.unit}` };

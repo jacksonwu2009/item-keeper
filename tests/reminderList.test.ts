@@ -47,14 +47,20 @@ describe('提醒页列表', () => {
     assert.equal(shortDateIn('2027-01-03', '2026-11-23'), '2027年1月3日');
   });
 
-  it('食品、日用品混在一组时才写分类；剩多少放进标签', () => {
+  it('食品、日用品混在一组时才显示大类切换；下面一行写分类、位置（没有的不写），剩多少放进标签', () => {
     const food = expiry('饼干', 'food', '2026-11-18', -5, 2);
     const daily = expiry('洗手液', 'daily', '2026-11-30', 7, 1);
     assert.equal(showKindFor([food]), false);
     assert.equal(showKindFor([food, daily]), true);
-    assert.deepEqual(expiryRowText(food, '2026-11-23', false), { subtitle: '11月18日到期', chip: '已过期 5 天 · 2 盒' });
-    assert.deepEqual(expiryRowText(food, '2026-11-23', true), { subtitle: '食品 · 11月18日到期', chip: '已过期 5 天 · 2 盒' });
-    assert.deepEqual(lowStockRowText(low('纸巾', 1, 5), false), { subtitle: '下限 5 包', chip: '剩 1 包' });
+    assert.deepEqual(expiryRowText(food, '2026-11-23'), { subtitle: '11月18日到期', chip: '已过期 5 天 · 2 盒' });
+    const placed = { ...food, product: { ...food.product, category: '零食', location: '茶水间' } };
+    assert.deepEqual(expiryRowText(placed, '2026-11-23'), { subtitle: '零食 · 茶水间 · 11月18日到期', chip: '已过期 5 天 · 2 盒' });
+    const noCategory = { ...food, product: { ...food.product, category: null, location: '茶水间' } };
+    assert.equal(expiryRowText(noCategory, '2026-11-23').subtitle, '茶水间 · 11月18日到期');
+    assert.deepEqual(lowStockRowText(low('纸巾', 1, 5)), { subtitle: '下限 5 包', chip: '剩 1 包' });
+    const paper = low('纸巾', 1, 5);
+    const placedPaper = { ...paper, product: { ...paper.product, category: '纸品', location: null } };
+    assert.deepEqual(lowStockRowText(placedPaper), { subtitle: '纸品 · 下限 5 包', chip: '剩 1 包' });
   });
 
   it('库存不足：一点没有的在前，再按剩下的占下限的比例', () => {

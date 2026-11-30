@@ -46,6 +46,9 @@ export type PlanProduct = {
   batches: PlanBatch[];
   /** 提醒明细页搜索用的字段（名称是原名，不带办公点前缀），规则同物品列表（lib/listSearch）；排通知时不需要 */
   searchFields?: StockSearchFields;
+  /** 提醒页每行写的、明细页按它筛的分类和存放位置（去过首尾空白，没有为 null，lib/stocktakeScope 的 cleanScopeText）；排通知时不需要 */
+  category?: string | null;
+  location?: string | null;
 };
 
 /** 要提醒保修的设备：名字（多个地点时带地点前缀）和保修到期日 */

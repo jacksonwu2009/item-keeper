@@ -16,7 +16,10 @@ import {
   warrantySoonDevices,
   type ReminderGroup,
 } from './reminderList';
+import type { ReminderFilterFields } from './reminderFilter';
 import type { ExpiryEntry, LowStockEntry, PlanProduct } from './reminderPlan';
+import { isStockKind } from './stock';
+import { cleanScopeText } from './stocktakeScope';
 
 /**
  * 提醒明细页（app/reminders/[group].tsx）打开时读的这一组。已过期、快到期、库存不足在本机库里只挑这一组的物品（db/reminderGroup），
@@ -33,9 +36,10 @@ import type { ExpiryEntry, LowStockEntry, PlanProduct } from './reminderPlan';
 
 /**
  * 列表的一行（读数据时就算好，滚动、搜索时不再算）：点了打开物品或设备详情；
- * searchText：拿来比搜索关键词的文字，和物品列表、设备列表用同一个函数算（lib/listSearch）
+ * searchText：拿来比搜索关键词的文字，和物品列表、设备列表用同一个函数算（lib/listSearch）；
+ * kind、category、location：按它们筛（lib/reminderFilter），设备的大类是 devices、没有存放位置
  */
-export type ReminderItem = {
+export type ReminderItem = ReminderFilterFields & {
   key: string;
   title: string;
   subtitle: string;
@@ -46,7 +50,7 @@ export type ReminderItem = {
 
 /**
  * 这一组（或它的第一段）：total 是整组几样；complete：整组都在 items 里了（第一段读到的就是整组时也是 true）；
- * today、showKind：这一组按哪天挑的、写不写大类（按整组算，接着读的各段照这个拼）
+ * today：这一组按哪天挑的（接着读的各段照这个）；showKind：这一组里食品、日用品都有（按整组算，明细页显示大类切换）
  */
 export type ReminderGroupData = { items: ReminderItem[]; total: number; complete: boolean; today: string; showKind: boolean };
 
@@ -66,10 +70,16 @@ function productSearchText(product: PlanProduct): string | null {
   return product.searchFields ? stockSearchText(product.searchFields) : null;
 }
 
+/** 按它筛的大类、分类、存放位置 */
+function productFilterFields(product: PlanProduct): ReminderFilterFields {
+  return { kind: isStockKind(product.kind) ? product.kind : null, category: product.category ?? null, location: product.location ?? null };
+}
+
 /** 库存不足的一行 */
-function lowStockItem(entry: LowStockEntry, showKind: boolean): ReminderItem {
-  const text = lowStockRowText(entry, showKind);
+function lowStockItem(entry: LowStockEntry): ReminderItem {
+  const text = lowStockRowText(entry);
   return {
+    ...productFilterFields(entry.product),
     key: `${entry.product.id ?? entry.name}-low`,
     title: entry.name,
     subtitle: text.subtitle,
@@ -80,9 +90,10 @@ function lowStockItem(entry: LowStockEntry, showKind: boolean): ReminderItem {
 }
 
 /** 已过期、快到期的一行 */
-function expiryItem(group: 'expired' | 'expiring', entry: ExpiryEntry, today: string, showKind: boolean): ReminderItem {
-  const text = expiryRowText(entry, today, showKind);
+function expiryItem(group: 'expired' | 'expiring', entry: ExpiryEntry, today: string): ReminderItem {
+  const text = expiryRowText(entry, today);
   return {
+    ...productFilterFields(entry.product),
     key: `${entry.product.id ?? entry.name}-${entry.expiryDate}`,
     title: entry.name,
     subtitle: text.subtitle,
@@ -100,17 +111,14 @@ async function readSlice(
   today: string,
   offset: number,
   limit: number,
-  showKind: boolean | null,
   settings: AppSettings,
 ): Promise<{ items: ReminderItem[]; total: number | null; showKind: boolean | null }> {
   if (group === 'lowStock') {
     const slice = await loadLowStockGroupSlice(db, officeId, offset, limit);
-    const kind = showKind ?? slice.showKind ?? false;
-    return { items: slice.entries.map((entry) => lowStockItem(entry, kind)), total: slice.total, showKind: slice.showKind };
+    return { items: slice.entries.map((entry) => lowStockItem(entry)), total: slice.total, showKind: slice.showKind };
   }
   const slice = await loadExpiryGroupSlice(db, officeId, group, settings, today, offset, limit);
-  const kind = showKind ?? slice.showKind ?? false;
-  return { items: slice.entries.map((entry) => expiryItem(group, entry, today, kind)), total: slice.total, showKind: slice.showKind };
+  return { items: slice.entries.map((entry) => expiryItem(group, entry, today)), total: slice.total, showKind: slice.showKind };
 }
 
 /**
@@ -122,7 +130,7 @@ async function loadFirst(db: SQLiteDatabase, open: ReminderGroupOpen): Promise<R
   const today = todayStr();
   if (group === 'lowStock' || group === 'expired' || group === 'expiring') {
     const settings = await getSettings(db);
-    const slice = await readSlice(db, officeId, group, today, 0, FIRST_SLICE_ROWS, null, settings);
+    const slice = await readSlice(db, officeId, group, today, 0, FIRST_SLICE_ROWS, settings);
     const total = slice.total ?? 0;
     return { items: slice.items, total, complete: slice.items.length >= total, today, showKind: slice.showKind ?? false };
   }
@@ -130,7 +138,7 @@ async function loadFirst(db: SQLiteDatabase, open: ReminderGroupOpen): Promise<R
   return { items, total: items.length, complete: true, today, showKind: false };
 }
 
-/** 整组：第一段（数据没变过就用读过的那一份）+ 后面一段一段接着读的（各段的「今天」、写不写大类用第一段的） */
+/** 整组：第一段（数据没变过就用读过的那一份）+ 后面一段一段接着读的（各段的「今天」用第一段的） */
 async function loadWhole(db: SQLiteDatabase, open: ReminderGroupOpen): Promise<ReminderGroupData> {
   const first = await readReminderGroupFirst(db, open);
   const group = open.group;
@@ -138,7 +146,7 @@ async function loadWhole(db: SQLiteDatabase, open: ReminderGroupOpen): Promise<R
   const settings = await getSettings(db);
   const items = [...first.items];
   for (;;) {
-    const slice = await readSlice(db, open.officeId, group, first.today, items.length, MORE_SLICE_ROWS, first.showKind, settings);
+    const slice = await readSlice(db, open.officeId, group, first.today, items.length, MORE_SLICE_ROWS, settings);
     items.push(...slice.items);
     if (slice.items.length < MORE_SLICE_ROWS) break;
   }
@@ -164,6 +172,9 @@ async function loadWarranty(db: SQLiteDatabase, open: ReminderGroupOpen, today: 
     chip: { text: warrantyChipText(daysLeft), tone: 'warn' },
     open: { pathname: '/device/[id]', id: device.id },
     searchText: deviceSearchText(device),
+    kind: 'devices' as const,
+    category: cleanScopeText(device.category),
+    location: null,
   }));
 }
 

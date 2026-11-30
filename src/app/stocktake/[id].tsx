@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
@@ -10,6 +9,7 @@ import { CheckListSheet } from '../../components/CheckListSheet';
 import { CardList, CardListRow, RowChip, useCardListStyles } from '../../components/CardList';
 import { NumberField } from '../../components/NumberField';
 import { ScanSearchField } from '../../components/ScanSearchField';
+import { ViewDropdown } from '../../components/ViewDropdown';
 import { SCROLL_TOP_MARGIN, SCROLL_TOP_SIZE, ScrollTopButton, useScrollTop } from '../../components/ScrollTopButton';
 import {
   Button,
@@ -508,25 +508,6 @@ function renderSectionHeader({ section }: { section: ItemSection }) {
   return <SectionHeader title={section.title} />;
 }
 
-/** 「分类：零食等 2 类 ▼」：点开按分类、按位置看的面板；选了的浅主色底 */
-function ViewDropdown({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  const colors = useColors();
-  const pageStyles = usePageStyles();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={({ pressed }) => [pageStyles.viewDropdown, active && pageStyles.viewDropdownActive, pressed && pageStyles.viewDropdownPressed]}
-    >
-      <Text style={[pageStyles.viewDropdownText, active && pageStyles.viewDropdownTextActive]} numberOfLines={1}>
-        {label}
-      </Text>
-      <Ionicons name="caret-down" size={12} color={active ? colors.accent : colors.muted} />
-    </Pressable>
-  );
-}
-
 /** 分组小标题：和原来一样离上面 16、离下面的卡片 8（SectionTitle 自己带上 8、下 -8 的外边距） */
 function SectionHeader({ title }: { title: string }) {
   const pageStyles = usePageStyles();
@@ -919,23 +900,6 @@ const usePageStyles = makeStyles((colors) => ({
   warn: { fontSize: font.small, color: colors.warn, lineHeight: 19 },
   // 按分类、按位置看：一行两个下拉，各占一半
   viewRow: { flexDirection: 'row', gap: 8, marginTop: -4 },
-  viewDropdown: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.surfaceSunken,
-    backgroundColor: colors.surfaceSunken,
-  },
-  viewDropdownActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-  viewDropdownPressed: { opacity: 0.7 },
-  viewDropdownText: { flex: 1, minWidth: 0, fontSize: font.small, color: colors.ink },
-  viewDropdownTextActive: { color: colors.accent, fontWeight: '600' },
   viewLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: -4, marginBottom: -12, paddingHorizontal: 4 },
   viewCount: { fontWeight: '700', color: colors.ink },
   link: { fontSize: font.small, color: colors.accent, fontWeight: '500', lineHeight: 19 },
