@@ -54,7 +54,11 @@
     "copy": "Copy",
     "copied": "Copied",
     "more": "More",
-    "addManually": "Add manually"
+    "addManually": "Add manually",
+    "save": "Save",
+    "ok": "OK",
+    "open": "Open",
+    "retryLater": "Please try again."
   },
   "nav": {
     "home": "Home",

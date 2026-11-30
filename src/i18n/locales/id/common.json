@@ -54,7 +54,11 @@
     "copy": "Salin",
     "copied": "Disalin",
     "more": "Selengkapnya",
-    "addManually": "Tambah manual"
+    "addManually": "Tambah manual",
+    "save": "Simpan",
+    "ok": "OK",
+    "open": "Buka",
+    "retryLater": "Silakan coba lagi."
   },
   "nav": {
     "home": "Beranda",

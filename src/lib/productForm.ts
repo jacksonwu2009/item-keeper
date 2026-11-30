@@ -5,6 +5,7 @@
  * 纯函数，有单测。
  */
 import { validShelfLife } from '../db/stock';
+import { i18n } from '../i18n/i18n';
 import type { ShelfLife, ShelfLifeUnit } from './dates';
 import type { PriceDraft } from './price';
 import type { StockKind } from './stock';
@@ -12,7 +13,8 @@ import type { StockKind } from './stock';
 /** 「保质期」那一格：数量的文字（空着 = 没填）和单位 */
 export type ShelfDraft = { shelfText: string; shelfUnit: ShelfLifeUnit };
 
-export const SHELF_LIFE_ERROR = '请填 1–9999 的整数，留空表示不记';
+/** 保质期填得不对时的提示（简体原文，单测比对用；给人看的是 shelfLifeError 按当前语言返回的） */
+export const SHELF_LIFE_ERROR = '请填 1–9999 的整数，留空表示不记'; // i18n-allow: 简体原文
 
 /** 填的保质期：空着、不是 1–9999 的整数都是 null（填了但不对的由 shelfLifeError 报错） */
 export function draftShelfLife(draft: ShelfDraft): ShelfLife | null {
@@ -22,7 +24,7 @@ export function draftShelfLife(draft: ShelfDraft): ShelfLife | null {
 
 /** 保质期那一格的错误：空着不算错，填了但不是 1–9999 的整数才报 */
 export function shelfLifeError(draft: ShelfDraft): string | null {
-  return draft.shelfText.trim() !== '' && !draftShelfLife(draft) ? SHELF_LIFE_ERROR : null;
+  return draft.shelfText.trim() !== '' && !draftShelfLife(draft) ? i18n.t('stock.form.shelfLifeInvalid') : null;
 }
 
 /** 保质期格子的初始文字、单位：没填时空着、单位默认「个月」 */

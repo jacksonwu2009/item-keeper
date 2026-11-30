@@ -54,7 +54,11 @@
     "copy": "コピー",
     "copied": "コピーしました",
     "more": "もっと見る",
-    "addManually": "手動で追加"
+    "addManually": "手動で追加",
+    "save": "保存",
+    "ok": "OK",
+    "open": "開く",
+    "retryLater": "もう一度お試しください。"
   },
   "nav": {
     "home": "ホーム",

@@ -3,6 +3,7 @@ import { CameraView, useCameraPermissions, type CameraCapturedPicture } from 'ex
 import { File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -76,6 +77,7 @@ function deleteTempPhoto(uri: string) {
  * 拍得不好（糊、暗、反光，或者什么都没认出来）时提示重拍。
  */
 export function LabelCamera(props: Props) {
+  const { t } = useTranslation();
   const colors = useColors();
   const cameraStyles = useCameraStyles();
   const insets = useSafeAreaInsets();
@@ -130,7 +132,7 @@ export function LabelCamera(props: Props) {
     } catch (error) {
       discardTemp();
       const message = error instanceof Error ? error.message : String(error);
-      setPhase({ kind: 'problem', problem: { title: '识别出错了，请再拍一次', tips: [message] } });
+      setPhase({ kind: 'problem', problem: { title: t('stock.camera.ocrFailed'), tips: [message] } });
       return;
     }
     const today = todayStr();
@@ -185,7 +187,7 @@ export function LabelCamera(props: Props) {
     try {
       photo = await camera.current.takePictureAsync({ quality: 0.92, shutterSound: false });
     } catch {
-      setPhase({ kind: 'problem', problem: { title: '没拍成，请再拍一次', tips: [] } });
+      setPhase({ kind: 'problem', problem: { title: t('stock.camera.shotFailed'), tips: [] } });
       return;
     }
     tempFiles.current.push(photo.uri);
@@ -238,18 +240,18 @@ export function LabelCamera(props: Props) {
   const tip = dateStep
     ? props.mode === 'label'
       ? labelResult?.dateElsewhere
-        ? `标签上写「${labelResult.dateElsewhere}」：接着拍日期喷码`
-        : '接着拍日期喷码（瓶盖、封口、袋边上印的）'
-      : '只框住日期喷码，靠近一点、别反光'
-    : '对准背面的产品标签，文字清楚、别反光';
+        ? t('stock.camera.tipNextDateElsewhere', { text: labelResult.dateElsewhere })
+        : t('stock.camera.tipNextDate')
+      : t('stock.camera.tipDate')
+    : t('stock.camera.tipLabel');
 
   const header = (
     <View style={[cameraStyles.header, { top: insets.top + 8, left: insets.left + 16, right: insets.right + 16 }]}>
-      <CircleIconButton icon="close" label="关闭拍照识别" onPress={close} />
+      <CircleIconButton icon="close" label={t('stock.camera.close')} onPress={close} />
       {props.mode === 'label' ? (
         <View style={cameraStyles.steps}>
-          <StepPill index={1} text="背面标签" active={!dateStep} />
-          <StepPill index={2} text="日期喷码" active={dateStep} />
+          <StepPill index={1} text={t('stock.camera.stepLabel')} active={!dateStep} />
+          <StepPill index={2} text={t('stock.camera.stepDate')} active={dateStep} />
         </View>
       ) : null}
       <View style={cameraStyles.headerSpacer} />
@@ -266,14 +268,14 @@ export function LabelCamera(props: Props) {
         {header}
         <View style={cameraStyles.permissionCard}>
           <Ionicons name="camera-outline" size={56} color={colors.accent} />
-          <Text style={cameraStyles.permissionTitle}>需要相机权限才能拍照识别</Text>
-          <Text style={cameraStyles.permissionText}>照片只在手机上识别，识别完就删掉，不会上传。</Text>
+          <Text style={cameraStyles.permissionTitle}>{t('stock.camera.permissionTitle')}</Text>
+          <Text style={cameraStyles.permissionText}>{t('stock.camera.permissionText')}</Text>
           {permission.canAskAgain ? (
-            <Button title="允许使用相机" onPress={() => requestPermission()} style={cameraStyles.permissionButton} />
+            <Button title={t('stock.scan.allowCamera')} onPress={() => requestPermission()} style={cameraStyles.permissionButton} />
           ) : (
-            <Button title="去系统设置开启" onPress={() => Linking.openSettings()} style={cameraStyles.permissionButton} />
+            <Button title={t('stock.scan.openSettings')} onPress={() => Linking.openSettings()} style={cameraStyles.permissionButton} />
           )}
-          <Button title="从相册选" variant="secondary" icon="images-outline" onPress={pickFromAlbum} style={cameraStyles.permissionButton} />
+          <Button title={t('stock.camera.fromAlbum')} variant="secondary" icon="images-outline" onPress={pickFromAlbum} style={cameraStyles.permissionButton} />
         </View>
         {resultLayer()}
       </View>
@@ -289,27 +291,27 @@ export function LabelCamera(props: Props) {
             onLayout={(event) => setFrame(event.nativeEvent.layout)}
           />
           <Text style={cameraStyles.subTip}>
-            {dateStep ? '日期常在瓶盖、封口、袋子边上，是一排小点组成的字' : '照片只在手机上识别，识别完就删掉'}
+            {dateStep ? t('stock.camera.subTipDate') : t('stock.camera.subTipLabel')}
           </Text>
         </View>
         {header}
         <View style={[cameraStyles.bottom, { paddingBottom: insets.bottom + 24 }]}>
-          <RoundAction icon="images-outline" label="相册" accessibilityLabel="从相册选" onPress={pickFromAlbum} />
+          <RoundAction icon="images-outline" label={t('stock.camera.album')} accessibilityLabel={t('stock.camera.fromAlbum')} onPress={pickFromAlbum} />
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="拍照"
+            accessibilityLabel={t('stock.camera.shoot')}
             onPress={shoot}
             style={({ pressed }) => [cameraStyles.shutter, pressed && cameraStyles.pressed]}
           >
             <View style={cameraStyles.shutterInner} />
           </Pressable>
           {props.mode === 'label' && dateStep ? (
-            <RoundAction icon="play-skip-forward-outline" label="跳过" accessibilityLabel="跳过拍日期" onPress={skipDate} />
+            <RoundAction icon="play-skip-forward-outline" label={t('stock.camera.skip')} accessibilityLabel={t('stock.camera.skipDate')} onPress={skipDate} />
           ) : (
             <RoundAction
               icon={torch ? 'flashlight' : 'flashlight-outline'}
-              label="补光"
-              accessibilityLabel={torch ? '关闭补光' : '打开补光'}
+              label={t('stock.camera.light')}
+              accessibilityLabel={torch ? t('stock.camera.lightOff') : t('stock.camera.lightOn')}
               onPress={() => setTorch((value) => !value)}
             />
           )}
@@ -325,8 +327,8 @@ export function LabelCamera(props: Props) {
       return (
         <View style={cameraStyles.working}>
           <ActivityIndicator size="large" color={cameraColors.ink} />
-          <Text style={cameraStyles.workingText}>正在识别…</Text>
-          {!modelLoaded ? <Text style={cameraStyles.workingSub}>第一次要加载识别模型，稍等几秒</Text> : null}
+          <Text style={cameraStyles.workingText}>{t('stock.camera.working')}</Text>
+          {!modelLoaded ? <Text style={cameraStyles.workingSub}>{t('stock.camera.loadingModel')}</Text> : null}
         </View>
       );
     }
@@ -345,11 +347,11 @@ export function LabelCamera(props: Props) {
             ))}
             <View style={cameraStyles.panelActions}>
               {props.mode === 'label' && step === 'date' ? (
-                <Button title="跳过" variant="ghost" onPress={skipDate} style={cameraStyles.flex} />
+                <Button title={t('stock.camera.skip')} variant="ghost" onPress={skipDate} style={cameraStyles.flex} />
               ) : (
-                <Button title={props.mode === 'label' ? '不用了，手动填' : '手动选'} variant="ghost" onPress={close} style={cameraStyles.flex} />
+                <Button title={props.mode === 'label' ? t('stock.camera.fillManually') : t('stock.camera.pickManually')} variant="ghost" onPress={close} style={cameraStyles.flex} />
               )}
-              <Button title="重拍" onPress={retake} style={cameraStyles.flex} />
+              <Button title={t('stock.camera.retake')} onPress={retake} style={cameraStyles.flex} />
             </View>
           </View>
         </View>
@@ -370,7 +372,9 @@ export function LabelCamera(props: Props) {
         <View style={cameraStyles.dim}>
           <View style={[cameraStyles.panel, { paddingBottom: insets.bottom + 16 }]}>
             <Text style={cameraStyles.panelTitle}>
-              认出 {options.length} 个日期，选{phase.target === 'production' ? '生产日期' : '到期日'}
+              {phase.target === 'production'
+                ? t('stock.camera.chooseProduction', { count: options.length })
+                : t('stock.camera.chooseExpiry', { count: options.length })}
             </Text>
             <CropPreview shot={phase.shot} />
             <ScrollView style={cameraStyles.optionList} contentContainerStyle={cameraStyles.optionListContent}>
@@ -400,8 +404,8 @@ export function LabelCamera(props: Props) {
             </ScrollView>
             {check ? <Text style={cameraStyles.check}>{check}</Text> : null}
             <View style={cameraStyles.panelActions}>
-              <Button title="重拍" variant="ghost" onPress={retake} style={cameraStyles.flex} />
-              <Button title="用这个" onPress={acceptChoice} style={cameraStyles.flex} />
+              <Button title={t('stock.camera.retake')} variant="ghost" onPress={retake} style={cameraStyles.flex} />
+              <Button title={t('stock.camera.useThis')} onPress={acceptChoice} style={cameraStyles.flex} />
             </View>
           </View>
         </View>
@@ -457,6 +461,7 @@ function RoundAction({
 
 /** 选日期时上面放拍到的那一小块，一眼能对照 */
 function CropPreview({ shot }: { shot: Shot }) {
+  const { t } = useTranslation();
   const cameraStyles = useCameraStyles();
   const [width, setWidth] = useState(0);
   // 相机拍的按竖的算（有的手机返回的宽高没按方向转）；相册里的照片宽高是摆正过的
@@ -473,7 +478,7 @@ function CropPreview({ shot }: { shot: Shot }) {
       {scale ? (
         <Image
           source={{ uri: shot.uri }}
-          accessibilityLabel="拍到的日期"
+          accessibilityLabel={t('stock.camera.croppedDate')}
           style={{
             position: 'absolute',
             width: photoWidth * scale,

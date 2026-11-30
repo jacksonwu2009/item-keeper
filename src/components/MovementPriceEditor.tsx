@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
 
@@ -27,6 +28,7 @@ export function StockInPriceFields({
   draft: PriceDraft;
   onChange: (draft: PriceDraft) => void;
 }) {
+  const { t } = useTranslation();
   const priceEditStyles = usePriceEditStyles();
   const entered = enteredQtyOf(record, baseUnit);
   return (
@@ -39,8 +41,8 @@ export function StockInPriceFields({
         unit={entered.unit}
         hint={
           record.unitPrice === null && record.totalPrice === null
-            ? '这次入库没记价格，可以补上。填单价自动算总价，填总价自动算单价。'
-            : '填单价自动算总价，填总价自动算单价；清空就不记价格。'
+            ? t('stock.price.addMissing')
+            : t('stock.price.editHint')
         }
       />
     </View>
@@ -64,16 +66,17 @@ export function MovementPriceSheet({
   onClose: () => void;
   onSave: (price: EntryPrice | null) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const priceEditStyles = usePriceEditStyles();
   const [draft, setDraft] = useState<PriceDraft>(() => storedPriceDraft(record));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Sheet visible title="改入库价格" onClose={onClose}>
+    <Sheet visible title={t('stock.price.editTitle')} onClose={onClose}>
       <StockInPriceFields record={record} baseUnit={baseUnit} draft={draft} onChange={setDraft} />
       {error ? <Text style={priceEditStyles.error}>{error}</Text> : null}
       <Button
-        title="保存"
+        title={t('common.actions.save')}
         loading={busy}
         onPress={async () => {
           setBusy(true);
@@ -81,7 +84,7 @@ export function MovementPriceSheet({
           try {
             await onSave(draftPrice(record, baseUnit, draft));
           } catch (caught) {
-            setError(caught instanceof Error ? caught.message : '保存失败，请重试');
+            setError(caught instanceof Error ? caught.message : t('stock.saveFailed'));
           } finally {
             setBusy(false);
           }

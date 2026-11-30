@@ -1,12 +1,17 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from './Text';
 
+import { unitLabel } from '../i18n/builtins/stock';
+import { i18n } from '../i18n/i18n';
+import { useFormat } from '../i18n/locale';
 import { formatDate, formatShortDate } from '../lib/dates';
 import { sanitizeNumberText } from '../lib/number';
 import {
   allocationError,
   defaultAllocation,
+  displayQty,
   earliestBatch,
   formatQty,
   isDefaultAllocation,
@@ -26,7 +31,7 @@ export type PickerBatch = { id: number; uid: string | null; quantity: number; ex
 /** 「最早一批 <日期> 到期，建议先用这批」（没有过期日期就不提示） */
 export function earliestHint(batches: readonly PickerBatch[]): string | null {
   const earliest = earliestBatch(batches);
-  return earliest?.expiryDate ? `最早一批 ${formatDate(earliest.expiryDate)} 到期，建议先用这批` : null;
+  return earliest?.expiryDate ? i18n.t('stock.batchPick.earliestHint', { date: formatDate(earliest.expiryDate) }) : null;
 }
 
 /**
@@ -46,9 +51,9 @@ export function pickedAllocation(
 
 /** 批次那一行的标题：今年到期的只写月日（窄屏上和 − / + 放得下一行），别的年份写全 */
 function batchTitle(expiryDate: string | null): string {
-  if (!expiryDate) return '不记过期日期';
+  if (!expiryDate) return i18n.t('stock.batch.noExpiry');
   const thisYear = expiryDate.slice(0, 4) === String(new Date().getFullYear());
-  return `${thisYear ? formatShortDate(expiryDate) : formatDate(expiryDate)} 到期`;
+  return i18n.t('stock.batch.expiresOn', { date: thisYear ? formatShortDate(expiryDate) : formatDate(expiryDate) });
 }
 
 /**
@@ -78,6 +83,8 @@ export function BatchPicker({
   collapsible?: boolean;
   showErrors?: boolean;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const pickerStyles = usePickerStyles();
   const [open, setOpen] = useState(!collapsible);
   const [texts, setTexts] = useState<Record<number, string>>({});
@@ -96,7 +103,7 @@ export function BatchPicker({
   const error = value && amount !== null ? allocationError(inStock, amount, value) : null;
   const skipping = value ? skipsEarliestBatch(inStock, value) : false;
   const sum = roundQty(shown.reduce((acc, item) => acc + item.quantity, 0));
-  const summary = value && amount !== null && !isDefaultAllocation(inStock, amount, value) ? '已指定批次' : '按先到期先出';
+  const summary = value && amount !== null && !isDefaultAllocation(inStock, amount, value) ? t('stock.batchPick.custom') : t('stock.batchPick.fifo');
 
   function change(batchId: number, text: string) {
     const clean = sanitizeNumberText(text, 2);
@@ -118,12 +125,12 @@ export function BatchPicker({
     <View style={pickerStyles.box}>
       <Pressable
         accessibilityRole={collapsible ? 'button' : undefined}
-        accessibilityLabel={`从哪一批出，${summary}`}
+        accessibilityLabel={t('stock.batchPick.titleWithSummary', { summary })}
         disabled={!collapsible}
         onPress={() => setOpen((current) => !current)}
         style={pickerStyles.header}
       >
-        <Label>从哪一批出</Label>
+        <Label>{t('stock.batchPick.title')}</Label>
         {collapsible ? (
           <Text style={pickerStyles.toggle}>
             {summary} {open ? '▲' : '▼'}
@@ -142,7 +149,7 @@ export function BatchPicker({
                 <View style={pickerStyles.rowMain}>
                   <Text style={pickerStyles.rowTitle}>{batchTitle(batch.expiryDate)}</Text>
                   <Text style={pickerStyles.rowSub}>
-                    现有 {formatQty(batch.quantity)} {unit}
+                    {t('stock.inStock', { qty: `${displayQty(batch.quantity, lang)} ${unitLabel(unit, lang)}` })}
                   </Text>
                 </View>
                 {/* 和上面的总数一样有 − / +，最多到这一批现有的数 */}
@@ -155,7 +162,7 @@ export function BatchPicker({
                     max={batch.quantity}
                     disabled={disabled}
                     placeholder={disabled ? '—' : '0'}
-                    accessibilityLabel={`${batch.expiryDate ?? '不记过期日期'}这一批出多少`}
+                    accessibilityLabel={t('stock.batchPick.rowAmount', { batch: batch.expiryDate ?? t('stock.batch.noExpiry') })}
                     inputStyle={[pickerStyles.input, disabled && pickerStyles.inputLocked]}
                   />
                 </View>
@@ -163,25 +170,25 @@ export function BatchPicker({
             );
           })}
           {unsynced && !tooMuch ? (
-            <Text style={pickerStyles.note}>有刚入库、还没同步的批次，同步后才能从这几批指定（不改就按先到期先出）。</Text>
+            <Text style={pickerStyles.note}>{t('stock.batchPick.unsyncedNote')}</Text>
           ) : null}
           {tooMuch ? (
-            <Text style={pickerStyles.note}>要出的比现有的多，按现有的全部出，不用选批次。</Text>
+            <Text style={pickerStyles.note}>{t('stock.batchPick.tooMuchNote')}</Text>
           ) : amount !== null && amount > 0 ? (
             <View style={pickerStyles.footer}>
               <Text style={[pickerStyles.sum, error && showErrors ? pickerStyles.error : null]}>
-                合计 {formatQty(sum)} / 要出 {formatQty(amount)} {unit}
+                {t('stock.batchPick.sum', { sum: displayQty(sum, lang), amount: displayQty(amount, lang), unit: unitLabel(unit, lang) })}
               </Text>
               {value ? (
                 <Pressable accessibilityRole="button" onPress={reset} hitSlop={8}>
-                  <Text style={pickerStyles.reset}>按先到期先出</Text>
+                  <Text style={pickerStyles.reset}>{t('stock.batchPick.fifo')}</Text>
                 </Pressable>
               ) : null}
             </View>
           ) : null}
           {error && (showErrors || value) ? <Text style={pickerStyles.error}>{error}</Text> : null}
           {skipping && !error ? (
-            <Text style={pickerStyles.warn}>最早到期的那批还有剩，却先用了后面的批次。确认是这样就不用改。</Text>
+            <Text style={pickerStyles.warn}>{t('stock.batchPick.skipWarn')}</Text>
           ) : null}
         </>
       ) : null}

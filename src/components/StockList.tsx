@@ -2,12 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useScrollToTop } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, ScrollView, View, type ListRenderItem } from 'react-native';
 import { Text } from './Text';
 
 import { DEFAULT_SETTINGS, getSettings } from '../db/settings';
 import { deleteProduct, listAllPacks, listProducts, type StockProductSummary } from '../db/stock';
 import { useFocusData } from '../hooks/useFocusData';
+import { categoryLabel, unitLabel } from '../i18n/builtins/stock';
+import { useFormat } from '../i18n/locale';
 import { usePendingDelete } from '../hooks/usePendingDelete';
 import { useOffice } from '../hooks/useOffice';
 import { usedCategories } from '../lib/categories';
@@ -19,7 +22,7 @@ import { rescheduleReminders } from '../lib/notifications';
 import { keepWhileUnchanged } from '../lib/sameDataRead';
 import { prefetchStockDetail } from '../lib/stockDetailOpen';
 import { expiryStatus, isLowStock, type ExpiryStatus } from '../lib/status';
-import { formatQty, KIND_LABEL, type StockKind } from '../lib/stock';
+import { displayQty, type StockKind } from '../lib/stock';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { font, radius } from '../theme';
 import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop } from './ScrollTopButton';
@@ -32,6 +35,8 @@ type Filter = 'all' | 'attention' | 'low';
 type StockRowData = { product: StockProductSummary; expiry: ExpiryStatus | null; low: boolean; breakdown: string | null };
 
 export function StockList({ kind }: { kind: StockKind }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const listStyles = useListStyles();
   const db = useSQLiteContext();
   const office = useOffice();
@@ -78,7 +83,6 @@ export function StockList({ kind }: { kind: StockKind }) {
     },
   );
   const today = todayStr();
-  const label = KIND_LABEL[kind];
   // 这个列表里实际用到的分类；少于 2 个不显示分类那一排。选的分类已经没有物品用了（改了、删了）就当全部分类
   const categories = useMemo(() => usedCategories(kind, products), [kind, products]);
   const showCategories = categories.length >= 2;
@@ -91,9 +95,9 @@ export function StockList({ kind }: { kind: StockKind }) {
         product,
         expiry: expiryStatus(product.nearestExpiry, today, product.expiryLeadDays ?? settings.expiryLeadDays),
         low: isLowStock(product.totalQty, product.lowStockThreshold),
-        breakdown: formatBreakdown(product.totalQty, product.unit, packsByProduct.get(product.id) ?? []),
+        breakdown: formatBreakdown(product.totalQty, product.unit, packsByProduct.get(product.id) ?? [], lang),
       })),
-    [products, today, settings.expiryLeadDays, packsByProduct],
+    [products, today, settings.expiryLeadDays, packsByProduct, lang],
   );
 
   const rows = useMemo(() => {
@@ -136,11 +140,11 @@ export function StockList({ kind }: { kind: StockKind }) {
 
   const header = (
     <View style={listStyles.header}>
-      <ListActions scanTitle="扫码入库" onScan={scan} onAdd={addManually} />
+      <ListActions scanTitle={t('stock.list.scanIn')} onScan={scan} onAdd={addManually} />
       {products.length > 0 ? (
         <>
           <SearchField
-            placeholder={`搜索${label}名称、分类、位置或条码`}
+            placeholder={kind === 'food' ? t('stock.list.searchFood') : t('stock.list.searchDaily')}
             value={query}
             onChangeText={setQuery}
             returnKeyType="search"
@@ -148,9 +152,9 @@ export function StockList({ kind }: { kind: StockKind }) {
           />
           <Segmented
             options={[
-              { value: 'all', label: `全部 ${products.length}` },
-              { value: 'attention', label: '快到期/过期' },
-              { value: 'low', label: '库存不足' },
+              { value: 'all', label: t('stock.list.filterAllTotal', { total: products.length }) },
+              { value: 'attention', label: t('stock.list.filterAttention') },
+              { value: 'low', label: t('stock.list.lowStock') },
             ]}
             value={filter}
             onChange={setFilter}
@@ -159,13 +163,13 @@ export function StockList({ kind }: { kind: StockKind }) {
             // 一排，放不下左右滑
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <ChoiceChips
-                options={[{ value: '', label: '全部分类' }, ...categories.map((value) => ({ value, label: value }))]}
+                options={[{ value: '', label: t('stock.list.allCategories') }, ...categories.map((value) => ({ value, label: categoryLabel(value, lang) }))]}
                 value={activeCategory}
                 onChange={setCategoryFilter}
               />
             </ScrollView>
           ) : null}
-          <Text style={listStyles.gestureHint}>点开看详情，长按编辑，向左滑删除</Text>
+          <Text style={listStyles.gestureHint}>{t('stock.list.gestureHint')}</Text>
         </>
       ) : null}
     </View>
@@ -189,21 +193,21 @@ export function StockList({ kind }: { kind: StockKind }) {
           !loaded ? undefined : products.length === 0 ? (
             <Empty
               icon={kind === 'food' ? 'nutrition-outline' : 'basket-outline'}
-              title={`还没有${label}`}
+              title={kind === 'food' ? t('stock.list.emptyFood') : t('stock.list.emptyDaily')}
               text={
                 kind === 'food'
-                  ? '扫一下包装上的条码就能录入，再填上过期日期和数量。快到期或库存不足时会按设置提醒你。'
-                  : '纸巾、洗衣液、电池这类日用品，扫码或手动添加后记下数量，快用完时提醒你补货。'
+                  ? t('stock.list.emptyFoodHint')
+                  : t('stock.list.emptyDailyHint')
               }
             />
           ) : (
-            <Empty icon="search-outline" title="没有符合条件的" text="换个关键词或筛选条件试试。" />
+            <Empty icon="search-outline" title={t('stock.list.noMatch')} text={t('stock.list.noMatchHint')} />
           )
         }
         renderItem={renderItem}
       />
       <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null} />
-      {deletion.pending ? <UndoBar text={`已删除「${deletion.pending.label}」`} onUndo={deletion.undo} /> : null}
+      {deletion.pending ? <UndoBar text={t('stock.list.deleted', { name: deletion.pending.label })} onUndo={deletion.undo} /> : null}
     </View>
   );
 }
@@ -242,11 +246,14 @@ const StockRow = memo(function StockRow({
   onDelete: (id: number, name: string) => void;
   onOpenStart: (id: number) => void;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const colors = useColors();
   const listStyles = useListStyles();
+  const unit = unitLabel(product.unit, lang);
   return (
     <SwipeRow
-      accessibilityLabel={`${product.name}，${formatQty(product.totalQty)} ${product.unit}`}
+      accessibilityLabel={t('stock.list.rowA11y', { name: product.name, qty: `${displayQty(product.totalQty, lang)} ${unit}` })}
       onPress={() => openProduct(product.id)}
       onLongPress={() => editProduct(product.id)}
       onDelete={() => onDelete(product.id, product.name)}
@@ -260,7 +267,12 @@ const StockRow = memo(function StockRow({
         </Text>
         {officeName !== null || product.category || product.spec || product.location ? (
           <Text style={listStyles.meta} numberOfLines={1}>
-            {[officeName, product.category, product.spec, product.location && `放在 ${product.location}`]
+            {[
+              officeName,
+              product.category && categoryLabel(product.category, lang),
+              product.spec,
+              product.location && t('stock.list.storedAt', { location: product.location }),
+            ]
               .filter(Boolean)
               .join(' · ')}
           </Text>
@@ -269,13 +281,13 @@ const StockRow = memo(function StockRow({
           <View style={listStyles.chips}>
             {expiry && expiry.level !== 'fine' ? <Chip text={expiry.text} tone={expiry.tone} /> : null}
             {expiry && expiry.level === 'fine' ? <Chip text={expiry.text} tone="neutral" /> : null}
-            {low ? <Chip text="库存不足" tone="warn" /> : null}
+            {low ? <Chip text={t('stock.list.lowStock')} tone="warn" /> : null}
           </View>
         ) : null}
       </View>
       <View style={listStyles.qtyBox}>
-        <Text style={[listStyles.qty, product.totalQty <= 0 && { color: colors.danger }]}>{formatQty(product.totalQty)}</Text>
-        <Text style={listStyles.unit}>{product.unit}</Text>
+        <Text style={[listStyles.qty, product.totalQty <= 0 && { color: colors.danger }]}>{displayQty(product.totalQty, lang)}</Text>
+        <Text style={listStyles.unit}>{unit}</Text>
         {breakdown ? <Text style={listStyles.breakdown}>{breakdown}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />

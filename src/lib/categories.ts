@@ -1,9 +1,9 @@
 import type { StockKind } from './stock';
 
-/** 物品分类：固定选项，食品、日用品各一套；单选，可以不选，存分类名 */
+/** 物品分类：固定选项，食品、日用品各一套；单选，可以不选，存分类名（中文原值，显示时用 i18n/builtins/stock 的 categoryLabel） */
 export const CATEGORIES: Record<StockKind, readonly string[]> = {
-  food: ['粮油米面', '调味品', '零食', '饮料冲调', '乳品', '生鲜', '速食冻品', '其他'],
-  daily: ['纸品', '清洁用品', '洗护用品', '厨房用品', '药品', '办公用品', '其他'],
+  food: ['粮油米面', '调味品', '零食', '饮料冲调', '乳品', '生鲜', '速食冻品', '其他'], // i18n-allow: 存库的值
+  daily: ['纸品', '清洁用品', '洗护用品', '厨房用品', '药品', '办公用品', '其他'], // i18n-allow: 存库的值
 };
 
 export function isCategoryOf(kind: StockKind, category: string | null | undefined): category is string {

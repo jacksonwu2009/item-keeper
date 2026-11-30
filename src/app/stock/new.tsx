@@ -1,19 +1,23 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
 import { StockProductForm } from '../../components/StockProductForm';
 import { getSettings, type AppSettings } from '../../db/settings';
 import { createProduct, findByBarcode } from '../../db/stock';
+import { unitLabel } from '../../i18n/builtins/stock';
 import { rescheduleReminders } from '../../lib/notifications';
-import { isStockKind, KIND_LABEL } from '../../lib/stock';
+import { isStockKind } from '../../lib/stock';
 
 export default function NewStockScreen() {
+  const { t } = useTranslation();
   const db = useSQLiteContext();
   const params = useLocalSearchParams<{ kind?: string; barcode?: string; scanLabel?: string }>();
   const kind = isStockKind(params.kind) ? params.kind : 'food';
   const barcode = typeof params.barcode === 'string' ? params.barcode : undefined;
+  const title = kind === 'food' ? t('stock.new.titleFood') : t('stock.new.titleDaily');
   // 扫码页点「没有条码？拍包装识别」进来：一打开就拍
   const scanLabelOnOpen = params.scanLabel === '1';
   const [settings, setSettings] = useState<AppSettings | null>(null);
@@ -22,11 +26,11 @@ export default function NewStockScreen() {
     getSettings(db).then(setSettings).catch(() => undefined);
   }, [db]);
 
-  if (!settings) return <Stack.Screen options={{ title: `新增${KIND_LABEL[kind]}` }} />;
+  if (!settings) return <Stack.Screen options={{ title }} />;
 
   return (
     <>
-      <Stack.Screen options={{ title: `新增${KIND_LABEL[kind]}` }} />
+      <Stack.Screen options={{ title }} />
       <StockProductForm
         initial={{ kind, barcode }}
         settings={settings}
@@ -40,17 +44,19 @@ export default function NewStockScreen() {
             params: { id: String(match.product.id), in: '1', known: '1', ...(match.pack ? { unit: match.pack.unit } : {}) },
           })
         }
-        submitLabel="保存"
+        submitLabel={t('common.actions.save')}
         onSubmit={async (input, firstBatch) => {
           if (input.barcode) {
             const match = await findByBarcode(db, input.barcode, input.officeId);
             if (match) {
               const existing = match.product;
-              const whose = match.pack ? `「${existing.name}」的${match.pack.unit}` : `「${existing.name}」`;
-              Alert.alert('这个条码已经录过', `${whose}用的就是这个条码，直接去它那里入库吧。`, [
-                { text: '取消', style: 'cancel' },
+              const message = match.pack
+                ? t('stock.new.barcodeTakenPack', { name: existing.name, unit: unitLabel(match.pack.unit) })
+                : t('stock.new.barcodeTaken', { name: existing.name });
+              Alert.alert(t('stock.new.barcodeTakenTitle'), message, [
+                { text: t('common.actions.cancel'), style: 'cancel' },
                 {
-                  text: '打开',
+                  text: t('common.actions.open'),
                   onPress: () =>
                     router.replace({
                       pathname: '/stock/[id]',

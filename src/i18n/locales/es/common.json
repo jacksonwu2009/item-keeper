@@ -54,7 +54,11 @@
     "copy": "Copiar",
     "copied": "Copiado",
     "more": "Más",
-    "addManually": "Añadir a mano"
+    "addManually": "Añadir a mano",
+    "save": "Guardar",
+    "ok": "Aceptar",
+    "open": "Abrir",
+    "retryLater": "Inténtalo de nuevo."
   },
   "nav": {
     "home": "Inicio",

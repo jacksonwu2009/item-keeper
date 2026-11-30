@@ -2,13 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, View } from 'react-native';
 import { Text } from './Text';
 
 import { isLabelOcrAvailable } from '../../modules/label-ocr';
 import type { AppSettings } from '../db/settings';
 import { findByBarcode, listLocations, validShelfLife, type BarcodeMatch, type BatchInput, type StockProductInput } from '../db/stock';
-import { barcodeFieldError, isProductBarcode, normalizeBarcodeInput, PRODUCT_BARCODE_ERROR, productBarcodeError } from '../lib/barcode';
+import { categoryLabel, unitLabel } from '../i18n/builtins/stock';
+import { useFormat } from '../i18n/locale';
+import { barcodeFieldError, isProductBarcode, normalizeBarcodeInput, productBarcodeError } from '../lib/barcode';
 import { EMPTY_LOOKUP_FIELDS, lookupBarcode, lookupFieldsOf, mergeLookupFields, type LookupFields } from '../lib/barcodeLookup';
 import { CATEGORIES, categoryForKind } from '../lib/categories';
 import type { ShelfLife, ShelfLifeUnit } from '../lib/dates';
@@ -24,7 +27,7 @@ import {
   type ProductFormValues,
 } from '../lib/productForm';
 import { takeScanResult, takeScanResultWithPrefix } from '../lib/scanHandoff';
-import { DEFAULT_UNITS, formatQty, KIND_LABEL, parseQty, type StockKind } from '../lib/stock';
+import { DEFAULT_UNITS, displayQty, formatQty, KIND_LABEL, parseQty, type StockKind } from '../lib/stock';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { CONTENT_MAX_WIDTH, font, radius } from '../theme';
 import { useOffice } from '../hooks/useOffice';
@@ -40,7 +43,7 @@ import { UnitQtyField } from './UnitQtyField';
 
 const SCAN_TARGET = 'stock-form-barcode';
 const PACK_SCAN_PREFIX = 'stock-form-pack-';
-const PACK_SUGGESTIONS = ['箱', '提', '包', '盒', '袋', '件'];
+const PACK_SUGGESTIONS = ['箱', '提', '包', '盒', '袋', '件']; // i18n-allow: 存库的单位
 
 /** openedBarcode：打开表单时这个包装的条码（老数据不合规时提示要改）；barcodeTouched：离开过条码框 */
 type PackRow = { key: number; unit: string; sizeText: string; barcode: string; openedBarcode?: string; barcodeTouched?: boolean };
@@ -93,6 +96,8 @@ export function StockProductForm({
   confirmDiscard?: boolean;
 }) {
   const colors = useColors();
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const formStyles = useFormStyles();
   const db = useSQLiteContext();
   const office = useOffice();
@@ -102,7 +107,7 @@ export function StockProductForm({
   const [name, setName] = useState(initial.name ?? '');
   const [category, setCategory] = useState<string | null>(initial.category ?? null);
   const [spec, setSpec] = useState(initial.spec ?? '');
-  const [unit, setUnit] = useState(initial.unit ?? '件');
+  const [unit, setUnit] = useState(initial.unit ?? '件'); // i18n-allow: 存库的值
   const [location, setLocation] = useState(initial.location ?? '');
   const [lowStockText, setLowStockText] = useState(
     initial.lowStockThreshold === undefined
@@ -117,7 +122,7 @@ export function StockProductForm({
   const [note, setNote] = useState(initial.note ?? '');
   const [packRows, setPackRows] = useState<PackRow[]>(() => (initial.packs ?? []).map(toPackRow));
   const [qtyText, setQtyText] = useState('1');
-  const [entryUnit, setEntryUnit] = useState(initial.unit ?? '件');
+  const [entryUnit, setEntryUnit] = useState(initial.unit ?? '件'); // i18n-allow: 存库的值
   const [priceDraft, setPriceDraft] = useState<PriceDraft>(EMPTY_PRICE);
   const [expiry, setExpiry] = useState<ExpiryValue>({ expiry: null, error: null, shelfLife: null, productionDate: null });
   const [locations, setLocations] = useState<string[]>([]);
@@ -284,7 +289,7 @@ export function StockProductForm({
   const lowStockThreshold = lowStockText.trim() === '' ? null : parseQty(lowStockText);
   const leadDays = leadText.trim() === '' ? null : Number(leadText);
   const qty = parseQty(qtyText);
-  const baseUnit = unit.trim() || '件';
+  const baseUnit = unit.trim() || '件'; // i18n-allow: 存库的值
   const packs: PackUnit[] = packRows.map((row) => ({
     unit: row.unit.trim(),
     size: parseQty(row.sizeText) ?? Number.NaN,
@@ -316,15 +321,15 @@ export function StockProductForm({
 
   const errors = {
     barcode: productBarcodeError(barcode),
-    packBarcodes: packRows.some((row) => productBarcodeError(row.barcode)) ? PRODUCT_BARCODE_ERROR : null,
-    name: name.trim() ? null : '请填写名称',
+    packBarcodes: packRows.some((row) => productBarcodeError(row.barcode)) ? t('stock.barcode.invalid') : null,
+    name: name.trim() ? null : t('stock.form.nameRequired'),
     shelfLife: withFirstBatch ? null : shelfLifeError(shelfDraft),
-    lowStock: lowStockText.trim() !== '' && lowStockThreshold === null ? '请填数字，留空表示不提醒' : null,
+    lowStock: lowStockText.trim() !== '' && lowStockThreshold === null ? t('stock.form.lowStockInvalid') : null,
     lead:
       leadText.trim() !== '' && (!Number.isInteger(leadDays) || (leadDays ?? 0) < 0 || (leadDays ?? 0) > 365)
-        ? '请填 0–365 的整数，留空表示用默认设置'
+        ? t('stock.form.leadInvalid')
         : null,
-    qty: withFirstBatch && qty === null ? '请填数量（可以是 0）' : null,
+    qty: withFirstBatch && qty === null ? t('stock.form.qtyRequiredZeroOk') : null,
     expiry: withFirstBatch && (qty ?? 0) > 0 ? expiry.error : null,
     packs: packError,
   };
@@ -403,7 +408,7 @@ export function StockProductForm({
       );
     } catch (error) {
       savingRef.current = false;
-      setSubmitError(error instanceof Error ? error.message : '保存失败，请重试');
+      setSubmitError(error instanceof Error ? error.message : t('stock.saveFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -412,7 +417,7 @@ export function StockProductForm({
   const shown = (message: string | null) => (showErrors ? message : null);
   const unitOptions = Array.from(new Set([...DEFAULT_UNITS[kind], unit].filter(Boolean))).map((value) => ({
     value,
-    label: value,
+    label: unitLabel(value, lang),
   }));
 
   // 照鸿蒙版 ProductFormPage.ets：最宽 720 居中；分类、办公点在卡片外面，基本信息、包装规格、这次入库、提醒、备注各一张卡片，
@@ -421,7 +426,7 @@ export function StockProductForm({
   const specTag = scanTagFor(labelScan, labelScan?.spec ?? null, spec);
   const otherNames = nameCandidates.filter((candidate) => candidate !== name);
   // 入库记录是按当时的最小单位记的：显示用打开表单时的单位
-  const recordUnit = initial.unit ?? '件';
+  const recordUnit = initial.unit ?? '件'; // i18n-allow: 存库的值
 
   return (
     <Screen contentStyle={formStyles.page}>
@@ -431,24 +436,24 @@ export function StockProductForm({
           <Ionicons name="document-text-outline" size={28} color={colors.info} />
           <View style={formStyles.scanBannerText}>
             <Text style={formStyles.scanBannerTitle}>
-              {labelScan.count ? `已从照片填入 ${labelScan.count} 项，请核对` : '照片里没认出能填的，请手动填'}
+              {labelScan.count ? t('stock.labelScan.filled', { count: labelScan.count }) : t('stock.labelScan.filledNone')}
             </Text>
-            <Text style={formStyles.scanBannerSub}>标了「识别」的格子是照片里认出来的，点开能改</Text>
+            <Text style={formStyles.scanBannerSub}>{t('stock.labelScan.bannerSub')}</Text>
           </View>
-          <Button title="重拍" icon="camera-outline" variant="secondary" compact onPress={() => setLabelCameraOpen(true)} />
+          <Button title={t('stock.camera.retake')} icon="camera-outline" variant="secondary" compact onPress={() => setLabelCameraOpen(true)} />
         </View>
       ) : canScanLabel ? (
         // 新增物品时常驻的入口：扫码进来、手动添加、有没有条码都能拍
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="拍包装识别"
+          accessibilityLabel={t('stock.labelScan.entryTitle')}
           onPress={() => setLabelCameraOpen(true)}
           style={({ pressed }) => [formStyles.scanBanner, formStyles.scanEntryBanner, pressed && formStyles.pressed]}
         >
           <Ionicons name="camera-outline" size={28} color={colors.accent} />
           <View style={formStyles.scanBannerText}>
-            <Text style={[formStyles.scanBannerTitle, formStyles.scanEntryTitle]}>拍包装识别</Text>
-            <Text style={formStyles.scanBannerSub}>拍包装背面的标签，自动填名称、规格、保质期和生产日期；没有条码也能用</Text>
+            <Text style={[formStyles.scanBannerTitle, formStyles.scanEntryTitle]}>{t('stock.labelScan.entryTitle')}</Text>
+            <Text style={formStyles.scanBannerSub}>{t('stock.labelScan.entrySub')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={colors.accent} />
         </Pressable>
@@ -469,7 +474,7 @@ export function StockProductForm({
 
       <Card style={formStyles.card}>
         <Field
-          label="条码"
+          label={t('stock.field.barcode')}
           value={barcode}
           onChangeText={(value) => {
             // 只能是数字：空格（印刷时隔开写的）输入时就去掉
@@ -485,13 +490,13 @@ export function StockProductForm({
             setBarcodeTouched(true);
             confirmBarcode(barcode);
           }}
-          placeholder="扫码或手动输入，可不填"
+          placeholder={t('stock.form.barcodePlaceholder')}
           keyboardType="number-pad"
           error={barcodeFieldError(barcode, initial.barcode, showErrors || barcodeTouched)}
           right={
             <CircleIconButton
               icon="barcode-outline"
-              label="扫描条码"
+              label={t('stock.form.scanBarcode')}
               tone="accent"
               size={44}
               // mode=product：扫到的不是商品条码（二维码、带字母的码）不填进来
@@ -503,31 +508,31 @@ export function StockProductForm({
         {lookup !== 'idle' && !(labelScan && lookup === 'notfound') ? (
           <Text style={[formStyles.lookup, lookup === 'found' && { color: colors.ok }]}>
             {lookup === 'loading'
-              ? '正在查商品库…'
+              ? t('stock.lookup.loading')
               : lookup === 'found'
-                ? '已从商品库带出名称，请核对。'
+                ? t('stock.lookup.found')
                 : canScanLabel
-                  ? '商品库里没查到这个条码，可以用上面的「拍包装识别」，或手动填。'
-                  : '商品库里没查到这个条码，请手动填名称。'}
+                  ? t('stock.lookup.notFoundScan')
+                  : t('stock.lookup.notFound')}
           </Text>
         ) : null}
         <Field
-          label="名称"
+          label={t('stock.field.name')}
           required
           value={name}
           onChangeText={setName}
-          placeholder="例如 纯牛奶"
+          placeholder={t('stock.form.namePlaceholder')}
           error={shown(errors.name)}
           tag={nameTag}
         />
         {otherNames.length ? (
           <View style={formStyles.candidates}>
-            <Text style={formStyles.candidatesLabel}>也可能是：</Text>
+            <Text style={formStyles.candidatesLabel}>{t('stock.form.nameCandidates')}</Text>
             {otherNames.map((candidate) => (
               <Pressable
                 key={candidate}
                 accessibilityRole="button"
-                accessibilityLabel={`名称填成${candidate}`}
+                accessibilityLabel={t('stock.form.useCandidate', { name: candidate })}
                 onPress={() => setName(candidate)}
                 style={({ pressed }) => [formStyles.candidate, pressed && formStyles.pressed]}
               >
@@ -537,34 +542,34 @@ export function StockProductForm({
           </View>
         ) : null}
         <View style={formStyles.group}>
-          <Label>分类（可不选，再点一下取消）</Label>
+          <Label>{t('stock.form.categoryLabel')}</Label>
           <ChoiceChips
-            options={CATEGORIES[kind].map((value) => ({ value, label: value }))}
+            options={CATEGORIES[kind].map((value) => ({ value, label: categoryLabel(value, lang) }))}
             value={category}
             onChange={(value) => setCategory((current) => (current === value ? null : value))}
           />
         </View>
         {/* 一件东西本身的规格；整箱几瓶在下面「包装规格」里设 */}
-        <Field label="规格" value={spec} onChangeText={setSpec} placeholder="如 550ml" tag={specTag} />
+        <Field label={t('stock.field.spec')} value={spec} onChangeText={setSpec} placeholder={t('stock.form.specPlaceholder')} tag={specTag} />
         {/* 只在改资料时有：填了以后入库默认按「生产日期+保质期」算到期日（标「按资料」）。新建时在下面「这次入库」里填 */}
         {!withFirstBatch ? (
           <View style={formStyles.group}>
             <NumberField
-              label="保质期"
+              label={t('stock.field.shelfLife')}
               value={shelfText}
               onChangeText={setShelfText}
-              placeholder="可不填"
+              placeholder={t('stock.form.optionalFill')}
               min={1}
               max={9999}
               buttons={false}
-              hint="填了以后，入库时默认按「生产日期+保质期」算到期日，也能拍喷码上的生产日期"
+              hint={t('stock.form.shelfLifeHint')}
               error={shown(errors.shelfLife)}
             />
             <ChoiceChips
               options={[
-                { value: 'day' as ShelfLifeUnit, label: '天' },
-                { value: 'month' as ShelfLifeUnit, label: '个月' },
-                { value: 'year' as ShelfLifeUnit, label: '年' },
+                { value: 'day' as ShelfLifeUnit, label: t('stock.shelfLifeUnit.day') },
+                { value: 'month' as ShelfLifeUnit, label: t('stock.shelfLifeUnit.month') },
+                { value: 'year' as ShelfLifeUnit, label: t('stock.shelfLifeUnit.year') },
               ]}
               value={shelfUnit}
               onChange={setShelfUnit}
@@ -572,12 +577,18 @@ export function StockProductForm({
           </View>
         ) : null}
         <View style={formStyles.group}>
-          <Label>最小单位（库存按它算）</Label>
+          <Label>{t('stock.form.baseUnitLabel')}</Label>
           <ChoiceChips options={unitOptions} value={unit} onChange={setUnit} />
-          <Field value={unit} onChangeText={setUnit} placeholder="其他单位" maxLength={6} />
+          {/* 选的是内置单位时框里写这种语言的叫法；人改了框里的字就存改的字 */}
+          <Field value={unitLabel(unit, lang)} onChangeText={setUnit} placeholder={t('stock.form.otherUnit')} maxLength={6} />
         </View>
         <View style={formStyles.group}>
-          <Field label="存放位置" value={location} onChangeText={setLocation} placeholder="如 冰箱冷藏、储物柜" />
+          <Field
+            label={t('stock.field.location')}
+            value={location}
+            onChangeText={setLocation}
+            placeholder={t('stock.form.locationPlaceholder')}
+          />
           {locations.length ? (
             <ChoiceChips
               options={locations.map((value) => ({ value, label: value }))}
@@ -588,21 +599,18 @@ export function StockProductForm({
         </View>
       </Card>
 
-      <SectionTitle title="包装规格（可选）" />
+      <SectionTitle title={t('stock.form.packsSection')} />
       <Card style={formStyles.card}>
-        <Text style={formStyles.hint}>
-          整箱进、按{baseUnit}出的东西在这里设，如「1 箱 = 24 {baseUnit}」。入库出库时可以按箱或按{baseUnit}填，库存自动换算。
-          整箱外包装上的条码也可以录进来，扫箱子就能认出。
-        </Text>
+        <Text style={formStyles.hint}>{t('stock.packs.hint', { baseUnit: unitLabel(baseUnit, lang) })}</Text>
         {packRows.map((row) => (
           <View key={row.key} style={formStyles.packRow}>
             <View style={formStyles.packLine}>
               <Text style={formStyles.packText}>1</Text>
               <View style={formStyles.packUnit}>
                 <Field
-                  value={row.unit}
+                  value={unitLabel(row.unit, lang)}
                   onChangeText={(value) => updatePackRow(row.key, { unit: value })}
-                  placeholder="箱"
+                  placeholder={t('stock.packs.unitPlaceholder')}
                   maxLength={6}
                   style={formStyles.packInput}
                 />
@@ -615,14 +623,17 @@ export function StockProductForm({
                   placeholder="24"
                   decimals={2}
                   buttons={false}
-                  accessibilityLabel={`1 ${row.unit || '包装'}等于多少${baseUnit}`}
+                  accessibilityLabel={t('stock.packs.sizeA11y', {
+                    unit: row.unit ? unitLabel(row.unit, lang) : t('stock.packs.packWord'),
+                    baseUnit: unitLabel(baseUnit, lang),
+                  })}
                   inputStyle={formStyles.packInput}
                 />
               </View>
-              <Text style={formStyles.packText}>{baseUnit}</Text>
+              <Text style={formStyles.packText}>{unitLabel(baseUnit, lang)}</Text>
               <CircleIconButton
                 icon="trash-outline"
-                label="删除这个包装规格"
+                label={t('stock.packs.remove')}
                 tone="plain"
                 color={colors.danger}
                 onPress={() => setPackRows((rows) => rows.filter((candidate) => candidate.key !== row.key))}
@@ -632,14 +643,14 @@ export function StockProductForm({
               value={row.barcode}
               onChangeText={(value) => updatePackRow(row.key, { barcode: normalizeBarcodeInput(value) })}
               onBlur={() => updatePackRow(row.key, { barcodeTouched: true })}
-              placeholder={`${row.unit || '这个包装'}的条码，可不填`}
+              placeholder={row.unit ? t('stock.packs.barcodePlaceholder', { unit: unitLabel(row.unit, lang) }) : t('stock.packs.barcodePlaceholderAny')}
               keyboardType="number-pad"
               style={[formStyles.packInput, packBarcodeErrors.get(row.key) ? formStyles.packInputError : null]}
               error={packBarcodeErrors.get(row.key)}
               right={
                 <CircleIconButton
                   icon="barcode-outline"
-                  label="扫描包装条码"
+                  label={t('stock.packs.scanBarcode')}
                   tone="accent"
                   size={44}
                   onPress={() =>
@@ -657,14 +668,14 @@ export function StockProductForm({
             .map((value) => (
               <Button
                 key={value}
-                title={`+ 按${value}`}
+                title={t('stock.packs.addPack', { unit: unitLabel(value, lang) })}
                 compact
                 variant="secondary"
                 onPress={() => setPackRows((rows) => [...rows, { key: ++packRowKey, unit: value, sizeText: '', barcode: '' }])}
               />
             ))}
           <Button
-            title="+ 其他"
+            title={t('stock.packs.addOther')}
             compact
             variant="ghost"
             onPress={() => setPackRows((rows) => [...rows, { key: ++packRowKey, unit: '', sizeText: '', barcode: '' }])}
@@ -674,7 +685,7 @@ export function StockProductForm({
 
       {!withFirstBatch && lastStockIn ? (
         <>
-          <SectionTitle title="最近一次入库的价格" />
+          <SectionTitle title={t('stock.form.lastStockInPrice')} />
           <Card style={formStyles.card}>
             <StockInPriceFields
               record={lastStockIn}
@@ -691,10 +702,10 @@ export function StockProductForm({
 
       {withFirstBatch ? (
         <>
-          <SectionTitle title="这次入库" />
+          <SectionTitle title={t('stock.form.thisStockIn')} />
           <Card style={formStyles.card}>
             <UnitQtyField
-              label="数量"
+              label={t('stock.field.quantity')}
               baseUnit={baseUnit}
               packs={usablePacks}
               qtyText={qtyText}
@@ -717,36 +728,47 @@ export function StockProductForm({
         </>
       ) : null}
 
-      <SectionTitle title="提醒" />
+      <SectionTitle title={t('stock.form.remindersSection')} />
       <Card style={formStyles.card}>
         <NumberField
-          label={`库存下限（${baseUnit}）`}
+          label={t('stock.labelWithUnit', { label: t('stock.field.lowStock'), unit: unitLabel(baseUnit, lang) })}
           value={lowStockText}
           onChangeText={setLowStockText}
           decimals={2}
-          suffix={baseUnit}
-          placeholder="留空不提醒"
+          suffix={unitLabel(baseUnit, lang)}
+          placeholder={t('stock.form.lowStockPlaceholder')}
           hint={
             usablePacks.length
-              ? `库存 ≤ 这个数时提醒补货。按${baseUnit}算，比如想剩 1 ${usablePacks[0].unit}时提醒就填 ${formatQty(usablePacks[0].size)}`
-              : '库存 ≤ 这个数时提醒补货'
+              ? t('stock.form.lowStockHintPack', {
+                  baseUnit: unitLabel(baseUnit, lang),
+                  packUnit: unitLabel(usablePacks[0].unit, lang),
+                  size: displayQty(usablePacks[0].size, lang),
+                })
+              : t('stock.form.lowStockHint')
           }
           error={shown(errors.lowStock)}
         />
         <NumberField
-          label="到期前几天提醒"
+          label={t('stock.form.leadLabel')}
           value={leadText}
           onChangeText={setLeadText}
           max={365}
-          suffix="天"
-          placeholder={`默认 ${settings.expiryLeadDays}`}
-          hint="留空就用设置里的默认天数"
+          suffix={t('stock.form.daysSuffix')}
+          placeholder={t('stock.form.leadDefault', { days: settings.expiryLeadDays })}
+          hint={t('stock.form.leadHint')}
           error={shown(errors.lead)}
         />
       </Card>
 
       <Card style={formStyles.card}>
-        <Field label="备注" value={note} onChangeText={setNote} placeholder="可不填" multiline style={formStyles.noteInput} />
+        <Field
+          label={t('stock.field.note')}
+          value={note}
+          onChangeText={setNote}
+          placeholder={t('stock.form.optionalFill')}
+          multiline
+          style={formStyles.noteInput}
+        />
       </Card>
 
       {submitError ? <Text style={formStyles.error}>{submitError}</Text> : null}

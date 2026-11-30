@@ -54,7 +54,11 @@
     "copy": "Sao chép",
     "copied": "Đã sao chép",
     "more": "Xem thêm",
-    "addManually": "Thêm thủ công"
+    "addManually": "Thêm thủ công",
+    "save": "Lưu",
+    "ok": "OK",
+    "open": "Mở",
+    "retryLater": "Vui lòng thử lại."
   },
   "nav": {
     "home": "Trang chủ",

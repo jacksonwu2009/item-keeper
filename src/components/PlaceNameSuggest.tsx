@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Text } from './Text';
 
@@ -18,6 +19,7 @@ export function PlaceNameSuggest({
   existingNames: readonly string[];
   onPick: (name: string) => void;
 }) {
+  const { t } = useTranslation();
   const suggestStyles = useSuggestStyles();
   const [state, setState] = useState<State>({ status: 'idle' });
 
@@ -25,11 +27,11 @@ export function PlaceNameSuggest({
     setState({ status: 'locating' });
     try {
       const names = suggestOfficeNames(await locatePlace(), existingNames);
-      setState(names.length ? { status: 'done', names } : { status: 'error', message: '这个位置想不出合适的名字，请手动填' });
+      setState(names.length ? { status: 'done', names } : { status: 'error', message: t('stock.placeName.noSuggestion') });
     } catch (error) {
       setState({
         status: 'error',
-        message: error instanceof LocateError ? error.message : '定位失败了，请手动填名称',
+        message: error instanceof LocateError ? error.message : t('stock.placeName.failed'),
       });
     }
   }
@@ -38,7 +40,7 @@ export function PlaceNameSuggest({
     <View style={suggestStyles.wrap}>
       <View style={suggestStyles.row}>
         <Button
-          title={state.status === 'done' ? '重新定位' : '用当前位置起名'}
+          title={state.status === 'done' ? t('stock.placeName.relocate') : t('stock.placeName.useLocation')}
           icon="locate-outline"
           compact
           variant="secondary"
@@ -46,16 +48,16 @@ export function PlaceNameSuggest({
           onPress={() => locate()}
         />
       </View>
-      {state.status === 'locating' ? <Text style={suggestStyles.hint}>正在定位…</Text> : null}
+      {state.status === 'locating' ? <Text style={suggestStyles.hint}>{t('stock.placeName.locating')}</Text> : null}
       {state.status === 'done' ? (
         <>
-          <Text style={suggestStyles.hint}>点一个填进去，填好还可以再改：</Text>
+          <Text style={suggestStyles.hint}>{t('stock.placeName.pickOne')}</Text>
           <ChoiceChips options={state.names.map((name) => ({ value: name, label: name }))} value={null} onChange={onPick} />
         </>
       ) : null}
       {state.status === 'error' ? <Text style={suggestStyles.error}>{state.message}</Text> : null}
       {state.status === 'idle' ? (
-        <Text style={suggestStyles.hint}>只在点按钮时定位一次。手机查不到地名时，会把坐标发给 OpenStreetMap 查。</Text>
+        <Text style={suggestStyles.hint}>{t('stock.placeName.privacy')}</Text>
       ) : null}
     </View>
   );

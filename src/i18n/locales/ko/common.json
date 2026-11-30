@@ -54,7 +54,11 @@
     "copy": "복사",
     "copied": "복사됨",
     "more": "더보기",
-    "addManually": "직접 추가"
+    "addManually": "직접 추가",
+    "save": "저장",
+    "ok": "확인",
+    "open": "열기",
+    "retryLater": "다시 시도해 주세요."
   },
   "nav": {
     "home": "홈",

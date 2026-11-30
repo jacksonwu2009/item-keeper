@@ -54,7 +54,11 @@
     "copy": "複製",
     "copied": "已複製",
     "more": "更多",
-    "addManually": "手動新增"
+    "addManually": "手動新增",
+    "save": "儲存",
+    "ok": "確定",
+    "open": "打開",
+    "retryLater": "請重試"
   },
   "nav": {
     "home": "首頁",

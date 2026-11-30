@@ -54,7 +54,11 @@
     "copy": "复制",
     "copied": "已复制",
     "more": "更多",
-    "addManually": "手动添加"
+    "addManually": "手动添加",
+    "save": "保存",
+    "ok": "确定",
+    "open": "打开",
+    "retryLater": "请重试"
   },
   "nav": {
     "home": "首页",

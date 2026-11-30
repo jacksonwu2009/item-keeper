@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { StockProductForm } from '../../../components/StockProductForm';
 import { Empty, Screen } from '../../../components/ui';
@@ -19,6 +20,7 @@ import type { PackUnit } from '../../../lib/packs';
 import { rescheduleReminders } from '../../../lib/notifications';
 
 export default function EditStockScreen() {
+  const { t } = useTranslation();
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
   const productId = Number(id);
@@ -39,7 +41,7 @@ export default function EditStockScreen() {
   if (!state.product) {
     return (
       <Screen>
-        <Empty icon="help-circle-outline" title="找不到这个物品" text="可能已经被删除了。" />
+        <Empty icon="help-circle-outline" title={t('stock.detail.notFound')} text={t('stock.detail.notFoundHint')} />
       </Screen>
     );
   }
@@ -51,7 +53,7 @@ export default function EditStockScreen() {
       settings={state.settings}
       withFirstBatch={false}
       lastStockIn={state.lastIn}
-      submitLabel="保存修改"
+      submitLabel={t('stock.edit.save')}
       // 改过东西再返回先问「放弃修改？」
       confirmDiscard
       onSubmit={async (input, _firstBatch, lastStockInPrice) => {

@@ -3,6 +3,7 @@
  * 鸿蒙版在 ui/stock/StockFormRules.ets（expiryValueOf），规则一样。
  */
 
+import { i18n } from '../i18n/i18n';
 import { expiryFromShelfLife, formatDate, formatShortDate, type ShelfLife, type ShelfLifeUnit } from './dates';
 
 /** 直接选到期日 / 按包装上的「生产日期 + 保质期」算 / 不记录 */
@@ -34,7 +35,7 @@ export function keptProductionDate(draft: ExpiryDraft): string | null {
 
 /** 「选到期日」填法下到期日下面那一行的字：「生产日期 9月30日」，不是今年的带上年份 */
 export function keptProductionLabel(date: string, thisYear: number = new Date().getFullYear()): string {
-  return `生产日期 ${date.slice(0, 4) === String(thisYear) ? formatShortDate(date) : formatDate(date)}`;
+  return i18n.t('stock.expiry.keptProduction', { date: date.slice(0, 4) === String(thisYear) ? formatShortDate(date) : formatDate(date) });
 }
 
 /** 按填法算出要保存的过期日期、保质期、生产日期，或者为什么还不能保存 */
@@ -43,13 +44,13 @@ export function expiryValueOf(draft: ExpiryDraft): ExpiryValue {
   if (draft.mode === 'date') {
     return draft.expiry
       ? { expiry: draft.expiry, error: null, shelfLife: null, productionDate: keptProductionDate(draft) }
-      : { expiry: null, error: '请选择过期日期', shelfLife: null, productionDate: null };
+      : { expiry: null, error: i18n.t('stock.expiry.pickExpiry'), shelfLife: null, productionDate: null };
   }
   const amount = Number(draft.shelfAmountText);
   const shelfLife: ShelfLife | null =
     draft.shelfAmountText.trim() !== '' && Number.isInteger(amount) && amount > 0 ? { amount, unit: draft.shelfUnit } : null;
-  if (!draft.productionDate) return { expiry: null, error: '请选择生产日期', shelfLife, productionDate: null };
-  if (!shelfLife) return { expiry: null, error: '保质期请填正整数', shelfLife: null, productionDate: null };
+  if (!draft.productionDate) return { expiry: null, error: i18n.t('stock.expiry.pickProduction'), shelfLife, productionDate: null };
+  if (!shelfLife) return { expiry: null, error: i18n.t('stock.expiry.shelfLifeInteger'), shelfLife: null, productionDate: null };
   return {
     expiry: expiryFromShelfLife(draft.productionDate, amount, draft.shelfUnit),
     error: null,
