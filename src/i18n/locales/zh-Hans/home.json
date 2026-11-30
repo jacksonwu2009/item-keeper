@@ -23,7 +23,6 @@
     "daily": "每天",
     "everyDays_other": "每 {{count}} 天"
   },
-  "warrantyUntil": "保修到 {{date}}",
   "empty": {
     "noItems": "还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记电脑和配件。",
     "noItemsHome": "还没有录入东西。去「食品」「日用品」扫码入库，或在「设备」里登记家电和数码产品。",

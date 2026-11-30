@@ -1,8 +1,4 @@
 {
-  "kind": {
-    "food": "Food",
-    "daily": "Household"
-  },
   "unit": {
     "piece": "pcs",
     "each": "ea",
@@ -35,34 +31,19 @@
     "other": "Other"
   },
   "outReason": {
+    "separator": ", ",
     "used": "Used up",
     "expired": "Expired",
     "broken": "Damaged",
     "gift": "Given away",
-    "other": "Other",
-    "separator": ", "
+    "other": "Other"
   },
   "movementNote": {
-    "batchDeleted": "Batch deleted"
+    "batchDeleted": "Batch deleted",
+    "initialStock": "Stock when sync was turned on"
   },
   "field": {
-    "name": "Name",
-    "category": "Category",
-    "spec": "Size",
-    "unit": "Unit",
-    "location": "Location",
-    "barcode": "Barcode",
-    "note": "Note",
-    "lowStock": "Low-stock level",
-    "packUnit": "Pack unit",
-    "packBarcode": "Pack barcode",
-    "reason": "Reason",
-    "quantity": "Quantity",
-    "shelfLife": "Shelf life",
-    "expiryDate": "Expiry date",
-    "productionDate": "Production date",
-    "packs": "Pack sizes",
-    "totalPrice": "Total"
+    "packBarcode": "Pack barcode"
   },
   "limits": {
     "textTooLong": "{{label}} can be at most {{max}} characters",
@@ -73,7 +54,6 @@
     "totalPriceRange": "Total price must be between 0 and {{max}}",
     "integerRange": "{{label}} must be a whole number from 1 to {{max}}",
     "qtyRequired": "Enter a quantity",
-    "qtyPositive": "Enter a quantity greater than 0",
     "leadDaysRange": "Expiry reminder days must be between 0 and {{max}}",
     "shelfLifeRange": "Shelf life must be a whole number from 1 to {{max}}, in days, months or years",
     "packSizeRange": "Pack size must be between 0 and {{max}}"
@@ -135,24 +115,20 @@
     "usedByPack": "Barcode {{code}} is already used by the {{unit}} of \"{{name}}\""
   },
   "form": {
-    "nameRequired": "Enter a name",
     "shelfLifeInvalid": "Enter a whole number from 1 to 9999, or leave blank",
     "lowStockInvalid": "Enter a number, or leave blank for no reminder",
     "leadInvalid": "Enter a whole number from 0 to 365, or leave blank to use the default",
     "readOnly": "You have read-only access to this {{place}}, so you can't add or edit",
     "optional": "Optional",
-    "optionalFill": "Optional",
     "qtyRequiredZeroOk": "Enter a quantity (0 is OK)",
     "packsSection": "Pack sizes (optional)",
     "lastStockInPrice": "Price of the last stock-in",
     "thisStockIn": "This stock-in",
-    "remindersSection": "Reminders",
     "barcodePlaceholder": "Scan or type it (optional)",
     "scanBarcode": "Scan barcode",
     "namePlaceholder": "E.g. Whole milk",
     "nameCandidates": "Or maybe:",
     "useCandidate": "Use the name {{name}}",
-    "kindLabel": "Type",
     "categoryLabel": "Category (optional, tap again to clear)",
     "specPlaceholder": "E.g. 550 ml",
     "shelfLifeHint": "When set, stock-in works out the expiry date from the production date plus shelf life, and you can photograph the printed production date",
@@ -171,13 +147,9 @@
     "discardTitle": "Discard this new item?",
     "discardMessage": "What you've entered won't be saved.",
     "keepEditing": "Keep editing",
-    "discard": "Discard",
     "createdButMissing": "The item was created but couldn't be loaded. Search its name in the stock-in order to add a line.",
-    "title": "New item",
     "unknownBarcode": "Barcode {{code}} isn't used by any item in this {{place}} yet. Create the item here and it's added to the stock-in order.",
-    "createFailed": "Couldn't create the item. Try again.",
-    "addAndScan": "Add and scan next",
-    "add": "Add"
+    "createFailed": "Couldn't create the item. Try again."
   },
   "locate": {
     "denied": "Location access wasn't allowed. You can type a name instead.",
@@ -193,9 +165,7 @@
     "record": "Added {{qty}} on {{day}}",
     "recordWithExpiry": "Added {{qty}} on {{day}}, expires {{date}}",
     "lastPriceHint": "Filled from the last purchase price ({{day}}, {{price}} per {{unit}}). Change it if the price is different.",
-    "mergeHint": "If the expiry date matches an existing batch, it's merged into that batch.",
-    "confirm": "Stock in",
-    "failed": "Couldn't stock in"
+    "mergeHint": "If the expiry date matches an existing batch, it's merged into that batch."
   },
   "labelScan": {
     "tipCloser": "Move closer so the text fills the frame, and focus before shooting",
@@ -225,7 +195,6 @@
     "notOnReversal": "Reversal records can't have their price changed",
     "alreadyReversed": "This record has been reversed, so its price can't be changed",
     "notOnTransfer": "Transfer records can't have their price changed",
-    "recordGone": "This record doesn't exist or was deleted",
     "recordMissing": "This record no longer exists",
     "unitPricePer": "Unit price (per {{unit}})",
     "hint": "Optional but recommended. Enter the unit price to get the total, or the total to get the unit price.",
@@ -237,9 +206,7 @@
     "stockInFailed": "The item was created, but this stock-in failed: {{reason}}"
   },
   "detail": {
-    "gone": "This item doesn't exist or was deleted",
     "notFound": "Item not found",
-    "notFoundHint": "It may have been deleted.",
     "deleteTitle": "Delete this item?",
     "deleteMessage": "\"{{name}}\" and all its batches will be deleted. This can't be undone.",
     "scanned": "Found: {{name}}. Did you buy it or use it?",
@@ -257,17 +224,13 @@
     "batchLabel": "a batch ({{qty}})",
     "batchDeleted": "Deleted {{batch}}",
     "addedOn": "Added {{date}}",
-    "movements": "Stock history",
-    "noMovements": "No records yet.",
     "priceHint": "Tap \"Edit price\" on a stock-in record to change its unit price or total",
     "collapse": "Show less",
     "showAll_one": "Show {{count}} record",
     "showAll_other": "Show all {{count}} records",
-    "info": "Details",
     "packBarcode": "{{unit}} barcode",
     "lastPrice": "Last purchase price",
     "lastPriceValue": "{{price}} per {{unit}} ({{day}})",
-    "noRecord": "Not recorded",
     "lowStockReminder": "Low-stock reminder",
     "noReminder": "Off",
     "lowStockAt": "At ≤ {{qty}}",
@@ -297,16 +260,12 @@
     "changed": "This batch just changed (used up or renumbered by sync). Reopen it to edit.",
     "expiryTaken": "There's already a batch with this expiry date. Change that batch's quantity instead.",
     "expiryUsedBefore": "This item had a batch with this expiry date before, so you can't switch to it. Set this batch to 0, then stock in with the new date.",
-    "expiresOn": "Expires {{date}}",
-    "noExpiry": "No expiry date",
     "noExpiryRecorded": "No expiry date"
   },
   "server": {
     "productRejected": "The server didn't accept this item",
     "stockInRejected": "The server didn't accept this stock-in"
   },
-  "saveFailed": "Couldn't save. Try again.",
-  "loadFailed": "Couldn't load the data. Try again.",
   "labelWithUnit": "{{label}} ({{unit}})",
   "inStock": "In stock: {{qty}}",
   "inStockBreakdown": "In stock: {{qty}} ({{breakdown}})",
@@ -359,22 +318,11 @@
     "croppedDate": "Photographed date"
   },
   "movement": {
-    "in": "Stock in",
-    "out": "Stock out",
-    "adjust": "Adjustment",
     "unitPrice": "Unit price {{price}}/{{unit}}",
     "totalPrice": "Total {{price}}",
     "enteredAs": "As {{qty}}",
-    "order": {
-      "transfer": "Transfer",
-      "reversal": "Reversal",
-      "stockIn": "Stock-in order",
-      "stockOut": "Stock-out order"
-    },
     "count": {
-      "absorbed": "Included in stocktake",
-      "byBatch": "Stocktake (by batch)",
-      "plain": "Stocktake"
+      "byBatch": "Stocktake (by batch)"
     },
     "wasAt": "Was at \"{{name}}\"",
     "absorbedBy": "Included in the stocktake of {{time}}",
@@ -386,7 +334,6 @@
     "reversalChip": "Reversal ›",
     "editPrice": "Edit price",
     "cannotReverse": "Can't reverse",
-    "reverse": "Reverse",
     "cannotRebatch": "Can't change batches",
     "rebatch": "Change batches",
     "editPriceHint": "Edit the price of this stock-in"
@@ -396,10 +343,7 @@
     "titleOut": "Reverse this stock-out",
     "bodyIn": "Stock-in of {{qty}} on {{time}}. Reversing keeps this record and adds an opposite \"reversal\" record that takes the amount back out of this batch (if the batch is already used up, use \"Adjust batch\" instead).",
     "bodyOut": "Stock-out of {{qty}} on {{time}}. Reversing keeps this record and adds an opposite \"reversal\" record that puts the amount back into the original batch.",
-    "reason": "Reason for reversal",
-    "reasonPlaceholder": "E.g. wrong quantity, wrong item",
-    "confirm": "Reverse",
-    "failed": "Couldn't reverse"
+    "reasonPlaceholder": "E.g. wrong quantity, wrong item"
   },
   "rebatch": {
     "body": "{{qty}} was taken out. Confirming reverses this stock-out (putting it back into the original batch) and takes {{qty}} out again from the batches chosen below. Both stay in the history.",
@@ -414,14 +358,7 @@
   "stockOut": {
     "max": "At most {{qty}} (everything in stock)",
     "firstBatch": "Takes from the batch expiring {{date}} first.",
-    "notePlaceholder": "Optional, e.g. for the party",
-    "useAll": "Use all",
-    "confirm": "Stock out",
-    "failed": "Couldn't stock out"
-  },
-  "edit": {
-    "title": "Edit item",
-    "save": "Save changes"
+    "useAll": "Use all"
   },
   "new": {
     "titleFood": "Add food",
@@ -490,20 +427,28 @@
     "usbScannerHint": "Have a USB scanner? Scan into the search box below; pressing Enter opens or adds the item",
     "searchFood": "Search food by name, category, location or barcode",
     "searchDaily": "Search household items by name, category, location or barcode",
-    "filterAll": "All",
     "filterAllTotal": "All {{total}}",
     "filterAttention": "Expiring/expired",
-    "lowStock": "Low stock",
-    "allCategories": "All categories",
     "gestureHint": "Tap for details, long-press to edit, swipe left to delete",
     "emptyFood": "No food yet",
     "emptyDaily": "No household items yet",
     "emptyFoodHint": "Scan the barcode on the package to add it, then enter the expiry date and quantity. You'll be reminded when it's about to expire or running low, based on your settings.",
     "emptyDailyHint": "For household items like tissues, detergent and batteries, scan or add them and record the quantity. You'll be reminded to restock when they run low.",
-    "noMatch": "No matches",
     "noMatchHint": "Try other keywords or filters.",
     "deleted": "Deleted \"{{name}}\"",
     "rowA11y": "{{name}}, {{qty}}",
     "storedAt": "In {{location}}"
+  },
+  "dateGuess": {
+    "gapYear": "about a year",
+    "gapTwoYears": "about two years",
+    "gapMonths_one": "about {{count}} month",
+    "gapMonths_other": "about {{count}} months",
+    "production": "Next to “生产” (production)",
+    "productionByTime": "Followed by a time, likely the production date",
+    "expiry": "Next to “保质期至 / 有效期至 / EXP” (expiry)",
+    "later": "{{gap}} after the previous date, likely the expiry date",
+    "afterToday": "After today, likely the expiry date",
+    "first": "Comes first, likely the production date"
   }
 }

@@ -1,8 +1,4 @@
 {
-  "kind": {
-    "food": "식품",
-    "daily": "생활용품"
-  },
   "unit": {
     "piece": "점",
     "each": "개",
@@ -35,34 +31,19 @@
     "other": "기타"
   },
   "outReason": {
+    "separator": ", ",
     "used": "사용",
     "expired": "기한 지나 폐기",
     "broken": "파손",
     "gift": "남에게 줌",
-    "other": "기타",
-    "separator": ", "
+    "other": "기타"
   },
   "movementNote": {
-    "batchDeleted": "배치 삭제"
+    "batchDeleted": "배치 삭제",
+    "initialStock": "동기화를 켤 때의 재고"
   },
   "field": {
-    "name": "이름",
-    "category": "분류",
-    "spec": "규격",
-    "unit": "단위",
-    "location": "보관 위치",
-    "barcode": "바코드",
-    "note": "메모",
-    "lowStock": "최소 재고",
-    "packUnit": "포장 단위",
-    "packBarcode": "포장 바코드",
-    "reason": "사유",
-    "quantity": "수량",
-    "shelfLife": "보관 기간",
-    "expiryDate": "유통기한",
-    "productionDate": "제조일",
-    "packs": "포장 단위",
-    "totalPrice": "총액"
+    "packBarcode": "포장 바코드"
   },
   "limits": {
     "textTooLong": "{{label}}은(는) 최대 {{max}}자입니다",
@@ -73,7 +54,6 @@
     "totalPriceRange": "총액은 0~{{max}} 사이여야 합니다",
     "integerRange": "{{label}}은(는) 1~{{max}}의 정수여야 합니다",
     "qtyRequired": "수량을 입력하세요",
-    "qtyPositive": "0보다 큰 수량을 입력하세요",
     "leadDaysRange": "유통기한 알림 일수는 0~{{max}} 사이여야 합니다",
     "shelfLifeRange": "보관 기간은 1~{{max}}의 정수로, 단위는 일·개월·년입니다",
     "packSizeRange": "포장 환산 수량은 0~{{max}} 사이여야 합니다"
@@ -135,24 +115,20 @@
     "usedByPack": "바코드 {{code}}은(는) 이미 \"{{name}}\"의 {{unit}}에 쓰이고 있습니다"
   },
   "form": {
-    "nameRequired": "이름을 입력하세요",
     "shelfLifeInvalid": "1~9999의 정수를 입력하세요(비우면 기록 안 함)",
     "lowStockInvalid": "숫자를 입력하세요(비우면 알림 안 함)",
     "leadInvalid": "0~365의 정수를 입력하세요(비우면 기본 설정)",
     "readOnly": "이 {{place}}에는 읽기 권한만 있어 새로 만들거나 수정할 수 없습니다",
     "optional": "선택",
-    "optionalFill": "선택",
     "qtyRequiredZeroOk": "수량을 입력하세요(0도 가능)",
     "packsSection": "포장 단위(선택)",
     "lastStockInPrice": "최근 입고 가격",
     "thisStockIn": "이번 입고",
-    "remindersSection": "알림",
     "barcodePlaceholder": "스캔하거나 직접 입력(선택)",
     "scanBarcode": "바코드 스캔",
     "namePlaceholder": "예: 우유",
     "nameCandidates": "다른 후보:",
     "useCandidate": "이름을 {{name}}(으)로",
-    "kindLabel": "종류",
     "categoryLabel": "분류(선택, 다시 누르면 해제)",
     "specPlaceholder": "예: 550ml",
     "shelfLifeHint": "입력하면 입고 때 \"제조일+보관 기간\"으로 유통기한을 계산하고, 인쇄된 제조일을 찍을 수도 있습니다",
@@ -171,13 +147,9 @@
     "discardTitle": "새 품목을 버릴까요?",
     "discardMessage": "입력한 내용은 저장되지 않습니다",
     "keepEditing": "계속 입력",
-    "discard": "버리기",
     "createdButMissing": "품목은 만들어졌지만 불러오지 못했습니다. 입고 전표에서 이름을 검색해 줄을 추가하세요",
-    "title": "새 품목",
     "unknownBarcode": "바코드 {{code}} 품목이 이 {{place}}에 아직 없습니다. 여기서 만들면 입고 전표에 추가됩니다.",
-    "createFailed": "품목을 만들지 못했습니다. 다시 시도하세요",
-    "addAndScan": "추가하고 다음 스캔",
-    "add": "추가"
+    "createFailed": "품목을 만들지 못했습니다. 다시 시도하세요"
   },
   "locate": {
     "denied": "위치 사용이 허용되지 않았습니다. 이름을 직접 입력하세요",
@@ -193,9 +165,7 @@
     "record": "{{day}} {{qty}} 입고",
     "recordWithExpiry": "{{day}} {{qty}} 입고, {{date}} 만료",
     "lastPriceHint": "지난 구입가로 채웠습니다({{day}}, {{unit}}당 {{price}}). 가격이 바뀌었으면 고치세요.",
-    "mergeHint": "유통기한이 기존 배치와 같으면 그 배치에 합칩니다.",
-    "confirm": "입고하기",
-    "failed": "입고하지 못했습니다"
+    "mergeHint": "유통기한이 기존 배치와 같으면 그 배치에 합칩니다."
   },
   "labelScan": {
     "tipCloser": "가까이 가서 글자가 틀을 채우게 하고 초점을 맞춰 찍으세요",
@@ -224,7 +194,6 @@
     "notOnReversal": "취소 기록은 가격을 바꿀 수 없습니다",
     "alreadyReversed": "이미 취소된 기록이라 가격을 바꿀 수 없습니다",
     "notOnTransfer": "이동 기록은 가격을 바꿀 수 없습니다",
-    "recordGone": "이 기록이 없거나 삭제되었습니다",
     "recordMissing": "이 기록은 더 이상 없습니다",
     "unitPricePer": "단가({{unit}}당)",
     "hint": "선택이지만 입력을 권장합니다. 단가를 넣으면 총액을, 총액을 넣으면 단가를 자동 계산합니다.",
@@ -236,9 +205,7 @@
     "stockInFailed": "품목은 만들었지만 이번 입고는 실패했습니다: {{reason}}"
   },
   "detail": {
-    "gone": "품목이 없거나 삭제되었습니다",
     "notFound": "품목을 찾을 수 없습니다",
-    "notFoundHint": "삭제되었을 수 있습니다.",
     "deleteTitle": "이 품목을 삭제할까요?",
     "deleteMessage": "\"{{name}}\"와(과) 모든 배치가 삭제되며 되돌릴 수 없습니다.",
     "scanned": "찾았습니다: {{name}}. 이번엔 사 온 건가요, 쓴 건가요?",
@@ -256,16 +223,12 @@
     "batchLabel": "배치({{qty}})",
     "batchDeleted": "{{batch}} 삭제됨",
     "addedOn": "{{date}} 입고",
-    "movements": "입출고 기록",
-    "noMovements": "아직 기록이 없습니다.",
     "priceHint": "입고 기록의 \"가격 수정\"을 눌러 단가·총액을 바꿀 수 있습니다",
     "collapse": "접기",
     "showAll_other": "전체 {{count}}건 보기",
-    "info": "정보",
     "packBarcode": "{{unit}} 바코드",
     "lastPrice": "지난 구입가",
     "lastPriceValue": "{{unit}}당 {{price}} ({{day}})",
-    "noRecord": "기록 없음",
     "lowStockReminder": "재고 알림",
     "noReminder": "알림 안 함",
     "lowStockAt": "{{qty}} 이하일 때",
@@ -293,16 +256,12 @@
     "changed": "이 배치가 방금 바뀌었습니다(소진되었거나 동기화로 번호가 바뀜). 다시 열어 수정하세요",
     "expiryTaken": "이 유통기한의 배치가 이미 있습니다. 그 배치의 수량을 바꾸세요",
     "expiryUsedBefore": "이 품목에 예전에 같은 유통기한의 배치가 있어 이 날짜로 바꿀 수 없습니다. 이 배치를 0으로 조정한 뒤 새 날짜로 입고하세요",
-    "expiresOn": "{{date}} 만료",
-    "noExpiry": "유통기한 없음",
     "noExpiryRecorded": "유통기한 기록 없음"
   },
   "server": {
     "productRejected": "서버가 이 품목을 받아들이지 않았습니다",
     "stockInRejected": "서버가 이번 입고를 받아들이지 않았습니다"
   },
-  "saveFailed": "저장하지 못했습니다. 다시 시도하세요",
-  "loadFailed": "데이터를 불러오지 못했습니다. 다시 시도하세요",
   "labelWithUnit": "{{label}} ({{unit}})",
   "inStock": "재고 {{qty}}",
   "inStockBreakdown": "재고 {{qty}} ({{breakdown}})",
@@ -353,25 +312,14 @@
     "croppedDate": "찍은 날짜"
   },
   "movement": {
-    "in": "입고",
-    "out": "출고",
-    "adjust": "조정",
     "unitPrice": "단가 {{price}}/{{unit}}",
     "totalPrice": "총액 {{price}}",
     "enteredAs": "{{qty}} 기준",
-    "order": {
-      "transfer": "이동 전표",
-      "reversal": "취소 전표",
-      "stockIn": "입고 전표",
-      "stockOut": "출고 전표"
-    },
     "count": {
-      "absorbed": "재고 조사에 포함됨",
-      "byBatch": "재고 조사(배치별)",
-      "plain": "재고 조사"
+      "byBatch": "재고 실사(배치별)"
     },
     "wasAt": "당시 \"{{name}}\"",
-    "absorbedBy": "{{time}} 재고 조사에 포함됨",
+    "absorbedBy": "{{time}} 재고 실사에 포함됨",
     "reversedA11y": "취소됨, 취소 기록 보기",
     "reversalRecord": "취소 기록",
     "reversedChip": "취소됨 ›",
@@ -380,7 +328,6 @@
     "reversalChip": "취소 ›",
     "editPrice": "가격 수정",
     "cannotReverse": "취소할 수 없음",
-    "reverse": "취소",
     "cannotRebatch": "배치를 바꿀 수 없음",
     "rebatch": "배치 변경",
     "editPriceHint": "이 입고의 가격 수정"
@@ -390,10 +337,7 @@
     "titleOut": "이 출고 취소",
     "bodyIn": "{{time}} {{qty}} 입고. 취소해도 이 기록은 그대로 두고 반대 \"취소\" 기록을 추가해 이 배치에서 차감합니다(이미 다 쓴 배치는 취소할 수 없으니 \"배치 조정\"을 쓰세요).",
     "bodyOut": "{{time}} {{qty}} 출고. 취소해도 이 기록은 그대로 두고 반대 \"취소\" 기록을 추가해 원래 배치로 되돌립니다.",
-    "reason": "취소 사유",
-    "reasonPlaceholder": "예: 수량을 잘못 적음, 다른 물건을 가져감",
-    "confirm": "취소하기",
-    "failed": "취소하지 못했습니다"
+    "reasonPlaceholder": "예: 수량을 잘못 적음, 다른 물건을 가져감"
   },
   "rebatch": {
     "body": "{{qty}}을(를) 출고했습니다. 확인하면 이 출고를 취소해 원래 배치로 되돌리고, 아래에서 고른 배치에서 {{qty}}을(를) 다시 출고합니다. 둘 다 기록에 남습니다.",
@@ -408,14 +352,7 @@
   "stockOut": {
     "max": "최대 {{qty}}(재고 전부)",
     "firstBatch": "{{date}} 만료 배치에서 먼저 차감합니다.",
-    "notePlaceholder": "선택, 예: 송년회용",
-    "useAll": "모두 사용",
-    "confirm": "출고하기",
-    "failed": "출고하지 못했습니다"
-  },
-  "edit": {
-    "title": "품목 편집",
-    "save": "변경 저장"
+    "useAll": "모두 사용"
   },
   "new": {
     "titleFood": "식품 추가",
@@ -459,7 +396,7 @@
     "example": "예: {{code}}",
     "tipSerialBox": "상자 라벨의 Serial No. 바코드를 스캔하세요",
     "tipProduct": "상품 바코드를 틀 안에 맞추세요",
-    "tipStocktake": "품목이나 포장의 바코드를, 장비는 일련번호를 스캔하세요",
+    "tipStocktake": "품목이나 포장의 바코드를, 기기는 일련번호를 스캔하세요",
     "tipSerial": "일련번호 바코드나 QR 코드를 비추세요",
     "serialHint": "상자가 없으면 컴퓨터의 \"이 Mac에 관하여\"에서 일련번호를 확인해 아래에 입력하세요",
     "permissionTitle": "스캔하려면 카메라 권한이 필요합니다",
@@ -482,22 +419,29 @@
     "scanIn": "스캔해서 입고",
     "readOnly": "읽기 전용: 이 {{place}}은(는) 볼 수만 있습니다",
     "usbScannerHint": "USB 스캐너가 있으면 아래 검색창에 스캔하세요. Enter를 누르면 열거나 새로 만듭니다",
-    "searchFood": "식품 이름·분류·위치·바코드로 검색",
-    "searchDaily": "생활용품 이름·분류·위치·바코드로 검색",
-    "filterAll": "전체",
+    "searchFood": "식품 이름·분류·보관 위치·바코드로 검색",
+    "searchDaily": "생활용품 이름·분류·보관 위치·바코드로 검색",
     "filterAllTotal": "전체 {{total}}",
     "filterAttention": "임박/만료",
-    "lowStock": "재고 부족",
-    "allCategories": "전체 분류",
     "gestureHint": "눌러서 상세 보기, 길게 눌러 편집, 왼쪽으로 밀어 삭제",
     "emptyFood": "아직 식품이 없습니다",
     "emptyDaily": "아직 생활용품이 없습니다",
     "emptyFoodHint": "포장의 바코드를 스캔해 등록하고 유통기한과 수량을 입력하세요. 만료가 가깝거나 재고가 부족하면 설정에 따라 알려 드립니다.",
     "emptyDailyHint": "휴지·세제·건전지 같은 생활용품은 스캔하거나 직접 추가해 수량을 기록하면, 떨어져 갈 때 보충을 알려 드립니다.",
-    "noMatch": "조건에 맞는 항목 없음",
     "noMatchHint": "다른 검색어나 필터로 시도해 보세요.",
     "deleted": "\"{{name}}\" 삭제됨",
     "rowA11y": "{{name}}, {{qty}}",
     "storedAt": "{{location}}에 보관"
+  },
+  "dateGuess": {
+    "gapYear": "약 1년",
+    "gapTwoYears": "약 2년",
+    "gapMonths_other": "약 {{count}}개월",
+    "production": "\"生产\"(제조) 옆에 있음",
+    "productionByTime": "뒤에 시간이 있어 제조일로 보임",
+    "expiry": "\"保质期至 / 有效期至 / EXP\"(유통기한) 옆에 있음",
+    "later": "앞 날짜보다 {{gap}} 늦어 유통기한으로 보임",
+    "afterToday": "오늘 이후라 유통기한으로 보임",
+    "first": "앞쪽에 있어 제조일로 보임"
   }
 }

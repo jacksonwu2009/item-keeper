@@ -35,7 +35,7 @@ export default function EditDeviceScreen() {
   if (!state.device) {
     return (
       <Screen>
-        <Empty icon="help-circle-outline" title={t('devices.detail.notFoundTitle')} text={t('devices.detail.notFoundText')} />
+        <Empty icon="help-circle-outline" title={t('devices.detail.notFoundTitle')} text={t('common.missing.maybeDeleted')} />
       </Screen>
     );
   }
@@ -44,7 +44,7 @@ export default function EditDeviceScreen() {
     <DeviceForm
       initial={{ ...state.device, accessories: state.accessories }}
       minQuantity={state.out}
-      submitLabel={t('devices.edit.saveChanges')}
+      submitLabel={t('common.actions.saveChanges')}
       onSubmit={async (input) => {
         if (input.quantity < state.out) {
           throw new Error(

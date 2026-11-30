@@ -54,7 +54,7 @@ export function OfficeSwitcher() {
       >
         <Ionicons name="business-outline" size={16} color={colors.accent} />
         <Text style={switcherStyles.triggerText} numberOfLines={1}>
-          {office.currentName ?? t('offices.switcher.all')}
+          {office.currentName ?? t('common.all')}
         </Text>
         <Ionicons name="chevron-down" size={14} color={colors.accent} />
       </Pressable>

@@ -30,7 +30,7 @@
     "labeled": "{{label}}: {{message}}",
     "outOfRange": "Vượt quá giới hạn",
     "officeLabel": "Văn phòng “{{name}}”",
-    "productLabel": "Vật phẩm “{{name}}”",
+    "productLabel": "Mặt hàng “{{name}}”",
     "deviceLabel": "Thiết bị “{{name}}”",
     "assignmentLabel": "Cấp phát “{{device}}” ({{person}})",
     "alreadyOnServer": "{{label}} đã có trên máy chủ (điện thoại này có thể từng bật đồng bộ)",
@@ -47,7 +47,7 @@
     "everLinked": "Điện thoại này từng bật đồng bộ, dữ liệu có thể đã có trên máy chủ, tải lên nữa sẽ nhập kho trùng. Hãy chọn “Dùng dữ liệu máy chủ”"
   },
   "reversalFailed": {
-    "title": "Bút toán đảo không thành công",
+    "title": "Đảo không thành công",
     "message": "{{reasons}}\nMáy này đã hoàn tác theo máy chủ."
   },
   "switch": {
@@ -64,11 +64,11 @@
   "link": {
     "exported": "Đã xuất bản sao lưu. Lưu xong hãy chọn lại cách xử lý dữ liệu trên máy.",
     "fromServerTitle": "Dùng dữ liệu máy chủ?",
-    "fromServerMessage": "Sẽ xóa văn phòng, vật phẩm, thiết bị, lịch sử nhập xuất và kiểm kê trên máy, rồi tải về dữ liệu các văn phòng bạn xem được từ máy chủ. Xóa rồi không lấy lại được, nên xuất bản sao lưu trước.",
+    "fromServerMessage": "Sẽ xóa văn phòng, mặt hàng, thiết bị, lịch sử nhập xuất và kiểm kê trên máy, rồi tải về dữ liệu các văn phòng bạn xem được từ máy chủ. Xóa rồi không lấy lại được, nên xuất bản sao lưu trước.",
     "exportFirst": "Xuất trước",
     "clearAndSync": "Xóa và đồng bộ",
     "uploadTitle": "Tải lên dữ liệu máy này?",
-    "uploadMessage": "Văn phòng trên máy được ghép với máy chủ theo tên (chưa có thì tạo mới), vật phẩm nhập kho theo tồn hiện tại, thiết bị và hồ sơ cấp phát đều được tải lên. Trước khi tải sẽ kiểm tra mã vạch, số sê-ri có trùng máy chủ không; có vấn đề thì không tải, máy giữ nguyên. Tải xong, lịch sử nhập xuất trên máy được thay bằng “Tồn kho khi bật đồng bộ”; giữa chừng bị máy chủ từ chối thì dừng, dữ liệu máy vẫn giữ. Mỗi điện thoại chỉ tải lên được một lần, nên xuất bản sao lưu trước.",
+    "uploadMessage": "Văn phòng trên máy được ghép với máy chủ theo tên (chưa có thì tạo mới), mặt hàng nhập kho theo tồn hiện tại, thiết bị và hồ sơ cấp phát đều được tải lên. Trước khi tải sẽ kiểm tra mã vạch, số sê-ri có trùng máy chủ không; có vấn đề thì không tải, máy giữ nguyên. Tải xong, lịch sử nhập xuất trên máy được thay bằng “Tồn kho khi bật đồng bộ”; giữa chừng bị máy chủ từ chối thì dừng, dữ liệu máy vẫn giữ. Mỗi điện thoại chỉ tải lên được một lần, nên xuất bản sao lưu trước.",
     "upload": "Tải lên",
     "pulling": "Đang tải dữ liệu từ máy chủ…",
     "question": "Điện thoại này đã có dữ liệu, xử lý thế nào?",
@@ -82,7 +82,7 @@
     "uploadInterrupted": "Đang tải lên thì mất kết nối máy chủ. Dữ liệu trên máy không đổi; khi kết nối VPN công ty sẽ tự tải tiếp, tải xong mới chuyển sang bản ghi của máy chủ.",
     "counts": "đã gửi {{pushed}}, đã nhận {{pulled}}",
     "rejected_other": "{{count}} bị máy chủ từ chối, đã hoàn tác ({{reasons}})",
-    "dropped_other": "{{count}} mục không tìm thấy vật phẩm hoặc thiết bị tương ứng nên không lưu",
+    "dropped_other": "{{count}} mục không tìm thấy mặt hàng hoặc thiết bị tương ứng nên không lưu",
     "synced": "Đã đồng bộ: {{parts}}.",
     "partSeparator": "; ",
     "reasonSeparator": "; "

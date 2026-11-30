@@ -22,33 +22,13 @@
     "router": "路由器"
   },
   "field": {
-    "category": "類別",
-    "name": "名稱",
-    "model": "型號",
-    "serialNo": "序號",
-    "invoiceNo": "發票號碼",
-    "chip": "晶片",
-    "memory": "記憶體",
-    "storage": "儲存空間",
-    "quantity": "數量",
-    "note": "備註",
-    "purchaseDate": "購買日期",
     "warranty": "保固",
     "warrantyPeriod": "保固期",
-    "warrantyUntil": "保固到期日",
-    "warrantyEnd": "保固到期",
-    "accessories": "配件",
     "accessoriesEach": "配件（每件）",
     "accessoryName": "配件名稱",
     "accessoryQuantity": "配件數量",
-    "person": "使用人",
-    "issuedOn": "領用日期",
-    "returnedOn": "歸還日期",
     "returnQuantity": "歸還數量"
   },
-  "unit": "件",
-  "pieces_other": "{{count}} 件",
-  "noValue": "沒有紀錄",
   "noAccessories": "沒有",
   "product": {
     "inchName": "{{name}} {{size}} 吋",
@@ -77,10 +57,9 @@
     "partNumber": "這是型號編號（Part No.），請掃標著 Serial No. 的條碼"
   },
   "warranty": {
-    "expired_other": "已過保 {{count}} 天",
+    "expired_other": "已過保固 {{count}} 天",
     "endsToday": "保固今天到期",
-    "daysLeft_other": "保固還剩 {{count}} 天",
-    "until": "保固到 {{date}}"
+    "daysLeft_other": "保固還剩 {{count}} 天"
   },
   "form": {
     "quickPick": "快速選擇",
@@ -96,10 +75,8 @@
     "storagePlaceholder": "如 512G",
     "serialPlaceholder": "可不填；多台同款建議分開登記",
     "scanSerial": "掃描序號",
-    "optional": "可不填",
     "allMovedOutHint": "這筆紀錄的設備已全部調走（數量 0）；有設備調回來時用調撥單，不用在這裡改",
     "quantityBelowInUse_other": "目前有 {{count}} 件在用，數量不能比這個少",
-    "nameRequired": "請填寫名稱",
     "quantityRequired": "請填數量（{{min}} 到 9999）",
     "warrantyPeriodRequired": "請填保固期（1 到 120）",
     "warrantyNeedsPurchaseDate": "依保固期計算需要先填購買日期",
@@ -121,24 +98,18 @@
     "saveAndScanNextHint": "同款批次登記：下一台沿用這台的名稱、配置、配件、購買日期、發票號碼和保固，只換序號。"
   },
   "new": {
-    "title": "新增設備",
     "readOnlyOffice": "你在這個辦公點只有唯讀權限，不能新增或修改",
     "serialTaken": "序號 {{serial}} 已經登記過：「{{name}}」",
     "registeredTitle": "已登記",
     "registeredMessage": "「{{name}}」已登記，在設備頁能看到。"
   },
   "edit": {
-    "title": "編輯設備",
-    "saveChanges": "儲存修改",
     "quantityBelowOut_other": "目前借出 {{count}} 件，數量不能比這個少"
   },
   "detail": {
     "notFoundTitle": "找不到這台設備",
-    "notFoundText": "可能已經被刪除了。",
     "modelLine": "型號 {{model}}",
     "total": "總數",
-    "out": "借出",
-    "inStock": "在庫",
     "totalLine_other": "共 {{count}} 件",
     "issue": "登記領用",
     "readOnly": "唯讀權限：這個辦公點只能查看，不能登記領用、歸還或修改。",
@@ -152,7 +123,6 @@
     "returnedTag": "已歸還",
     "transfers": "調撥紀錄（{{total}}）",
     "transferOrder": "調撥單 ›",
-    "info": "資訊",
     "transferOut": "調撥到別的辦公點",
     "transferNeedsReturn": "全部借出了，歸還後才能調撥。",
     "deleteTitle": "刪除這台設備？",
@@ -172,7 +142,8 @@
     "hint": "不用填日期，也不用歸還；換人直接改名字，沒人用就清空。",
     "clear": "清空",
     "changedToast": "已改成：{{name}}在用",
-    "clearedToast": "已清空誰在用"
+    "clearedToast": "已清空誰在用",
+    "saveFailed": "沒存上，請重試"
   },
   "assignment": {
     "issuedOnDate": "{{date}} 領用",
@@ -215,11 +186,8 @@
     "searchPeople": "搜尋使用人或設備",
     "byDevice": "依設備",
     "byPerson": "依使用人",
-    "filterAll": "全部",
     "filterOut": "有借出",
     "filterIn": "有在庫",
-    "filterWarrantySoon": "保固快到期",
-    "filterWarrantyExpired": "已過保",
     "departmentFilterHint": "依使用人的部門篩選：只列出現在借給這個部門的人的設備",
     "summary": "{{kinds}}，{{pieces}}；{{out}}",
     "summaryHome": "{{kinds}}，{{pieces}}",
@@ -231,7 +199,6 @@
     "emptyText": "把電腦、螢幕、鍵盤滑鼠這些登記進來，記下型號和數量；誰領走、哪天領、哪天還，都在設備詳情裡登記。",
     "emptyTextHome": "把電視、冰箱、手機、電腦這些登記進來，記下哪天買的、保固到哪天；保固快到期時會提醒。",
     "nobodyBorrowing": "現在沒有人借著設備",
-    "noMatch": "沒有符合條件的",
     "deleted": "已刪除「{{name}}」和它的領用紀錄",
     "deletedHome": "已刪除「{{name}}」",
     "personWithDepartment": "{{person}}（{{department}}）",
@@ -246,7 +213,6 @@
     "totalCount": "共 {{total}}"
   },
   "error": {
-    "notFoundOrDeleted": "設備不存在或已刪除",
     "notFound": "設備不存在",
     "notEnoughInStock": "在庫只剩 {{available}} 件，不能領用 {{quantity}} 件",
     "assignmentNotFound": "領用紀錄不存在",

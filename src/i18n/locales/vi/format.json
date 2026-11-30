@@ -12,6 +12,7 @@
   "listSeparator": ", ",
   "date": {
     "full": "{{day}}/{{month}}/{{year}}",
+    "compact": "{{day}}/{{month}}/{{year}}",
     "fullWeekday": "{{weekday}}, {{day}}/{{month}}/{{year}}",
     "monthDay": "{{day}}/{{month}}",
     "monthDayWeekday": "{{weekday}}, {{day}}/{{month}}",
@@ -19,6 +20,11 @@
     "month": "T{{month}}",
     "day": "{{day}}",
     "dayRange": "{{start}}–{{end}}",
+    "year": "Năm {{year}}",
+    "monthRange": "{{start}}–{{end}} năm {{year}}",
+    "calendarYear": "{{year}}",
+    "calendarYearMonth": "Tháng {{month}}/{{year}}",
+    "calendarMonth": "T{{month}}",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "Tháng 1",
@@ -58,6 +64,15 @@
       "6": "Thứ Bảy"
     },
     "weekdaysShort": {
+      "0": "CN",
+      "1": "T2",
+      "2": "T3",
+      "3": "T4",
+      "4": "T5",
+      "5": "T6",
+      "6": "T7"
+    },
+    "weekdaysNarrow": {
       "0": "CN",
       "1": "T2",
       "2": "T3",

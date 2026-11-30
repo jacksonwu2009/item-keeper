@@ -37,31 +37,35 @@
     "reminderPrefixHome": "家裡：",
     "reminderPrefixOffice": "公司："
   },
-  "all": "全部",
-  "appName": "物品管家",
   "phraseSeparator": "，",
   "loading": "讀取中",
   "loadFailed": "無法讀取資料",
-  "loadFailedRetry": "無法讀取資料，請重試",
   "copyFailed": "沒有複製成功，請手動選取上面的文字複製。",
   "qrScanHint": "用驗證器 App 掃描這個 QR 碼",
   "actions": {
     "close": "關閉",
-    "cancel": "取消",
-    "confirm": "確定",
     "clear": "清除",
-    "delete": "刪除",
-    "edit": "編輯",
     "undo": "復原",
-    "retry": "重試",
     "copy": "複製",
     "copied": "已複製",
     "more": "更多",
     "addManually": "手動新增",
-    "save": "儲存",
-    "ok": "確定",
     "open": "打開",
-    "retryLater": "請重試"
+    "cancel": "取消",
+    "save": "儲存",
+    "delete": "刪除",
+    "edit": "編輯",
+    "retry": "重試",
+    "add": "新增",
+    "confirm": "確定",
+    "retryLater": "請重試",
+    "done": "完成",
+    "lookAgain": "再看看",
+    "rename": "改名",
+    "saveChanges": "儲存修改",
+    "addToList": "加入",
+    "addAndScanNext": "加入並掃下一個",
+    "newProduct": "新建物品"
   },
   "nav": {
     "home": "首頁",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "食品",
-    "daily": "日用品"
+    "daily": "日用品",
+    "devices": "設備"
   },
   "tabs": {
-    "home": "提醒",
-    "devices": "設備",
     "settings": "設定"
   },
   "screens": {
-    "manage": "管理",
     "newProduct": "新增物品",
+    "orders": "單據",
+    "stocktake": "盤點",
+    "backup": "匯入匯出",
     "editProduct": "編輯物品",
     "newDevice": "新增設備",
     "editDevice": "編輯設備",
-    "orders": "單據",
-    "stockIn": "入庫單",
-    "stockOut": "出庫單",
-    "transfer": "調撥單",
-    "stocktake": "盤點",
-    "backup": "匯入匯出"
+    "manage": "管理"
   },
   "status": {
     "expired": "已過期",
     "expiring": "快到期",
     "lowStock": "庫存不足",
     "warrantySoon": "保固快到期",
-    "warrantyExpired": "已過保固"
+    "warrantyExpired": "已過保固",
+    "inStock": "在庫",
+    "checkedOut": "借出"
   },
   "alert": {
     "webChoice": "按「確定」：{{action}}"
@@ -120,11 +122,13 @@
     "decrease": "減少",
     "decreaseLabeled": "減少{{label}}",
     "increase": "增加",
-    "increaseLabeled": "增加{{label}}"
+    "increaseLabeled": "增加{{label}}",
+    "qtyPositive": "請填大於 0 的數量"
   },
   "export": {
     "shareTitle": "儲存或傳送表格",
-    "shareUnavailable": "這支手機不支援系統分享，無法把表格存出去"
+    "shareUnavailable": "這支手機不支援系統分享，無法把表格存出去",
+    "failed": "匯出失敗"
   },
   "dates": {
     "today": "今天",
@@ -136,7 +140,9 @@
     "dueInDays_other": "{{count}} 天後到期",
     "shelfLifeDays_other": "{{count}} 天",
     "shelfLifeMonths_other": "{{count}} 個月",
-    "shelfLifeYears_other": "{{count}} 年"
+    "shelfLifeYears_other": "{{count}} 年",
+    "expiresOn": "{{date}} 到期",
+    "noExpiry": "不記到期日"
   },
   "datePicker": {
     "chooseDate": "選擇日期",
@@ -147,7 +153,6 @@
     "timeLabel": "時間",
     "pick": "選擇{{label}}",
     "required": "請選擇{{label}}",
-    "year": "{{year}}年",
     "yearColumn": "年",
     "monthColumn": "月",
     "dayColumn": "日",
@@ -172,13 +177,102 @@
     "timeHint": "時間請寫成 09:30 這樣",
     "noSuchTime": "沒有這個時間，時間請寫成 09:30 這樣"
   },
-  "cancel": "取消",
-  "delete": "刪除",
-  "save": "儲存",
-  "edit": "編輯",
-  "add": "新增",
-  "saveFailed": "儲存失敗，請重試",
   "addFailed": "新增失敗，請重試",
   "deleteFailed": "刪除失敗，請重試",
-  "retry": "重試"
+  "missing": {
+    "product": "物品不存在或已刪除",
+    "device": "設備不存在或已刪除",
+    "record": "這筆紀錄不存在或已刪除",
+    "maybeDeleted": "可能已經被刪除了。"
+  },
+  "orderKind": {
+    "stockIn": "入庫單",
+    "stockOut": "出庫單",
+    "transfer": "調撥單",
+    "reversal": "沖正單"
+  },
+  "movement": {
+    "in": "入庫",
+    "out": "出庫",
+    "adjust": "調整",
+    "countAbsorbed": "盤點已包含",
+    "reverse": "沖正"
+  },
+  "stockIn": {
+    "confirm": "確認入庫",
+    "failed": "沒能入庫"
+  },
+  "stockOut": {
+    "confirm": "確認出庫",
+    "failed": "沒能出庫",
+    "notePlaceholder": "選填，比如：尾牙用"
+  },
+  "reverse": {
+    "reason": "沖正原因",
+    "confirm": "確認沖正",
+    "failed": "沒能沖正"
+  },
+  "fields": {
+    "name": "名稱",
+    "quantity": "數量",
+    "note": "備註",
+    "unit": "單位",
+    "category": "分類",
+    "location": "存放位置",
+    "expiryDate": "到期日",
+    "productionDate": "製造日期",
+    "totalPrice": "總價",
+    "unitPrice": "單價",
+    "barcode": "條碼",
+    "spec": "規格",
+    "packs": "包裝規格",
+    "packUnit": "包裝單位",
+    "lowStockThreshold": "庫存下限",
+    "shelfLife": "保存期限",
+    "addedOn": "入庫日期",
+    "delta": "數量變化",
+    "movements": "出入庫紀錄",
+    "reason": "原因",
+    "kind": "大類",
+    "time": "時間",
+    "deviceCategory": "類別",
+    "model": "型號",
+    "chip": "晶片",
+    "memory": "記憶體",
+    "storage": "儲存空間",
+    "serialNo": "序號",
+    "invoiceNo": "發票號碼",
+    "purchaseDate": "購買日期",
+    "accessories": "配件",
+    "person": "使用人",
+    "issuedOn": "領用日期",
+    "returnedOn": "歸還日期",
+    "warrantyUntil": "保固到期日",
+    "warrantyEnd": "保固到期",
+    "personName": "姓名",
+    "email": "電子郵件",
+    "department": "部門"
+  },
+  "sentence": "{{text}}。",
+  "scrollTop": "回到頂端",
+  "saveFailed": "儲存失敗，請重試",
+  "loadFailedRetry": "無法讀取資料，請重試",
+  "actionFailed": "操作失敗，請重試",
+  "noResults": "沒有符合條件的",
+  "noRecords": "還沒有紀錄。",
+  "notRecorded": "沒有紀錄",
+  "nameRequired": "請填寫名稱",
+  "optional": "可不填",
+  "info": "資訊",
+  "all": "全部",
+  "allCategories": "全部分類",
+  "uncategorized": "未選分類",
+  "searchWithSerial": "搜尋名稱、條碼、序號",
+  "warrantyUntil": "保固到 {{date}}",
+  "deviceUnit": "件",
+  "pieces_other": "{{count}} 件",
+  "peopleCount_other": "{{count}} 人",
+  "reminders": "提醒",
+  "appName": "物品管家",
+  "renameTitle": "改名：{{name}}"
 }

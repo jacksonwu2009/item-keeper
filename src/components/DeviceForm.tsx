@@ -34,6 +34,8 @@ import { DateField } from './DateField';
 import { IntegerField } from './NumberField';
 import { OfficeChooser } from './OfficeSwitcher';
 import { Button, Card, ChoiceChips, Field, IconButton, Label, Screen, SectionTitle, Segmented } from './ui';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 const SCAN_TARGET = 'device-form-serial';
 /** 配件建议（文案键）：点了按当前语言填进配件名称框，之后就是用户填的内容 */
@@ -121,7 +123,7 @@ export function DeviceForm({
   const accessoryList = accessories.map((row) => ({ name: row.name.trim(), quantity: row.quantity ?? 0 }));
 
   const errors = {
-    name: name.trim() ? null : t('devices.form.nameRequired'),
+    name: name.trim() ? null : t('common.nameRequired'),
     quantity: quantity === null ? t('devices.form.quantityRequired', { min: Math.max(1, minQuantity) }) : null,
     warranty:
       warrantyMode === 'period' && warrantyAmount === null
@@ -197,7 +199,7 @@ export function DeviceForm({
         accessories: accessoryList,
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t('common.saveFailed'));
+      setSubmitError(error instanceof Error ? errorText(error, currentLanguage()) : t('common.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -222,11 +224,11 @@ export function DeviceForm({
       <OfficeChooser value={officeId} onChange={setOfficeId} />
       <Card style={formStyles.card}>
         <View style={formStyles.group}>
-          <Label>{t('devices.field.category')}</Label>
+          <Label>{t('common.fields.deviceCategory')}</Label>
           <ChoiceChips options={categories} value={category} onChange={setCategory} />
         </View>
         <Field
-          label={t('devices.field.name')}
+          label={t('common.fields.name')}
           required
           value={name}
           onChangeText={setName}
@@ -234,7 +236,7 @@ export function DeviceForm({
           error={shown(errors.name)}
         />
         <Field
-          label={t('devices.field.model')}
+          label={t('common.fields.model')}
           value={model}
           onChangeText={setModel}
           placeholder={
@@ -248,7 +250,7 @@ export function DeviceForm({
         {showConfig ? (
           <View style={formStyles.config}>
             <Field
-              label={t('devices.field.chip')}
+              label={t('common.fields.chip')}
               value={chip}
               onChangeText={setChip}
               placeholder={t('devices.form.chipPlaceholder')}
@@ -270,7 +272,7 @@ export function DeviceForm({
               </>
             ) : null}
             <Field
-              label={t('devices.field.memory')}
+              label={t('common.fields.memory')}
               value={memory}
               onChangeText={setMemory}
               placeholder={t('devices.form.memoryPlaceholder')}
@@ -281,7 +283,7 @@ export function DeviceForm({
               onChange={setMemory}
             />
             <Field
-              label={t('devices.field.storage')}
+              label={t('common.fields.storage')}
               value={storage}
               onChangeText={setStorage}
               placeholder={t('devices.form.storagePlaceholder')}
@@ -294,7 +296,7 @@ export function DeviceForm({
           </View>
         ) : null}
         <Field
-          label={t('devices.field.serialNo')}
+          label={t('common.fields.serialNo')}
           value={serialNo}
           onChangeText={setSerialNo}
           placeholder={t('devices.form.serialPlaceholder')}
@@ -308,12 +310,12 @@ export function DeviceForm({
           }
         />
         <IntegerField
-          label={t('devices.field.quantity')}
+          label={t('common.fields.quantity')}
           value={quantity}
           onChange={setQuantity}
           min={Math.max(1, minQuantity)}
           max={9999}
-          suffix={t('devices.unit')}
+          suffix={t('common.deviceUnit')}
           hint={
             minQuantity > 1
               ? home
@@ -328,17 +330,17 @@ export function DeviceForm({
       <SectionTitle title={t('devices.form.purchaseSection')} />
       <Card style={formStyles.card}>
         <DateField
-          label={t('devices.field.purchaseDate')}
+          label={t('common.fields.purchaseDate')}
           value={purchaseDate}
           onChange={setPurchaseDate}
           clearable
-          placeholder={t('devices.form.optional')}
+          placeholder={t('common.optional')}
         />
         <Field
-          label={t('devices.field.invoiceNo')}
+          label={t('common.fields.invoiceNo')}
           value={invoiceNo}
           onChangeText={setInvoiceNo}
-          placeholder={t('devices.form.optional')}
+          placeholder={t('common.optional')}
           autoCapitalize="characters"
         />
         <View style={formStyles.group}>
@@ -373,11 +375,11 @@ export function DeviceForm({
           </View>
         ) : null}
         {warrantyMode === 'date' ? (
-          <DateField label={t('devices.field.warrantyUntil')} required value={warrantyDate} onChange={setWarrantyDate} />
+          <DateField label={t('common.fields.warrantyUntil')} required value={warrantyDate} onChange={setWarrantyDate} />
         ) : null}
         {warrantyMode !== 'none' && warrantyUntil && !errors.warranty ? (
           <Text style={formStyles.computed}>
-            {t('devices.warranty.until', { date: formatDate(warrantyUntil, 'full', lang) })}
+            {t('common.warrantyUntil', { date: formatDate(warrantyUntil, 'full', lang) })}
           </Text>
         ) : null}
         {warrantyMode !== 'none' && errors.warranty ? (
@@ -385,7 +387,7 @@ export function DeviceForm({
         ) : null}
       </Card>
 
-      <SectionTitle title={t('devices.field.accessories')} />
+      <SectionTitle title={t('common.fields.accessories')} />
       <Card>
         <Text style={formStyles.hint}>{home ? t('devices.form.accessoriesHintHome') : t('devices.form.accessoriesHint')}</Text>
         {accessories.map((row) => (
@@ -404,7 +406,7 @@ export function DeviceForm({
                 onChange={(value) => updateAccessory(row.key, { quantity: value })}
                 min={1}
                 max={9999}
-                accessibilityLabel={t('devices.form.accessoryQuantityLabel', { name: row.name || t('devices.field.accessories') })}
+                accessibilityLabel={t('devices.form.accessoryQuantityLabel', { name: row.name || t('common.fields.accessories') })}
               />
             </View>
             <IconButton
@@ -431,7 +433,7 @@ export function DeviceForm({
 
       <Card>
         <Field
-          label={t('devices.field.note')}
+          label={t('common.fields.note')}
           value={note}
           onChangeText={setNote}
           placeholder={t('devices.form.notePlaceholder')}

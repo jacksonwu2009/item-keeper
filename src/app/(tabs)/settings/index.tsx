@@ -137,7 +137,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen largeTitle>
-      <SectionTitle title={t('settings.sections.reminders')} />
+      <SectionTitle title={t('common.reminders')} />
       <View style={setStyles.group}>
         <ListCard>
           <ToggleRow
@@ -241,7 +241,7 @@ export default function SettingsScreen() {
       <SectionTitle title={t('settings.sections.data')} />
       <ListCard>
         <ListRow
-          title={t('settings.data.backup')}
+          title={t('common.screens.backup')}
           subtitle={describeLastExport(data.lastExportAt)}
           chevron
           onPress={() => router.push('/backup')}
@@ -276,7 +276,7 @@ export default function SettingsScreen() {
         <ListRow
           title={terms.roster}
           subtitle={scene === 'home' ? t('settings.general.rosterHintHome') : t('settings.general.rosterHintOffice')}
-          value={t('settings.general.peopleCount', { count: data.peopleCount })}
+          value={t('common.peopleCount', { count: data.peopleCount })}
           chevron
           onPress={() => router.push('/people')}
         />

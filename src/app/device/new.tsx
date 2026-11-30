@@ -80,7 +80,7 @@ export default function NewDeviceScreen() {
     <DeviceForm
       initial={state.initial}
       presets={state.presets}
-      submitLabel={t('common.save')}
+      submitLabel={t('common.actions.save')}
       onSubmit={async (input) => {
         const id = await save(input);
         router.replace({ pathname: '/device/[id]', params: { id: String(id) } });

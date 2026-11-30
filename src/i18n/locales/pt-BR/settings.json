@@ -4,8 +4,6 @@
   "daysUnit": "dias",
   "sections": {
     "offices": "Escritórios",
-    "manage": "Gerenciamento",
-    "reminders": "Lembretes",
     "notifications": "Notificações",
     "entry": "Cadastro",
     "data": "Dados",
@@ -13,7 +11,7 @@
   },
   "offices": {
     "manage": "Gerenciar escritórios",
-    "hint": "Cada alimento, item e equipamento fica em um escritório",
+    "hint": "Cada alimento, item de casa e dispositivo fica em um escritório",
     "count": "{{count}}"
   },
   "manage": {
@@ -23,8 +21,8 @@
   },
   "reminders": {
     "expiry": "Lembretes de validade",
-    "expiryHint": "Avisar quando alimentos ou itens estiverem perto de vencer ou já vencidos",
-    "expiryHintHome": "Avisar quando alimentos ou itens estiverem perto de vencer ou já vencidos, e uma vez 30 dias antes de acabar a garantia de um aparelho",
+    "expiryHint": "Avisar quando alimentos ou itens de casa estiverem perto de vencer ou já vencidos",
+    "expiryHintHome": "Avisar quando alimentos ou itens de casa estiverem perto de vencer ou já vencidos, e uma vez 30 dias antes de acabar a garantia de um aparelho",
     "lead": "Dias de antecedência",
     "leadHint": "Dá para definir outro número de dias para cada item na tela de edição.",
     "leadValue_one": "{{count}} dia antes",
@@ -44,9 +42,9 @@
   },
   "notifications": {
     "on": "As notificações estão ativadas.",
-    "denied": "As notificações estão desativadas. Ative nas configurações do sistema.",
+    "denied": "As notificações estão desativadas. Ative nos ajustes do sistema.",
     "undetermined": "As notificações ainda não foram permitidas, então os lembretes não podem ser enviados.",
-    "openSettings": "Abrir configurações",
+    "openSettings": "Abrir ajustes",
     "enable": "Ativar notificações",
     "test": "Enviar notificação de teste",
     "testSent": "Você vai receber uma notificação de teste em 3 segundos.",
@@ -61,7 +59,6 @@
     "onlineLookupHint": "Só o código de barras é enviado ao banco de dados aberto Open Food Facts. Alguns produtos locais podem não ser encontrados; digite o nome uma vez e este aparelho vai lembrar."
   },
   "data": {
-    "backup": "Importar e exportar",
     "backupReminder": "Lembrete de backup",
     "backupReminderValue_one": "Após {{count}} dia",
     "backupReminderValue_other": "Após {{count}} dias",
@@ -79,11 +76,9 @@
     "currency": "Moeda",
     "scene": "Modo de uso",
     "sceneHint": "Em casa ou no trabalho; os dados ficam separados",
-    "placeHint": "Alimentos, itens e equipamentos ficam organizados por {{place}}",
+    "placeHint": "Alimentos, itens de casa e dispositivos ficam organizados por {{place}}",
     "rosterHintHome": "Escolha nesta lista ao registrar quem está usando",
     "rosterHintOffice": "Escolha nesta lista ao registrar retiradas",
-    "peopleCount_one": "{{count}} pessoa",
-    "peopleCount_other": "{{count}} pessoas",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {
@@ -101,8 +96,8 @@
     "saveFailed": "Não foi possível salvar. Toque de novo.",
     "hint": "Os dados de casa e do escritório ficam separados. Ao trocar, você vê os outros; os lembretes dos dois continuam chegando.",
     "chooserTitle": "Onde você vai usar o Item Keeper?",
-    "chooserSubtitle": "Casa e escritório ficam separados; dá para trocar depois em Configurações.",
-    "chooserFootnote": "Mude em Configurações → Modo de uso.",
+    "chooserSubtitle": "Casa e escritório ficam separados; dá para trocar depois em Ajustes.",
+    "chooserFootnote": "Mude em Ajustes → Modo de uso.",
     "homeTitle": "Em casa",
     "officeTitle": "Na empresa ou escritório"
   },

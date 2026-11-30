@@ -35,9 +35,9 @@ export const DEPARTMENT_NAME_LIMIT = 20;
 export type BackupScope = 'food' | 'daily' | 'devices' | 'settings';
 export const ALL_SCOPES: BackupScope[] = ['food', 'daily', 'devices', 'settings'];
 const SCOPE_KEYS = {
-  food: 'backup.scope.food',
-  daily: 'backup.scope.daily',
-  devices: 'backup.scope.devices',
+  food: 'common.kind.food',
+  daily: 'common.kind.daily',
+  devices: 'common.kind.devices',
   settings: 'backup.scope.settings',
 } as const;
 
@@ -408,7 +408,7 @@ function isObj(value: unknown): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** 校验出错时说的字段名：locales 里 backup.field 下的键 */
+/** 校验出错时说的字段名：多处共用的在 common.fields 下，备份独有的在 backup.field 下 */
 type Field =
   | 'name' | 'office' | 'batches' | 'quantity' | 'expiryDate' | 'addedOn' | 'note' | 'movements' | 'delta'
   | 'inputQty' | 'inputUnit' | 'unitPrice' | 'totalPrice' | 'productionDate' | 'unit' | 'packs' | 'packUnit'
@@ -418,8 +418,14 @@ type Field =
   | 'people' | 'personName' | 'email' | 'department' | 'departments'
   | 'scope' | 'offices' | 'products' | 'devices';
 
+/** 备份独有的字段名（backup.field 下的键），其余在 common.fields 下 */
+const BACKUP_ONLY_FIELDS = new Set<string>([
+  'office', 'batches', 'inputQty', 'inputUnit', 'packSize', 'expiryLeadDays', 'assignments', 'scope', 'offices', 'products',
+  'devices', 'departments', 'people',
+]);
+
 function fieldName(field: Field): string {
-  return textIn(currentLanguage(), `backup.field.${field}`);
+  return textIn(currentLanguage(), BACKUP_ONLY_FIELDS.has(field) ? `backup.field.${field}` : `common.fields.${field}`);
 }
 
 function fail(where: string, message: string): never {

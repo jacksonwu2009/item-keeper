@@ -37,31 +37,35 @@
     "reminderPrefixHome": "家庭：",
     "reminderPrefixOffice": "仕事："
   },
-  "all": "すべて",
-  "appName": "Item Keeper",
   "phraseSeparator": "、",
   "loading": "読み込み中",
   "loadFailed": "データを読み込めませんでした",
-  "loadFailedRetry": "データを読み込めませんでした。もう一度お試しください。",
   "copyFailed": "コピーできませんでした。上の文字を選択して手動でコピーしてください。",
   "qrScanHint": "認証アプリでこの QR コードをスキャンしてください",
   "actions": {
     "close": "閉じる",
-    "cancel": "キャンセル",
-    "confirm": "OK",
     "clear": "クリア",
-    "delete": "削除",
-    "edit": "編集",
     "undo": "元に戻す",
-    "retry": "再試行",
     "copy": "コピー",
     "copied": "コピーしました",
     "more": "もっと見る",
     "addManually": "手動で追加",
-    "save": "保存",
-    "ok": "OK",
     "open": "開く",
-    "retryLater": "もう一度お試しください。"
+    "cancel": "キャンセル",
+    "save": "保存",
+    "delete": "削除",
+    "edit": "編集",
+    "retry": "再試行",
+    "add": "追加",
+    "confirm": "OK",
+    "retryLater": "もう一度お試しください。",
+    "done": "完了",
+    "lookAgain": "戻る",
+    "rename": "名前を変更",
+    "saveChanges": "変更を保存",
+    "addToList": "追加",
+    "addAndScanNext": "追加して次をスキャン",
+    "newProduct": "新しい品目"
   },
   "nav": {
     "home": "ホーム",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "食品",
-    "daily": "日用品"
+    "daily": "日用品",
+    "devices": "機器"
   },
   "tabs": {
-    "home": "リマインダー",
-    "devices": "機器",
     "settings": "設定"
   },
   "screens": {
-    "manage": "管理",
-    "newProduct": "物品を追加",
-    "editProduct": "物品を編集",
+    "newProduct": "品目を追加",
+    "orders": "伝票",
+    "stocktake": "棚卸し",
+    "backup": "インポート・エクスポート",
+    "editProduct": "品目を編集",
     "newDevice": "機器を追加",
     "editDevice": "機器を編集",
-    "orders": "伝票",
-    "stockIn": "入庫伝票",
-    "stockOut": "出庫伝票",
-    "transfer": "移動伝票",
-    "stocktake": "棚卸し",
-    "backup": "インポート・エクスポート"
+    "manage": "管理"
   },
   "status": {
     "expired": "期限切れ",
     "expiring": "期限間近",
     "lowStock": "在庫不足",
     "warrantySoon": "保証期限間近",
-    "warrantyExpired": "保証切れ"
+    "warrantyExpired": "保証切れ",
+    "inStock": "在庫",
+    "checkedOut": "貸出中"
   },
   "alert": {
     "webChoice": "「OK」で実行：{{action}}"
@@ -120,11 +122,13 @@
     "decrease": "減らす",
     "decreaseLabeled": "{{label}}を減らす",
     "increase": "増やす",
-    "increaseLabeled": "{{label}}を増やす"
+    "increaseLabeled": "{{label}}を増やす",
+    "qtyPositive": "0より大きい数量を入力してください"
   },
   "export": {
     "shareTitle": "表を保存または送信",
-    "shareUnavailable": "この端末はシステムの共有に対応していないため、表を保存できません"
+    "shareUnavailable": "この端末はシステムの共有に対応していないため、表を保存できません",
+    "failed": "エクスポートに失敗しました"
   },
   "dates": {
     "today": "今日",
@@ -136,7 +140,9 @@
     "dueInDays_other": "あと{{count}}日で期限",
     "shelfLifeDays_other": "{{count}}日",
     "shelfLifeMonths_other": "{{count}}か月",
-    "shelfLifeYears_other": "{{count}}年"
+    "shelfLifeYears_other": "{{count}}年",
+    "expiresOn": "{{date}}期限",
+    "noExpiry": "期限なし"
   },
   "datePicker": {
     "chooseDate": "日付を選択",
@@ -147,7 +153,6 @@
     "timeLabel": "時刻",
     "pick": "{{label}}を選択",
     "required": "{{label}}を選択してください",
-    "year": "{{year}}年",
     "yearColumn": "年",
     "monthColumn": "月",
     "dayColumn": "日",
@@ -172,13 +177,102 @@
     "timeHint": "時刻は 09:30 のように入力してください",
     "noSuchTime": "存在しない時刻です。時刻は 09:30 のように入力してください"
   },
-  "cancel": "キャンセル",
-  "delete": "削除",
-  "save": "保存",
-  "edit": "編集",
-  "add": "追加",
-  "saveFailed": "保存できませんでした。もう一度お試しください",
   "addFailed": "追加できませんでした。もう一度お試しください",
   "deleteFailed": "削除できませんでした。もう一度お試しください",
-  "retry": "再試行"
+  "missing": {
+    "product": "品目が存在しないか削除されています",
+    "device": "この機器は存在しないか、削除されています",
+    "record": "この記録は存在しないか削除されています",
+    "maybeDeleted": "削除された可能性があります。"
+  },
+  "orderKind": {
+    "stockIn": "入庫伝票",
+    "stockOut": "出庫伝票",
+    "transfer": "移動伝票",
+    "reversal": "取り消し伝票"
+  },
+  "movement": {
+    "in": "入庫",
+    "out": "出庫",
+    "adjust": "調整",
+    "countAbsorbed": "棚卸しに反映済み",
+    "reverse": "取り消し"
+  },
+  "stockIn": {
+    "confirm": "入庫する",
+    "failed": "入庫できませんでした"
+  },
+  "stockOut": {
+    "confirm": "出庫する",
+    "failed": "出庫できませんでした",
+    "notePlaceholder": "任意（例：忘年会用）"
+  },
+  "reverse": {
+    "reason": "取り消しの理由",
+    "confirm": "取り消す",
+    "failed": "取り消せませんでした"
+  },
+  "fields": {
+    "name": "名前",
+    "quantity": "数量",
+    "note": "メモ",
+    "unit": "単位",
+    "category": "カテゴリ",
+    "location": "保管場所",
+    "expiryDate": "期限日",
+    "productionDate": "製造日",
+    "totalPrice": "合計金額",
+    "unitPrice": "単価",
+    "barcode": "バーコード",
+    "spec": "規格",
+    "packs": "包装単位",
+    "packUnit": "包装単位",
+    "lowStockThreshold": "在庫下限",
+    "shelfLife": "賞味期間",
+    "addedOn": "入庫日",
+    "delta": "数量の増減",
+    "movements": "入出庫の記録",
+    "reason": "理由",
+    "kind": "大分類",
+    "time": "日時",
+    "deviceCategory": "カテゴリ",
+    "model": "型番",
+    "chip": "チップ",
+    "memory": "メモリ",
+    "storage": "ストレージ",
+    "serialNo": "シリアル番号",
+    "invoiceNo": "請求書番号",
+    "purchaseDate": "購入日",
+    "accessories": "付属品",
+    "person": "使用者",
+    "issuedOn": "貸出日",
+    "returnedOn": "返却日",
+    "warrantyUntil": "保証終了日",
+    "warrantyEnd": "保証終了",
+    "personName": "名前",
+    "email": "メール",
+    "department": "部署"
+  },
+  "sentence": "{{text}}。",
+  "scrollTop": "先頭に戻る",
+  "saveFailed": "保存できませんでした。もう一度お試しください",
+  "loadFailedRetry": "データを読み込めませんでした。もう一度お試しください。",
+  "actionFailed": "操作に失敗しました。もう一度お試しください",
+  "noResults": "該当なし",
+  "noRecords": "まだ記録がありません。",
+  "notRecorded": "未記録",
+  "nameRequired": "名前を入力してください",
+  "optional": "任意",
+  "info": "情報",
+  "all": "すべて",
+  "allCategories": "すべてのカテゴリ",
+  "uncategorized": "カテゴリなし",
+  "searchWithSerial": "名前・バーコード・シリアル番号で検索",
+  "warrantyUntil": "{{date}}まで保証",
+  "deviceUnit": "台",
+  "pieces_other": "{{count}}台",
+  "peopleCount_other": "{{count}}人",
+  "reminders": "リマインダー",
+  "appName": "Item Keeper",
+  "renameTitle": "名前を変更：{{name}}"
 }

@@ -152,7 +152,7 @@
   },
   "product": {
     "bad_barcode": "O código de barras deve ter de 8 a 14 dígitos.",
-    "bad_kind": "O tipo deve ser alimentos ou itens do dia a dia.",
+    "bad_kind": "O tipo deve ser alimentos ou itens de casa.",
     "bad_shelf_life_unit": "A unidade do prazo de validade deve ser day, month ou year (dias, meses, anos).",
     "barcode_taken": "O código de barras {{barcode}} já é usado por \"{{owner}}\".",
     "deleted": "Este item foi excluído.",
@@ -424,7 +424,7 @@
     "file_too_large": "O arquivo é grande demais (máx. 5 MB). Divida em vários arquivos.",
     "missing_columns": "Faltam colunas obrigatórias: {{columns}}. Corrija o cabeçalho primeiro. Nada foi importado.",
     "not_your_office": "Você só pode importar para escritórios sob sua responsabilidade.",
-    "office_missing": "O escritório não foi informado, e na importação não foi escolhido um escritório para linhas sem escritório.",
+    "office_missing": "O escritório não foi informado, e na importação não foi escolhido “Linhas sem escritório vão para”.",
     "office_not_found": "O escritório \"{{office}}\" não existe.",
     "office_not_yours": "O escritório \"{{office}}\" não existe ou não está sob sua responsabilidade.",
     "pack": {
@@ -445,8 +445,8 @@
     "stock": {
       "ambiguous": "Há {{count}} itens \"{{name}}\" com o mesmo tipo, nome, especificação e unidade; não dá para saber qual sobrescrever. Preencha o código de barras ou escolha Pular.",
       "bad_category": "A categoria deve ser uma destas: {{categories}} (agora \"{{value}}\").",
-      "bad_kind": "O tipo deve ser \"食品\" (alimentos) ou \"日用品\" (dia a dia) (agora \"{{value}}\").",
-      "bad_kind_legacy": "O tipo deve ser \"食品\" (alimentos) ou \"日用品\" (dia a dia) (agora \"{{value}}\"; a planilha não tem a coluna \"大类\", então a coluna \"分类\" é lida como tipo, como no modelo antigo).",
+      "bad_kind": "O tipo deve ser \"食品\" (alimentos) ou \"日用品\" (itens de casa) (agora \"{{value}}\").",
+      "bad_kind_legacy": "O tipo deve ser \"食品\" (alimentos) ou \"日用品\" (itens de casa) (agora \"{{value}}\"; a planilha não tem a coluna \"大类\", então a coluna \"分类\" é lida como tipo, como no modelo antigo).",
       "computed_expiry_out_of_range": "A data de validade calculada pela data de fabricação e pelo prazo de validade está fora do intervalo.",
       "differs_from_first": "{{fields}} difere da linha {{line}}; vale a linha {{line}}.",
       "exists": "Já existe (mesmo tipo, nome, especificação e unidade).",

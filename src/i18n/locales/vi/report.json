@@ -8,9 +8,7 @@
     "thisMonth": "Tháng này",
     "lastMonth": "Tháng trước",
     "last3Months": "3 tháng gần đây",
-    "thisYear": "Năm nay",
-    "monthsInYear": "{{startMonth}}–{{endMonth}} năm {{year}}",
-    "year": "Năm {{year}}"
+    "thisYear": "Năm nay"
   },
   "scopeHint": "Nhập hàng và tiêu dùng tính theo {{period}}; tổng quan tồn kho và thiết bị là tình trạng hiện tại.",
   "staleData": "{{error}} (bên dưới vẫn là dữ liệu tải lần trước)",
@@ -45,28 +43,17 @@
     "times_other": "{{count}} lần"
   },
   "devices": {
-    "title": "Thiết bị",
-    "out": "Đang mượn",
-    "inStock": "Trong kho",
     "byCategory": "Theo loại",
     "topHolders": "Mượn nhiều nhất",
     "none": "Chưa có thiết bị.",
-    "pieces_other": "{{count}} cái",
-    "people_other": "{{count}} người",
     "byDepartment": "Thiết bị theo phòng ban",
     "noHolders": "Hiện không ai mượn thiết bị.",
     "departmentHint": "Cộng theo phòng ban của người đang mượn thiết bị; chọn phòng ban cho từng người trong Quản lý → Danh sách nhân viên."
   },
   "reason": {
-    "used": "Dùng hết",
-    "expired": "Hết hạn bỏ đi",
-    "broken": "Hỏng",
-    "gift": "Cho người khác",
-    "other": "Khác",
     "none": "Không ghi lý do"
   },
   "noConfig": "Chưa ghi cấu hình",
-  "uncategorized": "Chưa chọn danh mục",
   "categoryWithKind": "{{category}} ({{kind}})",
   "restCategories_other": "{{count}} danh mục khác",
   "detail": {
@@ -79,18 +66,15 @@
       "devices": "Chi tiết thiết bị"
     },
     "now": "Hiện tại",
-    "allCategories": "Tất cả danh mục",
     "allDeviceCategories": "Tất cả loại",
     "total_other": "{{count}} mục",
     "searchProducts": "Tìm theo tên",
-    "searchDevices": "Tìm tên, mẫu, số sê-ri hoặc người dùng",
+    "searchDevices": "Tìm tên, mẫu, số sê-ri hoặc người sử dụng",
     "searchDevicesHome": "Tìm tên, mẫu, số sê-ri hoặc người đang dùng",
-    "noMatch": "Không có kết quả phù hợp",
     "noMatchHint": "Thử từ khóa hoặc bộ lọc khác.",
     "end": "Đã hết",
     "status": {
-      "out": "Đang mượn",
-      "inStock": "Trong kho"
+      "out": "Đang mượn"
     },
     "deviceTotal_other": "Tổng {{count}} cái",
     "deviceOut": "Mượn {{qty}}",
@@ -111,58 +95,17 @@
     "devices": "Xuất danh sách thiết bị",
     "nothing": "Không có bản ghi để xuất",
     "nothingInPeriod": "Không có bản ghi nhập xuất trong {{period}}.",
-    "failed": "Xuất không thành công",
-    "retry": "Vui lòng thử lại.",
     "incomplete": "Chưa nhận đủ dữ liệu báo cáo (mất kết nối hoặc máy chủ gặp lỗi), vui lòng thử lại.",
     "fileMovements": "Chi tiết nhập xuất",
     "fileStock": "Tồn kho hiện tại",
     "fileDevices": "Danh sách thiết bị",
     "columns": {
-      "time": "Thời gian",
-      "kind": "Nhóm",
-      "category": "Danh mục",
       "product": "Mặt hàng",
       "type": "Loại",
-      "delta": "Thay đổi số lượng",
-      "unit": "Đơn vị",
       "inputAs": "Nhập theo đơn vị",
-      "unitPrice": "Đơn giá",
-      "totalPrice": "Thành tiền",
       "note": "Lý do/Ghi chú",
       "order": "Phiếu",
-      "reversal": "Đảo ngược",
-      "barcode": "Mã vạch",
-      "quantity": "Số lượng",
-      "expiryDate": "Ngày hết hạn",
-      "addedOn": "Ngày nhập kho",
-      "location": "Vị trí cất",
-      "deviceCategory": "Loại",
-      "name": "Tên",
-      "model": "Mẫu",
-      "chip": "Chip",
-      "memory": "Bộ nhớ",
-      "storage": "Ổ cứng",
-      "serialNo": "Số sê-ri",
-      "invoiceNo": "Số hóa đơn",
-      "out": "Đang mượn",
-      "inStock": "Trong kho",
-      "holders": "Người dùng",
-      "holdersHome": "Người đang dùng",
-      "purchaseDate": "Ngày mua",
-      "warrantyUntil": "Hết bảo hành",
-      "accessories": "Phụ kiện"
-    },
-    "movementType": {
-      "in": "Nhập kho",
-      "out": "Xuất kho",
-      "adjust": "Điều chỉnh",
-      "countOffset": "Đã tính trong kiểm kê"
-    },
-    "orderKind": {
-      "transfer": "Phiếu điều chuyển",
-      "reversal": "Phiếu đảo ngược",
-      "stockIn": "Phiếu nhập",
-      "stockOut": "Phiếu xuất"
+      "holdersHome": "Người đang dùng"
     },
     "reverses": "Đảo ngược {{type}} {{qty}} lúc {{time}}",
     "reversedAt": "Đã bị đảo ngược ({{time}})"

@@ -171,7 +171,7 @@ export default function ScanScreen() {
           onSubmitEditing={() => handleCode(manualCode, null, true)}
         />
         <Button
-          title={t('common.actions.ok')}
+          title={t('common.actions.confirm')}
           variant="secondary"
           onPress={() => handleCode(manualCode, null, true)}
           disabled={!manualCode.trim()}

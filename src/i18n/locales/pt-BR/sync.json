@@ -4,7 +4,7 @@
     "serverError": "Erro no servidor. Tente mais tarde"
   },
   "error": {
-    "accountSwitched": "A conta mudou durante a sincronização, que foi interrompida. Confirme em Configurações e sincronize de novo.",
+    "accountSwitched": "A conta mudou durante a sincronização, que foi interrompida. Confirme em Ajustes e sincronize de novo.",
     "unreachable": "Não foi possível conectar ao serviço de sincronização (conecte-se à VPN ou à rede do escritório)",
     "temporarilyDown": "O serviço de sincronização está indisponível no momento ({{status}}); vai tentar de novo sozinho",
     "serverStatus": "Erro no serviço de sincronização ({{status}})",
@@ -15,7 +15,7 @@
   "engine": {
     "gaveUp": "O servidor falhou várias vezes ao processar esta alteração, que foi descartada",
     "rejected": "O servidor recusou esta alteração",
-    "accountChanged": "Outra conta entrou: os dados deste celular são de “{{name}}”. Confirme em Configurações se quer trocar de conta; até lá nada é sincronizado.",
+    "accountChanged": "Outra conta entrou: os dados deste celular são de “{{name}}”. Confirme em Ajustes se quer trocar de conta; até lá nada é sincronizado.",
     "uploadFailed": "O envio não terminou. A sincronização foi desativada e os dados do celular foram mantidos. O servidor recusou:",
     "moreReasons_one": "…e mais {{count}}",
     "moreReasons_other": "…e mais {{count}}",

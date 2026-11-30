@@ -40,6 +40,8 @@ import { OfficeChooser } from './OfficeSwitcher';
 import { PriceFields } from './PriceFields';
 import { Button, Card, ChoiceChips, Field, Label, Screen, SectionTitle, Segmented } from './ui';
 import { UnitQtyField } from './UnitQtyField';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 const SCAN_TARGET = 'stock-form-barcode';
 const PACK_SCAN_PREFIX = 'stock-form-pack-';
@@ -322,7 +324,7 @@ export function StockProductForm({
   const errors = {
     barcode: productBarcodeError(barcode),
     packBarcodes: packRows.some((row) => productBarcodeError(row.barcode)) ? t('stock.barcode.invalid') : null,
-    name: name.trim() ? null : t('stock.form.nameRequired'),
+    name: name.trim() ? null : t('common.nameRequired'),
     shelfLife: withFirstBatch ? null : shelfLifeError(shelfDraft),
     lowStock: lowStockText.trim() !== '' && lowStockThreshold === null ? t('stock.form.lowStockInvalid') : null,
     lead:
@@ -408,7 +410,7 @@ export function StockProductForm({
       );
     } catch (error) {
       savingRef.current = false;
-      setSubmitError(error instanceof Error ? error.message : t('stock.saveFailed'));
+      setSubmitError(error instanceof Error ? errorText(error, currentLanguage()) : t('common.saveFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -474,7 +476,7 @@ export function StockProductForm({
 
       <Card style={formStyles.card}>
         <Field
-          label={t('stock.field.barcode')}
+          label={t('common.fields.barcode')}
           value={barcode}
           onChangeText={(value) => {
             // 只能是数字：空格（印刷时隔开写的）输入时就去掉
@@ -517,7 +519,7 @@ export function StockProductForm({
           </Text>
         ) : null}
         <Field
-          label={t('stock.field.name')}
+          label={t('common.fields.name')}
           required
           value={name}
           onChangeText={setName}
@@ -550,15 +552,15 @@ export function StockProductForm({
           />
         </View>
         {/* 一件东西本身的规格；整箱几瓶在下面「包装规格」里设 */}
-        <Field label={t('stock.field.spec')} value={spec} onChangeText={setSpec} placeholder={t('stock.form.specPlaceholder')} tag={specTag} />
+        <Field label={t('common.fields.spec')} value={spec} onChangeText={setSpec} placeholder={t('stock.form.specPlaceholder')} tag={specTag} />
         {/* 只在改资料时有：填了以后入库默认按「生产日期+保质期」算到期日（标「按资料」）。新建时在下面「这次入库」里填 */}
         {!withFirstBatch ? (
           <View style={formStyles.group}>
             <NumberField
-              label={t('stock.field.shelfLife')}
+              label={t('common.fields.shelfLife')}
               value={shelfText}
               onChangeText={setShelfText}
-              placeholder={t('stock.form.optionalFill')}
+              placeholder={t('common.optional')}
               min={1}
               max={9999}
               buttons={false}
@@ -584,7 +586,7 @@ export function StockProductForm({
         </View>
         <View style={formStyles.group}>
           <Field
-            label={t('stock.field.location')}
+            label={t('common.fields.location')}
             value={location}
             onChangeText={setLocation}
             placeholder={t('stock.form.locationPlaceholder')}
@@ -705,7 +707,7 @@ export function StockProductForm({
           <SectionTitle title={t('stock.form.thisStockIn')} />
           <Card style={formStyles.card}>
             <UnitQtyField
-              label={t('stock.field.quantity')}
+              label={t('common.fields.quantity')}
               baseUnit={baseUnit}
               packs={usablePacks}
               qtyText={qtyText}
@@ -728,10 +730,10 @@ export function StockProductForm({
         </>
       ) : null}
 
-      <SectionTitle title={t('stock.form.remindersSection')} />
+      <SectionTitle title={t('common.reminders')} />
       <Card style={formStyles.card}>
         <NumberField
-          label={t('stock.labelWithUnit', { label: t('stock.field.lowStock'), unit: unitLabel(baseUnit, lang) })}
+          label={t('stock.labelWithUnit', { label: t('common.fields.lowStockThreshold'), unit: unitLabel(baseUnit, lang) })}
           value={lowStockText}
           onChangeText={setLowStockText}
           decimals={2}
@@ -762,10 +764,10 @@ export function StockProductForm({
 
       <Card style={formStyles.card}>
         <Field
-          label={t('stock.field.note')}
+          label={t('common.fields.note')}
           value={note}
           onChangeText={setNote}
-          placeholder={t('stock.form.optionalFill')}
+          placeholder={t('common.optional')}
           multiline
           style={formStyles.noteInput}
         />

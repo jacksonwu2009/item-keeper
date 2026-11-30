@@ -12,6 +12,7 @@
   "listSeparator": ", ",
   "date": {
     "full": "{{day}} {{monthShort}} {{year}}",
+    "compact": "{{day}} {{monthShort}} {{year}}",
     "fullWeekday": "{{weekday}}, {{day}} {{monthShort}} {{year}}",
     "monthDay": "{{day}} {{monthShort}}",
     "monthDayWeekday": "{{weekday}}, {{day}} {{monthShort}}",
@@ -19,6 +20,11 @@
     "month": "{{monthShort}}",
     "day": "{{day}}",
     "dayRange": "{{start}}–{{end}}",
+    "year": "{{year}}",
+    "monthRange": "{{start}}–{{end}} de {{year}}",
+    "calendarYear": "{{year}}",
+    "calendarYearMonth": "{{monthName}} de {{year}}",
+    "calendarMonth": "{{monthShort}}",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "enero",
@@ -65,6 +71,15 @@
       "4": "jue",
       "5": "vie",
       "6": "sáb"
+    },
+    "weekdaysNarrow": {
+      "0": "D",
+      "1": "L",
+      "2": "M",
+      "3": "X",
+      "4": "J",
+      "5": "V",
+      "6": "S"
     }
   }
 }

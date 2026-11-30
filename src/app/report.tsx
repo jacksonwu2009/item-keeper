@@ -235,7 +235,7 @@ export default function ReportScreen() {
   );
   const deviceStats = useMemo<StatItem[]>(
     () => [
-      { key: 'total', label: t('report.devices.title'), value: t('report.devices.pieces', { count: overview.devices.total }) },
+      { key: 'total', label: t('common.kind.devices'), value: t('common.pieces', { count: overview.devices.total }) },
       {
         key: 'soon',
         label: t('common.status.warrantySoon'),
@@ -257,8 +257,8 @@ export default function ReportScreen() {
   );
   const deviceSegments = useMemo(
     () => [
-      { key: 'out', label: t('report.devices.out'), value: overview.devices.out, text: t('report.devices.pieces', { count: overview.devices.out }), tone: 'info' as const },
-      { key: 'in', label: t('report.devices.inStock'), value: overview.devices.inStock, text: t('report.devices.pieces', { count: overview.devices.inStock }), tone: 'ok' as const },
+      { key: 'out', label: t('common.status.checkedOut'), value: overview.devices.out, text: t('common.pieces', { count: overview.devices.out }), tone: 'info' as const },
+      { key: 'in', label: t('common.status.inStock'), value: overview.devices.inStock, text: t('common.pieces', { count: overview.devices.inStock }), tone: 'ok' as const },
     ],
     [overview.devices, t],
   );
@@ -294,7 +294,7 @@ export default function ReportScreen() {
       }
       await shareCsv(fileName, toCsv(table.header, table.rows));
     } catch (error) {
-      Alert.alert(t('report.export.failed'), error instanceof Error ? errorText(error, fmt.lang) : t('report.export.retry'));
+      Alert.alert(t('common.export.failed'), error instanceof Error ? errorText(error, fmt.lang) : t('common.actions.retryLater'));
     } finally {
       setExporting(null);
     }
@@ -406,7 +406,7 @@ export default function ReportScreen() {
         </Section>
 
         <Section
-          title={t('report.devices.title')}
+          title={t('common.kind.devices')}
           onMore={() => openDetail('devices')}
           onMorePressIn={() => prepareDetail('devices')}
           moreLabel={t('report.detail.titles.devices')}

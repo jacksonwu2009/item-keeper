@@ -7,7 +7,7 @@
       "placeInline": "사무실",
       "newPlacePlaceholder": "새 사무실 이름 (예: 서울 사무실)",
       "roster": "직원 명단",
-      "rosterHint": "장비를 대여할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
+      "rosterHint": "기기를 대여할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
       "personNamePlaceholder": "이름",
       "personNotePlaceholder": "메모(선택)",
       "assignmentRecords": "대여 기록",
@@ -33,35 +33,39 @@
     "home": "집",
     "office": "회사",
     "homeDescription": "장소는 '장소'라고 부릅니다(예: 집, 부모님 댁). 기기는 누가 쓰는지, 언제 샀는지, 보증 기간이 언제까지인지 기록합니다.",
-    "officeDescription": "장소는 '사무실'이라고 부릅니다(예: 서울 사무실). 장비는 대여·반납으로 기록합니다.",
+    "officeDescription": "장소는 '사무실'이라고 부릅니다(예: 서울 사무실). 기기는 대여·반납으로 기록합니다.",
     "reminderPrefixHome": "집: ",
     "reminderPrefixOffice": "회사: "
   },
-  "all": "전체",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "불러오는 중",
   "loadFailed": "데이터를 불러오지 못했습니다",
-  "loadFailedRetry": "데이터를 불러오지 못했습니다. 다시 시도해 주세요.",
   "copyFailed": "복사하지 못했습니다. 위의 텍스트를 직접 선택해 복사해 주세요.",
   "qrScanHint": "인증 앱으로 이 QR 코드를 스캔하세요",
   "actions": {
     "close": "닫기",
-    "cancel": "취소",
-    "confirm": "확인",
     "clear": "지우기",
-    "delete": "삭제",
-    "edit": "편집",
     "undo": "실행 취소",
-    "retry": "다시 시도",
     "copy": "복사",
     "copied": "복사됨",
     "more": "더보기",
     "addManually": "직접 추가",
-    "save": "저장",
-    "ok": "확인",
     "open": "열기",
-    "retryLater": "다시 시도해 주세요."
+    "cancel": "취소",
+    "save": "저장",
+    "delete": "삭제",
+    "edit": "편집",
+    "retry": "다시 시도",
+    "add": "추가",
+    "confirm": "확인",
+    "retryLater": "다시 시도해 주세요.",
+    "done": "완료",
+    "lookAgain": "다시 보기",
+    "rename": "이름 변경",
+    "saveChanges": "변경 저장",
+    "addToList": "추가",
+    "addAndScanNext": "추가하고 다음 스캔",
+    "newProduct": "새 품목"
   },
   "nav": {
     "home": "홈",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "식품",
-    "daily": "생활용품"
+    "daily": "생활용품",
+    "devices": "기기"
   },
   "tabs": {
-    "home": "알림",
-    "devices": "기기",
     "settings": "설정"
   },
   "screens": {
-    "manage": "관리",
-    "newProduct": "물품 추가",
-    "editProduct": "물품 편집",
+    "newProduct": "품목 추가",
+    "orders": "전표",
+    "stocktake": "재고 실사",
+    "backup": "가져오기·내보내기",
+    "editProduct": "품목 편집",
     "newDevice": "기기 추가",
     "editDevice": "기기 편집",
-    "orders": "전표",
-    "stockIn": "입고 전표",
-    "stockOut": "출고 전표",
-    "transfer": "이동 전표",
-    "stocktake": "재고 조사",
-    "backup": "가져오기·내보내기"
+    "manage": "관리"
   },
   "status": {
     "expired": "기한 지남",
     "expiring": "기한 임박",
     "lowStock": "재고 부족",
     "warrantySoon": "보증 만료 임박",
-    "warrantyExpired": "보증 만료"
+    "warrantyExpired": "보증 만료",
+    "inStock": "보관 중",
+    "checkedOut": "대여 중"
   },
   "alert": {
     "webChoice": "'확인'을 누르면: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "줄이기",
     "decreaseLabeled": "{{label}} 줄이기",
     "increase": "늘리기",
-    "increaseLabeled": "{{label}} 늘리기"
+    "increaseLabeled": "{{label}} 늘리기",
+    "qtyPositive": "0보다 큰 수량을 입력하세요"
   },
   "export": {
     "shareTitle": "표 저장 또는 보내기",
-    "shareUnavailable": "이 휴대폰은 시스템 공유를 지원하지 않아 표를 저장할 수 없습니다"
+    "shareUnavailable": "이 휴대폰은 시스템 공유를 지원하지 않아 표를 저장할 수 없습니다",
+    "failed": "내보내지 못했습니다"
   },
   "dates": {
     "today": "오늘",
@@ -136,7 +140,9 @@
     "dueInDays_other": "{{count}}일 후 만료",
     "shelfLifeDays_other": "{{count}}일",
     "shelfLifeMonths_other": "{{count}}개월",
-    "shelfLifeYears_other": "{{count}}년"
+    "shelfLifeYears_other": "{{count}}년",
+    "expiresOn": "{{date}} 만료",
+    "noExpiry": "유통기한 없음"
   },
   "datePicker": {
     "chooseDate": "날짜 선택",
@@ -147,7 +153,6 @@
     "timeLabel": "시간",
     "pick": "{{label}} 선택",
     "required": "{{label}}을(를) 선택하세요",
-    "year": "{{year}}년",
     "yearColumn": "년",
     "monthColumn": "월",
     "dayColumn": "일",
@@ -172,13 +177,102 @@
     "timeHint": "시간은 09:30처럼 입력하세요",
     "noSuchTime": "없는 시간입니다. 시간은 09:30처럼 입력하세요"
   },
-  "cancel": "취소",
-  "delete": "삭제",
-  "save": "저장",
-  "edit": "편집",
-  "add": "추가",
-  "saveFailed": "저장하지 못했습니다. 다시 시도하세요",
   "addFailed": "추가하지 못했습니다. 다시 시도하세요",
   "deleteFailed": "삭제하지 못했습니다. 다시 시도하세요",
-  "retry": "다시 시도"
+  "missing": {
+    "product": "품목이 없거나 삭제되었습니다",
+    "device": "기기가 없거나 삭제되었습니다",
+    "record": "이 기록이 없거나 삭제되었습니다",
+    "maybeDeleted": "삭제되었을 수 있습니다."
+  },
+  "orderKind": {
+    "stockIn": "입고 전표",
+    "stockOut": "출고 전표",
+    "transfer": "이동 전표",
+    "reversal": "취소 전표"
+  },
+  "movement": {
+    "in": "입고",
+    "out": "출고",
+    "adjust": "조정",
+    "countAbsorbed": "재고 실사에 포함됨",
+    "reverse": "취소"
+  },
+  "stockIn": {
+    "confirm": "입고하기",
+    "failed": "입고하지 못했습니다"
+  },
+  "stockOut": {
+    "confirm": "출고하기",
+    "failed": "출고하지 못했습니다",
+    "notePlaceholder": "선택, 예: 송년회용"
+  },
+  "reverse": {
+    "reason": "취소 사유",
+    "confirm": "취소하기",
+    "failed": "취소하지 못했습니다"
+  },
+  "fields": {
+    "name": "이름",
+    "quantity": "수량",
+    "note": "메모",
+    "unit": "단위",
+    "category": "분류",
+    "location": "보관 위치",
+    "expiryDate": "유통기한",
+    "productionDate": "제조일",
+    "totalPrice": "총액",
+    "unitPrice": "단가",
+    "barcode": "바코드",
+    "spec": "규격",
+    "packs": "포장 단위",
+    "packUnit": "포장 단위",
+    "lowStockThreshold": "최소 재고",
+    "shelfLife": "보관 기간",
+    "addedOn": "입고일",
+    "delta": "수량 변화",
+    "movements": "입출고 기록",
+    "reason": "사유",
+    "kind": "대분류",
+    "time": "시간",
+    "deviceCategory": "분류",
+    "model": "모델",
+    "chip": "칩",
+    "memory": "메모리",
+    "storage": "저장 공간",
+    "serialNo": "일련번호",
+    "invoiceNo": "영수증 번호",
+    "purchaseDate": "구입일",
+    "accessories": "구성품",
+    "person": "사용자",
+    "issuedOn": "대여일",
+    "returnedOn": "반납일",
+    "warrantyUntil": "보증 만료일",
+    "warrantyEnd": "보증 만료",
+    "personName": "이름",
+    "email": "이메일",
+    "department": "부서"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "맨 위로",
+  "saveFailed": "저장하지 못했습니다. 다시 시도하세요",
+  "loadFailedRetry": "데이터를 불러오지 못했습니다. 다시 시도해 주세요.",
+  "actionFailed": "작업에 실패했습니다. 다시 시도하세요",
+  "noResults": "조건에 맞는 항목 없음",
+  "noRecords": "아직 기록이 없습니다.",
+  "notRecorded": "기록 없음",
+  "nameRequired": "이름을 입력하세요",
+  "optional": "선택",
+  "info": "정보",
+  "all": "전체",
+  "allCategories": "전체 분류",
+  "uncategorized": "분류 없음",
+  "searchWithSerial": "이름, 바코드, 일련번호 검색",
+  "warrantyUntil": "{{date}}까지 보증",
+  "deviceUnit": "대",
+  "pieces_other": "{{count}}대",
+  "peopleCount_other": "{{count}}명",
+  "reminders": "알림",
+  "appName": "Item Keeper",
+  "renameTitle": "이름 변경: {{name}}"
 }

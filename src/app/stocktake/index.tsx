@@ -23,6 +23,7 @@ import { useFocusData } from '../../hooks/useFocusData';
 import { useOffice } from '../../hooks/useOffice';
 import { useScene, useTerms } from '../../hooks/useScene';
 import { toDateStr } from '../../lib/dates';
+import { officeDisplayName } from '../../i18n/builtins/offices';
 import { formatDate, formatNumber } from '../../i18n/format';
 import { useFormat } from '../../i18n/locale';
 import { errorText } from '../../i18n/serverErrors';
@@ -109,7 +110,7 @@ export default function StocktakeListScreen() {
 
   return (
     <View style={listStyles.screen}>
-      <Stack.Screen options={{ title: t('stocktake.title') }} />
+      <Stack.Screen options={{ title: t('common.screens.stocktake') }} />
       <Screen>
         <Card style={listStyles.intro}>
           <Text style={listStyles.introText}>{t('stocktake.list.intro')}</Text>
@@ -175,7 +176,7 @@ function EntryRow({ entry, first, showOffice }: { entry: StocktakeListEntry; fir
   const db = useSQLiteContext();
   const { summary } = entry;
   const subtitle = [
-    showOffice ? (entry.officeName ?? t('stocktake.list.deletedPlace', { place: terms.placeInline })) : null,
+    showOffice ? ((entry.officeName && officeDisplayName(entry.officeName, fmt.lang)) ?? t('stocktake.list.deletedPlace', { place: terms.placeInline })) : null,
     describeKinds(entry.kinds),
     entry.status === 'open'
       ? t('stocktake.progress', { counted: summary.counted, total: summary.total })
@@ -352,7 +353,7 @@ function StartSheet({
       await cancelOpen(id);
       setOpenList((list) => list.filter((entry) => entry.id !== id));
     } catch (caught) {
-      Alert.alert(t('stocktake.cancel.failed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
+      Alert.alert(t('stocktake.cancel.failed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('common.actions.retryLater'));
       // 可能已经在别处完成、放弃了：重新读一遍，提示卡跟着对上
       await refreshOpen();
     } finally {
@@ -410,21 +411,21 @@ function StartSheet({
           </Text>
         </View>
         <View style={listStyles.group}>
-          <Label>{t('stocktake.start.category')}</Label>
+          <Label>{t('common.fields.category')}</Label>
           <PickField
             text={describeCategories(categories, 2)}
             picked={categories?.length ?? 0}
-            placeholder={kinds.length ? t('stocktake.scope.all') : t('stocktake.start.pickKindsFirst')}
+            placeholder={kinds.length ? t('common.all') : t('stocktake.start.pickKindsFirst')}
             disabled={!kinds.length || scopeFailed}
             onPress={() => setPicker('category')}
           />
         </View>
         <View style={listStyles.group}>
-          <Label>{t('stocktake.start.location')}</Label>
+          <Label>{t('common.fields.location')}</Label>
           <PickField
             text={describeLocations(locations, 2)}
             picked={locations?.length ?? 0}
-            placeholder={productKinds.length ? t('stocktake.scope.all') : t('stocktake.start.noLocationForDevices')}
+            placeholder={productKinds.length ? t('common.all') : t('stocktake.start.noLocationForDevices')}
             disabled={!productKinds.length || scopeFailed}
             onPress={() => setPicker('location')}
           />
@@ -454,7 +455,7 @@ function StartSheet({
               : t('stocktake.start.kindGroup', { kind: STOCKTAKE_KIND_LABEL[group.kind], count: group.total }),
             options: group.choices.map((choice) => ({
               key: categoryKey(choice.kind, choice.category),
-              label: categoryLabel(choice.category),
+              label: categoryLabel(choice.category, choice.kind),
               detail: t('stocktake.start.itemCount', { count: choice.count }),
             })),
           }))}

@@ -22,33 +22,13 @@
     "router": "เราเตอร์"
   },
   "field": {
-    "category": "หมวดหมู่",
-    "name": "ชื่อ",
-    "model": "รุ่น",
-    "serialNo": "หมายเลขซีเรียล",
-    "invoiceNo": "เลขที่ใบกำกับ",
-    "chip": "ชิป",
-    "memory": "แรม",
-    "storage": "ความจุ",
-    "quantity": "จำนวน",
-    "note": "หมายเหตุ",
-    "purchaseDate": "วันที่ซื้อ",
     "warranty": "การรับประกัน",
     "warrantyPeriod": "ระยะประกัน",
-    "warrantyUntil": "วันหมดประกัน",
-    "warrantyEnd": "หมดประกัน",
-    "accessories": "อุปกรณ์เสริม",
     "accessoriesEach": "อุปกรณ์เสริม (ต่อชิ้น)",
     "accessoryName": "ชื่ออุปกรณ์เสริม",
     "accessoryQuantity": "จำนวนอุปกรณ์เสริม",
-    "person": "ผู้ใช้",
-    "issuedOn": "วันที่เบิก",
-    "returnedOn": "วันที่คืน",
     "returnQuantity": "จำนวนที่คืน"
   },
-  "unit": "ชิ้น",
-  "pieces_other": "{{count}} ชิ้น",
-  "noValue": "ไม่ได้บันทึก",
   "noAccessories": "ไม่มี",
   "product": {
     "inchName": "{{name}} ขนาด {{size}} นิ้ว",
@@ -79,8 +59,7 @@
   "warranty": {
     "expired_other": "หมดประกันมา {{count}} วัน",
     "endsToday": "ประกันหมดวันนี้",
-    "daysLeft_other": "ประกันเหลือ {{count}} วัน",
-    "until": "ประกันถึง {{date}}"
+    "daysLeft_other": "ประกันเหลือ {{count}} วัน"
   },
   "form": {
     "quickPick": "เลือกด่วน",
@@ -96,10 +75,8 @@
     "storagePlaceholder": "เช่น 512G",
     "serialPlaceholder": "ไม่บังคับ หลายเครื่องรุ่นเดียวกันควรบันทึกแยก",
     "scanSerial": "สแกนหมายเลขซีเรียล",
-    "optional": "ไม่บังคับ",
     "allMovedOutHint": "อุปกรณ์ของรายการนี้ถูกโอนออกหมดแล้ว (จำนวน 0) ถ้ามีกลับมาให้ใช้ใบโอนย้าย ไม่ต้องแก้ที่นี่",
     "quantityBelowInUse_other": "มี {{count}} ชิ้นกำลังใช้อยู่ จำนวนต้องไม่น้อยกว่านี้",
-    "nameRequired": "กรุณากรอกชื่อ",
     "quantityRequired": "กรุณากรอกจำนวน ({{min}}–9999)",
     "warrantyPeriodRequired": "กรุณากรอกระยะประกัน (1–120)",
     "warrantyNeedsPurchaseDate": "ต้องกรอกวันที่ซื้อก่อนจึงจะคำนวณจากระยะประกันได้",
@@ -121,24 +98,18 @@
     "saveAndScanNextHint": "บันทึกรุ่นเดียวกันหลายเครื่อง: เครื่องถัดไปใช้ชื่อ สเปก อุปกรณ์เสริม วันที่ซื้อ เลขที่ใบกำกับ และประกันเดิม เปลี่ยนแค่หมายเลขซีเรียล"
   },
   "new": {
-    "title": "เพิ่มอุปกรณ์",
     "readOnlyOffice": "คุณมีสิทธิ์ดูอย่างเดียวในสำนักงานนี้ เพิ่มหรือแก้ไขไม่ได้",
     "serialTaken": "หมายเลขซีเรียล {{serial}} บันทึกไว้แล้ว: \"{{name}}\"",
     "registeredTitle": "บันทึกแล้ว",
     "registeredMessage": "บันทึก \"{{name}}\" แล้ว ดูได้ที่หน้าอุปกรณ์"
   },
   "edit": {
-    "title": "แก้ไขอุปกรณ์",
-    "saveChanges": "บันทึกการแก้ไข",
     "quantityBelowOut_other": "มี {{count}} ชิ้นถูกเบิกอยู่ จำนวนต้องไม่น้อยกว่านี้"
   },
   "detail": {
     "notFoundTitle": "ไม่พบอุปกรณ์นี้",
-    "notFoundText": "อาจถูกลบไปแล้ว",
     "modelLine": "รุ่น {{model}}",
     "total": "ทั้งหมด",
-    "out": "ถูกเบิก",
-    "inStock": "คงเหลือ",
     "totalLine_other": "ทั้งหมด {{count}} ชิ้น",
     "issue": "บันทึกการเบิก",
     "readOnly": "ดูอย่างเดียว: สำนักงานนี้ดูได้อย่างเดียว เบิก คืน หรือแก้ไขไม่ได้",
@@ -152,7 +123,6 @@
     "returnedTag": "คืนแล้ว",
     "transfers": "ประวัติการโอนย้าย ({{total}})",
     "transferOrder": "ใบโอนย้าย ›",
-    "info": "ข้อมูล",
     "transferOut": "โอนไปสำนักงานอื่น",
     "transferNeedsReturn": "ถูกเบิกหมดแล้ว ต้องคืนก่อนจึงโอนย้ายได้",
     "deleteTitle": "ลบอุปกรณ์นี้?",
@@ -172,7 +142,8 @@
     "hint": "ไม่ต้องใส่วันที่หรือคืน เปลี่ยนคนใช้ก็แก้ชื่อ ไม่มีใครใช้ก็ล้างออก",
     "clear": "ล้าง",
     "changedToast": "เปลี่ยนแล้ว: {{name}} กำลังใช้",
-    "clearedToast": "ล้างผู้ใช้แล้ว"
+    "clearedToast": "ล้างผู้ใช้แล้ว",
+    "saveFailed": "บันทึกไม่สำเร็จ โปรดลองอีกครั้ง"
   },
   "assignment": {
     "issuedOnDate": "เบิกวันที่ {{date}}",
@@ -215,11 +186,8 @@
     "searchPeople": "ค้นหาผู้ใช้หรืออุปกรณ์",
     "byDevice": "ตามอุปกรณ์",
     "byPerson": "ตามผู้ใช้",
-    "filterAll": "ทั้งหมด",
     "filterOut": "มีการเบิก",
     "filterIn": "มีคงเหลือ",
-    "filterWarrantySoon": "ประกันใกล้หมด",
-    "filterWarrantyExpired": "หมดประกันแล้ว",
     "departmentFilterHint": "กรองตามแผนกของผู้ใช้: แสดงเฉพาะอุปกรณ์ที่คนในแผนกนี้เบิกอยู่",
     "summary": "{{kinds}} {{pieces}} · {{out}}",
     "summaryHome": "{{kinds}} {{pieces}}",
@@ -231,7 +199,6 @@
     "emptyText": "บันทึกคอมพิวเตอร์ จอภาพ คีย์บอร์ด เมาส์ พร้อมรุ่นและจำนวน ใครเบิก วันไหนเบิก วันไหนคืน บันทึกได้ในรายละเอียดอุปกรณ์",
     "emptyTextHome": "เพิ่มทีวี ตู้เย็น มือถือ คอมพิวเตอร์ ฯลฯ บันทึกวันที่ซื้อและวันหมดประกัน แล้วจะเตือนก่อนประกันหมด",
     "nobodyBorrowing": "ตอนนี้ไม่มีใครเบิกอุปกรณ์",
-    "noMatch": "ไม่มีรายการที่ตรงกัน",
     "deleted": "ลบ \"{{name}}\" และบันทึกการเบิกแล้ว",
     "deletedHome": "ลบ \"{{name}}\" แล้ว",
     "personWithDepartment": "{{person}} ({{department}})",
@@ -246,7 +213,6 @@
     "totalCount": "ทั้งหมด {{total}}"
   },
   "error": {
-    "notFoundOrDeleted": "ไม่มีอุปกรณ์นี้หรือถูกลบไปแล้ว",
     "notFound": "ไม่มีอุปกรณ์นี้",
     "notEnoughInStock": "เหลือเพียง {{available}} ชิ้น เบิก {{quantity}} ชิ้นไม่ได้",
     "assignmentNotFound": "ไม่มีบันทึกการเบิกนี้",

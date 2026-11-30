@@ -1,32 +1,16 @@
 {
-  "title": "單據",
-  "kind": {
-    "transfer": "調撥單",
-    "in": "入庫單",
-    "out": "出庫單"
-  },
-  "reversalOrder": "沖正單",
-  "deviceUnit": "件",
   "lineCount_other": "{{count}} 行",
   "totalAmount": "總金額 {{amount}}",
   "available": "現有 {{quantity}} {{unit}}",
   "availableWithBreakdown": "現有 {{quantity}} {{unit}}（{{breakdown}}）",
   "qtyConverted": "{{qty}} {{unit}}（{{baseQty}} {{baseUnit}}）",
-  "expires": "{{date}} 到期",
-  "noExpiry": "不記到期日",
   "linePrice": "總價 {{amount}}",
   "noPrice": "未填價格",
   "removeLine": "刪除第 {{line}} 行",
   "itemsCount": "物品（{{count}}）",
   "actions": {
-    "cancel": "取消",
-    "done": "完成",
     "viewOrder": "查看這張單",
-    "lookAgain": "再看看",
     "clearAndSwitch": "清空並切換",
-    "add": "加入",
-    "save": "儲存",
-    "addAndScanNext": "加入並掃下一個",
     "saveAndScan": "儲存並掃碼"
   },
   "draft": {
@@ -38,17 +22,15 @@
     "badLineTitle": "有一行沒填好"
   },
   "fields": {
-    "note": "備註",
     "outReason": "出庫原因",
-    "office": "辦公點",
     "fromOffice": "調出辦公點",
     "toOffice": "調入辦公點",
     "transferQty": "調撥數量",
     "stockInQty": "入庫數量",
-    "stockOutQty": "出庫數量"
+    "stockOutQty": "出庫數量",
+    "office": "辦公點"
   },
   "errors": {
-    "retry": "請重試",
     "officeMissing": "{{label}}不存在",
     "tooManyLines": "一張單最多 {{max}} 行，請分成幾張",
     "line": "第 {{line}} 行：{{reason}}",
@@ -65,15 +47,12 @@
     "deviceTwice": "這台設備在這張單裡出現了兩次",
     "targetDeviceTwice": "調入的設備在這張單裡出現了兩次",
     "quantityPositive": "{{label}}要大於 0",
-    "productMissing": "物品不存在或已刪除",
-    "deviceMissing": "設備不存在或已刪除",
     "productNotInOffice": "這個物品不在「{{office}}」",
     "deviceNotInOffice": "這台設備不在「{{office}}」",
     "notEnoughToTransfer": "{{office}}只有 {{available}} {{unit}}，不夠調 {{quantity}} {{unit}}",
     "allLentOut": "都借出去了，請先歸還再調撥",
     "deviceNotEnough": "在庫只有 {{inStock}} 件，不能調 {{quantity}} 件",
     "deviceOverMax": "調入後數量超出上限（{{max}}）",
-    "enterPositiveQty": "請填大於 0 的數量",
     "notEnoughStock": "現有 {{available}} {{unit}}，不夠",
     "deviceInStockOnly": "在庫只有 {{inStock}} 件"
   },
@@ -94,7 +73,6 @@
     "rebatchUnsettled": "這筆出庫記下時庫存不夠，還沒同步到伺服器，實際扣了多少以伺服器為準，同步完成後再改批次",
     "reasonRequired": "請填沖正原因，例如「數量記錯了」",
     "reasonTooLong": "原因最多 {{max}} 個字",
-    "recordMissing": "這筆紀錄不存在或已刪除",
     "recordNoId": "這筆紀錄沒有編號，不能沖正",
     "onlyOutRebatch": "只有出庫紀錄能改批次",
     "batchGone": "指定的批次已經沒有了，請重新選",
@@ -118,7 +96,6 @@
     "sourceDeviceMoved": "原設備已經不在「{{office}}」，不能調回"
   },
   "list": {
-    "all": "全部",
     "loadFailed": "查詢失敗，請重試",
     "searchMore": "搜尋更多單據（含單裡的物品、設備名稱）",
     "loadOlder": "查更早的單據",
@@ -144,20 +121,15 @@
     "nothingAdded": "掃碼或搜尋，把買回來的東西加進來。",
     "confirmTitle": "確認入庫？",
     "confirmText_other": "「{{office}}」入庫 {{count}} 種物品，{{total}}。",
-    "confirm": "確認入庫",
-    "failed": "入庫失敗",
     "doneCount_other": "已入庫 {{count}} 種物品",
     "noPriceOrder": "這張單沒填價格。",
     "again": "再入一單",
     "officeLabel": "入庫到哪個辦公點",
     "noWritableOffice": "你沒有能修改的辦公點，不能入庫。",
     "registerDevice": "登記設備",
-    "newProduct": "新增物品",
     "pickerHint": "掃一個填一個；同一個物品再掃會打開那一行修改。點一行可以改，右邊的 × 刪除。",
-    "total": "總金額",
     "unpricedLines_other": "{{count}} 行沒填價格，不算在內。",
     "notePlaceholder": "選填，例如：供應商、發票號碼",
-    "quantity": "數量",
     "mergeHint": "到期日和已有批次相同時會合併到那一批。"
   },
   "stockOut": {
@@ -166,8 +138,6 @@
     "shortLines_other": "其中 {{count}} 行庫存不夠，只扣到 0。",
     "confirmTitle": "確認出庫？",
     "confirmText_other": "「{{office}}」出庫 {{count}} 種物品，原因：{{reason}}。{{short}}",
-    "confirm": "確認出庫",
-    "failed": "出庫失敗",
     "doneCount_other": "已出庫 {{count}} 種物品",
     "doneCountShort_other": "已出庫 {{count}} 種物品，{{short}} 種庫存不夠只扣到 0",
     "shortfall": "庫存不夠，少扣了 {{quantity}} {{unit}}",
@@ -178,13 +148,11 @@
     "reasonLabel": "原因（整張單一個）",
     "pickerHint": "同一個物品再掃一次數量加 1。每行預設先扣最早到期的；有好幾批的物品可以展開「從哪一批出」自己選。",
     "quantityLabel": "出庫多少",
-    "shortWarning": "庫存不夠，確認後只扣到 0（少 {{quantity}} {{unit}}）",
-    "notePlaceholder": "選填，例如：尾牙用"
+    "shortWarning": "庫存不夠，確認後只扣到 0（少 {{quantity}} {{unit}}）"
   },
   "transfer": {
     "doneTitle": "調撥完成",
     "confirmTitle": "核對調撥單",
-    "deviceQty_other": "{{count}} 件",
     "deviceQtyWhole_other": "{{count}} 件（整筆紀錄調走）",
     "batchesChosen": "{{qty}}，指定了批次",
     "switchFromTitle": "切換調出辦公點？",
@@ -223,7 +191,6 @@
     "sides": {
       "out": "調出",
       "in": "調入",
-      "device": "設備",
       "batch": "物品"
     },
     "notFound": "找不到這張單",
@@ -232,12 +199,7 @@
     "reversesChip": "沖正單 · 沖正了 {{uid}} ›",
     "reversedChip": "已沖正 · 沖正單 {{uid}} ›",
     "partlyReversedChip": "部分行已沖正 · 沖正單 {{uid}} ›",
-    "office": "辦公點",
-    "time": "時間",
     "lineCount": "行數",
-    "reason": "原因",
-    "total": "總金額",
-    "note": "備註",
     "number": "單號",
     "otherSideHidden": "你看不到另一邊的辦公點，那邊的紀錄不會顯示在這裡。",
     "reverseHint": "記錯了可以沖正：原單不動，另開一張相反的沖正單。",
@@ -251,22 +213,19 @@
     "reverseTransfer": "沖正這張調撥單",
     "transferSheetHint": "原樣調回：調入那邊按原本調入的批次扣回（已經用掉就不能沖正），調出那邊加回；設備整台移回或數量減回。",
     "stockSheetHint": "每一行另記一筆相反的沖正紀錄，原本的紀錄保留不動。",
-    "reasonLabel": "沖正原因",
     "reasonPlaceholder": "例如：開錯單、數量記錯了",
-    "confirm": "確認沖正",
-    "failed": "沖正失敗",
     "reversed": "已沖正"
   },
   "picker": {
     "notHereTitle": "這個辦公點沒有它",
     "codeNotFound": "條碼 {{code}} 在這個辦公點找不到。",
     "codeOrSerialNotFound": "條碼或序號 {{code}} 在這個辦公點找不到。",
-    "searchWithSerial": "搜尋名稱、條碼、序號",
     "search": "搜尋名稱、條碼",
     "scanAdd": "掃碼加一行",
     "noMatchWithDevices": "這個辦公點沒有符合的物品或設備。",
     "noMatch": "這個辦公點沒有符合的物品。",
     "deviceStock": "在庫 {{inStock}} / {{total}}",
     "tooMany": "結果較多，只列出前面幾個，多輸入幾個字縮小範圍。"
-  }
+  },
+  "total": "總金額"
 }

@@ -7,7 +7,7 @@
       "placeInline": "oficina",
       "newPlacePlaceholder": "Nombre de la oficina, p. ej., Oficina Madrid",
       "roster": "Lista de empleados",
-      "rosterHint": "Elige de la lista al prestar un equipo; también puedes escribir un nombre que no esté.",
+      "rosterHint": "Elige de la lista al prestar un dispositivo; también puedes escribir un nombre que no esté.",
       "personNamePlaceholder": "Nombre",
       "personNotePlaceholder": "Nota (opcional)",
       "assignmentRecords": "registros de préstamo",
@@ -33,35 +33,39 @@
     "home": "Casa",
     "office": "Oficina",
     "homeDescription": "Los sitios se llaman lugares, como Casa o Casa de mis padres. Los dispositivos guardan quién los usa, cuándo se compraron y hasta cuándo dura la garantía.",
-    "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los equipos se registran al prestarlos y devolverlos.",
+    "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los dispositivos se registran al prestarlos y devolverlos.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Oficina: "
   },
-  "all": "Todos",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "Cargando",
   "loadFailed": "No se pudieron cargar los datos",
-  "loadFailedRetry": "No se pudieron cargar los datos. Inténtalo de nuevo.",
   "copyFailed": "No se pudo copiar. Selecciona el texto de arriba y cópialo a mano.",
   "qrScanHint": "Escanea este código QR con tu app de autenticación",
   "actions": {
     "close": "Cerrar",
-    "cancel": "Cancelar",
-    "confirm": "Aceptar",
     "clear": "Quitar",
-    "delete": "Eliminar",
-    "edit": "Editar",
     "undo": "Deshacer",
-    "retry": "Reintentar",
     "copy": "Copiar",
     "copied": "Copiado",
     "more": "Más",
     "addManually": "Añadir a mano",
-    "save": "Guardar",
-    "ok": "Aceptar",
     "open": "Abrir",
-    "retryLater": "Inténtalo de nuevo."
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "retry": "Reintentar",
+    "add": "Añadir",
+    "confirm": "Aceptar",
+    "retryLater": "Inténtalo de nuevo.",
+    "done": "Listo",
+    "lookAgain": "Revisar",
+    "rename": "Cambiar nombre",
+    "saveChanges": "Guardar cambios",
+    "addToList": "Añadir",
+    "addAndScanNext": "Añadir y escanear otro",
+    "newProduct": "Artículo nuevo"
   },
   "nav": {
     "home": "Inicio",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "Alimentos",
-    "daily": "Hogar"
+    "daily": "Hogar",
+    "devices": "Dispositivos"
   },
   "tabs": {
-    "home": "Recordatorios",
-    "devices": "Dispositivos",
     "settings": "Ajustes"
   },
   "screens": {
-    "manage": "Administración",
     "newProduct": "Nuevo artículo",
+    "orders": "Documentos",
+    "stocktake": "Inventario",
+    "backup": "Importar y exportar",
     "editProduct": "Editar artículo",
     "newDevice": "Nuevo dispositivo",
     "editDevice": "Editar dispositivo",
-    "orders": "Documentos",
-    "stockIn": "Entrada de stock",
-    "stockOut": "Salida de stock",
-    "transfer": "Traslado",
-    "stocktake": "Inventario",
-    "backup": "Importar y exportar"
+    "manage": "Administración"
   },
   "status": {
     "expired": "Caducados",
     "expiring": "Caducan pronto",
     "lowStock": "Poco stock",
     "warrantySoon": "Garantía por vencer",
-    "warrantyExpired": "Garantía vencida"
+    "warrantyExpired": "Garantía vencida",
+    "inStock": "En almacén",
+    "checkedOut": "Prestados"
   },
   "alert": {
     "webChoice": "Pulsa Aceptar para: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "Reducir",
     "decreaseLabeled": "Reducir {{label}}",
     "increase": "Aumentar",
-    "increaseLabeled": "Aumentar {{label}}"
+    "increaseLabeled": "Aumentar {{label}}",
+    "qtyPositive": "Indica una cantidad mayor que 0"
   },
   "export": {
     "shareTitle": "Guardar o enviar la hoja",
-    "shareUnavailable": "Este teléfono no permite compartir desde el sistema, así que no se puede guardar la hoja"
+    "shareUnavailable": "Este teléfono no permite compartir desde el sistema, así que no se puede guardar la hoja",
+    "failed": "No se pudo exportar"
   },
   "dates": {
     "today": "Hoy",
@@ -143,7 +147,9 @@
     "shelfLifeMonths_one": "{{count}} mes",
     "shelfLifeMonths_other": "{{count}} meses",
     "shelfLifeYears_one": "{{count}} año",
-    "shelfLifeYears_other": "{{count}} años"
+    "shelfLifeYears_other": "{{count}} años",
+    "expiresOn": "Caduca el {{date}}",
+    "noExpiry": "Sin fecha de caducidad"
   },
   "datePicker": {
     "chooseDate": "Elegir fecha",
@@ -154,7 +160,6 @@
     "timeLabel": "Hora",
     "pick": "{{label}}: elegir",
     "required": "Elige un valor para {{label}}",
-    "year": "{{year}}",
     "yearColumn": "Año",
     "monthColumn": "Mes",
     "dayColumn": "Día",
@@ -179,13 +184,104 @@
     "timeHint": "Escribe la hora así: 09:30",
     "noSuchTime": "Esa hora no existe. Escribe la hora así: 09:30"
   },
-  "cancel": "Cancelar",
-  "delete": "Eliminar",
-  "save": "Guardar",
-  "edit": "Editar",
-  "add": "Añadir",
-  "saveFailed": "No se pudo guardar. Inténtalo de nuevo",
   "addFailed": "No se pudo añadir. Inténtalo de nuevo",
   "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo",
-  "retry": "Reintentar"
+  "missing": {
+    "product": "El artículo no existe o se eliminó",
+    "device": "El dispositivo no existe o se eliminó",
+    "record": "Este registro no existe o se eliminó",
+    "maybeDeleted": "Puede que se haya eliminado."
+  },
+  "orderKind": {
+    "stockIn": "Entrada de stock",
+    "stockOut": "Salida de stock",
+    "transfer": "Traspaso",
+    "reversal": "Reversión"
+  },
+  "movement": {
+    "in": "Entrada",
+    "out": "Salida",
+    "adjust": "Ajuste",
+    "countAbsorbed": "Incluido en el inventario",
+    "reverse": "Revertir"
+  },
+  "stockIn": {
+    "confirm": "Registrar entrada",
+    "failed": "No se pudo registrar la entrada"
+  },
+  "stockOut": {
+    "confirm": "Registrar salida",
+    "failed": "No se pudo registrar la salida",
+    "notePlaceholder": "Opcional, p. ej.: para la fiesta"
+  },
+  "reverse": {
+    "reason": "Motivo de la reversión",
+    "confirm": "Revertir",
+    "failed": "No se pudo revertir"
+  },
+  "fields": {
+    "name": "Nombre",
+    "quantity": "Cantidad",
+    "note": "Nota",
+    "unit": "Unidad",
+    "category": "Categoría",
+    "location": "Ubicación",
+    "expiryDate": "Fecha de caducidad",
+    "productionDate": "Fecha de fabricación",
+    "totalPrice": "Precio total",
+    "unitPrice": "Precio unitario",
+    "barcode": "Código de barras",
+    "spec": "Tamaño",
+    "packs": "Presentaciones",
+    "packUnit": "Unidad de empaque",
+    "lowStockThreshold": "Stock mínimo",
+    "shelfLife": "Vida útil",
+    "addedOn": "Fecha de entrada",
+    "delta": "Cambio de cantidad",
+    "movements": "Historial de movimientos",
+    "reason": "Motivo",
+    "kind": "Grupo",
+    "time": "Fecha y hora",
+    "deviceCategory": "Categoría",
+    "model": "Modelo",
+    "chip": "Chip",
+    "memory": "Memoria",
+    "storage": "Almacenamiento",
+    "serialNo": "N.º de serie",
+    "invoiceNo": "N.º de factura",
+    "purchaseDate": "Fecha de compra",
+    "accessories": "Accesorios",
+    "person": "Usuario",
+    "issuedOn": "Fecha de préstamo",
+    "returnedOn": "Fecha de devolución",
+    "warrantyUntil": "Fin de la garantía",
+    "warrantyEnd": "Fin de garantía",
+    "personName": "Nombre",
+    "email": "Correo",
+    "department": "Departamento"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "Volver arriba",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo",
+  "loadFailedRetry": "No se pudieron cargar los datos. Inténtalo de nuevo.",
+  "actionFailed": "No se pudo completar. Inténtalo de nuevo",
+  "noResults": "Sin resultados",
+  "noRecords": "Aún no hay registros.",
+  "notRecorded": "Sin registrar",
+  "nameRequired": "Indica un nombre",
+  "optional": "Opcional",
+  "info": "Información",
+  "all": "Todos",
+  "allCategories": "Todas las categorías",
+  "uncategorized": "Sin categoría",
+  "searchWithSerial": "Buscar nombre, código, n.º de serie",
+  "warrantyUntil": "Garantía hasta el {{date}}",
+  "deviceUnit": "uds.",
+  "pieces_one": "{{count}} unidad",
+  "pieces_other": "{{count}} unidades",
+  "peopleCount_one": "{{count}} persona",
+  "peopleCount_other": "{{count}} personas",
+  "reminders": "Recordatorios",
+  "appName": "Item Keeper",
+  "renameTitle": "Cambiar nombre: {{name}}"
 }

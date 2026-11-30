@@ -1,9 +1,5 @@
 {
-  "title": "Impor & ekspor",
   "scope": {
-    "food": "Makanan",
-    "daily": "Barang harian",
-    "devices": "Perangkat",
     "reminderSettings": "Pengaturan pengingat",
     "settings": "Pengaturan"
   },
@@ -89,53 +85,18 @@
     "body": "{{message}}. Buka Item Keeper, lalu ekspor salinan di Pengaturan → Impor & ekspor."
   },
   "field": {
-    "name": "Nama",
     "office": "Kantor",
     "batches": "Batch",
-    "quantity": "Jumlah",
-    "expiryDate": "Tanggal kedaluwarsa",
-    "addedOn": "Tanggal masuk",
-    "note": "Catatan",
-    "movements": "Riwayat stok",
-    "delta": "Perubahan jumlah",
     "inputQty": "Jumlah input",
     "inputUnit": "Satuan input",
-    "unitPrice": "Harga satuan",
-    "totalPrice": "Total harga",
-    "productionDate": "Tanggal produksi",
-    "unit": "Satuan",
-    "packs": "Kemasan",
-    "packUnit": "Satuan kemasan",
     "packSize": "Isi per kemasan",
-    "barcode": "Barcode",
-    "category": "Kategori",
-    "spec": "Spesifikasi",
-    "location": "Lokasi simpan",
-    "lowStockThreshold": "Batas stok minimum",
     "expiryLeadDays": "Hari sebelum kedaluwarsa",
-    "shelfLife": "Masa simpan",
     "assignments": "Catatan peminjaman",
-    "issuedOn": "Tanggal pinjam",
-    "returnedOn": "Tanggal kembali",
-    "person": "Pengguna",
-    "accessories": "Aksesori",
-    "purchaseDate": "Tanggal beli",
-    "deviceCategory": "Jenis",
-    "model": "Model",
-    "chip": "Chip",
-    "memory": "Memori",
-    "storage": "Penyimpanan",
-    "warrantyUntil": "Akhir garansi",
-    "serialNo": "Nomor seri",
-    "invoiceNo": "Nomor faktur",
     "scope": "Kategori",
     "offices": "Kantor",
     "products": "Barang",
     "devices": "Perangkat",
-    "department": "Departemen",
     "departments": "Departemen",
-    "email": "Email",
-    "personName": "Nama",
     "people": "Daftar orang"
   },
   "where": {
@@ -195,22 +156,19 @@
   },
   "excel": {
     "title": "Impor",
-    "intro": "Impor dari Excel perangkat, makanan, dan barang harian yang sudah dihitung sebelum sistem dipakai. Isi template, atau langsung pakai tabel ekspor dari “Daftar perangkat” atau “Stok saat ini”. Setelah memilih file, pratinjau ditampilkan dulu; data baru ditulis setelah dikonfirmasi.",
+    "intro": "Impor dari Excel perangkat, makanan, dan kebutuhan harian yang sudah dihitung sebelum sistem dipakai. Isi template, atau langsung pakai tabel ekspor dari “Daftar perangkat” atau “Stok saat ini”. Setelah memilih file, pratinjau ditampilkan dulu; data baru ditulis setelah dikonfirmasi.",
     "kindLabel": "Yang diimpor",
     "kind": {
-      "devices": "Perangkat",
-      "stock": "Makanan & barang harian"
+      "stock": "Makanan & kebutuhan harian"
     },
     "downloadTemplate": "Unduh template",
     "template": {
       "devices": "Template impor perangkat.xlsx",
-      "stock": "Template impor makanan dan barang harian.xlsx"
+      "stock": "Template impor makanan dan kebutuhan harian.xlsx"
     },
     "office": {
       "label": "Baris tanpa kantor masuk ke",
-      "unassigned": "Tidak ditentukan",
       "noneYet": "Belum ada kantor. Buat kantor di atas dulu, lalu impor.",
-      "notOwner": "Anda belum mengelola kantor mana pun.",
       "unassignedFails": "Jika tidak ditentukan, baris tanpa kantor akan ditandai bermasalah.",
       "sheetWins": "Baris yang mencantumkan kantor masuk ke kantor itu.",
       "ownOnly": " Anda hanya bisa mengimpor ke kantor yang Anda kelola."
@@ -283,7 +241,7 @@
       "overwriteStock_other": "Stok {{count}} barang akan diubah sesuai angka di tabel: batch yang tidak ada di tabel dinolkan, dan selisihnya dicatat sebagai “Penyesuaian”.",
       "atomic": "Semua ditulis sekaligus; jika gagal di tengah jalan, semuanya dibatalkan.",
       "titleDevices": "Impor perangkat?",
-      "titleStock": "Impor makanan & barang harian?"
+      "titleStock": "Impor makanan & kebutuhan harian?"
     },
     "applied": "Impor selesai: baru {{create}}, ditimpa {{update}}, dilewati {{skip}}.",
     "failure": {

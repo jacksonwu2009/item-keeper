@@ -22,33 +22,13 @@
     "router": "ルーター"
   },
   "field": {
-    "category": "カテゴリ",
-    "name": "名前",
-    "model": "型番",
-    "serialNo": "シリアル番号",
-    "invoiceNo": "請求書番号",
-    "chip": "チップ",
-    "memory": "メモリ",
-    "storage": "ストレージ",
-    "quantity": "数量",
-    "note": "メモ",
-    "purchaseDate": "購入日",
     "warranty": "保証",
     "warrantyPeriod": "保証期間",
-    "warrantyUntil": "保証終了日",
-    "warrantyEnd": "保証終了",
-    "accessories": "付属品",
     "accessoriesEach": "付属品（1台あたり）",
     "accessoryName": "付属品名",
     "accessoryQuantity": "付属品の数量",
-    "person": "使用者",
-    "issuedOn": "貸出日",
-    "returnedOn": "返却日",
     "returnQuantity": "返却数"
   },
-  "unit": "台",
-  "pieces_other": "{{count}}台",
-  "noValue": "未記録",
   "noAccessories": "なし",
   "product": {
     "inchName": "{{name}} {{size}}インチ",
@@ -79,8 +59,7 @@
   "warranty": {
     "expired_other": "保証切れ {{count}}日",
     "endsToday": "保証は今日まで",
-    "daysLeft_other": "保証残り {{count}}日",
-    "until": "{{date}}まで保証"
+    "daysLeft_other": "保証残り {{count}}日"
   },
   "form": {
     "quickPick": "クイック選択",
@@ -96,10 +75,8 @@
     "storagePlaceholder": "例: 512G",
     "serialPlaceholder": "任意。同じ機種が複数あれば1台ずつ登録がおすすめ",
     "scanSerial": "シリアル番号を読み取る",
-    "optional": "任意",
     "allMovedOutHint": "この記録の機器はすべて移動済みです（数量0）。戻ってきたら移動伝票を使い、ここでは変更しないでください",
     "quantityBelowInUse_other": "使用中が{{count}}台あるので、これより少なくできません",
-    "nameRequired": "名前を入力してください",
     "quantityRequired": "数量を入力してください（{{min}}〜9999）",
     "warrantyPeriodRequired": "保証期間を入力してください（1〜120）",
     "warrantyNeedsPurchaseDate": "保証期間から計算するには購入日を入力してください",
@@ -121,24 +98,18 @@
     "saveAndScanNextHint": "同じ機種をまとめて登録：次の1台はこの機器の名前・構成・付属品・購入日・請求書番号・保証を引き継ぎ、シリアル番号だけ変わります。"
   },
   "new": {
-    "title": "機器を追加",
     "readOnlyOffice": "この拠点では閲覧のみのため、追加・変更はできません",
     "serialTaken": "シリアル番号 {{serial}} は登録済みです：「{{name}}」",
     "registeredTitle": "登録しました",
     "registeredMessage": "「{{name}}」を登録しました。機器タブで確認できます。"
   },
   "edit": {
-    "title": "機器を編集",
-    "saveChanges": "変更を保存",
     "quantityBelowOut_other": "貸出中が{{count}}台あるので、これより少なくできません"
   },
   "detail": {
     "notFoundTitle": "機器が見つかりません",
-    "notFoundText": "削除された可能性があります。",
     "modelLine": "型番 {{model}}",
     "total": "合計",
-    "out": "貸出中",
-    "inStock": "在庫",
     "totalLine_other": "計{{count}}台",
     "issue": "貸出を登録",
     "readOnly": "閲覧のみ：この拠点は見るだけで、貸出・返却・変更はできません。",
@@ -152,7 +123,6 @@
     "returnedTag": "返却済み",
     "transfers": "移動履歴（{{total}}）",
     "transferOrder": "移動伝票 ›",
-    "info": "詳細",
     "transferOut": "別の拠点へ移動",
     "transferNeedsReturn": "すべて貸出中です。返却されてから移動できます。",
     "deleteTitle": "この機器を削除しますか？",
@@ -172,7 +142,8 @@
     "hint": "日付や返却は不要です。使う人が変わったら名前を変え、誰も使わなければ空にします。",
     "clear": "クリア",
     "changedToast": "変更しました：{{name}}が使用中",
-    "clearedToast": "使っている人をクリアしました"
+    "clearedToast": "使っている人をクリアしました",
+    "saveFailed": "保存できませんでした。もう一度お試しください"
   },
   "assignment": {
     "issuedOnDate": "{{date}} 貸出",
@@ -215,11 +186,8 @@
     "searchPeople": "使用者や機器を検索",
     "byDevice": "機器別",
     "byPerson": "使用者別",
-    "filterAll": "すべて",
     "filterOut": "貸出あり",
     "filterIn": "在庫あり",
-    "filterWarrantySoon": "保証まもなく終了",
-    "filterWarrantyExpired": "保証切れ",
     "departmentFilterHint": "使用者の部署で絞り込み：今その部署の人に貸し出している機器だけを表示します",
     "summary": "{{kinds}}、{{pieces}}／{{out}}",
     "summaryHome": "{{kinds}}、{{pieces}}",
@@ -231,7 +199,6 @@
     "emptyText": "パソコン・モニター・キーボード・マウスなどを型番と数量付きで登録しましょう。誰がいつ借りていつ返したかは機器の詳細で記録します。",
     "emptyTextHome": "テレビ・冷蔵庫・スマホ・パソコンなどを登録して、購入日と保証期限を記録しましょう。保証が切れる前にお知らせします。",
     "nobodyBorrowing": "今貸し出している機器はありません",
-    "noMatch": "該当するものはありません",
     "deleted": "「{{name}}」と貸出記録を削除しました",
     "deletedHome": "「{{name}}」を削除しました",
     "personWithDepartment": "{{person}}（{{department}}）",
@@ -246,7 +213,6 @@
     "totalCount": "全{{total}}"
   },
   "error": {
-    "notFoundOrDeleted": "この機器は存在しないか、削除されています",
     "notFound": "この機器は存在しません",
     "notEnoughInStock": "在庫は{{available}}台だけなので、{{quantity}}台は貸し出せません",
     "assignmentNotFound": "この貸出記録は存在しません",

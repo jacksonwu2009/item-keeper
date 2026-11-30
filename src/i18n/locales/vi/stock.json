@@ -1,8 +1,4 @@
 {
-  "kind": {
-    "food": "Thực phẩm",
-    "daily": "Đồ dùng"
-  },
   "unit": {
     "piece": "món",
     "each": "cái",
@@ -35,34 +31,19 @@
     "other": "Khác"
   },
   "outReason": {
+    "separator": ", ",
     "used": "Đã dùng",
     "expired": "Hết hạn, bỏ đi",
     "broken": "Hỏng",
     "gift": "Tặng",
-    "other": "Khác",
-    "separator": ", "
+    "other": "Khác"
   },
   "movementNote": {
-    "batchDeleted": "Xóa lô này"
+    "batchDeleted": "Xóa lô này",
+    "initialStock": "Tồn kho khi bật đồng bộ"
   },
   "field": {
-    "name": "Tên",
-    "category": "Danh mục",
-    "spec": "Quy cách",
-    "unit": "Đơn vị",
-    "location": "Vị trí cất",
-    "barcode": "Mã vạch",
-    "note": "Ghi chú",
-    "lowStock": "Mức tồn tối thiểu",
-    "packUnit": "Đơn vị đóng gói",
-    "packBarcode": "Mã vạch bao bì",
-    "reason": "Lý do",
-    "quantity": "Số lượng",
-    "shelfLife": "Hạn dùng",
-    "expiryDate": "Hạn sử dụng",
-    "productionDate": "Ngày sản xuất",
-    "packs": "Quy cách đóng gói",
-    "totalPrice": "Tổng tiền"
+    "packBarcode": "Mã vạch bao bì"
   },
   "limits": {
     "textTooLong": "{{label}} tối đa {{max}} ký tự",
@@ -73,7 +54,6 @@
     "totalPriceRange": "Tổng tiền phải từ 0 đến {{max}}",
     "integerRange": "{{label}} phải là số nguyên từ 1 đến {{max}}",
     "qtyRequired": "Nhập số lượng",
-    "qtyPositive": "Nhập số lượng lớn hơn 0",
     "leadDaysRange": "Số ngày nhắc trước hạn phải từ 0 đến {{max}}",
     "shelfLifeRange": "Hạn dùng phải là số nguyên từ 1 đến {{max}}, tính theo ngày, tháng hoặc năm",
     "packSizeRange": "Quy đổi đóng gói phải từ 0 đến {{max}}"
@@ -130,29 +110,25 @@
     "invalid": "Mã vạch phải gồm 8–14 chữ số",
     "notProduct": "Đây không phải mã vạch sản phẩm",
     "oldInvalid": "Mã vạch phải gồm 8–14 chữ số. Sửa hoặc xóa để lưu.",
-    "sameAsPack": "Mã vạch món và mã vạch bao bì không được trùng nhau",
+    "sameAsPack": "Mã vạch mặt hàng và mã vạch bao bì không được trùng nhau",
     "usedBy": "Mã vạch {{code}} đã dùng cho \"{{name}}\"",
     "usedByPack": "Mã vạch {{code}} đã dùng cho {{unit}} của \"{{name}}\""
   },
   "form": {
-    "nameRequired": "Nhập tên",
     "shelfLifeInvalid": "Nhập số nguyên 1–9999, để trống nếu không ghi",
     "lowStockInvalid": "Nhập số, để trống nếu không nhắc",
     "leadInvalid": "Nhập số nguyên 0–365, để trống để dùng mặc định",
     "readOnly": "Bạn chỉ có quyền xem ở {{place}} này, không tạo hay sửa được",
     "optional": "Tùy chọn",
-    "optionalFill": "Không bắt buộc",
     "qtyRequiredZeroOk": "Nhập số lượng (có thể là 0)",
     "packsSection": "Quy cách đóng gói (tùy chọn)",
     "lastStockInPrice": "Giá lần nhập gần nhất",
     "thisStockIn": "Lần nhập này",
-    "remindersSection": "Nhắc nhở",
     "barcodePlaceholder": "Quét hoặc nhập (không bắt buộc)",
     "scanBarcode": "Quét mã vạch",
     "namePlaceholder": "VD: Sữa tươi",
     "nameCandidates": "Cũng có thể là:",
     "useCandidate": "Dùng tên {{name}}",
-    "kindLabel": "Loại",
     "categoryLabel": "Danh mục (tùy chọn, nhấn lại để bỏ)",
     "specPlaceholder": "VD: 550ml",
     "shelfLifeHint": "Khi điền, lúc nhập kho sẽ tính hạn theo \"ngày sản xuất + hạn dùng\", và có thể chụp ngày sản xuất in trên bao bì",
@@ -168,16 +144,12 @@
     "leadHint": "Để trống sẽ dùng số ngày mặc định trong cài đặt"
   },
   "newProduct": {
-    "discardTitle": "Bỏ món mới này?",
+    "discardTitle": "Bỏ mặt hàng mới này?",
     "discardMessage": "Nội dung đã nhập sẽ không được lưu",
     "keepEditing": "Tiếp tục nhập",
-    "discard": "Bỏ",
-    "createdButMissing": "Đã tạo món nhưng chưa đọc được. Hãy tìm tên trong phiếu nhập để thêm dòng.",
-    "title": "Món mới",
-    "unknownBarcode": "Mã vạch {{code}} chưa có món nào ở {{place}} này. Tạo ở đây là thêm vào phiếu nhập.",
-    "createFailed": "Không tạo được món, vui lòng thử lại",
-    "addAndScan": "Thêm và quét tiếp",
-    "add": "Thêm"
+    "createdButMissing": "Đã tạo mặt hàng nhưng chưa đọc được. Hãy tìm tên trong phiếu nhập để thêm dòng.",
+    "unknownBarcode": "Mã vạch {{code}} chưa có mặt hàng nào ở {{place}} này. Tạo ở đây là thêm vào phiếu nhập.",
+    "createFailed": "Không tạo được mặt hàng, vui lòng thử lại"
   },
   "locate": {
     "denied": "Chưa cho phép dùng vị trí, bạn có thể tự nhập tên",
@@ -193,9 +165,7 @@
     "record": "Nhập {{qty}} ngày {{day}}",
     "recordWithExpiry": "Nhập {{qty}} ngày {{day}}, hết hạn {{date}}",
     "lastPriceHint": "Đã điền theo giá nhập lần trước ({{day}}, {{price}}/{{unit}}), giá đổi thì sửa.",
-    "mergeHint": "Nếu hạn trùng với lô đã có, sẽ gộp vào lô đó.",
-    "confirm": "Xác nhận nhập",
-    "failed": "Không nhập kho được"
+    "mergeHint": "Nếu hạn trùng với lô đã có, sẽ gộp vào lô đó."
   },
   "labelScan": {
     "tipCloser": "Đưa lại gần cho chữ đầy khung, lấy nét rồi chụp",
@@ -224,7 +194,6 @@
     "notOnReversal": "Không sửa giá bản ghi đảo ngược",
     "alreadyReversed": "Bản ghi này đã đảo ngược, không sửa giá được",
     "notOnTransfer": "Không sửa giá bản ghi điều chuyển",
-    "recordGone": "Bản ghi này không tồn tại hoặc đã bị xóa",
     "recordMissing": "Bản ghi này không còn nữa",
     "unitPricePer": "Đơn giá (mỗi {{unit}})",
     "hint": "Không bắt buộc nhưng nên điền. Nhập đơn giá sẽ tự tính tổng, nhập tổng sẽ tự tính đơn giá.",
@@ -233,13 +202,11 @@
     "editTitle": "Sửa giá nhập"
   },
   "create": {
-    "stockInFailed": "Đã tạo món nhưng lần nhập kho này không thành công: {{reason}}"
+    "stockInFailed": "Đã tạo mặt hàng nhưng lần nhập kho này không thành công: {{reason}}"
   },
   "detail": {
-    "gone": "Món này không tồn tại hoặc đã bị xóa",
-    "notFound": "Không tìm thấy món này",
-    "notFoundHint": "Có thể đã bị xóa.",
-    "deleteTitle": "Xóa món này?",
+    "notFound": "Không tìm thấy mặt hàng này",
+    "deleteTitle": "Xóa mặt hàng này?",
     "deleteMessage": "\"{{name}}\" và mọi lô của nó sẽ bị xóa, không khôi phục được.",
     "scanned": "Đã nhận ra: {{name}}. Lần này mua về hay dùng?",
     "scannedPack": "Đã nhận ra: {{name}} (mã vạch {{unit}}, 1 {{unit}} = {{qty}}). Lần này mua về hay dùng?",
@@ -256,16 +223,12 @@
     "batchLabel": "một lô ({{qty}})",
     "batchDeleted": "Đã xóa {{batch}}",
     "addedOn": "Nhập {{date}}",
-    "movements": "Lịch sử nhập xuất",
-    "noMovements": "Chưa có bản ghi.",
     "priceHint": "Nhấn \"Sửa giá\" ở bản ghi nhập để đổi đơn giá, tổng tiền",
     "collapse": "Thu gọn",
     "showAll_other": "Xem tất cả {{count}} bản ghi",
-    "info": "Thông tin",
     "packBarcode": "Mã vạch {{unit}}",
     "lastPrice": "Giá nhập lần trước",
     "lastPriceValue": "{{price}}/{{unit}} ({{day}})",
-    "noRecord": "Chưa ghi",
     "lowStockReminder": "Nhắc tồn kho",
     "noReminder": "Không nhắc",
     "lowStockAt": "Khi ≤ {{qty}}",
@@ -292,17 +255,13 @@
     "notSynced": "Lô này vừa ghi, chưa đồng bộ. Đồng bộ xong hãy sửa.",
     "changed": "Lô này vừa thay đổi (đã dùng hết hoặc đổi mã khi đồng bộ), hãy mở lại để sửa",
     "expiryTaken": "Đã có lô với hạn này, hãy sửa số lượng của lô đó",
-    "expiryUsedBefore": "Món này từng có lô với hạn này nên không đổi sang được. Hãy chỉnh lô này về 0 rồi nhập kho với hạn mới.",
-    "expiresOn": "Hết hạn {{date}}",
-    "noExpiry": "Không ghi hạn",
+    "expiryUsedBefore": "Mặt hàng này từng có lô với hạn này nên không đổi sang được. Hãy chỉnh lô này về 0 rồi nhập kho với hạn mới.",
     "noExpiryRecorded": "Chưa ghi hạn"
   },
   "server": {
-    "productRejected": "Máy chủ không chấp nhận món này",
+    "productRejected": "Máy chủ không chấp nhận mặt hàng này",
     "stockInRejected": "Máy chủ không chấp nhận lần nhập kho này"
   },
-  "saveFailed": "Lưu không thành công, vui lòng thử lại",
-  "loadFailed": "Không tải được dữ liệu, vui lòng thử lại",
   "labelWithUnit": "{{label}} ({{unit}})",
   "inStock": "Còn {{qty}}",
   "inStockBreakdown": "Còn {{qty}} ({{breakdown}})",
@@ -353,22 +312,11 @@
     "croppedDate": "Ngày đã chụp"
   },
   "movement": {
-    "in": "Nhập",
-    "out": "Xuất",
-    "adjust": "Điều chỉnh",
     "unitPrice": "Đơn giá {{price}}/{{unit}}",
     "totalPrice": "Tổng {{price}}",
     "enteredAs": "Theo {{qty}}",
-    "order": {
-      "transfer": "Phiếu điều chuyển",
-      "reversal": "Phiếu đảo ngược",
-      "stockIn": "Phiếu nhập",
-      "stockOut": "Phiếu xuất"
-    },
     "count": {
-      "absorbed": "Đã tính trong kiểm kê",
-      "byBatch": "Kiểm kê (theo lô)",
-      "plain": "Kiểm kê"
+      "byBatch": "Kiểm kê (theo lô)"
     },
     "wasAt": "Lúc đó ở \"{{name}}\"",
     "absorbedBy": "Đã tính trong kiểm kê lúc {{time}}",
@@ -380,7 +328,6 @@
     "reversalChip": "Đảo ›",
     "editPrice": "Sửa giá",
     "cannotReverse": "Không đảo được",
-    "reverse": "Đảo ngược",
     "cannotRebatch": "Không đổi lô được",
     "rebatch": "Đổi lô",
     "editPriceHint": "Sửa giá của lần nhập này"
@@ -390,10 +337,7 @@
     "titleOut": "Đảo ngược lần xuất này",
     "bodyIn": "Nhập {{qty}} lúc {{time}}. Đảo ngược không sửa bản ghi này mà thêm một bản ghi \"đảo ngược\" trừ lại từ lô này (lô đã dùng hết thì không đảo được, hãy dùng \"Điều chỉnh lô\").",
     "bodyOut": "Xuất {{qty}} lúc {{time}}. Đảo ngược không sửa bản ghi này mà thêm một bản ghi \"đảo ngược\" cộng trả lại lô ban đầu.",
-    "reason": "Lý do đảo ngược",
-    "reasonPlaceholder": "VD: ghi sai số lượng, lấy nhầm món",
-    "confirm": "Xác nhận đảo ngược",
-    "failed": "Không đảo ngược được"
+    "reasonPlaceholder": "VD: ghi sai số lượng, lấy nhầm món"
   },
   "rebatch": {
     "body": "Đã xuất {{qty}}. Xác nhận sẽ đảo ngược lần xuất này (trả lại lô cũ) rồi xuất lại {{qty}} theo các lô chọn bên dưới; cả hai đều lưu trong lịch sử.",
@@ -408,14 +352,7 @@
   "stockOut": {
     "max": "Tối đa {{qty}} (toàn bộ hiện có)",
     "firstBatch": "Trừ trước lô hết hạn {{date}}.",
-    "notePlaceholder": "Tùy chọn, VD: dùng cho tiệc",
-    "useAll": "Dùng hết",
-    "confirm": "Xác nhận xuất",
-    "failed": "Không xuất kho được"
-  },
-  "edit": {
-    "title": "Sửa món",
-    "save": "Lưu thay đổi"
+    "useAll": "Dùng hết"
   },
   "new": {
     "titleFood": "Thêm thực phẩm",
@@ -423,8 +360,8 @@
     "barcodeTakenTitle": "Mã vạch này đã có",
     "barcodeTaken": "\"{{name}}\" đang dùng mã vạch này, hãy nhập kho ở đó.",
     "barcodeTakenPack": "{{unit}} của \"{{name}}\" đang dùng mã vạch này, hãy nhập kho ở đó.",
-    "stockInFailedTitle": "Đã tạo món nhưng lần nhập kho này không thành công",
-    "stockInFailedText": "{{reason}}\nCó thể nhập kho lại trong chi tiết món."
+    "stockInFailedTitle": "Đã tạo mặt hàng nhưng lần nhập kho này không thành công",
+    "stockInFailedText": "{{reason}}\nCó thể nhập kho lại trong chi tiết mặt hàng."
   },
   "lookup": {
     "loading": "Đang tra cơ sở dữ liệu sản phẩm…",
@@ -459,7 +396,7 @@
     "example": "VD: {{code}}",
     "tipSerialBox": "Quét mã vạch Serial No. trên nhãn hộp",
     "tipProduct": "Đưa mã vạch sản phẩm vào khung",
-    "tipStocktake": "Quét mã vạch món hoặc bao bì, thiết bị thì quét số sê-ri",
+    "tipStocktake": "Quét mã vạch mặt hàng hoặc bao bì, thiết bị thì quét số sê-ri",
     "tipSerial": "Hướng vào mã vạch số sê-ri hoặc mã QR",
     "serialHint": "Không có hộp thì xem số sê-ri trong \"Giới thiệu về máy Mac này\" rồi nhập bên dưới",
     "permissionTitle": "Cần quyền camera để quét",
@@ -484,20 +421,27 @@
     "usbScannerHint": "Có máy quét USB thì quét vào ô tìm kiếm bên dưới, nhấn Enter để mở hoặc tạo mới",
     "searchFood": "Tìm thực phẩm theo tên, danh mục, vị trí, mã vạch",
     "searchDaily": "Tìm đồ dùng theo tên, danh mục, vị trí, mã vạch",
-    "filterAll": "Tất cả",
     "filterAllTotal": "Tất cả {{total}}",
     "filterAttention": "Sắp/đã hết hạn",
-    "lowStock": "Sắp hết",
-    "allCategories": "Tất cả danh mục",
     "gestureHint": "Nhấn để xem, nhấn giữ để sửa, vuốt trái để xóa",
     "emptyFood": "Chưa có thực phẩm",
     "emptyDaily": "Chưa có đồ dùng",
     "emptyFoodHint": "Quét mã vạch trên bao bì để thêm, rồi nhập hạn và số lượng. Sắp hết hạn hoặc sắp hết hàng sẽ nhắc theo cài đặt.",
     "emptyDailyHint": "Đồ dùng như khăn giấy, nước giặt, pin: quét hoặc thêm tay rồi ghi số lượng, sắp hết sẽ nhắc mua thêm.",
-    "noMatch": "Không có kết quả",
     "noMatchHint": "Thử từ khóa hoặc bộ lọc khác.",
     "deleted": "Đã xóa \"{{name}}\"",
     "rowA11y": "{{name}}, {{qty}}",
     "storedAt": "Ở {{location}}"
+  },
+  "dateGuess": {
+    "gapYear": "khoảng một năm",
+    "gapTwoYears": "khoảng hai năm",
+    "gapMonths_other": "khoảng {{count}} tháng",
+    "production": "Cạnh chữ \"生产\" (sản xuất)",
+    "productionByTime": "Có giờ phía sau, có vẻ là ngày sản xuất",
+    "expiry": "Cạnh chữ \"保质期至 / 有效期至 / EXP\" (hạn dùng)",
+    "later": "Muộn hơn ngày trước {{gap}}, có vẻ là hạn sử dụng",
+    "afterToday": "Sau hôm nay, có vẻ là hạn sử dụng",
+    "first": "Đứng trước, có vẻ là ngày sản xuất"
   }
 }

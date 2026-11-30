@@ -102,7 +102,7 @@ const STATE_TONE: Record<CountState, Tone> = {
 const FILTER_VALUES: readonly ItemFilter[] = ['all', 'uncounted', 'different'];
 
 function filterLabel(filter: ItemFilter, t: TFunction): string {
-  if (filter === 'all') return t('stocktake.scope.all');
+  if (filter === 'all') return t('common.all');
   return filter === 'uncounted' ? t('stocktake.state.uncounted') : t('stocktake.page.filterDifferent');
 }
 
@@ -224,11 +224,11 @@ export default function StocktakeScreen() {
     }, [db, stocktakeId, scanTarget, t]),
   );
 
-  if (!loaded) return <Stack.Screen options={{ title: t('stocktake.title') }} />;
+  if (!loaded) return <Stack.Screen options={{ title: t('common.screens.stocktake') }} />;
   if (!stocktake) {
     return (
       <Screen>
-        <Stack.Screen options={{ title: t('stocktake.title') }} />
+        <Stack.Screen options={{ title: t('common.screens.stocktake') }} />
         <Empty
           icon="help-circle-outline"
           title={t('stocktake.errors.notFound')}
@@ -264,7 +264,7 @@ export default function StocktakeScreen() {
     try {
       await action();
     } catch (caught) {
-      Alert.alert(failTitle, caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
+      Alert.alert(failTitle, caught instanceof Error ? errorText(caught, fmt.lang) : t('common.actions.retryLater'));
       await reload().catch(() => undefined);
     } finally {
       actionRunning.current = false;
@@ -287,9 +287,9 @@ export default function StocktakeScreen() {
       t('stocktake.page.finishIrreversible'),
     ].filter(Boolean);
     Alert.alert(t('stocktake.page.finishTitle'), lines.join('\n'), [
-      { text: t('stocktake.page.lookAgain'), style: 'cancel' },
+      { text: t('common.actions.lookAgain'), style: 'cancel' },
       {
-        text: t('stocktake.page.finish'),
+        text: t('common.actions.done'),
         onPress: () =>
           runAction(async () => {
             await finishStocktake(db, stocktakeId);
@@ -356,7 +356,10 @@ export default function StocktakeScreen() {
           <ViewDropdown
             label={t('stocktake.page.categoryPick', {
               value: describeViewPick(
-                [...(viewFilter.categories ?? [])].map((key) => categoryLabel(parseCategoryKey(key)?.category ?? null)),
+                [...(viewFilter.categories ?? [])].map((key) => {
+                  const picked = parseCategoryKey(key);
+                  return categoryLabel(picked?.category ?? null, picked?.kind ?? 'food');
+                }),
                 'stocktake.scope.moreCategories',
               ),
             })}
@@ -378,7 +381,7 @@ export default function StocktakeScreen() {
       <ScanSearchField
         value={keyword}
         onChangeText={setKeyword}
-        placeholder={t('stocktake.page.search')}
+        placeholder={t('common.searchWithSerial')}
         returnKeyType="search"
         scanLabel={t('stocktake.page.scanFind')}
         onScan={() => {
@@ -413,7 +416,7 @@ export default function StocktakeScreen() {
 
   return (
     <View style={pageStyles.screen}>
-      <Stack.Screen options={{ title: t('stocktake.title') }} />
+      <Stack.Screen options={{ title: t('common.screens.stocktake') }} />
       {/* 几千项时只画看得见的几行：按分类分组的 SectionList，每行是 memo 的 ItemRow */}
       <SectionList
         ref={listRef}
@@ -453,12 +456,12 @@ export default function StocktakeScreen() {
             title: t('stocktake.page.kindProgress', { kind: STOCKTAKE_KIND_LABEL[group.kind], counted: group.counted, total: group.total }),
             options: group.options.map((option) => ({
               key: option.key,
-              label: categoryLabel(option.category),
+              label: categoryLabel(option.category, group.kind),
               detail: `${option.counted} / ${option.total}`,
             })),
           }))}
           allRow={{
-            label: t('stocktake.page.allCategories'),
+            label: t('common.allCategories'),
             detail: t('stocktake.progress', { counted: summary.counted, total: summary.total }),
           }}
           initial={[...(viewFilter.categories ?? [])]}
@@ -659,7 +662,7 @@ function CountSheet({
         ? t('stocktake.errors.deviceInteger')
         : null;
   const breakdown = formatBreakdown(item.bookQty, item.unit, packs);
-  const bookLabel = isDevice ? (home ? t('stocktake.page.totalHome') : t('stocktake.page.inStock')) : t('stocktake.page.book');
+  const bookLabel = isDevice ? (home ? t('stocktake.page.totalHome') : t('common.status.inStock')) : t('stocktake.page.book');
   const bookText = breakdown
     ? t('stocktake.page.bookTextBreakdown', { label: bookLabel, quantity: formatQty(item.bookQty), unit: itemUnit(item), breakdown })
     : t('stocktake.page.bookText', { label: bookLabel, quantity: formatQty(item.bookQty), unit: itemUnit(item) });
@@ -670,7 +673,7 @@ function CountSheet({
     try {
       await onSave(value);
     } catch (caught) {
-      setSaveError(caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.saveFailed'));
+      setSaveError(caught instanceof Error ? errorText(caught, fmt.lang) : t('common.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -684,7 +687,7 @@ function CountSheet({
           label={home ? t('stocktake.page.actualTotalHome') : t('stocktake.page.actualInStock')}
           value={qtyText}
           onChangeText={setQtyText}
-          suffix={t('stocktake.deviceUnit')}
+          suffix={t('common.deviceUnit')}
           max={99999}
           placeholder={t('stocktake.page.countPlaceholder')}
           error={showErrors ? qtyError : null}
@@ -693,7 +696,7 @@ function CountSheet({
           countButtons
           footer={
             <BookLine
-              label={home ? t('stocktake.page.totalHome') : t('stocktake.page.inStock')}
+              label={home ? t('stocktake.page.totalHome') : t('common.status.inStock')}
               book={item.bookQty}
               unit={itemUnit(item)}
               counted={baseQty}
@@ -738,7 +741,7 @@ function CountSheet({
           style={sheetStyles.flex}
         />
         <Button
-          title={t('stocktake.page.save')}
+          title={t('common.actions.save')}
           loading={busy}
           style={sheetStyles.flex}
           onPress={() => {
@@ -836,10 +839,10 @@ function ResultView({
   async function exportCsv() {
     setExporting(true);
     try {
-      const name = [t('stocktake.title'), officeLabel, todayStr(new Date(stocktake.startedAt))].filter(Boolean).join('-');
+      const name = [t('common.screens.stocktake'), officeLabel, todayStr(new Date(stocktake.startedAt))].filter(Boolean).join('-');
       await shareCsv(name, buildStocktakeCsv(items, stocktake.status), t('stocktake.result.shareTitle'));
     } catch (caught) {
-      Alert.alert(t('stocktake.result.exportFailed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('stocktake.errors.retry'));
+      Alert.alert(t('common.export.failed'), caught instanceof Error ? errorText(caught, fmt.lang) : t('common.actions.retryLater'));
     } finally {
       setExporting(false);
     }

@@ -23,7 +23,6 @@
     "daily": "每天",
     "everyDays_other": "每 {{count}} 天"
   },
-  "warrantyUntil": "保固到 {{date}}",
   "empty": {
     "noItems": "還沒有記錄東西。到「食品」「日用品」掃碼入庫，或在「設備」裡登記電腦和配件。",
     "noItemsHome": "還沒有記錄東西。到「食品」「日用品」掃碼入庫，或在「設備」裡登記家電和數位產品。",

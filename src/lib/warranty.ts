@@ -18,7 +18,7 @@ export function warrantyStatus(warrantyUntil: string | null, today: string): War
   if (daysLeft === 0) return { level: 'soon', text: i18n.t('devices.warranty.endsToday'), daysLeft };
   if (daysLeft <= WARRANTY_SOON_DAYS) return { level: 'soon', text: i18n.t('devices.warranty.daysLeft', { count: daysLeft }), daysLeft };
   const date = formatDate(warrantyUntil, 'full', currentLanguage());
-  return { level: 'ok', text: i18n.t('devices.warranty.until', { date }), daysLeft };
+  return { level: 'ok', text: i18n.t('common.warrantyUntil', { date }), daysLeft };
 }
 
 export type WarrantyUnit = 'month' | 'year';

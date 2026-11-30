@@ -171,7 +171,7 @@ export function ExpiryInput({
       />
       {mode === 'date' ? (
         <DateField
-          label={t('stock.field.expiryDate')}
+          label={t('common.fields.expiryDate')}
           value={expiry}
           onChange={(value) => {
             setExpiry(value);
@@ -201,7 +201,7 @@ export function ExpiryInput({
       {mode === 'shelf' ? (
         <View style={expiryStyles.wrap}>
           <DateField
-            label={t('stock.field.productionDate')}
+            label={t('common.fields.productionDate')}
             value={productionDate}
             onChange={(value) => {
               setProductionDate(value);
@@ -222,7 +222,7 @@ export function ExpiryInput({
             />
           ) : null}
           <NumberField
-            label={t('stock.field.shelfLife')}
+            label={t('common.fields.shelfLife')}
             required
             value={shelfAmount}
             onChangeText={(value) => {

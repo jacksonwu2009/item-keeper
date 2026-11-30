@@ -47,7 +47,7 @@
     "everLinked": "Ponsel ini pernah memakai sinkronisasi, jadi datanya mungkin sudah ada di server dan unggah ulang akan menggandakan stok. Pilih “Pakai data server”"
   },
   "reversalFailed": {
-    "title": "Pembatalan gagal",
+    "title": "Pembalikan gagal",
     "message": "{{reasons}}\nPonsel ini sudah dikembalikan sesuai server."
   },
   "switch": {

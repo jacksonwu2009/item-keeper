@@ -37,31 +37,35 @@
     "reminderPrefixHome": "家里：",
     "reminderPrefixOffice": "公司："
   },
-  "all": "全部",
-  "appName": "物品管家",
   "phraseSeparator": "，",
   "loading": "正在读取",
   "loadFailed": "没能读到数据",
-  "loadFailedRetry": "没能读到数据，请重试",
   "copyFailed": "没复制上，请手动选中上面的文字复制。",
   "qrScanHint": "用验证器 App 扫这个二维码",
   "actions": {
     "close": "关闭",
-    "cancel": "取消",
-    "confirm": "确定",
     "clear": "清除",
-    "delete": "删除",
-    "edit": "编辑",
     "undo": "撤销",
-    "retry": "重试",
     "copy": "复制",
     "copied": "已复制",
     "more": "更多",
     "addManually": "手动添加",
-    "save": "保存",
-    "ok": "确定",
     "open": "打开",
-    "retryLater": "请重试"
+    "cancel": "取消",
+    "save": "保存",
+    "delete": "删除",
+    "edit": "编辑",
+    "retry": "重试",
+    "add": "添加",
+    "confirm": "确定",
+    "retryLater": "请重试",
+    "done": "完成",
+    "lookAgain": "再看看",
+    "rename": "改名",
+    "saveChanges": "保存修改",
+    "addToList": "加入",
+    "addAndScanNext": "加入并扫下一个",
+    "newProduct": "新建物品"
   },
   "nav": {
     "home": "首页",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "食品",
-    "daily": "日用品"
+    "daily": "日用品",
+    "devices": "设备"
   },
   "tabs": {
-    "home": "提醒",
-    "devices": "设备",
     "settings": "设置"
   },
   "screens": {
-    "manage": "管理",
     "newProduct": "新增物品",
+    "orders": "单据",
+    "stocktake": "盘点",
+    "backup": "导入导出",
     "editProduct": "编辑物品",
     "newDevice": "新增设备",
     "editDevice": "编辑设备",
-    "orders": "单据",
-    "stockIn": "入库单",
-    "stockOut": "出库单",
-    "transfer": "调拨单",
-    "stocktake": "盘点",
-    "backup": "导入导出"
+    "manage": "管理"
   },
   "status": {
     "expired": "已过期",
     "expiring": "快到期",
     "lowStock": "库存不足",
     "warrantySoon": "保修快到期",
-    "warrantyExpired": "已过保"
+    "warrantyExpired": "已过保",
+    "inStock": "在库",
+    "checkedOut": "借出"
   },
   "alert": {
     "webChoice": "点「确定」：{{action}}"
@@ -120,11 +122,13 @@
     "decrease": "减少",
     "decreaseLabeled": "减少{{label}}",
     "increase": "增加",
-    "increaseLabeled": "增加{{label}}"
+    "increaseLabeled": "增加{{label}}",
+    "qtyPositive": "请填大于 0 的数量"
   },
   "export": {
     "shareTitle": "保存或发送表格",
-    "shareUnavailable": "这台手机不支持系统分享，没法把表格存出去"
+    "shareUnavailable": "这台手机不支持系统分享，没法把表格存出去",
+    "failed": "导出失败"
   },
   "dates": {
     "today": "今天",
@@ -136,7 +140,9 @@
     "dueInDays_other": "{{count}} 天后到期",
     "shelfLifeDays_other": "{{count}} 天",
     "shelfLifeMonths_other": "{{count}} 个月",
-    "shelfLifeYears_other": "{{count}} 年"
+    "shelfLifeYears_other": "{{count}} 年",
+    "expiresOn": "{{date}} 到期",
+    "noExpiry": "不记过期日期"
   },
   "datePicker": {
     "chooseDate": "选择日期",
@@ -147,7 +153,6 @@
     "timeLabel": "时间",
     "pick": "选{{label}}",
     "required": "请选{{label}}",
-    "year": "{{year}}年",
     "yearColumn": "年",
     "monthColumn": "月",
     "dayColumn": "日",
@@ -172,13 +177,102 @@
     "timeHint": "时间写成 09:30 这样",
     "noSuchTime": "没有这个时间，时间写成 09:30 这样"
   },
-  "cancel": "取消",
-  "delete": "删除",
-  "save": "保存",
-  "edit": "编辑",
-  "add": "添加",
-  "saveFailed": "保存失败，请重试",
   "addFailed": "添加失败，请重试",
   "deleteFailed": "删除失败，请重试",
-  "retry": "重试"
+  "missing": {
+    "product": "物品不存在或已删除",
+    "device": "设备不存在或已删除",
+    "record": "这条记录不存在或已删除",
+    "maybeDeleted": "可能已经被删除了。"
+  },
+  "orderKind": {
+    "stockIn": "入库单",
+    "stockOut": "出库单",
+    "transfer": "调拨单",
+    "reversal": "冲正单"
+  },
+  "movement": {
+    "in": "入库",
+    "out": "出库",
+    "adjust": "调整",
+    "countAbsorbed": "盘点已包含",
+    "reverse": "冲正"
+  },
+  "stockIn": {
+    "confirm": "确认入库",
+    "failed": "没能入库"
+  },
+  "stockOut": {
+    "confirm": "确认出库",
+    "failed": "没能出库",
+    "notePlaceholder": "选填，比如：年会用"
+  },
+  "reverse": {
+    "reason": "冲正原因",
+    "confirm": "确认冲正",
+    "failed": "没能冲正"
+  },
+  "fields": {
+    "name": "名称",
+    "quantity": "数量",
+    "note": "备注",
+    "unit": "单位",
+    "category": "分类",
+    "location": "存放位置",
+    "expiryDate": "过期日期",
+    "productionDate": "生产日期",
+    "totalPrice": "总价",
+    "unitPrice": "单价",
+    "barcode": "条码",
+    "spec": "规格",
+    "packs": "包装规格",
+    "packUnit": "包装单位",
+    "lowStockThreshold": "库存下限",
+    "shelfLife": "保质期",
+    "addedOn": "入库日期",
+    "delta": "数量变化",
+    "movements": "出入库记录",
+    "reason": "原因",
+    "kind": "大类",
+    "time": "时间",
+    "deviceCategory": "类别",
+    "model": "型号",
+    "chip": "芯片",
+    "memory": "内存",
+    "storage": "硬盘",
+    "serialNo": "序列号",
+    "invoiceNo": "发票号",
+    "purchaseDate": "购买日期",
+    "accessories": "配件",
+    "person": "使用人",
+    "issuedOn": "领取日期",
+    "returnedOn": "退还日期",
+    "warrantyUntil": "保修到期日",
+    "warrantyEnd": "保修到期",
+    "personName": "姓名",
+    "email": "邮箱",
+    "department": "部门"
+  },
+  "sentence": "{{text}}。",
+  "scrollTop": "回到顶部",
+  "saveFailed": "保存失败，请重试",
+  "loadFailedRetry": "没能读到数据，请重试",
+  "actionFailed": "操作失败，请重试",
+  "noResults": "没有符合条件的",
+  "noRecords": "还没有记录。",
+  "notRecorded": "没记录",
+  "nameRequired": "请填写名称",
+  "optional": "可不填",
+  "info": "信息",
+  "all": "全部",
+  "allCategories": "全部分类",
+  "uncategorized": "没选分类",
+  "searchWithSerial": "搜名称、条码、序列号",
+  "warrantyUntil": "保修到 {{date}}",
+  "deviceUnit": "件",
+  "pieces_other": "{{count}} 件",
+  "peopleCount_other": "{{count}} 人",
+  "reminders": "提醒",
+  "appName": "物品管家",
+  "renameTitle": "改名：{{name}}"
 }

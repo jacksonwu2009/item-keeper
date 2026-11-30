@@ -37,31 +37,35 @@
     "reminderPrefixHome": "Home: ",
     "reminderPrefixOffice": "Office: "
   },
-  "all": "All",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "Loading",
   "loadFailed": "Couldn't load data",
-  "loadFailedRetry": "Couldn't load data. Please try again.",
   "copyFailed": "Couldn't copy. Select the text above and copy it manually.",
   "qrScanHint": "Scan this QR code with your authenticator app",
   "actions": {
     "close": "Close",
-    "cancel": "Cancel",
-    "confirm": "OK",
     "clear": "Clear",
-    "delete": "Delete",
-    "edit": "Edit",
     "undo": "Undo",
-    "retry": "Retry",
     "copy": "Copy",
     "copied": "Copied",
     "more": "More",
     "addManually": "Add manually",
-    "save": "Save",
-    "ok": "OK",
     "open": "Open",
-    "retryLater": "Please try again."
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "retry": "Retry",
+    "add": "Add",
+    "confirm": "OK",
+    "retryLater": "Please try again.",
+    "done": "Done",
+    "lookAgain": "Go back",
+    "rename": "Rename",
+    "saveChanges": "Save changes",
+    "addToList": "Add",
+    "addAndScanNext": "Add and scan next",
+    "newProduct": "New item"
   },
   "nav": {
     "home": "Home",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "Food",
-    "daily": "Household"
+    "daily": "Household",
+    "devices": "Devices"
   },
   "tabs": {
-    "home": "Reminders",
-    "devices": "Devices",
     "settings": "Settings"
   },
   "screens": {
-    "manage": "Management",
     "newProduct": "New item",
+    "orders": "Orders",
+    "stocktake": "Stocktake",
+    "backup": "Import & export",
     "editProduct": "Edit item",
     "newDevice": "New device",
     "editDevice": "Edit device",
-    "orders": "Orders",
-    "stockIn": "Stock-in order",
-    "stockOut": "Stock-out order",
-    "transfer": "Transfer order",
-    "stocktake": "Stocktake",
-    "backup": "Import & export"
+    "manage": "Management"
   },
   "status": {
     "expired": "Expired",
     "expiring": "Expiring soon",
     "lowStock": "Low stock",
     "warrantySoon": "Warranty ending soon",
-    "warrantyExpired": "Warranty expired"
+    "warrantyExpired": "Warranty expired",
+    "inStock": "In stock",
+    "checkedOut": "Checked out"
   },
   "alert": {
     "webChoice": "Click OK to: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "Decrease",
     "decreaseLabeled": "Decrease {{label}}",
     "increase": "Increase",
-    "increaseLabeled": "Increase {{label}}"
+    "increaseLabeled": "Increase {{label}}",
+    "qtyPositive": "Enter a quantity greater than 0"
   },
   "export": {
     "shareTitle": "Save or send spreadsheet",
-    "shareUnavailable": "This phone doesn't support system sharing, so the spreadsheet can't be saved."
+    "shareUnavailable": "This phone doesn't support system sharing, so the spreadsheet can't be saved.",
+    "failed": "Export failed"
   },
   "dates": {
     "today": "Today",
@@ -143,7 +147,9 @@
     "shelfLifeMonths_one": "{{count}} month",
     "shelfLifeMonths_other": "{{count}} months",
     "shelfLifeYears_one": "{{count}} year",
-    "shelfLifeYears_other": "{{count}} years"
+    "shelfLifeYears_other": "{{count}} years",
+    "expiresOn": "Expires {{date}}",
+    "noExpiry": "No expiry date"
   },
   "datePicker": {
     "chooseDate": "Choose date",
@@ -154,7 +160,6 @@
     "timeLabel": "Time",
     "pick": "{{label}} picker",
     "required": "{{label}} is required",
-    "year": "{{year}}",
     "yearColumn": "Year",
     "monthColumn": "Month",
     "dayColumn": "Day",
@@ -179,13 +184,104 @@
     "timeHint": "Enter times like 09:30",
     "noSuchTime": "There's no such time. Enter times like 09:30"
   },
-  "cancel": "Cancel",
-  "delete": "Delete",
-  "save": "Save",
-  "edit": "Edit",
-  "add": "Add",
-  "saveFailed": "Couldn’t save. Try again",
   "addFailed": "Couldn’t add. Try again",
   "deleteFailed": "Couldn’t delete. Try again",
-  "retry": "Retry"
+  "missing": {
+    "product": "This item doesn't exist or was deleted",
+    "device": "This device doesn’t exist or was deleted",
+    "record": "This record doesn't exist or was deleted",
+    "maybeDeleted": "It may have been deleted."
+  },
+  "orderKind": {
+    "stockIn": "Stock-in order",
+    "stockOut": "Stock-out order",
+    "transfer": "Transfer order",
+    "reversal": "Reversal order"
+  },
+  "movement": {
+    "in": "Stock in",
+    "out": "Stock out",
+    "adjust": "Adjustment",
+    "countAbsorbed": "Included in stocktake",
+    "reverse": "Reverse"
+  },
+  "stockIn": {
+    "confirm": "Stock in",
+    "failed": "Couldn't stock in"
+  },
+  "stockOut": {
+    "confirm": "Stock out",
+    "failed": "Couldn't stock out",
+    "notePlaceholder": "Optional, e.g. for the party"
+  },
+  "reverse": {
+    "reason": "Reason for reversal",
+    "confirm": "Reverse",
+    "failed": "Couldn't reverse"
+  },
+  "fields": {
+    "name": "Name",
+    "quantity": "Quantity",
+    "note": "Note",
+    "unit": "Unit",
+    "category": "Category",
+    "location": "Location",
+    "expiryDate": "Expiry date",
+    "productionDate": "Production date",
+    "totalPrice": "Total price",
+    "unitPrice": "Unit price",
+    "barcode": "Barcode",
+    "spec": "Size",
+    "packs": "Pack sizes",
+    "packUnit": "Pack unit",
+    "lowStockThreshold": "Low-stock level",
+    "shelfLife": "Shelf life",
+    "addedOn": "Stock-in date",
+    "delta": "Qty change",
+    "movements": "Stock history",
+    "reason": "Reason",
+    "kind": "Type",
+    "time": "Time",
+    "deviceCategory": "Category",
+    "model": "Model",
+    "chip": "Chip",
+    "memory": "Memory",
+    "storage": "Storage",
+    "serialNo": "Serial number",
+    "invoiceNo": "Invoice no.",
+    "purchaseDate": "Purchase date",
+    "accessories": "Accessories",
+    "person": "Assignee",
+    "issuedOn": "Checkout date",
+    "returnedOn": "Return date",
+    "warrantyUntil": "Warranty end date",
+    "warrantyEnd": "Warranty ends",
+    "personName": "Name",
+    "email": "Email",
+    "department": "Department"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "Back to top",
+  "saveFailed": "Couldn’t save. Try again",
+  "loadFailedRetry": "Couldn't load data. Please try again.",
+  "actionFailed": "Something went wrong. Try again",
+  "noResults": "No matches",
+  "noRecords": "No records yet.",
+  "notRecorded": "Not recorded",
+  "nameRequired": "Enter a name",
+  "optional": "Optional",
+  "info": "Details",
+  "all": "All",
+  "allCategories": "All categories",
+  "uncategorized": "Uncategorized",
+  "searchWithSerial": "Search name, barcode, serial no.",
+  "warrantyUntil": "Warranty until {{date}}",
+  "deviceUnit": "pcs",
+  "pieces_one": "{{count}} unit",
+  "pieces_other": "{{count}} units",
+  "peopleCount_one": "{{count}} person",
+  "peopleCount_other": "{{count}} people",
+  "reminders": "Reminders",
+  "appName": "Item Keeper",
+  "renameTitle": "Rename: {{name}}"
 }

@@ -26,7 +26,6 @@
     "everyDays_one": "every {{count}} day",
     "everyDays_other": "every {{count}} days"
   },
-  "warrantyUntil": "Warranty until {{date}}",
   "empty": {
     "noItems": "Nothing recorded yet. Scan items in under Food or Household, or register computers and accessories under Devices.",
     "noItemsHome": "Nothing recorded yet. Scan items in under Food or Household, or register appliances and electronics under Devices.",

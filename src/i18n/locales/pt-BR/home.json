@@ -26,10 +26,9 @@
     "everyDays_one": "a cada {{count}} dia",
     "everyDays_other": "a cada {{count}} dias"
   },
-  "warrantyUntil": "Garantia até {{date}}",
   "empty": {
-    "noItems": "Nada cadastrado ainda. Vá em Alimentos ou Casa para escanear e dar entrada, ou cadastre computadores e acessórios em Dispositivos.",
-    "noItemsHome": "Nada cadastrado ainda. Vá em Alimentos ou Casa para escanear e dar entrada, ou cadastre eletrodomésticos e eletrônicos em Dispositivos.",
+    "noItems": "Nada cadastrado ainda. Vá em Alimentos ou Itens de casa para escanear e dar entrada, ou cadastre computadores e acessórios em Dispositivos.",
+    "noItemsHome": "Nada cadastrado ainda. Vá em Alimentos ou Itens de casa para escanear e dar entrada, ou cadastre eletrodomésticos e eletrônicos em Dispositivos.",
     "allGood": "Nada vencido, vencendo ou com estoque baixo."
   }
 }

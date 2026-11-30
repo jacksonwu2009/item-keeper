@@ -41,7 +41,7 @@ export default function EditStockScreen() {
   if (!state.product) {
     return (
       <Screen>
-        <Empty icon="help-circle-outline" title={t('stock.detail.notFound')} text={t('stock.detail.notFoundHint')} />
+        <Empty icon="help-circle-outline" title={t('stock.detail.notFound')} text={t('common.missing.maybeDeleted')} />
       </Screen>
     );
   }
@@ -53,7 +53,7 @@ export default function EditStockScreen() {
       settings={state.settings}
       withFirstBatch={false}
       lastStockIn={state.lastIn}
-      submitLabel={t('stock.edit.save')}
+      submitLabel={t('common.actions.saveChanges')}
       // 改过东西再返回先问「放弃修改？」
       confirmDiscard
       onSubmit={async (input, _firstBatch, lastStockInPrice) => {

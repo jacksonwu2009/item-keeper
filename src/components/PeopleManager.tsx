@@ -30,12 +30,14 @@ import { makeStyles, useColors } from '../hooks/useTheme';
 import { font, radius } from '../theme';
 import { Footnote, ListCard, ListRow } from './ListRows';
 import { Button, Card, ChoiceChips, Field, IconButton, Label, SectionTitle, Sheet } from './ui';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 /** 部门那排选项最后一个「+ 新部门」的值（部门编号都是正数） */
 const NEW_DEPARTMENT = -1;
 
-function errorText(error: unknown, fallback: string): string {
-  return error instanceof Error ? error.message : fallback;
+function failureText(error: unknown, fallback: string): string {
+  return error instanceof Error ? errorText(error, currentLanguage()) : fallback;
 }
 
 /**
@@ -81,7 +83,7 @@ export function PeopleManager() {
       setNote('');
       await reload();
     } catch (addError) {
-      setError(errorText(addError, t('common.addFailed')));
+      setError(failureText(addError, t('common.addFailed')));
     }
   }
 
@@ -103,7 +105,7 @@ export function PeopleManager() {
       <Card>
         {office ? (
           <View style={peopleStyles.field}>
-            <Label>{t('offices.department.label')}</Label>
+            <Label>{t('common.fields.department')}</Label>
             <DepartmentChips
               departments={departments}
               value={selectedDepartment}
@@ -113,7 +115,7 @@ export function PeopleManager() {
           </View>
         ) : null}
         <Field
-          label={t('offices.people.name')}
+          label={t('common.fields.personName')}
           required
           value={name}
           onChangeText={setName}
@@ -122,14 +124,14 @@ export function PeopleManager() {
         />
         {office ? <EmailField value={email} onChangeText={setEmail} /> : null}
         <Field
-          label={t('offices.people.note')}
+          label={t('common.fields.note')}
           value={note}
           onChangeText={setNote}
           placeholder={t(`common.terms.${scene}.personNotePlaceholder`)}
           maxLength={PERSON_NOTE_MAX}
         />
         {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
-        <Button title={t('common.add')} icon="person-add-outline" disabled={!name.trim()} onPress={() => add()} />
+        <Button title={t('common.actions.add')} icon="person-add-outline" disabled={!name.trim()} onPress={() => add()} />
       </Card>
 
       {office ? (
@@ -190,7 +192,7 @@ function EmailField({ value, onChangeText }: { value: string; onChangeText: (tex
   const { t } = useTranslation();
   return (
     <Field
-      label={t('offices.people.email')}
+      label={t('common.fields.email')}
       value={value}
       onChangeText={onChangeText}
       placeholder={t('offices.people.emailOptional')}
@@ -233,7 +235,7 @@ function DepartmentChips({
       setDraft('');
       setAdding(false);
     } catch (createError) {
-      setError(errorText(createError, t('common.addFailed')));
+      setError(failureText(createError, t('common.addFailed')));
     } finally {
       setBusy(false);
     }
@@ -265,7 +267,7 @@ function DepartmentChips({
           autoFocus
           error={error}
           onSubmitEditing={() => (draft.trim() ? create() : undefined)}
-          right={<Button title={t('common.add')} compact loading={busy} disabled={!draft.trim()} onPress={() => create()} />}
+          right={<Button title={t('common.actions.add')} compact loading={busy} disabled={!draft.trim()} onPress={() => create()} />}
         />
       ) : null}
     </>
@@ -310,7 +312,7 @@ function PersonSheet({
       // 家庭场景不显示部门、邮箱，不传就不动
       await onSave(name, note, office ? { departmentId: selectedDepartment, email } : {});
     } catch (saveError) {
-      setError(errorText(saveError, t('common.saveFailed')));
+      setError(failureText(saveError, t('common.saveFailed')));
       setBusy(false);
     }
   }
@@ -325,8 +327,8 @@ function PersonSheet({
       t('offices.people.renameTitle', { from: person.name, to: nextName }),
       t('offices.people.renameMessage', { count, records }),
       [
-        { text: t('common.cancel'), style: 'cancel' },
-        { text: t('offices.people.renameAction'), onPress: () => save() },
+        { text: t('common.actions.cancel'), style: 'cancel' },
+        { text: t('common.actions.rename'), onPress: () => save() },
       ],
     );
   }
@@ -336,11 +338,11 @@ function PersonSheet({
       t('offices.people.removeTitle', { roster: t(`common.terms.${scene}.roster`), name: person.name }),
       t('offices.people.removeMessage', { records }),
       [
-        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('common.actions.cancel'), style: 'cancel' },
         {
-          text: t('common.delete'),
+          text: t('common.actions.delete'),
           style: 'destructive',
-          onPress: () => onDelete().catch((deleteError) => setError(errorText(deleteError, t('common.deleteFailed')))),
+          onPress: () => onDelete().catch((deleteError) => setError(failureText(deleteError, t('common.deleteFailed')))),
         },
       ],
     );
@@ -350,7 +352,7 @@ function PersonSheet({
     <Sheet visible title={person.name} onClose={onClose}>
       {office ? (
         <View style={peopleStyles.field}>
-          <Label>{t('offices.department.label')}</Label>
+          <Label>{t('common.fields.department')}</Label>
           <DepartmentChips
             departments={departments}
             value={selectedDepartment}
@@ -359,10 +361,10 @@ function PersonSheet({
           />
         </View>
       ) : null}
-      <Field label={t('offices.people.name')} required value={name} onChangeText={setName} maxLength={PERSON_NAME_MAX} />
+      <Field label={t('common.fields.personName')} required value={name} onChangeText={setName} maxLength={PERSON_NAME_MAX} />
       {office ? <EmailField value={email} onChangeText={setEmail} /> : null}
       <Field
-        label={t('offices.people.note')}
+        label={t('common.fields.note')}
         value={note}
         onChangeText={setNote}
         placeholder={t(`common.terms.${scene}.personNotePlaceholder`)}
@@ -370,9 +372,9 @@ function PersonSheet({
       />
       {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
       <View style={peopleStyles.actions}>
-        <Button title={t('common.delete')} variant="danger" disabled={busy} onPress={confirmDelete} style={peopleStyles.flex} />
+        <Button title={t('common.actions.delete')} variant="danger" disabled={busy} onPress={confirmDelete} style={peopleStyles.flex} />
         <Button
-          title={t('common.save')}
+          title={t('common.actions.save')}
           loading={busy}
           disabled={!name.trim()}
           onPress={() => confirmSave()}
@@ -413,7 +415,7 @@ function DepartmentsSheet({
       await onChanged();
       return true;
     } catch (taskError) {
-      setError(errorText(taskError, fallback));
+      setError(failureText(taskError, fallback));
       return false;
     }
   }
@@ -437,9 +439,9 @@ function DepartmentsSheet({
       ? t('offices.department.deleteWithPeople', { count: department.personCount })
       : t('offices.department.deleteNoPeople');
     Alert.alert(t('offices.department.deleteTitle', { name: department.name }), message, [
-      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: t('common.delete'),
+        text: t('common.actions.delete'),
         style: 'destructive',
         onPress: () => {
           if (renaming === department.id) setRenaming(null);
@@ -466,12 +468,12 @@ function DepartmentsSheet({
                     right={
                       <>
                         <Button
-                          title={t('common.save')}
+                          title={t('common.actions.save')}
                           compact
                           disabled={!renameText.trim()}
                           onPress={() => saveRename(department)}
                         />
-                        <Button title={t('common.cancel')} compact variant="secondary" onPress={() => setRenaming(null)} />
+                        <Button title={t('common.actions.cancel')} compact variant="secondary" onPress={() => setRenaming(null)} />
                       </>
                     }
                   />
@@ -481,7 +483,7 @@ function DepartmentsSheet({
                   <View style={peopleStyles.departmentText}>
                     <Text style={peopleStyles.departmentName}>{department.name}</Text>
                     <Text style={peopleStyles.departmentMeta}>
-                      {t('offices.department.peopleCount', { count: department.personCount })}
+                      {t('common.peopleCount', { count: department.personCount })}
                     </Text>
                   </View>
                   <IconButton
@@ -510,7 +512,7 @@ function DepartmentsSheet({
         placeholder={t('offices.department.newName')}
         maxLength={DEPARTMENT_NAME_MAX}
         onSubmitEditing={() => (newName.trim() ? add() : undefined)}
-        right={<Button title={t('common.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
+        right={<Button title={t('common.actions.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
       />
       {error ? <Text style={peopleStyles.error}>{error}</Text> : null}
     </Sheet>

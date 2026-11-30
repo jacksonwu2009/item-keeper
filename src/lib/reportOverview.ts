@@ -12,7 +12,9 @@
  */
 
 import { builtinLabel } from '../i18n/builtins';
+import { deviceCategoryLabel } from '../i18n/builtins/devices';
 import { OUT_REASON_LABELS } from '../i18n/builtins/report';
+import { categoryLabel, unitLabel } from '../i18n/builtins/stock';
 import { currentFormat, currentLanguage } from '../i18n/current';
 import { formatDate, formatDayRange, formatNumber } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
@@ -237,21 +239,21 @@ function topWithRest(items: BarDatum[], top: number, restText: (value: number) =
 
 /** 件数：「3 件」（按当前语言） */
 function piecesText(count: number): string {
-  return i18n.t('report.devices.pieces', { count });
+  return i18n.t('common.pieces', { count });
 }
 
 /** 分类的显示名：没选的叫「没选分类」；同一个名字两个大类都有（比如「其他」）时后面注上大类 */
 function categoryLabels(rows: readonly { kind: StockKind; category: string | null }[]): (kind: StockKind, category: string | null) => string {
   const kindsByName = new Map<string, Set<StockKind>>();
-  const uncategorized = i18n.t('report.uncategorized');
+  const uncategorized = i18n.t('common.uncategorized');
   for (const row of rows) {
-    const name = row.category ?? uncategorized;
+    const name = row.category === null ? uncategorized : categoryLabel(row.category);
     const kinds = kindsByName.get(name) ?? new Set<StockKind>();
     kinds.add(row.kind);
     kindsByName.set(name, kinds);
   }
   return (kind, category) => {
-    const name = category ?? uncategorized;
+    const name = category === null ? uncategorized : categoryLabel(category);
     return (kindsByName.get(name)?.size ?? 0) > 1 ? i18n.t('report.categoryWithKind', { category: name, kind: kindLabel(kind) }) : name;
   };
 }
@@ -336,7 +338,7 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
   }
   const deviceBars = [...rows.devices]
     .sort((left, right) => right.quantity - left.quantity || compareZh(left.category, right.category))
-    .map((row) => ({ key: row.category, label: row.category, value: row.quantity, text: piecesText(row.quantity) }));
+    .map((row) => ({ key: row.category, label: deviceCategoryLabel(row.category, currentLanguage()), value: row.quantity, text: piecesText(row.quantity) }));
   const holderTotals = new Map<string, number>();
   for (const row of rows.holders) holderTotals.set(row.person, (holderTotals.get(row.person) ?? 0) + row.quantity);
   const holders = [...holderTotals.entries()]
@@ -411,7 +413,7 @@ export function deviceStatusOptions(lending = true): { value: DeviceStatusFilter
   const labels: Record<DeviceStatusFilter, string> = {
     all: i18n.t('common.all'),
     out: i18n.t('report.detail.status.out'),
-    inStock: i18n.t('report.detail.status.inStock'),
+    inStock: i18n.t('common.status.inStock'),
     warrantySoon: i18n.t('common.status.warrantySoon'),
     warrantyExpired: i18n.t('common.status.warrantyExpired'),
   };
@@ -531,7 +533,7 @@ function localDay(iso: string): string {
 }
 
 function kindAndCategory(item: { kind: StockKind; category: string | null }): string {
-  return item.category ? `${kindLabel(item.kind)}·${item.category}` : kindLabel(item.kind);
+  return item.category ? `${kindLabel(item.kind)}·${categoryLabel(item.category)}` : kindLabel(item.kind);
 }
 
 /**
@@ -547,7 +549,7 @@ export function detailRowView(
   if (item.type === 'device') {
     const config = describeConfig(item);
     const out = Math.min(item.outQty, item.quantity);
-    const parts = [item.category, [item.model, config].filter(Boolean).join(' '), i18n.t('report.detail.deviceTotal', { count: item.quantity })];
+    const parts = [deviceCategoryLabel(item.category, currentLanguage()), [item.model, config].filter(Boolean).join(' '), i18n.t('report.detail.deviceTotal', { count: item.quantity })];
     if (lending && out > 0) parts.push(i18n.t('report.detail.deviceOut', { qty: out }));
     // 查询时用「、」把使用人连起来，这里拆开去重，再按当前语言的分隔符连
     if (item.holders) parts.push([...new Set(item.holders.split('、'))].join(i18n.t('format.listSeparator'))); // i18n-allow: 拼接用的分隔符
@@ -572,7 +574,7 @@ export function detailRowView(
     return {
       key: `l${item.movementId}`,
       title: item.name,
-      subtitle: `${localDay(item.happenedAt)} · ${reasonLabel(reasonOf(item.note))} ${qtyText(item.quantity)} ${item.unit} · ${kindAndCategory(item)}`,
+      subtitle: `${localDay(item.happenedAt)} · ${reasonLabel(reasonOf(item.note))} ${qtyText(item.quantity)} ${unitLabel(item.unit)} · ${kindAndCategory(item)}`,
       value: estimate === null ? '—' : amountText(estimate),
       tone: null,
       productId: item.productId,
@@ -581,11 +583,11 @@ export function detailRowView(
   }
   const base = { key: `p${item.productId}`, title: item.name, productId: item.productId, deviceId: null };
   const label = kindAndCategory(item);
-  const current = i18n.t('report.detail.current', { qty: qtyText(item.totalQty), unit: item.unit });
+  const current = i18n.t('report.detail.current', { qty: qtyText(item.totalQty), unit: unitLabel(item.unit) });
   if (kind === 'purchases') {
     return {
       ...base,
-      subtitle: `${label} · ${i18n.t('report.detail.purchaseLine', { count: item.inCount, qty: qtyText(item.inQty), unit: item.unit })}`,
+      subtitle: `${label} · ${i18n.t('report.detail.purchaseLine', { count: item.inCount, qty: qtyText(item.inQty), unit: unitLabel(item.unit) })}`,
       value: item.purchaseAmount === null ? '—' : amountText(item.purchaseAmount),
       tone: null,
     };
@@ -593,7 +595,7 @@ export function detailRowView(
   if (kind === 'consumption') {
     return {
       ...base,
-      subtitle: `${label} · ${i18n.t('report.detail.outTotal', { qty: qtyText(item.outQty), unit: item.unit })} · ${current}`,
+      subtitle: `${label} · ${i18n.t('report.detail.outTotal', { qty: qtyText(item.outQty), unit: unitLabel(item.unit) })} · ${current}`,
       value: i18n.t('report.consumption.times', { count: item.outCount }),
       tone: null,
     };
@@ -601,8 +603,8 @@ export function detailRowView(
   if (kind === 'lowStock') {
     return {
       ...base,
-      subtitle: `${label} · ${i18n.t('report.detail.lowStockLine', { qty: qtyText(item.lowStockThreshold ?? 0), unit: item.unit })}`,
-      value: i18n.t('report.detail.remaining', { qty: qtyText(item.totalQty), unit: item.unit }),
+      subtitle: `${label} · ${i18n.t('report.detail.lowStockLine', { qty: qtyText(item.lowStockThreshold ?? 0), unit: unitLabel(item.unit) })}`,
+      value: i18n.t('report.detail.remaining', { qty: qtyText(item.totalQty), unit: unitLabel(item.unit) }),
       tone: 'warn',
     };
   }

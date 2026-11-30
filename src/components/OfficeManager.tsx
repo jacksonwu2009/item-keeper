@@ -13,6 +13,8 @@ import { font } from '../theme';
 import { PlaceNameSuggest } from './PlaceNameSuggest';
 import { Footnote } from './ListRows';
 import { Button, Field, GroupCard, IconButton, Sheet } from './ui';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 /** 办公点管理（设置页「管理办公点」点进去的那一页）：添加、改名、删除（只能删空的）。 */
 export function OfficeManager() {
@@ -44,22 +46,22 @@ export function OfficeManager() {
       // 从一个办公点变成多个时，原来那个自动成了当前办公点，新加的不用切过去
       if (!office.multiple) await office.select(office.offices[0]?.id ?? id);
     } catch (addError) {
-      setError(addError instanceof Error ? addError.message : t('common.addFailed'));
+      setError(addError instanceof Error ? errorText(addError, currentLanguage()) : t('common.addFailed'));
     }
   }
 
   function confirmDelete(item: Office) {
     Alert.alert(t('offices.manager.deleteTitle', { name: office.officeName(item.id) }), t('offices.manager.deleteMessage', { place }), [
-      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: t('common.delete'),
+        text: t('common.actions.delete'),
         style: 'destructive',
         onPress: async () => {
           try {
             await deleteOffice(db, item.id);
             await office.reload();
           } catch (deleteError) {
-            setError(deleteError instanceof Error ? deleteError.message : t('common.deleteFailed'));
+            setError(deleteError instanceof Error ? errorText(deleteError, currentLanguage()) : t('common.deleteFailed'));
           }
         },
       },
@@ -100,7 +102,7 @@ export function OfficeManager() {
             onChangeText={setNewName}
             placeholder={t(`common.terms.${scene}.newPlacePlaceholder`)}
             maxLength={OFFICE_NAME_MAX}
-            right={<Button title={t('common.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
+            right={<Button title={t('common.actions.add')} compact disabled={!newName.trim()} onPress={() => add()} />}
           />
           <PlaceNameSuggest existingNames={office.offices.map((item) => item.name)} onPick={setNewName} />
         </View>
@@ -142,7 +144,7 @@ function RenameSheet({
   return (
     <Sheet visible title={t('offices.manager.renameTitle', { place })} onClose={onClose}>
       <Field
-        label={t('offices.manager.nameLabel')}
+        label={t('common.fields.name')}
         value={name}
         onChangeText={setName}
         maxLength={OFFICE_NAME_MAX}
@@ -152,14 +154,14 @@ function RenameSheet({
       <PlaceNameSuggest existingNames={otherNames} onPick={setName} />
       <Text style={managerStyles.hint}>{t('offices.manager.renameImportHint', { place })}</Text>
       <Button
-        title={t('common.save')}
+        title={t('common.actions.save')}
         disabled={!name.trim()}
         onPress={async () => {
           setError(null);
           try {
             await onSave(name);
           } catch (saveError) {
-            setError(saveError instanceof Error ? saveError.message : t('common.saveFailed'));
+            setError(saveError instanceof Error ? errorText(saveError, currentLanguage()) : t('common.saveFailed'));
           }
         }}
       />

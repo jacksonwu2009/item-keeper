@@ -152,7 +152,7 @@
   },
   "product": {
     "bad_barcode": "El código de barras debe tener de 8 a 14 dígitos.",
-    "bad_kind": "El tipo debe ser alimentos o artículos de uso diario.",
+    "bad_kind": "El tipo debe ser alimentos o artículos del hogar.",
     "bad_shelf_life_unit": "La unidad de vida útil debe ser day, month o year (días, meses, años).",
     "barcode_taken": "El código de barras {{barcode}} ya lo usa \"{{owner}}\".",
     "deleted": "Este artículo se eliminó.",
@@ -211,10 +211,10 @@
     "device_all_lent": "Todos están prestados. Devuélvelos antes de traspasar.",
     "device_not_enough": "Solo hay {{available}} en stock; no se pueden traspasar {{quantity}}.",
     "duplicate_device": "Este dispositivo aparece dos veces en este documento.",
-    "duplicate_id": "ID de orden de traspaso duplicado.",
+    "duplicate_id": "ID de documento de traspaso duplicado.",
     "duplicate_target_device": "El dispositivo de destino aparece dos veces en este documento.",
     "duplicate_target_product": "El artículo de destino aparece dos veces en este documento.",
-    "empty": "Esta orden de traspaso no tiene nada que traspasar.",
+    "empty": "Este documento de traspaso no tiene nada que traspasar.",
     "not_enough_stock": "{{office}} solo tiene {{available}} {{unit}}, no alcanza para traspasar {{quantity}} {{unit}}.",
     "partial_device_target": "Al traspasar solo una parte, el dispositivo de destino debe ser el mismo modelo en la oficina de destino o uno nuevo.",
     "quantity_over_limit": "La cantidad superaría el límite ({{max}}) tras el traspaso.",
@@ -229,7 +229,7 @@
     "target_product_mismatch": "El ID de los datos del artículo de destino no coincide con toProductId.",
     "target_product_not_in_office": "El artículo de destino no está en \"{{office}}\".",
     "target_product_wrong_office": "La oficina de los datos del artículo de destino no es \"{{office}}\".",
-    "too_many_lines": "Una orden de traspaso admite como máximo {{max}} líneas. Divídela en varias.",
+    "too_many_lines": "Un documento de traspaso admite como máximo {{max}} líneas. Divídelo en varios.",
     "unit_mismatch": "Los dos artículos usan unidades distintas ({{unit}} / {{targetUnit}}), así que no se pueden traspasar.",
     "whole_device_target": "Al traspasar el dispositivo entero, el de destino debe ser este mismo dispositivo."
   },
@@ -315,10 +315,10 @@
     "source_device_deleted": "El dispositivo original se eliminó, así que no se puede devolver con un traspaso.",
     "source_device_left_office": "El dispositivo original ya no está en \"{{office}}\", así que no se puede devolver con un traspaso.",
     "too_old": "No se pueden revertir registros de más de {{days}} días. Haz un ajuste.",
-    "transfer_already_reversed": "Esta orden de traspaso ya se revirtió.",
+    "transfer_already_reversed": "Este documento de traspaso ya se revirtió.",
     "transfer_denied": "Solo quien hizo este traspaso, los responsables de ambas oficinas o un administrador pueden revertirlo.",
     "transfer_order_whole_only": "Las órdenes de traspaso solo se pueden revertir completas.",
-    "transfer_whole_only": "Los registros de traspaso no se pueden revertir uno a uno. Revierte la orden de traspaso completa."
+    "transfer_whole_only": "Los registros de traspaso no se pueden revertir uno a uno. Revierte el documento de traspaso completo."
   },
   "rebatch": {
     "after_count": "Después de este registro, el artículo se contó o se cambió la cantidad de sus lotes, así que no se puede cambiar el lote. Ajusta la cantidad del lote directamente.",
@@ -327,7 +327,7 @@
     "newer_batch": "Este lote entró después de este registro, así que no puedes cambiar a él.",
     "not_enough": "No hay stock suficiente para cambiar el lote.",
     "not_enough_then": "Este lote no tenía tanta cantidad en el momento de este registro, así que no puedes cambiar a él.",
-    "not_for_transfer": "Los registros de traspaso no pueden cambiar de lote. Revierte la orden de traspaso completa.",
+    "not_for_transfer": "Los registros de traspaso no pueden cambiar de lote. Revierte el documento de traspaso completo.",
     "only_outbound": "Solo los registros de salida pueden cambiar de lote."
   },
   "view": {
@@ -399,7 +399,7 @@
       "holder_ambiguous": "El usuario \"{{name}}\" coincide con {{count}} personas de la lista de empleados. No se sabe quién es, así que solo se guarda el nombre.",
       "holder_not_listed": "El usuario \"{{name}}\" no está en la lista de empleados, así que solo se guarda el nombre.",
       "holders_unchanged": "Los usuarios son los mismos que ahora; los registros de préstamo no cambian.",
-      "in_other_office": "Este dispositivo está en \"{{office}}\". Para cambiar de oficina, usa una orden de traspaso.",
+      "in_other_office": "Este dispositivo está en \"{{office}}\". Para cambiar de oficina, usa un documento de traspaso.",
       "issued_on_unused": "No hay usuario, así que la fecha de préstamo no se usó.",
       "quantity_below_in_use": "La cantidad {{quantity}} es menor que los {{inUse}} aún prestados.",
       "serial_elsewhere": "El número de serie {{serial}} ya está registrado en otra oficina y no se puede sobrescribir.",
@@ -424,7 +424,7 @@
     "file_too_large": "El archivo es demasiado grande (máx. 5 MB). Divídelo en varios archivos.",
     "missing_columns": "Faltan columnas obligatorias: {{columns}}. Corrige el encabezado primero. No se importó nada.",
     "not_your_office": "Solo puedes importar en oficinas a tu cargo.",
-    "office_missing": "No se indicó la oficina, y al importar no elegiste una oficina para las filas sin oficina.",
+    "office_missing": "No se indicó la oficina, y al importar no se eligió «Las filas sin oficina van a».",
     "office_not_found": "La oficina \"{{office}}\" no existe.",
     "office_not_yours": "La oficina \"{{office}}\" no existe o no está a tu cargo.",
     "pack": {
@@ -445,8 +445,8 @@
     "stock": {
       "ambiguous": "Hay {{count}} artículos \"{{name}}\" con el mismo tipo, nombre, especificación y unidad; no se sabe cuál sobrescribir. Rellena el código de barras o elige Omitir.",
       "bad_category": "La categoría debe ser una de: {{categories}} (ahora \"{{value}}\").",
-      "bad_kind": "El tipo debe ser \"食品\" (alimentos) o \"日用品\" (uso diario) (ahora \"{{value}}\").",
-      "bad_kind_legacy": "El tipo debe ser \"食品\" (alimentos) o \"日用品\" (uso diario) (ahora \"{{value}}\"; la hoja no tiene la columna \"大类\", así que la columna \"分类\" se lee como tipo, como en la plantilla antigua).",
+      "bad_kind": "El tipo debe ser \"食品\" (alimentos) o \"日用品\" (hogar) (ahora \"{{value}}\").",
+      "bad_kind_legacy": "El tipo debe ser \"食品\" (alimentos) o \"日用品\" (hogar) (ahora \"{{value}}\"; la hoja no tiene la columna \"大类\", así que la columna \"分类\" se lee como tipo, como en la plantilla antigua).",
       "computed_expiry_out_of_range": "La fecha de caducidad calculada con la fecha de fabricación y la vida útil está fuera de rango.",
       "differs_from_first": "{{fields}} difiere de la línea {{line}}; se usa la línea {{line}}.",
       "exists": "Ya existe (mismo tipo, nombre, especificación y unidad).",

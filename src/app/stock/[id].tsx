@@ -143,7 +143,7 @@ export default function StockDetailScreen() {
     return (
       <Screen>
         <Stack.Screen options={{ title: '' }} />
-        <Empty icon="help-circle-outline" title={t('stock.detail.notFound')} text={t('stock.detail.notFoundHint')} />
+        <Empty icon="help-circle-outline" title={t('stock.detail.notFound')} text={t('common.missing.maybeDeleted')} />
       </Screen>
     );
   }
@@ -159,7 +159,7 @@ export default function StockDetailScreen() {
   const qtyText = (value: number, unitValue: string = product.unit) => `${displayQty(value, lang)} ${unitLabel(unitValue, lang)}`;
   /** 一批的过期日期那句：「2026年12月1日 到期」或「没记过期日期」 */
   const batchExpiryText = (expiryDate: string | null) =>
-    expiryDate ? t('stock.batch.expiresOn', { date: formatDate(expiryDate) }) : t('stock.batch.noExpiryRecorded');
+    expiryDate ? t('common.dates.expiresOn', { date: formatDate(expiryDate) }) : t('stock.batch.noExpiryRecorded');
   const scannedPack = scannedUnit ? (packs.find((pack) => pack.unit === scannedUnit) ?? null) : null;
   const shelfLife = productShelfLife(product);
 
@@ -280,10 +280,10 @@ export default function StockDetailScreen() {
           </View>
         )}
 
-        <SectionTitle title={t('stock.detail.movements')} />
+        <SectionTitle title={t('common.fields.movements')} />
         {movements.length === 0 ? (
           <Card>
-            <Text style={detailStyles.sub}>{t('stock.detail.noMovements')}</Text>
+            <Text style={detailStyles.sub}>{t('common.noRecords')}</Text>
           </Card>
         ) : (
           <Card style={detailStyles.listCard}>
@@ -311,13 +311,13 @@ export default function StockDetailScreen() {
           </Card>
         )}
 
-        <SectionTitle title={t('stock.detail.info')} />
+        <SectionTitle title={t('common.info')} />
         <GroupCard>
           {office.multiple ? <InfoRow label={terms.place} value={office.officeName(product.officeId)} /> : null}
-          <InfoRow label={t('stock.field.category')} value={product.category ? categoryLabel(product.category, lang) : '—'} />
-          <InfoRow label={t('stock.field.barcode')} value={product.barcode ?? '—'} />
-          {product.spec ? <InfoRow label={t('stock.field.spec')} value={product.spec} /> : null}
-          <InfoRow label={t('stock.field.packs')} value={packs.length ? describePacks(product.unit, packs) : '—'} />
+          <InfoRow label={t('common.fields.category')} value={product.category ? categoryLabel(product.category, lang) : '—'} />
+          <InfoRow label={t('common.fields.barcode')} value={product.barcode ?? '—'} />
+          {product.spec ? <InfoRow label={t('common.fields.spec')} value={product.spec} /> : null}
+          <InfoRow label={t('common.fields.packs')} value={packs.length ? describePacks(product.unit, packs) : '—'} />
           {packs
             .filter((pack) => pack.barcode)
             .map((pack) => (
@@ -332,11 +332,11 @@ export default function StockDetailScreen() {
                     price: displayPrice(lastPrice.unitPrice, lang),
                     day: purchaseDay(lastPrice.happenedAt),
                   })
-                : t('stock.detail.noRecord')
+                : t('common.notRecorded')
             }
           />
-          <InfoRow label={t('stock.field.location')} value={product.location ?? '—'} />
-          {shelfLife ? <InfoRow label={t('stock.field.shelfLife')} value={formatShelfLife(shelfLife)} /> : null}
+          <InfoRow label={t('common.fields.location')} value={product.location ?? '—'} />
+          {shelfLife ? <InfoRow label={t('common.fields.shelfLife')} value={formatShelfLife(shelfLife)} /> : null}
           <InfoRow
             label={t('stock.detail.lowStockReminder')}
             value={
@@ -353,7 +353,7 @@ export default function StockDetailScreen() {
                 : t('stock.detail.expiryLead', { count: leadDays })
             }
           />
-          {product.note ? <InfoRow label={t('stock.field.note')} value={product.note} /> : null}
+          {product.note ? <InfoRow label={t('common.fields.note')} value={product.note} /> : null}
         </GroupCard>
 
         <View style={detailStyles.actions}>
@@ -458,7 +458,7 @@ export default function StockDetailScreen() {
 /** 出库原因：存库的是中文原值，显示时用 i18n/builtins/stock 的 outReasonLabel */
 const OUT_REASONS = ['用掉', '过期丢弃', '坏了', '送人', '其他']; // i18n-allow: 存库的值
 
-const MOVEMENT_LABEL = { in: 'stock.movement.in', out: 'stock.movement.out', adjust: 'stock.movement.adjust' } as const;
+const MOVEMENT_LABEL = { in: 'common.movement.in', out: 'common.movement.out', adjust: 'common.movement.adjust' } as const;
 
 /** 入库时间是 ISO（UTC），按手机本地日期显示 */
 function purchaseDay(happenedAt: string): string {
@@ -499,7 +499,7 @@ function MovementRow({
   const detail = [
     enteredInPack,
     movement.note && movementNoteLabel(movement.note, lang),
-    movement.type === 'in' && movement.expiryDate ? t('stock.batch.expiresOn', { date: formatDate(movement.expiryDate) }) : null,
+    movement.type === 'in' && movement.expiryDate ? t('common.dates.expiresOn', { date: formatDate(movement.expiryDate) }) : null,
     describeMovementPrice(movement, unit, lang),
   ]
     .filter(Boolean)
@@ -588,7 +588,7 @@ function StockInSheet({
   const [busy, setBusy] = useState(false);
   const qty = parseQty(qtyText);
   const baseQty = qty === null ? null : toBaseQty(qty, entryUnit, unit, packs);
-  const qtyError = qty === null || qty <= 0 || baseQty === null ? t('stock.limits.qtyPositive') : null;
+  const qtyError = qty === null || qty <= 0 || baseQty === null ? t('common.number.qtyPositive') : null;
   const { price } = derivePrice(priceDraft, qty);
 
   function changeUnit(next: string) {
@@ -604,7 +604,7 @@ function StockInSheet({
         </View>
       ) : null}
       <UnitQtyField
-        label={t('stock.field.quantity')}
+        label={t('common.fields.quantity')}
         baseUnit={unit}
         packs={packs}
         qtyText={qtyText}
@@ -645,7 +645,7 @@ function StockInSheet({
       {showErrors && expiry.error ? <Text style={detailStyles.error}>{expiry.error}</Text> : null}
       <Text style={detailStyles.hintText}>{t('stock.stockIn.mergeHint')}</Text>
       <Button
-        title={t('stock.stockIn.confirm')}
+        title={t('common.stockIn.confirm')}
         loading={busy}
         onPress={async () => {
           setShowErrors(true);
@@ -691,7 +691,7 @@ function StockOutSheet({
   const [busy, setBusy] = useState(false);
   const qty = parseQty(qtyText);
   const baseQty = qty === null ? null : toBaseQty(qty, entryUnit, unit, packs);
-  const qtyError = qty === null || qty <= 0 || baseQty === null ? t('stock.limits.qtyPositive') : null;
+  const qtyError = qty === null || qty <= 0 || baseQty === null ? t('common.number.qtyPositive') : null;
   const totalBreakdown = formatBreakdown(total, unit, packs, lang);
   const totalText = `${displayQty(total, lang)} ${unitLabel(unit, lang)}`;
   // 不能出得比现有的多：输多了马上提示，不能确认
@@ -702,7 +702,7 @@ function StockOutSheet({
   return (
     <Sheet visible title={t('stock.detail.stockOut')} onClose={onClose}>
       <View style={detailStyles.group}>
-        <Label>{t('stock.field.reason')}</Label>
+        <Label>{t('common.fields.reason')}</Label>
         <ChoiceChips
           options={OUT_REASONS.map((value) => ({ value, label: outReasonLabel(value, lang) }))}
           value={reason}
@@ -710,7 +710,7 @@ function StockOutSheet({
         />
       </View>
       <UnitQtyField
-        label={t('stock.field.quantity')}
+        label={t('common.fields.quantity')}
         baseUnit={unit}
         packs={packs}
         qtyText={qtyText}
@@ -736,10 +736,10 @@ function StockOutSheet({
         <Text style={detailStyles.hintText}>{t('stock.stockOut.firstBatch', { date: formatDate(firstBatch.expiryDate) })}</Text>
       ) : null}
       <Field
-        label={t('stock.field.note')}
+        label={t('common.fields.note')}
         value={note}
         onChangeText={setNote}
-        placeholder={t('stock.stockOut.notePlaceholder')}
+        placeholder={t('common.stockOut.notePlaceholder')}
         maxLength={NOTE_INPUT_MAX}
       />
       <View style={detailStyles.actions}>
@@ -753,7 +753,7 @@ function StockOutSheet({
           style={detailStyles.flex}
         />
         <Button
-          title={t('stock.stockOut.confirm')}
+          title={t('common.stockOut.confirm')}
           loading={busy}
           style={detailStyles.flex}
           onPress={async () => {
@@ -795,7 +795,7 @@ function BatchSheet({
   return (
     <Sheet visible title={t('stock.batchEdit.title')} onClose={onClose}>
       <NumberField
-        label={t('stock.labelWithUnit', { label: t('stock.field.quantity'), unit: unitLabel(unit, lang) })}
+        label={t('stock.labelWithUnit', { label: t('common.fields.quantity'), unit: unitLabel(unit, lang) })}
         value={qtyText}
         onChangeText={setQtyText}
         decimals={2}
@@ -805,7 +805,7 @@ function BatchSheet({
         error={qty === null ? t('stock.limits.qtyRequired') : null}
       />
       <DateField
-        label={t('stock.field.expiryDate')}
+        label={t('common.fields.expiryDate')}
         value={expiryDate}
         onChange={setExpiryDate}
         clearable

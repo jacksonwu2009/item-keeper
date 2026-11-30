@@ -210,9 +210,9 @@ export default function DevicesScreen() {
           {home ? (
             <ChoiceChips
               options={[
-                { value: 'all', label: t('devices.list.filterAll') },
-                { value: 'warrantySoon', label: t('devices.list.filterWarrantySoon') },
-                { value: 'warrantyExpired', label: t('devices.list.filterWarrantyExpired') },
+                { value: 'all', label: t('common.all') },
+                { value: 'warrantySoon', label: t('common.status.warrantySoon') },
+                { value: 'warrantyExpired', label: t('common.status.warrantyExpired') },
               ]}
               value={filter}
               onChange={setFilter}
@@ -220,7 +220,7 @@ export default function DevicesScreen() {
           ) : mode === 'device' ? (
             <ChoiceChips
               options={[
-                { value: 'all', label: t('devices.list.filterAll') },
+                { value: 'all', label: t('common.all') },
                 { value: 'out', label: t('devices.list.filterOut') },
                 { value: 'in', label: t('devices.list.filterIn') },
               ]}
@@ -232,11 +232,11 @@ export default function DevicesScreen() {
             {home
               ? t('devices.list.summaryHome', {
                   kinds: t('devices.list.kinds', { count: devices.length }),
-                  pieces: t('devices.pieces', { count: totalQty }),
+                  pieces: t('common.pieces', { count: totalQty }),
                 }) + (warrantySoon ? t('devices.list.warrantySoonCount', { count: warrantySoon }) : '')
               : t('devices.list.summary', {
                   kinds: t('devices.list.kinds', { count: devices.length }),
-                  pieces: t('devices.pieces', { count: totalQty }),
+                  pieces: t('common.pieces', { count: totalQty }),
                   out: t('devices.list.out', { count: totalOut }),
                 })}
           </Text>
@@ -255,7 +255,7 @@ export default function DevicesScreen() {
   ) : (
     <Empty
       icon={mode === 'person' ? 'people-outline' : 'search-outline'}
-      title={mode === 'person' && !keyword ? t('devices.list.nobodyBorrowing') : t('devices.list.noMatch')}
+      title={mode === 'person' && !keyword ? t('devices.list.nobodyBorrowing') : t('common.noResults')}
     />
   );
 
@@ -340,7 +340,7 @@ function renderPersonHeader({ section }: { section: PersonSection }) {
 /** 按使用人看的分组标题：「李雷 · 2 件」 */
 function PersonSectionHeader({ section }: { section: PersonSection }) {
   const { t } = useTranslation();
-  const pieces = t('devices.pieces', { count: section.data.reduce((sum, item) => sum + item.quantity, 0) });
+  const pieces = t('common.pieces', { count: section.data.reduce((sum, item) => sum + item.quantity, 0) });
   return <SectionHeader title={t('devices.list.personHeader', { name: section.title, pieces })} />;
 }
 

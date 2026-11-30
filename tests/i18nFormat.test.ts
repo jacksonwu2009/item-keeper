@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import { builtinLabel, defineBuiltins } from '../src/i18n/builtins';
 import { CURRENCIES, parseCompanyCurrency, parseCurrencyChoice, type CurrencyChoice } from '../src/i18n/currencies';
-import { formatDate, formatDateTime, formatDayRange, formatMoney, formatNumber, type FormatLocale } from '../src/i18n/format';
+import { formatDate, formatDateTime, formatDayRange, formatMoney, formatMonthRange, formatNumber, weekdayName, type FormatLocale } from '../src/i18n/format';
 import { fixedT, i18n } from '../src/i18n/i18n';
 import { fallbackChain, LANGUAGES, matchLanguageTag, resolveLanguage, resolveSystemLanguage, type Language } from '../src/i18n/languages';
 import { selectPlural } from '../src/i18n/pluralRules';
@@ -44,9 +44,31 @@ describe('日期按语言写', () => {
     assert.equal(formatDateTime(new Date(2025, 10, 18, 21, 30), 'zh-Hans', now), '2025年11月18日 21:30');
     assert.equal(formatDateTime(new Date(2026, 10, 18, 21, 30), 'en', now), 'Nov 18 21:30');
   });
+
+  it('只写年份、同一年里几个月、列表小字、网页版月历：简体和原来的写法一样', () => {
+    assert.equal(formatDate({ year: 2026, month: 1, day: 1 }, 'year', 'zh-Hans'), '2026年');
+    assert.equal(formatDate({ year: 2026, month: 1, day: 1 }, 'year', 'en'), '2026');
+    assert.equal(formatMonthRange(2026, 9, 11, 'zh-Hans'), '2026年9月–11月');
+    assert.equal(formatMonthRange(2026, 9, 11, 'en'), 'September–November 2026');
+    assert.equal(formatDate('2026-11-09', 'compact', 'zh-Hans'), '2026-11-09');
+    assert.equal(formatDate('2026-11-09', 'compact', 'en'), 'Nov 9, 2026');
+    assert.equal(formatDate({ year: 2026, month: 11, day: 1 }, 'calendarYearMonth', 'zh-Hans'), '2026 年 11 月');
+    assert.equal(formatDate({ year: 2026, month: 11, day: 1 }, 'calendarMonth', 'zh-Hans'), '11 月');
+    assert.equal(formatDate({ year: 2026, month: 11, day: 1 }, 'calendarYear', 'zh-Hans'), '2026 年');
+    assert.equal(formatDate({ year: 2026, month: 11, day: 1 }, 'calendarYearMonth', 'en'), 'November 2026');
+    assert.deepEqual([1, 0].map((index) => weekdayName(index, 'zh-Hans', 'narrow')), ['一', '日']);
+    assert.deepEqual([1, 0].map((index) => weekdayName(index, 'en', 'narrow')), ['Mo', 'Su']);
+    assert.equal(weekdayName(1, 'zh-Hans', 'short'), '周一');
+  });
 });
 
 describe('数字按语言写', () => {
+  it('上限提示：简体中文也加逗号（和原来的 99,999 一样），别的语言按语言', () => {
+    assert.equal(formatNumber(1000000000, 'zh-Hans', { groupInChinese: true }), '1,000,000,000');
+    assert.equal(formatNumber(99999, 'zh-Hans'), '99999');
+    assert.equal(formatNumber(99999, 'es', { groupInChinese: true }), '99.999');
+  });
+
   it('千位分隔符、小数点；简体中文照原来不加分隔符', () => {
     assert.equal(formatNumber(1234567.891, 'zh-Hans'), '1234567.89');
     assert.equal(formatNumber(1234567.891, 'en'), '1,234,567.89');
@@ -208,7 +230,7 @@ describe('报表的大数单位按语言', () => {
 
 describe('复数', () => {
   it('英语、西语、葡语分一个和多个，别的语言不分', () => {
-    const t = (language: Language, count: number) => fixedT(language)('settings.general.peopleCount', { count });
+    const t = (language: Language, count: number) => fixedT(language)('common.peopleCount', { count });
     assert.equal(t('en', 1), '1 person');
     assert.equal(t('en', 2), '2 people');
     assert.equal(t('es', 1), '1 persona');

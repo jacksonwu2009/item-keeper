@@ -7,7 +7,7 @@
       "placeInline": "escritório",
       "newPlacePlaceholder": "Nome do escritório, ex.: Escritório São Paulo",
       "roster": "Lista de funcionários",
-      "rosterHint": "Escolha na lista ao emprestar equipamentos; também dá para digitar um nome que não esteja nela.",
+      "rosterHint": "Escolha na lista ao emprestar dispositivos; também dá para digitar um nome que não esteja nela.",
       "personNamePlaceholder": "Nome",
       "personNotePlaceholder": "Observação (opcional)",
       "assignmentRecords": "registros de retirada",
@@ -16,52 +16,56 @@
       "placeLabel": "Escritório"
     },
     "home": {
-      "place": "Locais",
-      "placeInline": "local",
-      "newPlacePlaceholder": "Nome do local, ex.: Casa dos pais",
+      "place": "Lugares",
+      "placeInline": "lugar",
+      "newPlacePlaceholder": "Nome do lugar, ex.: Casa dos pais",
       "roster": "Membros da família",
       "rosterHint": "Escolha na lista ao registrar quem está usando; também dá para digitar um nome que não esteja nela.",
       "personNamePlaceholder": "Nome, ex.: Pai",
       "personNotePlaceholder": "Observação (opcional), ex.: parentesco",
       "assignmentRecords": "registros de \"quem está usando\"",
-      "placeField": "Local",
-      "allPlaces": "Todos os locais",
-      "placeLabel": "Local"
+      "placeField": "Lugar",
+      "allPlaces": "Todos os lugares",
+      "placeLabel": "Lugar"
     }
   },
   "scene": {
     "home": "Casa",
     "office": "Escritório",
-    "homeDescription": "Os locais se chamam locais, como Casa ou Casa dos pais. Os aparelhos registram quem usa, quando foram comprados e até quando vai a garantia.",
-    "officeDescription": "Os locais se chamam escritórios, como Escritório São Paulo. Os equipamentos são registrados na retirada e na devolução.",
+    "homeDescription": "Os lugares se chamam lugares, como Casa ou Casa dos pais. Os dispositivos registram quem usa, quando foram comprados e até quando vai a garantia.",
+    "officeDescription": "Os lugares se chamam escritórios, como Escritório São Paulo. Os dispositivos são registrados na retirada e na devolução.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Escritório: "
   },
-  "all": "Todos",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "Carregando",
   "loadFailed": "Não foi possível carregar os dados",
-  "loadFailedRetry": "Não foi possível carregar os dados. Tente de novo.",
   "copyFailed": "Não foi possível copiar. Selecione o texto acima e copie manualmente.",
   "qrScanHint": "Escaneie este QR code com seu app autenticador",
   "actions": {
     "close": "Fechar",
-    "cancel": "Cancelar",
-    "confirm": "OK",
     "clear": "Limpar",
-    "delete": "Excluir",
-    "edit": "Editar",
     "undo": "Desfazer",
-    "retry": "Tentar de novo",
     "copy": "Copiar",
     "copied": "Copiado",
     "more": "Mais",
     "addManually": "Adicionar manualmente",
-    "save": "Salvar",
-    "ok": "OK",
     "open": "Abrir",
-    "retryLater": "Tente novamente."
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "retry": "Tentar de novo",
+    "add": "Adicionar",
+    "confirm": "OK",
+    "retryLater": "Tente novamente.",
+    "done": "Concluir",
+    "lookAgain": "Revisar",
+    "rename": "Renomear",
+    "saveChanges": "Salvar alterações",
+    "addToList": "Adicionar",
+    "addAndScanNext": "Adicionar e ler outro",
+    "newProduct": "Item novo"
   },
   "nav": {
     "home": "Início",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "Alimentos",
-    "daily": "Casa"
+    "daily": "Itens de casa",
+    "devices": "Dispositivos"
   },
   "tabs": {
-    "home": "Lembretes",
-    "devices": "Dispositivos",
     "settings": "Ajustes"
   },
   "screens": {
-    "manage": "Gerenciamento",
     "newProduct": "Novo item",
+    "orders": "Documentos",
+    "stocktake": "Inventário",
+    "backup": "Importar e exportar",
     "editProduct": "Editar item",
     "newDevice": "Novo dispositivo",
     "editDevice": "Editar dispositivo",
-    "orders": "Documentos",
-    "stockIn": "Entrada de estoque",
-    "stockOut": "Saída de estoque",
-    "transfer": "Transferência",
-    "stocktake": "Inventário",
-    "backup": "Importar e exportar"
+    "manage": "Gerenciamento"
   },
   "status": {
     "expired": "Vencidos",
     "expiring": "Vencendo",
     "lowStock": "Estoque baixo",
     "warrantySoon": "Garantia acabando",
-    "warrantyExpired": "Garantia vencida"
+    "warrantyExpired": "Garantia vencida",
+    "inStock": "No estoque",
+    "checkedOut": "Emprestados"
   },
   "alert": {
     "webChoice": "Clique em OK para: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "Diminuir",
     "decreaseLabeled": "Diminuir {{label}}",
     "increase": "Aumentar",
-    "increaseLabeled": "Aumentar {{label}}"
+    "increaseLabeled": "Aumentar {{label}}",
+    "qtyPositive": "Informe uma quantidade maior que 0"
   },
   "export": {
     "shareTitle": "Salvar ou enviar planilha",
-    "shareUnavailable": "Este celular não tem o compartilhamento do sistema, então não dá para salvar a planilha"
+    "shareUnavailable": "Este celular não tem o compartilhamento do sistema, então não dá para salvar a planilha",
+    "failed": "Falha ao exportar"
   },
   "dates": {
     "today": "Hoje",
@@ -143,7 +147,9 @@
     "shelfLifeMonths_one": "{{count}} mês",
     "shelfLifeMonths_other": "{{count}} meses",
     "shelfLifeYears_one": "{{count}} ano",
-    "shelfLifeYears_other": "{{count}} anos"
+    "shelfLifeYears_other": "{{count}} anos",
+    "expiresOn": "Vence em {{date}}",
+    "noExpiry": "Sem validade"
   },
   "datePicker": {
     "chooseDate": "Escolher data",
@@ -154,7 +160,6 @@
     "timeLabel": "Hora",
     "pick": "{{label}}: escolher",
     "required": "Escolha um valor para {{label}}",
-    "year": "{{year}}",
     "yearColumn": "Ano",
     "monthColumn": "Mês",
     "dayColumn": "Dia",
@@ -179,13 +184,104 @@
     "timeHint": "Escreva a hora assim: 09:30",
     "noSuchTime": "Este horário não existe. Escreva a hora assim: 09:30"
   },
-  "cancel": "Cancelar",
-  "delete": "Excluir",
-  "save": "Salvar",
-  "edit": "Editar",
-  "add": "Adicionar",
-  "saveFailed": "Não foi possível salvar. Tente de novo",
   "addFailed": "Não foi possível adicionar. Tente de novo",
   "deleteFailed": "Não foi possível excluir. Tente de novo",
-  "retry": "Tentar de novo"
+  "missing": {
+    "product": "O item não existe ou foi excluído",
+    "device": "O dispositivo não existe ou foi excluído",
+    "record": "Este registro não existe ou foi excluído",
+    "maybeDeleted": "Talvez tenha sido excluído."
+  },
+  "orderKind": {
+    "stockIn": "Entrada de estoque",
+    "stockOut": "Saída de estoque",
+    "transfer": "Transferência",
+    "reversal": "Estorno"
+  },
+  "movement": {
+    "in": "Entrada",
+    "out": "Saída",
+    "adjust": "Ajuste",
+    "countAbsorbed": "Incluído no inventário",
+    "reverse": "Estornar"
+  },
+  "stockIn": {
+    "confirm": "Dar entrada",
+    "failed": "Não foi possível dar entrada"
+  },
+  "stockOut": {
+    "confirm": "Dar saída",
+    "failed": "Não foi possível dar saída",
+    "notePlaceholder": "Opcional, ex.: para a festa"
+  },
+  "reverse": {
+    "reason": "Motivo do estorno",
+    "confirm": "Estornar",
+    "failed": "Não foi possível estornar"
+  },
+  "fields": {
+    "name": "Nome",
+    "quantity": "Quantidade",
+    "note": "Observação",
+    "unit": "Unidade",
+    "category": "Categoria",
+    "location": "Local",
+    "expiryDate": "Data de validade",
+    "productionDate": "Data de fabricação",
+    "totalPrice": "Preço total",
+    "unitPrice": "Preço unitário",
+    "barcode": "Código de barras",
+    "spec": "Tamanho",
+    "packs": "Embalagens",
+    "packUnit": "Unidade da embalagem",
+    "lowStockThreshold": "Estoque mínimo",
+    "shelfLife": "Prazo de validade",
+    "addedOn": "Data de entrada",
+    "delta": "Variação da quantidade",
+    "movements": "Histórico de movimentações",
+    "reason": "Motivo",
+    "kind": "Grupo",
+    "time": "Data e hora",
+    "deviceCategory": "Categoria",
+    "model": "Modelo",
+    "chip": "Chip",
+    "memory": "Memória",
+    "storage": "Armazenamento",
+    "serialNo": "Nº de série",
+    "invoiceNo": "Nº da nota",
+    "purchaseDate": "Data da compra",
+    "accessories": "Acessórios",
+    "person": "Usuário",
+    "issuedOn": "Data de retirada",
+    "returnedOn": "Data de devolução",
+    "warrantyUntil": "Fim da garantia",
+    "warrantyEnd": "Fim da garantia",
+    "personName": "Nome",
+    "email": "E-mail",
+    "department": "Departamento"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "Voltar ao topo",
+  "saveFailed": "Não foi possível salvar. Tente de novo",
+  "loadFailedRetry": "Não foi possível carregar os dados. Tente de novo.",
+  "actionFailed": "Não deu certo. Tente de novo",
+  "noResults": "Nenhum resultado",
+  "noRecords": "Ainda não há registros.",
+  "notRecorded": "Não registrado",
+  "nameRequired": "Informe um nome",
+  "optional": "Opcional",
+  "info": "Informações",
+  "all": "Todos",
+  "allCategories": "Todas as categorias",
+  "uncategorized": "Sem categoria",
+  "searchWithSerial": "Buscar nome, código, nº de série",
+  "warrantyUntil": "Garantia até {{date}}",
+  "deviceUnit": "un.",
+  "pieces_one": "{{count}} unidade",
+  "pieces_other": "{{count}} unidades",
+  "peopleCount_one": "{{count}} pessoa",
+  "peopleCount_other": "{{count}} pessoas",
+  "reminders": "Lembretes",
+  "appName": "Item Keeper",
+  "renameTitle": "Renomear: {{name}}"
 }

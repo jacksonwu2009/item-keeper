@@ -9,6 +9,8 @@ import { makeStyles } from '../hooks/useTheme';
 import { font } from '../theme';
 import { PriceFields } from './PriceFields';
 import { Button, Sheet } from './ui';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 /** 一条入库记录的价格：没改过的那条记录的单价、总价 */
 export type StockInPriceRecord = StockInRecord & { unitPrice: number | null; totalPrice: number | null };
@@ -84,7 +86,7 @@ export function MovementPriceSheet({
           try {
             await onSave(draftPrice(record, baseUnit, draft));
           } catch (caught) {
-            setError(caught instanceof Error ? caught.message : t('stock.saveFailed'));
+            setError(caught instanceof Error ? errorText(caught, currentLanguage()) : t('common.saveFailed'));
           } finally {
             setBusy(false);
           }

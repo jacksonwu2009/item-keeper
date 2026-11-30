@@ -1,10 +1,4 @@
 {
-  "title": "Kiểm kê",
-  "kind": {
-    "food": "Thực phẩm",
-    "daily": "Đồ dùng",
-    "devices": "Thiết bị"
-  },
   "status": {
     "open": "Đang kiểm",
     "done": "Đã xong",
@@ -16,7 +10,6 @@
     "surplus": "Thừa",
     "deficit": "Thiếu"
   },
-  "deviceUnit": "cái",
   "startedAt": "Bắt đầu {{time}}",
   "progress": "Đã đếm {{counted}} / {{total}}",
   "clause": "{{text}}, {{more}}",
@@ -34,11 +27,9 @@
     "more": "nhiều hơn {{quantity}}"
   },
   "fields": {
-    "countedQty": "Số lượng thực đếm",
-    "quantity": "Số lượng"
+    "countedQty": "Số lượng thực đếm"
   },
   "errors": {
-    "retry": "Vui lòng thử lại.",
     "ended": "Lần kiểm kê này đã kết thúc",
     "notFound": "Không tìm thấy lần kiểm kê này",
     "pickKind": "Hãy chọn ít nhất một danh mục",
@@ -60,29 +51,21 @@
     "extraDuplicate": "Đã có lô “{{batch}}”, hãy nhập trực tiếp vào lô đó",
     "readOnly": "Bạn chỉ có quyền xem ở {{place}} này nên không thể kiểm kê",
     "startFailed": "Không bắt đầu được kiểm kê, vui lòng thử lại",
-    "saveFailed": "Không lưu được, vui lòng thử lại",
     "enterCount": "Nhập số lượng đếm được (không có thì nhập 0)",
     "batchLinesFailed": "Không tải được các lô của mục này, hãy nhấn lại"
   },
   "batch": {
-    "expires": "HSD {{date}}",
-    "noExpiry": "Không có hạn dùng",
     "extra": "Lô dư ra ({{batch}})",
     "unknown_other": "Sau khi bắt đầu kiểm kê đã nhập thêm {{count}} lô ({{batches}}), các lô này không được điều chỉnh theo lần kiểm kê này, hãy kiểm tra lại",
     "superseded": "Đã bị thay bởi lần kiểm kê hoặc lần sửa số lượng sau đó, mục này không được điều chỉnh",
     "lineSuperseded": "Đã bị thay bởi lần kiểm kê hoặc lần sửa số lượng sau đó, lô này không được điều chỉnh"
   },
   "csv": {
-    "kind": "Nhóm",
-    "name": "Tên",
     "batch": "Lô",
-    "unit": "Đơn vị",
     "book": "Số sổ sách",
-    "counted": "Số thực đếm",
     "difference": "Chênh lệch",
     "result": "Kết quả",
     "adjusted": "Đã điều chỉnh tồn kho",
-    "note": "Ghi chú",
     "batchTotal": "Tổng (đếm theo lô)",
     "remarkSeparator": "; ",
     "no": "Không",
@@ -95,8 +78,6 @@
     "yes": "Có ({{quantity}})"
   },
   "scope": {
-    "all": "Tất cả",
-    "noCategory": "Chưa chọn danh mục",
     "noLocation": "Chưa có vị trí",
     "nothingPicked": "Lần chọn này không có gì để kiểm",
     "nameWithKind": "{{name}} ({{kind}})",
@@ -122,8 +103,8 @@
     "failed": "Không bỏ được"
   },
   "list": {
-    "intro": "Đếm từng món thực tế rồi nhập số lượng. Khi hoàn tất, mặt hàng có chênh lệch được điều chỉnh tồn kho theo số thực đếm (mỗi mặt hàng ghi một bản ghi nhập xuất); thiết bị chỉ ghi chênh lệch, không tự sửa số lượng.",
-    "introByBatch": "Đếm từng món thực tế rồi nhập số lượng. Mặt hàng có từ hai lô trở lên mặc định đếm theo lô (mỗi lô đếm riêng), cũng có thể đổi sang chỉ đếm tổng. Khi hoàn tất, mặt hàng có chênh lệch được điều chỉnh tồn kho theo số thực đếm (ghi là “Điều chỉnh” trong lịch sử nhập xuất); thiết bị chỉ ghi chênh lệch, không tự sửa số lượng.",
+    "intro": "Đếm từng mặt hàng thực tế rồi nhập số lượng. Khi hoàn tất, mặt hàng có chênh lệch được điều chỉnh tồn kho theo số thực đếm (mỗi mặt hàng ghi một bản ghi nhập xuất); thiết bị chỉ ghi chênh lệch, không tự sửa số lượng.",
+    "introByBatch": "Đếm từng mặt hàng thực tế rồi nhập số lượng. Mặt hàng có từ hai lô trở lên mặc định đếm theo lô (mỗi lô đếm riêng), cũng có thể đổi sang chỉ đếm tổng. Khi hoàn tất, mặt hàng có chênh lệch được điều chỉnh tồn kho theo số thực đếm (ghi là “Điều chỉnh” trong lịch sử nhập xuất); thiết bị chỉ ghi chênh lệch, không tự sửa số lượng.",
     "introWeb": " Bản web lưu kiểm kê trên máy chủ, nhiều người có thể cùng nhập một phiếu trên máy tính của mình; các lần kiểm kê trước hiện ở bên dưới.",
     "introSync": " Nếu bật đồng bộ, hãy kết nối mạng để đồng bộ trước khi bắt đầu.",
     "start": "Bắt đầu kiểm kê",
@@ -142,8 +123,6 @@
     "whatToCount": "Kiểm những gì",
     "devicesHint": "Thiết bị đếm số lượng trong kho (tổng trừ số đang cho mượn).",
     "devicesHintHome": "Thiết bị đếm tổng số có (kể cả cái đang dùng).",
-    "category": "Danh mục",
-    "location": "Vị trí lưu",
     "pickKindsFirst": "Chọn kiểm những gì trước",
     "noLocationForDevices": "Chỉ kiểm thiết bị thì không chọn theo vị trí",
     "pickHint": "Không chọn là tất cả. Nếu chọn cả danh mục và vị trí, chỉ kiểm những món khớp cả hai.",
@@ -192,15 +171,12 @@
     "finishDevices_other": "{{count}} loại thiết bị có chênh lệch, chỉ ghi lại, không tự sửa số lượng.",
     "finishIrreversible": "Hoàn tất sẽ điều chỉnh tồn kho mặt hàng theo số thực đếm, không thể hoàn tác.",
     "finishTitle": "Hoàn tất kiểm kê?",
-    "lookAgain": "Xem lại",
-    "finish": "Hoàn tất",
     "finishButton": "Hoàn tất kiểm kê",
     "finishFailed": "Không hoàn tất được",
     "progressOf": "Đã đếm {{counted}} / tổng {{total}}",
     "progressA11y": "Đã đếm {{counted}} trên {{total}} mục",
     "categoryPick": "Danh mục: {{value}}",
     "locationPick": "Vị trí: {{value}}",
-    "search": "Tìm tên, mã vạch, số sê-ri",
     "searchScanner": "Tìm tên, mã vạch, số sê-ri; máy quét quét vào rồi Enter để đếm luôn",
     "scanFind": "Quét để tìm",
     "viewTally_other": "Lọc ra {{number}} món, đã đếm {{counted}}",
@@ -211,7 +187,6 @@
     "byCategory": "Xem theo danh mục",
     "byLocation": "Xem theo vị trí lưu",
     "kindProgress": "{{kind}} (đã đếm {{counted}} / {{total}})",
-    "allCategories": "Mọi danh mục",
     "allLocations": "Mọi vị trí",
     "savedByBatch": "{{name}}: đã ghi theo lô",
     "savedCount": "{{name}}: đã ghi {{quantity}} {{unit}}",
@@ -221,7 +196,6 @@
     "rowA11y": "{{name}}, {{detail}}, {{difference}}",
     "batchesDiffer": "Tổng khớp, các lô lệch nhau",
     "book": "Sổ sách",
-    "inStock": "Trong kho",
     "totalHome": "Tổng",
     "bookText": "{{label}} {{quantity}} {{unit}}",
     "bookTextBreakdown": "{{label}} {{quantity}} {{unit}} ({{breakdown}})",
@@ -231,7 +205,6 @@
     "deviceHint": "Không tính cái đang cho mượn, chỉ đếm cái ở {{place}}.",
     "deviceHintHome": "Tính cả cái đang dùng.",
     "sameAsBook": "Giống sổ sách",
-    "save": "Lưu",
     "uncount": "Đặt lại chưa đếm",
     "batchMode": "Đếm theo lô",
     "batchModeCount_other": "Đếm theo lô ({{count}} lô)",
@@ -255,7 +228,6 @@
   },
   "result": {
     "shareTitle": "Lưu hoặc gửi bảng kiểm kê",
-    "exportFailed": "Xuất thất bại",
     "title": "Kết quả kiểm kê",
     "cancelledTitle": "Lần kiểm kê đã bỏ",
     "scope": "Phạm vi",

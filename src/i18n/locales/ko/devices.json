@@ -22,33 +22,13 @@
     "router": "공유기"
   },
   "field": {
-    "category": "분류",
-    "name": "이름",
-    "model": "모델",
-    "serialNo": "일련번호",
-    "invoiceNo": "송장 번호",
-    "chip": "칩",
-    "memory": "메모리",
-    "storage": "저장 공간",
-    "quantity": "수량",
-    "note": "메모",
-    "purchaseDate": "구입일",
     "warranty": "보증",
     "warrantyPeriod": "보증 기간",
-    "warrantyUntil": "보증 만료일",
-    "warrantyEnd": "보증 만료",
-    "accessories": "구성품",
     "accessoriesEach": "구성품(대당)",
     "accessoryName": "구성품 이름",
     "accessoryQuantity": "구성품 수량",
-    "person": "사용자",
-    "issuedOn": "대여일",
-    "returnedOn": "반납일",
     "returnQuantity": "반납 수량"
   },
-  "unit": "대",
-  "pieces_other": "{{count}}대",
-  "noValue": "기록 없음",
   "noAccessories": "없음",
   "product": {
     "inchName": "{{name}} {{size}}형",
@@ -79,8 +59,7 @@
   "warranty": {
     "expired_other": "보증 만료 {{count}}일 지남",
     "endsToday": "보증이 오늘 만료됩니다",
-    "daysLeft_other": "보증 {{count}}일 남음",
-    "until": "{{date}}까지 보증"
+    "daysLeft_other": "보증 {{count}}일 남음"
   },
   "form": {
     "quickPick": "빠른 선택",
@@ -96,10 +75,8 @@
     "storagePlaceholder": "예: 512G",
     "serialPlaceholder": "선택. 같은 모델이 여러 대면 한 대씩 등록하세요",
     "scanSerial": "일련번호 스캔",
-    "optional": "선택",
     "allMovedOutHint": "이 기록의 기기는 모두 이동되었습니다(수량 0). 다시 들어오면 여기서 고치지 말고 이동 전표를 쓰세요",
     "quantityBelowInUse_other": "{{count}}대가 사용 중이라 이보다 적게 할 수 없습니다",
-    "nameRequired": "이름을 입력하세요",
     "quantityRequired": "수량을 입력하세요({{min}}~9999)",
     "warrantyPeriodRequired": "보증 기간을 입력하세요(1~120)",
     "warrantyNeedsPurchaseDate": "보증 기간으로 계산하려면 구입일을 먼저 입력하세요",
@@ -121,24 +98,18 @@
     "saveAndScanNextHint": "같은 모델 일괄 등록: 다음 기기는 이 기기의 이름, 사양, 구성품, 구입일, 송장 번호, 보증을 그대로 쓰고 일련번호만 바뀝니다."
   },
   "new": {
-    "title": "기기 추가",
     "readOnlyOffice": "이 사무실에는 보기 권한만 있어 추가하거나 수정할 수 없습니다",
     "serialTaken": "일련번호 {{serial}}은(는) 이미 등록되어 있습니다: \"{{name}}\"",
     "registeredTitle": "등록됨",
     "registeredMessage": "\"{{name}}\"이(가) 등록되었습니다. 기기 탭에서 볼 수 있습니다."
   },
   "edit": {
-    "title": "기기 편집",
-    "saveChanges": "변경 사항 저장",
     "quantityBelowOut_other": "{{count}}대가 대여 중이라 이보다 적게 할 수 없습니다"
   },
   "detail": {
     "notFoundTitle": "기기를 찾을 수 없습니다",
-    "notFoundText": "삭제되었을 수 있습니다.",
     "modelLine": "모델 {{model}}",
     "total": "전체",
-    "out": "대여 중",
-    "inStock": "재고",
     "totalLine_other": "총 {{count}}대",
     "issue": "대여 등록",
     "readOnly": "보기 전용: 이 사무실은 볼 수만 있고 대여, 반납, 수정은 할 수 없습니다.",
@@ -152,7 +123,6 @@
     "returnedTag": "반납됨",
     "transfers": "이동 기록({{total}})",
     "transferOrder": "이동 전표 ›",
-    "info": "정보",
     "transferOut": "다른 사무실로 이동",
     "transferNeedsReturn": "모두 대여 중입니다. 반납된 후에 이동할 수 있습니다.",
     "deleteTitle": "이 기기를 삭제할까요?",
@@ -172,7 +142,8 @@
     "hint": "날짜나 반납은 필요 없습니다. 사용자가 바뀌면 이름만 고치고, 아무도 안 쓰면 비우세요.",
     "clear": "비우기",
     "changedToast": "변경됨: {{name}} 님이 사용 중",
-    "clearedToast": "사용하는 사람을 비웠습니다"
+    "clearedToast": "사용하는 사람을 비웠습니다",
+    "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요"
   },
   "assignment": {
     "issuedOnDate": "{{date}} 대여",
@@ -215,11 +186,8 @@
     "searchPeople": "사용자 또는 기기 검색",
     "byDevice": "기기별",
     "byPerson": "사용자별",
-    "filterAll": "전체",
     "filterOut": "대여 있음",
     "filterIn": "재고 있음",
-    "filterWarrantySoon": "보증 곧 만료",
-    "filterWarrantyExpired": "보증 만료",
     "departmentFilterHint": "사용자의 부서로 필터: 지금 이 부서 사람에게 대여 중인 기기만 보여 줍니다",
     "summary": "{{kinds}}, {{pieces}} · {{out}}",
     "summaryHome": "{{kinds}}, {{pieces}}",
@@ -231,7 +199,6 @@
     "emptyText": "컴퓨터, 모니터, 키보드, 마우스 등을 모델과 수량과 함께 등록하세요. 누가 언제 빌리고 언제 반납했는지는 기기 상세에서 기록합니다.",
     "emptyTextHome": "TV, 냉장고, 휴대폰, 컴퓨터 등을 등록하고 구입일과 보증 기한을 기록하세요. 보증이 끝나기 전에 알려 드립니다.",
     "nobodyBorrowing": "지금 대여 중인 기기가 없습니다",
-    "noMatch": "일치하는 항목이 없습니다",
     "deleted": "\"{{name}}\"과(와) 대여 기록을 삭제했습니다",
     "deletedHome": "\"{{name}}\"을(를) 삭제했습니다",
     "personWithDepartment": "{{person}}({{department}})",
@@ -246,7 +213,6 @@
     "totalCount": "전체 {{total}}"
   },
   "error": {
-    "notFoundOrDeleted": "기기가 없거나 삭제되었습니다",
     "notFound": "기기가 없습니다",
     "notEnoughInStock": "재고가 {{available}}대뿐이라 {{quantity}}대를 대여할 수 없습니다",
     "assignmentNotFound": "대여 기록이 없습니다",

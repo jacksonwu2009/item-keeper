@@ -38,7 +38,7 @@ export type StockDetail = {
 };
 
 function detailKey(productId: number): string {
-  return `物品详情|${productId}|${todayStr()}`;
+  return `物品详情|${productId}|${todayStr()}`; // i18n-allow: 缓存的 key，不显示
 }
 
 /** 最近读的几样物品详情的 key，旧的在前 */

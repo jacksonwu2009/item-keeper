@@ -4,8 +4,6 @@
   "daysUnit": "日",
   "sections": {
     "offices": "拠点",
-    "manage": "管理",
-    "reminders": "リマインダー",
     "notifications": "通知",
     "entry": "登録",
     "data": "データ",
@@ -58,7 +56,6 @@
     "onlineLookupHint": "バーコードだけを Open Food Facts のオープンデータベースに送ります。見つからない商品もありますが、一度入力すればこの端末が覚えます。"
   },
   "data": {
-    "backup": "インポート・エクスポート",
     "backupReminder": "バックアップのリマインダー",
     "backupReminderValue_other": "{{count}}日を過ぎたら",
     "backupReminderOff": "オフ",
@@ -77,7 +74,6 @@
     "placeHint": "食品・日用品・機器はいずれかの{{place}}に登録します",
     "rosterHintHome": "使っている人を記録するときにこのリストから選べます",
     "rosterHintOffice": "貸し出しを登録するときにこのリストから選べます",
-    "peopleCount_other": "{{count}}人",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

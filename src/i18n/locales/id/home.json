@@ -23,10 +23,9 @@
     "daily": "setiap hari",
     "everyDays_other": "setiap {{count}} hari"
   },
-  "warrantyUntil": "Garansi sampai {{date}}",
   "empty": {
     "noItems": "Belum ada yang dicatat. Buka Makanan atau Kebutuhan harian untuk memindai barang masuk, atau daftarkan komputer dan aksesori di Perangkat.",
-    "noItemsHome": "Belum ada yang dicatat. Buka Makanan atau Kebutuhan harian untuk memindai barang masuk, atau daftarkan peralatan rumah dan perangkat digital di Perangkat.",
+    "noItemsHome": "Belum ada yang dicatat. Buka Makanan atau Kebutuhan harian untuk memindai barang masuk, atau daftarkan perangkat rumah dan perangkat digital di Perangkat.",
     "allGood": "Tidak ada barang kedaluwarsa, segera kedaluwarsa, atau stok menipis."
   }
 }

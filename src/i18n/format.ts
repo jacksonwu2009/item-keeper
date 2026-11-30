@@ -73,8 +73,7 @@ export function withSign(value: number, text: string): string {
  * 把「-1234567.5」这样的写法（小数点是 .，不分组）换成这种语言的写法：小数点换掉，整数部分按需要每三位加分隔符。
  * 前后别的字（「<0.01」的 <）原样留着。
  */
-export function localizeDigits(text: string, lang: Language, group = true): string {
-  const symbols = NUMBER_SYMBOLS[lang];
+export function localizeDigits(text: string, lang: Language, group = true, symbols: NumberSymbols = NUMBER_SYMBOLS[lang]): string {
   return text.replace(/(\d+)(?:\.(\d+))?/, (_match, whole: string, fraction: string | undefined) => {
     const grouped = group && symbols.group ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, symbols.group) : whole;
     return fraction === undefined ? grouped : `${grouped}${symbols.decimal}${fraction}`;
@@ -88,6 +87,8 @@ export type NumberOptions = {
   maxDecimals?: number;
   /** 加不加千位分隔符，默认加（简体中文本来就不加） */
   group?: boolean;
+  /** 简体中文也加千位分隔符「,」：上限提示原来就写成「99,999」「1,000,000,000」 */
+  groupInChinese?: boolean;
 };
 
 /** 数字：12345.678 → 12,345.68（英文）/ 12.345,68（西语）/ 12345.68（简体中文）；数量、件数用它 */
@@ -101,7 +102,8 @@ export function formatNumber(value: number, lang: Language, options: NumberOptio
     const kept = fraction.replace(/0+$/, '').padEnd(minDecimals, '0');
     text = kept ? `${whole}.${kept}` : (whole ?? '0');
   }
-  return localizeDigits(withSign(safe, text), lang, options.group ?? true);
+  const symbols = options.groupInChinese && lang === 'zh-Hans' ? COMMA_DOT : NUMBER_SYMBOLS[lang];
+  return localizeDigits(withSign(safe, text), lang, options.group ?? true, symbols);
 }
 
 /** 把「{{a}}」这类占位换掉以后，空的那部分留下的多余空格去掉（「 원」→「원」） */
@@ -159,8 +161,23 @@ export type DateParts = { year: number; month: number; day: number };
  * - yearMonth：2026年11月 / November 2026
  * - month：11月 / Nov（柱状图按月的标签）
  * - day：29日 / 29
+ * - compact：2026-11-29 / Nov 29, 2026（列表里的小字，比如「上次登录」）
+ * - year：2026年 / 2026（只写年份：报表的「今年」、滚轮的年份列）
+ * - calendarYear、calendarYearMonth、calendarMonth：网页版月历的标题和月份格子（2026 年 / 2026 年 11 月 / 11 月；别的语言同 year、yearMonth、month）
  */
-export type DateStyle = 'full' | 'fullWeekday' | 'monthDay' | 'monthDayWeekday' | 'yearMonth' | 'month' | 'day';
+export type DateStyle =
+  | 'full'
+  | 'compact'
+  | 'fullWeekday'
+  | 'monthDay'
+  | 'monthDayWeekday'
+  | 'yearMonth'
+  | 'month'
+  | 'day'
+  | 'year'
+  | 'calendarYear'
+  | 'calendarYearMonth'
+  | 'calendarMonth';
 
 /** 「2026-11-29」读成年月日；不是这个样子的返回 null */
 export function parseIsoDate(value: string): DateParts | null {
@@ -174,10 +191,15 @@ function weekdayIndex(parts: DateParts): number {
   return new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay();
 }
 
-/** 星期的名字：0 是星期日。short：日历表头那种短的（周日 / Sun） */
-export function weekdayName(index: number, lang: Language, short = false): string {
+/** 星期名字的长短：long 星期日 / Sunday，short 周日 / Sun，narrow 网页版月历表头那种（日 / Su） */
+export type WeekdayWidth = 'long' | 'short' | 'narrow';
+
+const WEEKDAY_TABLES: Record<WeekdayWidth, string> = { long: 'weekdays', short: 'weekdaysShort', narrow: 'weekdaysNarrow' };
+
+/** 星期的名字：0 是星期日 */
+export function weekdayName(index: number, lang: Language, width: WeekdayWidth = 'long'): string {
   const safe = ((index % 7) + 7) % 7;
-  return textIn(lang, `format.date.${short ? 'weekdaysShort' : 'weekdays'}.${safe}`);
+  return textIn(lang, `format.date.${WEEKDAY_TABLES[width]}.${safe}`);
 }
 
 /** 月份的名字：1–12。short：柱状图标签那种短的（Nov） */
@@ -194,10 +216,12 @@ export function formatDate(value: string | DateParts, style: DateStyle, lang: La
     year: parts.year,
     month: parts.month,
     day: parts.day,
+    month2: pad2(parts.month),
+    day2: pad2(parts.day),
     monthName: monthName(parts.month, lang),
     monthShort: monthName(parts.month, lang, true),
     weekday: weekdayName(weekday, lang),
-    weekdayShort: weekdayName(weekday, lang, true),
+    weekdayShort: weekdayName(weekday, lang, 'short'),
   });
 }
 
@@ -206,6 +230,11 @@ export function formatDayRange(startDay: number, endDay: number, lang: Language)
   const t = fixedT(lang);
   if (startDay === endDay) return t('format.date.day', { day: startDay });
   return t('format.date.dayRange', { start: startDay, end: endDay });
+}
+
+/** 同一年里的几个月：2026年9月–11月 / Sep–Nov 2026 */
+export function formatMonthRange(year: number, startMonth: number, endMonth: number, lang: Language): string {
+  return fixedT(lang)('format.date.monthRange', { year, start: monthName(startMonth, lang), end: monthName(endMonth, lang) });
 }
 
 function pad2(value: number): string {

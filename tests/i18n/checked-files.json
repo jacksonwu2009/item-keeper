@@ -43,7 +43,45 @@
       "src/lib/exportCsv.ts",
       "src/lib/exportCsv.web.ts",
       "src/lib/tabs.ts",
-      "src/lib/wheelPicker.ts"
+      "src/lib/wheelPicker.ts",
+      "src/components/CardList.tsx",
+      "src/components/CircleIconButton.tsx",
+      "src/components/GroupPressableRow.tsx",
+      "src/components/HarmonySwitch.tsx",
+      "src/components/ListRows.tsx",
+      "src/components/Notice.tsx",
+      "src/components/OptionCards.tsx",
+      "src/components/QrCode.tsx",
+      "src/components/ScrollTopButton.tsx",
+      "src/components/TabStack.tsx",
+      "src/components/TabSwipe.tsx",
+      "src/components/Text.tsx",
+      "src/theme.ts",
+      "src/hooks/useTheme.ts",
+      "src/hooks/useOpenTransition.ts",
+      "src/hooks/usePendingDelete.ts",
+      "src/lib/collate.ts",
+      "src/lib/csv.ts",
+      "src/lib/dataEvents.ts",
+      "src/lib/downloadFile.ts",
+      "src/lib/liquidGlass.ts",
+      "src/lib/md5.ts",
+      "src/lib/navigation.ts",
+      "src/lib/number.ts",
+      "src/lib/pageColors.ts",
+      "src/lib/pageColors.web.ts",
+      "src/lib/pageReads.ts",
+      "src/lib/qr.ts",
+      "src/lib/sameDataRead.ts",
+      "src/lib/scrollTop.ts",
+      "src/lib/splash.ts",
+      "src/lib/status.ts",
+      "src/lib/userActivity.ts",
+      "src/lib/listSearch.ts",
+      "src/lib/dbLock.ts",
+      "src/db/statementCache.ts",
+      "src/db/writeLock.ts",
+      "src/web/local.ts"
     ],
     "settings": [
       "src/app/(tabs)/settings/index.tsx",
@@ -52,10 +90,20 @@
       "src/components/ColorModeOptions.tsx",
       "src/components/SceneOptions.tsx",
       "src/lib/colorMode.ts",
-      "src/lib/terms.ts"
+      "src/lib/terms.ts",
+      "src/app/(tabs)/settings/_layout.tsx",
+      "src/db/settings.shared.ts",
+      "src/db/settings.ts",
+      "src/db/settings.web.ts",
+      "src/lib/colorModeStorage.ts",
+      "src/lib/colorModeStorage.web.ts",
+      "src/db/sceneStore.ts",
+      "src/lib/sceneDatabases.ts",
+      "src/hooks/useScene.tsx"
     ],
     "home": [
-      "src/app/(tabs)/(home)/index.tsx"
+      "src/app/(tabs)/(home)/index.tsx",
+      "src/app/(tabs)/(home)/_layout.tsx"
     ],
     "stock": [
       "src/app/(tabs)/daily/_layout.tsx",
@@ -99,7 +147,18 @@
       "src/lib/productForm.ts",
       "src/lib/stock.ts",
       "src/lib/stockInDefaults.ts",
-      "src/lib/webCamera.ts"
+      "src/lib/webCamera.ts",
+      "src/components/WebScanner.tsx",
+      "src/lib/barcodeLookup.ts",
+      "src/lib/cameraScan.ts",
+      "src/lib/cameraScanRule.ts",
+      "src/lib/scanHandoff.ts",
+      "src/lib/scanSetup.ts",
+      "src/lib/scanSetup.web.ts",
+      "src/lib/stockDetailOpen.ts",
+      "src/lib/stockList.ts",
+      "src/lib/price.ts",
+      "src/hooks/useDetailAccess.ts"
     ],
     "devices": [
       "src/app/(tabs)/devices/_layout.tsx",
@@ -131,7 +190,9 @@
       "src/db/reversal.web.ts",
       "src/lib/orderDraft.ts",
       "src/lib/ordersOpen.ts",
-      "src/lib/reversal.ts"
+      "src/lib/reversal.ts",
+      "src/lib/orderCode.ts",
+      "src/lib/orderList.ts"
     ],
     "stocktake": [
       "src/app/stocktake/[id].tsx",
@@ -155,7 +216,10 @@
       "src/lib/reportDetailOpen.ts",
       "src/lib/reportHomeOpen.ts",
       "src/lib/reportOverview.ts",
-      "src/web/reportLines.ts"
+      "src/web/reportLines.ts",
+      "src/db/report.shared.ts",
+      "src/db/report.ts",
+      "src/db/reportOverview.web.ts"
     ],
     "reminders": [],
     "auth": [
@@ -199,7 +263,11 @@
       "src/sync/serverConfig.ts",
       "src/web/api.ts",
       "src/web/expo-sqlite.ts",
-      "src/web/keys.ts"
+      "src/web/keys.ts",
+      "src/db/outbox.ts",
+      "src/db/outbox.web.ts",
+      "src/db/syncRecords.ts",
+      "src/hooks/useSyncOnFocus.ts"
     ],
     "backup": [
       "src/app/backup.tsx",
@@ -239,7 +307,14 @@
       "src/lib/offices.ts",
       "src/sync/permissions.ts",
       "src/sync/platformApi.ts",
-      "src/sync/platformAudit.ts"
+      "src/sync/platformAudit.ts",
+      "src/db/departments.shared.ts",
+      "src/db/departments.ts",
+      "src/db/departments.web.ts",
+      "src/hooks/useDepartments.ts",
+      "src/hooks/usePeople.ts",
+      "src/lib/people.ts",
+      "src/db/officeCounts.ts"
     ],
     "updates": [
       "src/components/MustUpdateGate.tsx",

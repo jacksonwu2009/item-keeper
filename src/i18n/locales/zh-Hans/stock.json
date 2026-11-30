@@ -1,8 +1,4 @@
 {
-  "kind": {
-    "food": "食品",
-    "daily": "日用品"
-  },
   "unit": {
     "piece": "件",
     "each": "个",
@@ -35,34 +31,19 @@
     "other": "其他"
   },
   "outReason": {
+    "separator": "，",
     "used": "用掉",
     "expired": "过期丢弃",
     "broken": "坏了",
     "gift": "送人",
-    "other": "其他",
-    "separator": "，"
+    "other": "其他"
   },
   "movementNote": {
-    "batchDeleted": "删除这一批"
+    "batchDeleted": "删除这一批",
+    "initialStock": "开启同步时的库存"
   },
   "field": {
-    "name": "名称",
-    "category": "分类",
-    "spec": "规格",
-    "unit": "单位",
-    "location": "存放位置",
-    "barcode": "条码",
-    "note": "备注",
-    "lowStock": "库存下限",
-    "packUnit": "包装单位",
-    "packBarcode": "包装条码",
-    "reason": "原因",
-    "quantity": "数量",
-    "shelfLife": "保质期",
-    "expiryDate": "过期日期",
-    "productionDate": "生产日期",
-    "packs": "包装规格",
-    "totalPrice": "总价"
+    "packBarcode": "包装条码"
   },
   "limits": {
     "textTooLong": "{{label}}最多 {{max}} 个字",
@@ -73,7 +54,6 @@
     "totalPriceRange": "总价要在 0 到 {{max}} 之间",
     "integerRange": "{{label}}要是 1 到 {{max}} 的整数",
     "qtyRequired": "请填数量",
-    "qtyPositive": "请填大于 0 的数量",
     "leadDaysRange": "到期提醒天数要在 0 到 {{max}} 之间",
     "shelfLifeRange": "保质期要填 1 到 {{max}} 的整数，单位是天、个月或年",
     "packSizeRange": "包装换算要在 0 到 {{max}} 之间"
@@ -135,24 +115,20 @@
     "usedByPack": "条码 {{code}} 已经给「{{name}}」的{{unit}}用了"
   },
   "form": {
-    "nameRequired": "请填写名称",
     "shelfLifeInvalid": "请填 1–9999 的整数，留空表示不记",
     "lowStockInvalid": "请填数字，留空表示不提醒",
     "leadInvalid": "请填 0–365 的整数，留空表示用默认设置",
     "readOnly": "你在这个{{place}}只有只读权限，不能新建或修改",
     "optional": "选填",
-    "optionalFill": "可不填",
     "qtyRequiredZeroOk": "请填数量（可以是 0）",
     "packsSection": "包装规格（可选）",
     "lastStockInPrice": "最近一次入库的价格",
     "thisStockIn": "这次入库",
-    "remindersSection": "提醒",
     "barcodePlaceholder": "扫码或手动输入，可不填",
     "scanBarcode": "扫描条码",
     "namePlaceholder": "例如 纯牛奶",
     "nameCandidates": "也可能是：",
     "useCandidate": "名称填成{{name}}",
-    "kindLabel": "大类",
     "categoryLabel": "分类（可不选，再点一下取消）",
     "specPlaceholder": "如 550ml",
     "shelfLifeHint": "填了以后，入库时默认按「生产日期+保质期」算到期日，也能拍喷码上的生产日期",
@@ -171,13 +147,9 @@
     "discardTitle": "放弃这个新物品？",
     "discardMessage": "已填的内容不会保存",
     "keepEditing": "继续填",
-    "discard": "放弃",
     "createdButMissing": "物品建好了，但没读到它，请在入库单里搜它的名称加一行",
-    "title": "新建物品",
     "unknownBarcode": "条码 {{code}} 在这个{{place}}还没有物品，在这里建好就加进入库单。",
-    "createFailed": "没能新建物品，请重试",
-    "addAndScan": "加入并扫下一个",
-    "add": "加入"
+    "createFailed": "没能新建物品，请重试"
   },
   "locate": {
     "denied": "没有允许使用位置，可以手动填名称",
@@ -193,9 +165,7 @@
     "record": "{{day}}入库 {{qty}}",
     "recordWithExpiry": "{{day}}入库 {{qty}}，{{date}}到期",
     "lastPriceHint": "已按上次进价填好（{{day}}，每{{unit}} {{price}}），价格变了直接改。",
-    "mergeHint": "过期日期和已有批次相同时会合并到那一批。",
-    "confirm": "确认入库",
-    "failed": "没能入库"
+    "mergeHint": "过期日期和已有批次相同时会合并到那一批。"
   },
   "labelScan": {
     "tipCloser": "靠近一点，让字占满框，对好焦再拍",
@@ -224,7 +194,6 @@
     "notOnReversal": "冲正记录不能改价格",
     "alreadyReversed": "这条记录已经冲正过了，不能改价格",
     "notOnTransfer": "调拨的记录不能改价格",
-    "recordGone": "这条记录不存在或已删除",
     "recordMissing": "这条记录不存在了",
     "unitPricePer": "单价（每{{unit}}）",
     "hint": "选填，建议填上。填单价自动算总价，填总价自动算单价。",
@@ -236,9 +205,7 @@
     "stockInFailed": "物品已经建好，但这次入库没有成功：{{reason}}"
   },
   "detail": {
-    "gone": "物品不存在或已删除",
     "notFound": "找不到这个物品",
-    "notFoundHint": "可能已经被删除了。",
     "deleteTitle": "删除这个物品？",
     "deleteMessage": "「{{name}}」和它的所有批次都会被删除，不能恢复。",
     "scanned": "已认出：{{name}}。这次是买回来，还是用掉？",
@@ -256,16 +223,12 @@
     "batchLabel": "一批（{{qty}}）",
     "batchDeleted": "已删除{{batch}}",
     "addedOn": "{{date}} 入库",
-    "movements": "出入库记录",
-    "noMovements": "还没有记录。",
     "priceHint": "入库记录点「改价格」可以改单价、总价",
     "collapse": "收起",
     "showAll_other": "查看全部 {{count}} 条",
-    "info": "信息",
     "packBarcode": "{{unit}}的条码",
     "lastPrice": "上次进价",
     "lastPriceValue": "每{{unit}} {{price}}（{{day}}）",
-    "noRecord": "没记录",
     "lowStockReminder": "库存提醒",
     "noReminder": "不提醒",
     "lowStockAt": "≤ {{qty}} 时",
@@ -293,16 +256,12 @@
     "changed": "这一批刚变了（被用完或刚同步换了编号），请重新打开再改",
     "expiryTaken": "已经有这个过期日期的一批，请直接改那一批的数量",
     "expiryUsedBefore": "这个物品以前有过这个过期日期的一批，不能直接改成这个日期，请把这一批调整为 0，再按新的过期日期入库",
-    "expiresOn": "{{date}} 到期",
-    "noExpiry": "不记过期日期",
     "noExpiryRecorded": "没记过期日期"
   },
   "server": {
     "productRejected": "服务端没有接受这个物品",
     "stockInRejected": "服务端没有接受这次入库"
   },
-  "saveFailed": "保存失败，请重试",
-  "loadFailed": "没能读到数据，请重试",
   "labelWithUnit": "{{label}}（{{unit}}）",
   "inStock": "现有 {{qty}}",
   "inStockBreakdown": "现有 {{qty}}（{{breakdown}}）",
@@ -353,22 +312,11 @@
     "croppedDate": "拍到的日期"
   },
   "movement": {
-    "in": "入库",
-    "out": "出库",
-    "adjust": "调整",
     "unitPrice": "单价 {{price}}/{{unit}}",
     "totalPrice": "总价 {{price}}",
     "enteredAs": "按 {{qty}}",
-    "order": {
-      "transfer": "调拨单",
-      "reversal": "冲正单",
-      "stockIn": "入库单",
-      "stockOut": "出库单"
-    },
     "count": {
-      "absorbed": "盘点已包含",
-      "byBatch": "盘点（按批次）",
-      "plain": "盘点"
+      "byBatch": "盘点（按批次）"
     },
     "wasAt": "当时在「{{name}}」",
     "absorbedBy": "已被 {{time}} 的盘点包含",
@@ -380,7 +328,6 @@
     "reversalChip": "冲正 ›",
     "editPrice": "改价格",
     "cannotReverse": "不能冲正",
-    "reverse": "冲正",
     "cannotRebatch": "不能改批次",
     "rebatch": "改批次",
     "editPriceHint": "改这条入库的价格"
@@ -390,10 +337,7 @@
     "titleOut": "冲正这条出库",
     "bodyIn": "{{time}} 入库 {{qty}}。冲正不改这条记录，另记一条相反的「冲正」记录，从这一批扣回（这一批已经用掉了就不能冲正，请用「调整这一批」）。",
     "bodyOut": "{{time}} 出库 {{qty}}。冲正不改这条记录，另记一条相反的「冲正」记录，把出掉的加回原来那一批。",
-    "reason": "冲正原因",
-    "reasonPlaceholder": "比如：数量记错了、拿错了东西",
-    "confirm": "确认冲正",
-    "failed": "没能冲正"
+    "reasonPlaceholder": "比如：数量记错了、拿错了东西"
   },
   "rebatch": {
     "body": "原来出了 {{qty}}。确认后这条出库记一条冲正（加回原来那批），再按下面选的批次重新出库 {{qty}}，两条都留在记录里。",
@@ -408,14 +352,7 @@
   "stockOut": {
     "max": "最多出 {{qty}}（现有的全部）",
     "firstBatch": "先扣 {{date}} 到期的那一批。",
-    "notePlaceholder": "选填，比如：年会用",
-    "useAll": "全部用完",
-    "confirm": "确认出库",
-    "failed": "没能出库"
-  },
-  "edit": {
-    "title": "编辑物品",
-    "save": "保存修改"
+    "useAll": "全部用完"
   },
   "new": {
     "titleFood": "新增食品",
@@ -484,20 +421,27 @@
     "usbScannerHint": "有 USB 扫码枪的，在下面搜索框里扫条码，回车就打开或新建",
     "searchFood": "搜索食品名称、分类、位置或条码",
     "searchDaily": "搜索日用品名称、分类、位置或条码",
-    "filterAll": "全部",
     "filterAllTotal": "全部 {{total}}",
     "filterAttention": "快到期/过期",
-    "lowStock": "库存不足",
-    "allCategories": "全部分类",
     "gestureHint": "点开看详情，长按编辑，向左滑删除",
     "emptyFood": "还没有食品",
     "emptyDaily": "还没有日用品",
     "emptyFoodHint": "扫一下包装上的条码就能录入，再填上过期日期和数量。快到期或库存不足时会按设置提醒你。",
     "emptyDailyHint": "纸巾、洗衣液、电池这类日用品，扫码或手动添加后记下数量，快用完时提醒你补货。",
-    "noMatch": "没有符合条件的",
     "noMatchHint": "换个关键词或筛选条件试试。",
     "deleted": "已删除「{{name}}」",
     "rowA11y": "{{name}}，{{qty}}",
     "storedAt": "放在 {{location}}"
+  },
+  "dateGuess": {
+    "gapYear": "差不多一年",
+    "gapTwoYears": "差不多两年",
+    "gapMonths_other": "差不多 {{count}} 个月",
+    "production": "旁边写着「生产」",
+    "productionByTime": "后面跟着时间，像是生产日期",
+    "expiry": "旁边写着「保质期至 / 有效期至 / EXP」",
+    "later": "比前一个晚{{gap}}，像是保质期至",
+    "afterToday": "在今天以后，像是到期日",
+    "first": "排在前面，像是生产日期"
   }
 }

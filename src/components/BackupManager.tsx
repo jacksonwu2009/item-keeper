@@ -24,6 +24,7 @@ import { makeStyles, useColors } from '../hooks/useTheme';
 import { font } from '../theme';
 import { Footnote } from './ListRows';
 import { Button, Card, Label, MultiChips, Sheet } from './ui';
+import { errorText } from '../i18n/serverErrors';
 
 /**
  * 导入导出：导出备份文件、从备份导入、撤销上次导入。
@@ -146,7 +147,7 @@ export function BackupManager() {
       });
       await reload();
     } catch (error) {
-      setDataNotice({ text: error instanceof Error ? error.message : t('backup.exportFailed'), tone: 'error' });
+      setDataNotice({ text: error instanceof Error ? errorText(error, currentLanguage()) : t('backup.exportFailed'), tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -166,7 +167,7 @@ export function BackupManager() {
       setImportScope(picked.result.summary.scope);
       setImportOffices(picked.result.data.offices);
     } catch (error) {
-      setDataNotice({ text: error instanceof Error ? error.message : t('backup.pickFailed'), tone: 'error' });
+      setDataNotice({ text: error instanceof Error ? errorText(error, currentLanguage()) : t('backup.pickFailed'), tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -189,7 +190,7 @@ export function BackupManager() {
     } catch (error) {
       setPending(null);
       setDataNotice({
-        text: t('backup.importFailed', { reason: error instanceof Error ? error.message : '' }).trim(),
+        text: t('backup.importFailed', { reason: error instanceof Error ? errorText(error, currentLanguage()) : '' }).trim(),
         tone: 'error',
       });
     } finally {
@@ -209,7 +210,7 @@ export function BackupManager() {
       t('backup.sceneConfirm.title'),
       t('backup.sceneConfirm.message', { fileScene: SCENE_LABELS[fileScene], scene: SCENE_LABELS[scene] }),
       [
-        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('common.actions.cancel'), style: 'cancel' },
         { text: t('backup.sceneConfirm.import'), onPress: () => runImport() },
       ],
     );
@@ -220,7 +221,7 @@ export function BackupManager() {
     // 撤销会重建全部物品和设备，进行中的盘点对不上了，都会清掉
     const stocktakeNote = data.openStocktakes.length ? t('backup.undo.stocktakeNote') : '';
     Alert.alert(t('backup.undo.title'), t('backup.undo.message', { summary: describeSummary(data.undo), stocktakeNote }), [
-      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
         text: t('backup.undo.confirm'),
         style: 'destructive',
@@ -388,7 +389,7 @@ export function BackupManager() {
           </Text>
           <View style={backupStyles.row}>
             <Button
-              title={t('common.cancel')}
+              title={t('common.actions.cancel')}
               variant="secondary"
               style={backupStyles.flex}
               disabled={busy === 'import'}

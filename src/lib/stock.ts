@@ -1,7 +1,7 @@
 /** 库存相关的纯函数。 */
 
 import { currentLanguage } from '../i18n/current';
-import { formatNumber } from '../i18n/format';
+import { formatDate, formatNumber } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import type { Language } from '../i18n/languages';
 
@@ -10,10 +10,10 @@ export type StockKind = 'food' | 'daily';
 /** 两个大类的名字：按当前语言，读的时候取 */
 export const KIND_LABEL: Readonly<Record<StockKind, string>> = {
   get food() {
-    return i18n.t('stock.kind.food');
+    return i18n.t('common.kind.food');
   },
   get daily() {
-    return i18n.t('stock.kind.daily');
+    return i18n.t('common.kind.daily');
   },
 };
 
@@ -167,7 +167,7 @@ export function allocationError(
     if (allocation.quantity > batch.quantity) {
       const qty = displayQty(batch.quantity);
       return batch.expiryDate
-        ? i18n.t('stock.batchPick.batchOnlyHas', { date: batch.expiryDate, qty })
+        ? i18n.t('stock.batchPick.batchOnlyHas', { date: formatDate(batch.expiryDate, 'compact', currentLanguage()), qty })
         : i18n.t('stock.batchPick.noExpiryBatchOnlyHas', { qty });
     }
     sum = roundQty(sum + allocation.quantity);

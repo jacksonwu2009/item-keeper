@@ -12,6 +12,7 @@
   "listSeparator": ", ",
   "date": {
     "full": "{{day}} {{monthShort}} {{year}}",
+    "compact": "{{day}} {{monthShort}} {{year}}",
     "fullWeekday": "{{weekday}}ที่ {{day}} {{monthShort}} {{year}}",
     "monthDay": "{{day}} {{monthShort}}",
     "monthDayWeekday": "{{weekday}}ที่ {{day}} {{monthShort}}",
@@ -19,6 +20,11 @@
     "month": "{{monthShort}}",
     "day": "{{day}}",
     "dayRange": "{{start}}–{{end}}",
+    "year": "ปี {{year}}",
+    "monthRange": "{{start}}–{{end}} {{year}}",
+    "calendarYear": "{{year}}",
+    "calendarYearMonth": "{{monthName}} {{year}}",
+    "calendarMonth": "{{monthShort}}",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "มกราคม",
@@ -58,6 +64,15 @@
       "6": "วันเสาร์"
     },
     "weekdaysShort": {
+      "0": "อา.",
+      "1": "จ.",
+      "2": "อ.",
+      "3": "พ.",
+      "4": "พฤ.",
+      "5": "ศ.",
+      "6": "ส."
+    },
+    "weekdaysNarrow": {
       "0": "อา.",
       "1": "จ.",
       "2": "อ.",

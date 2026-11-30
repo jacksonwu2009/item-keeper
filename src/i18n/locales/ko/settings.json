@@ -4,8 +4,6 @@
   "daysUnit": "일",
   "sections": {
     "offices": "사무실",
-    "manage": "관리",
-    "reminders": "알림",
     "notifications": "알림 권한",
     "entry": "입력",
     "data": "데이터",
@@ -13,7 +11,7 @@
   },
   "offices": {
     "manage": "사무실 관리",
-    "hint": "식품, 생활용품, 장비는 모두 사무실별로 관리합니다",
+    "hint": "식품, 생활용품, 기기는 모두 사무실별로 관리합니다",
     "count": "{{count}}곳"
   },
   "manage": {
@@ -58,7 +56,6 @@
     "onlineLookupHint": "바코드만 Open Food Facts 공개 상품 DB로 보냅니다. 찾지 못하는 상품도 있지만, 한 번 직접 입력하면 이 기기에 기억됩니다."
   },
   "data": {
-    "backup": "가져오기·내보내기",
     "backupReminder": "백업 알림",
     "backupReminderValue_other": "{{count}}일 지나면",
     "backupReminderOff": "끔",
@@ -74,10 +71,9 @@
     "currency": "통화",
     "scene": "사용 환경",
     "sceneHint": "집에서 쓸지 회사에서 쓸지 고릅니다. 데이터는 따로 기록됩니다",
-    "placeHint": "식품, 생활용품, 장비는 모두 {{place}}별로 관리합니다",
+    "placeHint": "식품, 생활용품, 기기는 모두 {{place}}별로 관리합니다",
     "rosterHintHome": "누가 쓰는지 기록할 때 이 목록에서 고릅니다",
     "rosterHintOffice": "장비 대여를 기록할 때 이 목록에서 고릅니다",
-    "peopleCount_other": "{{count}}명",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

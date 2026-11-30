@@ -152,7 +152,7 @@
   },
   "product": {
     "bad_barcode": "Barcode must be 8–14 digits.",
-    "bad_kind": "Type must be food or supplies.",
+    "bad_kind": "Type must be food or household items.",
     "bad_shelf_life_unit": "Shelf life unit must be day, month or year.",
     "barcode_taken": "Barcode {{barcode}} is already used by \"{{owner}}\".",
     "deleted": "This item has been deleted.",
@@ -424,7 +424,7 @@
     "file_too_large": "The file is too large (max 5 MB). Split it into several files.",
     "missing_columns": "Missing required columns: {{columns}}. Fix the header first. Nothing was imported.",
     "not_your_office": "You can only import into offices you own.",
-    "office_missing": "No office given, and no office was chosen for rows without one when importing.",
+    "office_missing": "No office given, and “Rows without an office go to” wasn’t set when importing.",
     "office_not_found": "Office \"{{office}}\" doesn't exist.",
     "office_not_yours": "Office \"{{office}}\" doesn't exist or isn't one you own.",
     "pack": {
@@ -445,8 +445,8 @@
     "stock": {
       "ambiguous": "{{count}} items named \"{{name}}\" have the same type, name, spec and unit, so it's unclear which to overwrite. Fill in the barcode, or use Skip instead.",
       "bad_category": "Category must be one of: {{categories}} (now \"{{value}}\").",
-      "bad_kind": "Type must be \"食品\" (food) or \"日用品\" (supplies) (now \"{{value}}\").",
-      "bad_kind_legacy": "Type must be \"食品\" (food) or \"日用品\" (supplies) (now \"{{value}}\"; the sheet has no \"大类\" column, so the \"分类\" column is read as the type, as in the old template).",
+      "bad_kind": "Type must be \"食品\" (food) or \"日用品\" (household) (now \"{{value}}\").",
+      "bad_kind_legacy": "Type must be \"食品\" (food) or \"日用品\" (household) (now \"{{value}}\"; the sheet has no \"大类\" column, so the \"分类\" column is read as the type, as in the old template).",
       "computed_expiry_out_of_range": "The expiry date calculated from the production date and shelf life is out of range.",
       "differs_from_first": "{{fields}} differ from line {{line}}; line {{line}} is used.",
       "exists": "Already exists (same type, name, spec and unit).",

@@ -12,6 +12,7 @@
   "listSeparator": ", ",
   "date": {
     "full": "{{day}} {{monthShort}} {{year}}",
+    "compact": "{{day}} {{monthShort}} {{year}}",
     "fullWeekday": "{{weekday}}, {{day}} {{monthShort}} {{year}}",
     "monthDay": "{{day}} {{monthShort}}",
     "monthDayWeekday": "{{weekday}}, {{day}} {{monthShort}}",
@@ -19,6 +20,11 @@
     "month": "{{monthShort}}",
     "day": "{{day}}",
     "dayRange": "{{start}}–{{end}}",
+    "year": "{{year}}",
+    "monthRange": "{{start}}–{{end}} {{year}}",
+    "calendarYear": "{{year}}",
+    "calendarYearMonth": "{{monthName}} {{year}}",
+    "calendarMonth": "{{monthShort}}",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "Januari",
@@ -58,6 +64,15 @@
       "6": "Sabtu"
     },
     "weekdaysShort": {
+      "0": "Min",
+      "1": "Sen",
+      "2": "Sel",
+      "3": "Rab",
+      "4": "Kam",
+      "5": "Jum",
+      "6": "Sab"
+    },
+    "weekdaysNarrow": {
       "0": "Min",
       "1": "Sen",
       "2": "Sel",

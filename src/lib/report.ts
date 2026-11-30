@@ -2,14 +2,13 @@
  * 报表的纯函数：算时间段、汇总库存 / 进货 / 消耗 / 设备，生成导出表格的行。有单测。
  * 数据由 src/db/report.ts 一次取回，这里只做计算，不碰数据库。
  * 时间段的名字、导出表格的表头和「类型」「大类」这两列按当前语言写（locales 的 report.json）；
- * 出库原因是内置选项的（用掉、过期丢弃……）也按当前语言写，用户自己填的备注、分类、名称原样写。
+ * 内置选项（出库原因、App 记的备注、默认分类、默认单位、默认办公点）也按当前语言写，用户自己填的备注、分类、单位、名称原样写。
  * 汇总里的原因、配置分组用存库的中文原值，显示时再翻（i18n/builtins/report.ts）。
  */
 
-import { builtinLabel } from '../i18n/builtins';
-import { OUT_REASON_LABELS } from '../i18n/builtins/report';
+import { categoryLabel, movementNoteLabel, unitLabel } from '../i18n/builtins/stock';
 import { currentLanguage } from '../i18n/current';
-import { formatDate, formatNumber, monthName } from '../i18n/format';
+import { formatDate, formatMonthRange, formatNumber } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import { textCell, type CsvCell } from './csv';
 import { describeConfig, hasComputerConfig } from './devicePresets';
@@ -70,16 +69,12 @@ export function periodRange(key: ReportPeriodKey, now: Date = new Date()): Repor
     end = new Date(year, month + 1, 1);
     label =
       start.getFullYear() === year
-        ? i18n.t('report.period.monthsInYear', {
-            year,
-            startMonth: monthName(start.getMonth() + 1, currentLanguage()),
-            endMonth: monthName(month + 1, currentLanguage()),
-          })
+        ? formatMonthRange(year, start.getMonth() + 1, month + 1, currentLanguage())
         : `${monthLabel(start.getFullYear(), start.getMonth())}–${monthLabel(year, month)}`;
   } else {
     start = new Date(year, 0, 1);
     end = new Date(year + 1, 0, 1);
-    label = i18n.t('report.period.year', { year });
+    label = formatDate({ year, month: 1, day: 1 }, 'year', currentLanguage());
   }
   return { key, label, startIso: start.toISOString(), endIso: end.toISOString() };
 }
@@ -183,7 +178,7 @@ export function summarizeInventory(
         productId: product.id,
         name: product.name,
         kind: product.kind,
-        detail: i18n.t('report.detail.remaining', { qty: formatNumber(roundQty(product.totalQty), currentLanguage()), unit: product.unit }),
+        detail: i18n.t('report.detail.remaining', { qty: formatNumber(roundQty(product.totalQty), currentLanguage()), unit: unitLabel(product.unit) }),
       });
     }
     const status = expiryStatus(product.nearestExpiry, today, product.expiryLeadDays ?? defaultLeadDays);
@@ -570,9 +565,9 @@ export type CsvTable = { header: string[]; rows: CsvCell[][] };
 
 /** 「类型」列：入库、出库、调整（按当前语言） */
 function movementTypeLabel(type: ReportMovement['type']): string {
-  if (type === 'in') return i18n.t('report.export.movementType.in');
-  if (type === 'out') return i18n.t('report.export.movementType.out');
-  return i18n.t('report.export.movementType.adjust');
+  if (type === 'in') return i18n.t('common.movement.in');
+  if (type === 'out') return i18n.t('common.movement.out');
+  return i18n.t('common.movement.adjust');
 }
 
 function pad2(value: number): string {
@@ -590,10 +585,9 @@ export function formatLocalTimestamp(iso: string): string {
 
 type OfficeNameOf = (officeId: number) => string;
 
-/** 「原因/备注」列：出库原因是内置选项的按当前语言写，别的备注原样 */
-function noteCell(movement: Pick<ReportMovement, 'type' | 'note'>): string | null {
-  if (movement.type !== 'out' || !movement.note) return movement.note;
-  return builtinLabel(OUT_REASON_LABELS, movement.note, currentLanguage());
+/** 「原因/备注」列：App 存的内置备注（出库原因、删除这一批、开启同步时的库存）按当前语言写，别的备注原样 */
+function noteCell(movement: Pick<ReportMovement, 'note'>): string | null {
+  return movement.note ? movementNoteLabel(movement.note, currentLanguage()) : movement.note;
 }
 
 /** 「办公点 / 地点」列的表头（按使用场景和当前语言） */
@@ -605,29 +599,29 @@ export function movementTable(movements: readonly ReportMovement[], officeName: 
   return {
     // 大类是食品 / 日用品，分类是粮油米面这些
     header: [
-      i18n.t('report.export.columns.time'),
+      i18n.t('common.fields.time'),
       placeColumn(),
-      i18n.t('report.export.columns.kind'),
-      i18n.t('report.export.columns.category'),
+      i18n.t('common.fields.kind'),
+      i18n.t('common.fields.category'),
       i18n.t('report.export.columns.product'),
       i18n.t('report.export.columns.type'),
-      i18n.t('report.export.columns.delta'),
-      i18n.t('report.export.columns.unit'),
+      i18n.t('common.fields.delta'),
+      i18n.t('common.fields.unit'),
       i18n.t('report.export.columns.inputAs'),
-      i18n.t('report.export.columns.unitPrice'),
-      i18n.t('report.export.columns.totalPrice'),
+      i18n.t('common.fields.unitPrice'),
+      i18n.t('common.fields.totalPrice'),
       i18n.t('report.export.columns.note'),
     ],
     rows: movements.map((movement) => [
       formatLocalTimestamp(movement.happenedAt),
       officeName(movement.officeId),
       kindLabel(movement.kind),
-      movement.category,
+      movement.category ? categoryLabel(movement.category) : movement.category,
       movement.productName,
       movementTypeLabel(movement.type),
       roundQty(movement.delta),
-      movement.unit,
-      movement.inputUnit && movement.inputQty !== null ? `${roundQty(movement.inputQty)} ${movement.inputUnit}` : null,
+      unitLabel(movement.unit),
+      movement.inputUnit && movement.inputQty !== null ? `${roundQty(movement.inputQty)} ${unitLabel(movement.inputUnit)}` : null,
       movement.unitPrice,
       movement.totalPrice,
       noteCell(movement),
@@ -652,31 +646,31 @@ export function stockTable(
     const base: CsvCell[] = [
       officeName(product.officeId),
       kindLabel(product.kind),
-      product.category,
+      product.category ? categoryLabel(product.category) : product.category,
       product.name,
       textCell(product.barcode),
     ];
     const productBatches = batchesByProduct.get(product.id) ?? [];
     if (!productBatches.length) {
-      rows.push([...base, 0, product.unit, null, null, product.location]);
+      rows.push([...base, 0, unitLabel(product.unit), null, null, product.location]);
       continue;
     }
     for (const batch of productBatches) {
-      rows.push([...base, roundQty(batch.quantity), product.unit, batch.expiryDate, batch.addedOn, product.location]);
+      rows.push([...base, roundQty(batch.quantity), unitLabel(product.unit), batch.expiryDate, batch.addedOn, product.location]);
     }
   }
   return {
     header: [
       placeColumn(),
-      i18n.t('report.export.columns.kind'),
-      i18n.t('report.export.columns.category'),
+      i18n.t('common.fields.kind'),
+      i18n.t('common.fields.category'),
       i18n.t('report.export.columns.product'),
-      i18n.t('report.export.columns.barcode'),
-      i18n.t('report.export.columns.quantity'),
-      i18n.t('report.export.columns.unit'),
-      i18n.t('report.export.columns.expiryDate'),
-      i18n.t('report.export.columns.addedOn'),
-      i18n.t('report.export.columns.location'),
+      i18n.t('common.fields.barcode'),
+      i18n.t('common.fields.quantity'),
+      i18n.t('common.fields.unit'),
+      i18n.t('common.fields.expiryDate'),
+      i18n.t('common.fields.addedOn'),
+      i18n.t('common.fields.location'),
     ],
     rows,
   };
@@ -713,21 +707,21 @@ function fullDeviceTable(
   return {
     header: [
       placeColumn(),
-      i18n.t('report.export.columns.deviceCategory'),
-      i18n.t('report.export.columns.name'),
-      i18n.t('report.export.columns.model'),
-      i18n.t('report.export.columns.chip'),
-      i18n.t('report.export.columns.memory'),
-      i18n.t('report.export.columns.storage'),
-      i18n.t('report.export.columns.serialNo'),
-      i18n.t('report.export.columns.invoiceNo'),
-      i18n.t('report.export.columns.quantity'),
-      i18n.t('report.export.columns.out'),
-      i18n.t('report.export.columns.inStock'),
-      i18n.t('report.export.columns.holders'),
-      i18n.t('report.export.columns.purchaseDate'),
-      i18n.t('report.export.columns.warrantyUntil'),
-      i18n.t('report.export.columns.accessories'),
+      i18n.t('common.fields.deviceCategory'),
+      i18n.t('common.fields.name'),
+      i18n.t('common.fields.model'),
+      i18n.t('common.fields.chip'),
+      i18n.t('common.fields.memory'),
+      i18n.t('common.fields.storage'),
+      i18n.t('common.fields.serialNo'),
+      i18n.t('common.fields.invoiceNo'),
+      i18n.t('common.fields.quantity'),
+      i18n.t('common.status.checkedOut'),
+      i18n.t('common.status.inStock'),
+      i18n.t('common.fields.person'),
+      i18n.t('common.fields.purchaseDate'),
+      i18n.t('common.fields.warrantyEnd'),
+      i18n.t('common.fields.accessories'),
     ],
     rows: devices.map((device) => {
       const out = Math.min(device.outQty, device.quantity);

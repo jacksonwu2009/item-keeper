@@ -1,3 +1,5 @@
+import { deviceCategoryLabel } from '../i18n/builtins/devices';
+import { categoryLabel as stockCategoryLabel } from '../i18n/builtins/stock';
 import { formatDateTime } from '../i18n/format';
 import { currentLanguage } from '../i18n/current';
 import { fixedT, i18n } from '../i18n/i18n';
@@ -47,7 +49,7 @@ export const NOTHING_PICKED = fixedT(SOURCE_LANGUAGE)('stocktake.scope.nothingPi
 export type ScopeMoreKey = 'stocktake.scope.moreCategories' | 'stocktake.scope.moreLocations';
 
 function noCategoryLabel(): string {
-  return i18n.t('stocktake.scope.noCategory');
+  return i18n.t('common.uncategorized');
 }
 
 function noLocationLabel(): string {
@@ -242,17 +244,19 @@ export function locationChoices(groups: readonly ScopeGroup[], kinds: readonly S
 function categoryLabels(categories: readonly StocktakeCategory[]): string[] {
   const kindsByName = new Map<string, Set<StocktakeKind>>();
   for (const entry of categories) {
-    const name = entry.category ?? noCategoryLabel();
+    const name = categoryLabel(entry.category, entry.kind);
     kindsByName.set(name, (kindsByName.get(name) ?? new Set()).add(entry.kind));
   }
   return categories.map((entry) => {
-    const name = entry.category ?? noCategoryLabel();
+    const name = categoryLabel(entry.category, entry.kind);
     return (kindsByName.get(name)?.size ?? 0) > 1 ? i18n.t('stocktake.scope.nameWithKind', { name, kind: STOCKTAKE_KIND_LABEL[entry.kind] }) : name;
   });
 }
 
-export function categoryLabel(category: string | null): string {
-  return category ?? noCategoryLabel();
+/** 分类的显示名：默认分类（食品、日用品的「其他」，设备的「电脑」这类）按当前语言翻，用户自己起的原样；没选分类的写「没选分类」 */
+export function categoryLabel(category: string | null, kind: StocktakeKind): string {
+  if (category === null) return noCategoryLabel();
+  return kind === 'devices' ? deviceCategoryLabel(category, currentLanguage()) : stockCategoryLabel(category, currentLanguage());
 }
 
 export function locationLabel(location: string | null): string {
@@ -395,7 +399,7 @@ export function groupViewItems<T extends ViewItem>(items: readonly T[], byCatego
       kind: bucket.kind,
       title: i18n.t('stocktake.scope.groupTitleCategory', {
         kind: STOCKTAKE_KIND_LABEL[bucket.kind],
-        category: categoryLabel(bucket.category),
+        category: categoryLabel(bucket.category, bucket.kind),
         count: bucket.data.length,
       }),
       data: bucket.data,
@@ -458,6 +462,6 @@ export function viewLocationOptions(items: readonly ViewItem[]): ViewLocationOpt
 
 /** 下拉按钮上的字：「分类：全部」「分类：零食等 2 类」「位置：茶水间」 */
 export function describeViewPick(names: readonly string[], more: ScopeMoreKey): string {
-  if (!names.length) return i18n.t('stocktake.scope.all');
+  if (!names.length) return i18n.t('common.all');
   return names.length === 1 ? names[0] : i18n.t(more, { names: names[0], count: names.length });
 }

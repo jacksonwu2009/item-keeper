@@ -8,9 +8,7 @@
     "thisMonth": "今月",
     "lastMonth": "先月",
     "last3Months": "直近3か月",
-    "thisYear": "今年",
-    "monthsInYear": "{{year}}年{{startMonth}}〜{{endMonth}}",
-    "year": "{{year}}年"
+    "thisYear": "今年"
   },
   "scopeHint": "入荷・消費は {{period}} の集計です。在庫概要と機器は現在の状況です。",
   "staleData": "{{error}}（以下は前回読み込んだデータです）",
@@ -30,7 +28,7 @@
     "chartByMonth": "月別の入荷金額",
     "series": "入荷",
     "stockInTimes_other": "入庫 {{count}}回",
-    "byCategory": "分類別"
+    "byCategory": "カテゴリ別"
   },
   "consumption": {
     "titleWithPeriod": "消費（{{period}}）",
@@ -45,52 +43,38 @@
     "times_other": "{{count}}回"
   },
   "devices": {
-    "title": "機器",
-    "out": "貸出中",
-    "inStock": "在庫",
     "byCategory": "種類別",
     "topHolders": "借りている数が多い人",
     "none": "機器はまだありません。",
-    "pieces_other": "{{count}}点",
-    "people_other": "{{count}}人",
     "byDepartment": "部署別の機器",
     "noHolders": "現在、機器を借りている人はいません。",
     "departmentHint": "現在機器を借りている人の所属部署ごとに集計しています。部署は「管理」→ 従業員リストで各人に設定します。"
   },
   "reason": {
-    "used": "使い切り",
-    "expired": "期限切れで廃棄",
-    "broken": "破損",
-    "gift": "譲渡",
-    "other": "その他",
     "none": "理由なし"
   },
   "noConfig": "構成未登録",
-  "uncategorized": "分類なし",
   "categoryWithKind": "{{category}}（{{kind}}）",
   "restCategories_other": "ほか{{count}}分類",
   "detail": {
     "title": "明細",
     "titles": {
-      "products": "物品明細",
+      "products": "品目明細",
       "purchases": "入荷明細",
       "consumption": "消費明細",
       "losses": "損耗明細",
       "devices": "機器明細"
     },
     "now": "現在",
-    "allCategories": "すべての分類",
     "allDeviceCategories": "すべての種類",
     "total_other": "全{{count}}件",
     "searchProducts": "名前で検索",
-    "searchDevices": "名前・型番・シリアル番号・利用者で検索",
+    "searchDevices": "名前・型番・シリアル番号・使用者で検索",
     "searchDevicesHome": "名前・型番・シリアル番号・使っている人で検索",
-    "noMatch": "該当するものがありません",
     "noMatchHint": "キーワードや絞り込み条件を変えてみてください。",
     "end": "これ以上はありません",
     "status": {
-      "out": "貸出中",
-      "inStock": "在庫"
+      "out": "貸出中"
     },
     "deviceTotal_other": "計{{count}}点",
     "deviceOut": "貸出 {{qty}}",
@@ -111,58 +95,17 @@
     "devices": "機器一覧をエクスポート",
     "nothing": "エクスポートできる記録がありません",
     "nothingInPeriod": "{{period}}の入出庫記録はありません。",
-    "failed": "エクスポートに失敗しました",
-    "retry": "もう一度お試しください",
     "incomplete": "レポートのデータを最後まで受信できませんでした（接続の中断またはサーバーエラー）。もう一度お試しください",
     "fileMovements": "入出庫明細",
     "fileStock": "現在の在庫",
     "fileDevices": "機器一覧",
     "columns": {
-      "time": "日時",
-      "kind": "大分類",
-      "category": "分類",
-      "product": "物品",
+      "product": "品目",
       "type": "種別",
-      "delta": "数量の増減",
-      "unit": "単位",
       "inputAs": "入力単位",
-      "unitPrice": "単価",
-      "totalPrice": "合計金額",
       "note": "理由/メモ",
       "order": "伝票",
-      "reversal": "取り消し",
-      "barcode": "バーコード",
-      "quantity": "数量",
-      "expiryDate": "期限",
-      "addedOn": "入庫日",
-      "location": "保管場所",
-      "deviceCategory": "種類",
-      "name": "名前",
-      "model": "型番",
-      "chip": "チップ",
-      "memory": "メモリ",
-      "storage": "ストレージ",
-      "serialNo": "シリアル番号",
-      "invoiceNo": "請求書番号",
-      "out": "貸出",
-      "inStock": "在庫",
-      "holders": "利用者",
-      "holdersHome": "使っている人",
-      "purchaseDate": "購入日",
-      "warrantyUntil": "保証期限",
-      "accessories": "付属品"
-    },
-    "movementType": {
-      "in": "入庫",
-      "out": "出庫",
-      "adjust": "調整",
-      "countOffset": "棚卸しに含む"
-    },
-    "orderKind": {
-      "transfer": "移動伝票",
-      "reversal": "取消伝票",
-      "stockIn": "入庫伝票",
-      "stockOut": "出庫伝票"
+      "holdersHome": "使っている人"
     },
     "reverses": "{{time}} の{{type}} {{qty}} を取り消し",
     "reversedAt": "取り消し済み（{{time}}）"

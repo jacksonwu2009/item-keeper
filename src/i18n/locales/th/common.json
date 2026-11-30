@@ -37,31 +37,35 @@
     "reminderPrefixHome": "บ้าน: ",
     "reminderPrefixOffice": "ที่ทำงาน: "
   },
-  "all": "ทั้งหมด",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "กำลังโหลด",
   "loadFailed": "โหลดข้อมูลไม่ได้",
-  "loadFailedRetry": "โหลดข้อมูลไม่ได้ โปรดลองอีกครั้ง",
   "copyFailed": "คัดลอกไม่ได้ โปรดเลือกข้อความด้านบนแล้วคัดลอกเอง",
   "qrScanHint": "สแกนคิวอาร์โค้ดนี้ด้วยแอปยืนยันตัวตน",
   "actions": {
     "close": "ปิด",
-    "cancel": "ยกเลิก",
-    "confirm": "ตกลง",
     "clear": "ล้าง",
-    "delete": "ลบ",
-    "edit": "แก้ไข",
     "undo": "เลิกทำ",
-    "retry": "ลองอีกครั้ง",
     "copy": "คัดลอก",
     "copied": "คัดลอกแล้ว",
     "more": "เพิ่มเติม",
     "addManually": "เพิ่มเอง",
-    "save": "บันทึก",
-    "ok": "ตกลง",
     "open": "เปิด",
-    "retryLater": "โปรดลองอีกครั้ง"
+    "cancel": "ยกเลิก",
+    "save": "บันทึก",
+    "delete": "ลบ",
+    "edit": "แก้ไข",
+    "retry": "ลองอีกครั้ง",
+    "add": "เพิ่ม",
+    "confirm": "ตกลง",
+    "retryLater": "โปรดลองอีกครั้ง",
+    "done": "เสร็จ",
+    "lookAgain": "ตรวจดูอีกครั้ง",
+    "rename": "เปลี่ยนชื่อ",
+    "saveChanges": "บันทึกการแก้ไข",
+    "addToList": "เพิ่ม",
+    "addAndScanNext": "เพิ่มแล้วสแกนต่อ",
+    "newProduct": "รายการใหม่"
   },
   "nav": {
     "home": "หน้าแรก",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "อาหาร",
-    "daily": "ของใช้"
+    "daily": "ของใช้",
+    "devices": "อุปกรณ์"
   },
   "tabs": {
-    "home": "การเตือน",
-    "devices": "อุปกรณ์",
     "settings": "ตั้งค่า"
   },
   "screens": {
-    "manage": "การจัดการ",
     "newProduct": "เพิ่มสิ่งของ",
+    "orders": "เอกสาร",
+    "stocktake": "ตรวจนับ",
+    "backup": "นำเข้าและส่งออก",
     "editProduct": "แก้ไขสิ่งของ",
     "newDevice": "เพิ่มอุปกรณ์",
     "editDevice": "แก้ไขอุปกรณ์",
-    "orders": "เอกสาร",
-    "stockIn": "ใบรับเข้า",
-    "stockOut": "ใบเบิกออก",
-    "transfer": "ใบโอนย้าย",
-    "stocktake": "ตรวจนับ",
-    "backup": "นำเข้าและส่งออก"
+    "manage": "การจัดการ"
   },
   "status": {
     "expired": "หมดอายุแล้ว",
     "expiring": "ใกล้หมดอายุ",
     "lowStock": "สต็อกต่ำ",
     "warrantySoon": "ประกันใกล้หมด",
-    "warrantyExpired": "หมดประกันแล้ว"
+    "warrantyExpired": "หมดประกันแล้ว",
+    "inStock": "ในคลัง",
+    "checkedOut": "ยืมออก"
   },
   "alert": {
     "webChoice": "กด \"ตกลง\" เพื่อ: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "ลด",
     "decreaseLabeled": "ลด{{label}}",
     "increase": "เพิ่ม",
-    "increaseLabeled": "เพิ่ม{{label}}"
+    "increaseLabeled": "เพิ่ม{{label}}",
+    "qtyPositive": "กรอกจำนวนที่มากกว่า 0"
   },
   "export": {
     "shareTitle": "บันทึกหรือส่งตาราง",
-    "shareUnavailable": "มือถือเครื่องนี้ไม่รองรับการแชร์ของระบบ จึงบันทึกตารางไม่ได้"
+    "shareUnavailable": "มือถือเครื่องนี้ไม่รองรับการแชร์ของระบบ จึงบันทึกตารางไม่ได้",
+    "failed": "ส่งออกไม่สำเร็จ"
   },
   "dates": {
     "today": "วันนี้",
@@ -136,7 +140,9 @@
     "dueInDays_other": "หมดอายุในอีก {{count}} วัน",
     "shelfLifeDays_other": "{{count}} วัน",
     "shelfLifeMonths_other": "{{count}} เดือน",
-    "shelfLifeYears_other": "{{count}} ปี"
+    "shelfLifeYears_other": "{{count}} ปี",
+    "expiresOn": "หมดอายุ {{date}}",
+    "noExpiry": "ไม่ระบุวันหมดอายุ"
   },
   "datePicker": {
     "chooseDate": "เลือกวันที่",
@@ -147,7 +153,6 @@
     "timeLabel": "เวลา",
     "pick": "เลือก{{label}}",
     "required": "โปรดเลือก{{label}}",
-    "year": "{{year}}",
     "yearColumn": "ปี",
     "monthColumn": "เดือน",
     "dayColumn": "วัน",
@@ -172,13 +177,102 @@
     "timeHint": "กรอกเวลาแบบ 09:30",
     "noSuchTime": "ไม่มีเวลานี้ กรอกเวลาแบบ 09:30"
   },
-  "cancel": "ยกเลิก",
-  "delete": "ลบ",
-  "save": "บันทึก",
-  "edit": "แก้ไข",
-  "add": "เพิ่ม",
-  "saveFailed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
   "addFailed": "เพิ่มไม่สำเร็จ ลองอีกครั้ง",
   "deleteFailed": "ลบไม่สำเร็จ ลองอีกครั้ง",
-  "retry": "ลองอีกครั้ง"
+  "missing": {
+    "product": "ไม่มีรายการนี้หรือถูกลบแล้ว",
+    "device": "ไม่มีอุปกรณ์นี้หรือถูกลบไปแล้ว",
+    "record": "ไม่มีรายการนี้หรือถูกลบแล้ว",
+    "maybeDeleted": "อาจถูกลบไปแล้ว"
+  },
+  "orderKind": {
+    "stockIn": "ใบรับเข้า",
+    "stockOut": "ใบเบิกออก",
+    "transfer": "ใบโอนย้าย",
+    "reversal": "ใบกลับรายการ"
+  },
+  "movement": {
+    "in": "รับเข้า",
+    "out": "เบิกออก",
+    "adjust": "ปรับ",
+    "countAbsorbed": "รวมในการตรวจนับแล้ว",
+    "reverse": "กลับรายการ"
+  },
+  "stockIn": {
+    "confirm": "ยืนยันรับเข้า",
+    "failed": "รับเข้าไม่สำเร็จ"
+  },
+  "stockOut": {
+    "confirm": "ยืนยันเบิกออก",
+    "failed": "เบิกออกไม่สำเร็จ",
+    "notePlaceholder": "ไม่บังคับ เช่น ใช้งานเลี้ยง"
+  },
+  "reverse": {
+    "reason": "เหตุผลที่กลับรายการ",
+    "confirm": "ยืนยันกลับรายการ",
+    "failed": "กลับรายการไม่สำเร็จ"
+  },
+  "fields": {
+    "name": "ชื่อ",
+    "quantity": "จำนวน",
+    "note": "หมายเหตุ",
+    "unit": "หน่วย",
+    "category": "หมวดหมู่",
+    "location": "ที่เก็บ",
+    "expiryDate": "วันหมดอายุ",
+    "productionDate": "วันผลิต",
+    "totalPrice": "ราคารวม",
+    "unitPrice": "ราคาต่อหน่วย",
+    "barcode": "บาร์โค้ด",
+    "spec": "ขนาด",
+    "packs": "ขนาดบรรจุ",
+    "packUnit": "หน่วยบรรจุ",
+    "lowStockThreshold": "สต็อกขั้นต่ำ",
+    "shelfLife": "อายุการเก็บ",
+    "addedOn": "วันที่รับเข้า",
+    "delta": "จำนวนที่เปลี่ยน",
+    "movements": "ประวัติรับเข้า-เบิกออก",
+    "reason": "เหตุผล",
+    "kind": "กลุ่ม",
+    "time": "เวลา",
+    "deviceCategory": "หมวดหมู่",
+    "model": "รุ่น",
+    "chip": "ชิป",
+    "memory": "แรม",
+    "storage": "ความจุ",
+    "serialNo": "หมายเลขซีเรียล",
+    "invoiceNo": "เลขที่ใบแจ้งหนี้",
+    "purchaseDate": "วันที่ซื้อ",
+    "accessories": "อุปกรณ์เสริม",
+    "person": "ผู้ใช้",
+    "issuedOn": "วันที่เบิก",
+    "returnedOn": "วันที่คืน",
+    "warrantyUntil": "วันหมดประกัน",
+    "warrantyEnd": "หมดประกัน",
+    "personName": "ชื่อ",
+    "email": "อีเมล",
+    "department": "แผนก"
+  },
+  "sentence": "{{text}}",
+  "scrollTop": "กลับขึ้นด้านบน",
+  "saveFailed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
+  "loadFailedRetry": "โหลดข้อมูลไม่ได้ โปรดลองอีกครั้ง",
+  "actionFailed": "ดำเนินการไม่สำเร็จ โปรดลองอีกครั้ง",
+  "noResults": "ไม่พบรายการที่ตรงกัน",
+  "noRecords": "ยังไม่มีรายการ",
+  "notRecorded": "ไม่ได้บันทึก",
+  "nameRequired": "กรอกชื่อ",
+  "optional": "ไม่บังคับ",
+  "info": "ข้อมูล",
+  "all": "ทั้งหมด",
+  "allCategories": "ทุกหมวดหมู่",
+  "uncategorized": "ไม่ได้เลือกหมวดหมู่",
+  "searchWithSerial": "ค้นหาชื่อ บาร์โค้ด หมายเลขซีเรียล",
+  "warrantyUntil": "ประกันถึง {{date}}",
+  "deviceUnit": "ชิ้น",
+  "pieces_other": "{{count}} ชิ้น",
+  "peopleCount_other": "{{count}} คน",
+  "reminders": "การเตือน",
+  "appName": "Item Keeper",
+  "renameTitle": "เปลี่ยนชื่อ: {{name}}"
 }

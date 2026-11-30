@@ -54,6 +54,7 @@ export const OUT_REASONS_TABLE = defineBuiltins({
 /** App 自己写进流水备注的话（删一批时记的调整） */
 const MOVEMENT_NOTES = defineBuiltins({
   删除这一批: 'stock.movementNote.batchDeleted', // i18n-allow: 存库的值
+  开启同步时的库存: 'stock.movementNote.initialStock', // i18n-allow: 存库的值（sync/link 的 INITIAL_STOCK_NOTE，服务端也存这句）
 });
 
 /** 出库备注里原因和补充说明之间的分隔（lib/stock.ts 的 outNote 存的写法） */
@@ -73,7 +74,7 @@ export function outReasonLabel(reason: string, language: Language = currentLangu
 
 /**
  * 流水上的备注：「用掉」「用掉，年会用」这类出库备注翻开头的原因，补充说明原样留着；
- * App 记的「删除这一批」整句翻；别的（用户填的、服务端记的）原样显示
+ * App 记的「删除这一批」「开启同步时的库存」整句翻；别的（用户填的、服务端记的）原样显示
  */
 export function movementNoteLabel(note: string, language: Language = currentLanguage()): string {
   if (isBuiltinValue(MOVEMENT_NOTES, note)) return builtinLabel(MOVEMENT_NOTES, note, language);

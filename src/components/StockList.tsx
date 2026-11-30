@@ -154,7 +154,7 @@ export function StockList({ kind }: { kind: StockKind }) {
             options={[
               { value: 'all', label: t('stock.list.filterAllTotal', { total: products.length }) },
               { value: 'attention', label: t('stock.list.filterAttention') },
-              { value: 'low', label: t('stock.list.lowStock') },
+              { value: 'low', label: t('common.status.lowStock') },
             ]}
             value={filter}
             onChange={setFilter}
@@ -163,7 +163,7 @@ export function StockList({ kind }: { kind: StockKind }) {
             // 一排，放不下左右滑
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
               <ChoiceChips
-                options={[{ value: '', label: t('stock.list.allCategories') }, ...categories.map((value) => ({ value, label: categoryLabel(value, lang) }))]}
+                options={[{ value: '', label: t('common.allCategories') }, ...categories.map((value) => ({ value, label: categoryLabel(value, lang) }))]}
                 value={activeCategory}
                 onChange={setCategoryFilter}
               />
@@ -201,7 +201,7 @@ export function StockList({ kind }: { kind: StockKind }) {
               }
             />
           ) : (
-            <Empty icon="search-outline" title={t('stock.list.noMatch')} text={t('stock.list.noMatchHint')} />
+            <Empty icon="search-outline" title={t('common.noResults')} text={t('stock.list.noMatchHint')} />
           )
         }
         renderItem={renderItem}
@@ -281,7 +281,7 @@ const StockRow = memo(function StockRow({
           <View style={listStyles.chips}>
             {expiry && expiry.level !== 'fine' ? <Chip text={expiry.text} tone={expiry.tone} /> : null}
             {expiry && expiry.level === 'fine' ? <Chip text={expiry.text} tone="neutral" /> : null}
-            {low ? <Chip text={t('stock.list.lowStock')} tone="warn" /> : null}
+            {low ? <Chip text={t('common.status.lowStock')} tone="warn" /> : null}
           </View>
         ) : null}
       </View>

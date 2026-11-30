@@ -12,7 +12,7 @@ export type TabRoute = (typeof TAB_ROUTES)[number];
 /** 标签的标题：底部标签栏的字、页面标题栏（iOS 上是系统大标题）都用这个。每次读时按当前语言取（用的组件要调 useTranslation，换了语言才重画） */
 export const TAB_TITLES: Readonly<Record<TabRoute, string>> = {
   get '(home)'() {
-    return i18n.t('common.tabs.home');
+    return i18n.t('common.reminders');
   },
   get food() {
     return i18n.t('common.kind.food');
@@ -21,7 +21,7 @@ export const TAB_TITLES: Readonly<Record<TabRoute, string>> = {
     return i18n.t('common.kind.daily');
   },
   get devices() {
-    return i18n.t('common.tabs.devices');
+    return i18n.t('common.kind.devices');
   },
   get settings() {
     return i18n.t('common.tabs.settings');

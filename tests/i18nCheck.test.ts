@@ -76,7 +76,7 @@ function entryParams(entry: Entry): Set<string> {
 
 /** format 模块的写法各语言用的占位不一样（有的写月份数字、有的写月份名），只要在这些里面 */
 const FORMAT_PARAMS = new Set([
-  'amount', 'unit', 'scale', 'year', 'month', 'monthName', 'monthShort', 'day', 'weekday', 'weekdayShort', 'start', 'end', 'date', 'time',
+  'amount', 'unit', 'scale', 'year', 'month', 'month2', 'day', 'day2', 'monthName', 'monthShort', 'weekday', 'weekdayShort', 'start', 'end', 'date', 'time',
 ]);
 
 describe('文案文件', () => {

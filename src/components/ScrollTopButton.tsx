@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Platform, Pressable, StyleSheet, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { useColors, makeStyles } from '../hooks/useTheme';
@@ -21,7 +22,6 @@ import { scrollTopPlan, scrollTopShown } from '../lib/scrollTop';
  */
 
 /** 读屏念的文字。多语言那一路会统一换成多语言的写法 */
-const SCROLL_TOP_LABEL = '回到顶部';
 /** 按钮直径 */
 export const SCROLL_TOP_SIZE = 48;
 /** 按钮离右边、离下面（底部安全区、标签栏、浮条）的距离 */
@@ -119,6 +119,7 @@ export function useScrollTop(listRef: RefObject<ScrollableList | null>): ScrollT
  * @param hidden 底部临时有别的条（比如删除后的「撤销」）时先收起来，免得叠在一起
  */
 export function ScrollTopButton({ control, bottom, hidden = false }: { control: ScrollTopControl; bottom: number; hidden?: boolean }) {
+  const { t } = useTranslation();
   const styles = useStyles();
   const colors = useColors();
   const scrolledDown = useSyncExternalStore(control.subscribe, control.isShown, control.isShown);
@@ -144,7 +145,7 @@ export function ScrollTopButton({ control, bottom, hidden = false }: { control: 
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={SCROLL_TOP_LABEL}
+        accessibilityLabel={t('common.scrollTop')}
         onPress={control.scrollToTop}
         hitSlop={6}
         style={({ pressed }) => [styles.circle, pressed && styles.pressed]}

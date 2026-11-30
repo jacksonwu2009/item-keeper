@@ -8,9 +8,7 @@
     "thisMonth": "เดือนนี้",
     "lastMonth": "เดือนที่แล้ว",
     "last3Months": "3 เดือนล่าสุด",
-    "thisYear": "ปีนี้",
-    "monthsInYear": "{{startMonth}}–{{endMonth}} {{year}}",
-    "year": "ปี {{year}}"
+    "thisYear": "ปีนี้"
   },
   "scopeHint": "การรับเข้าและการใช้นับตาม {{period}} ส่วนภาพรวมสต็อกและอุปกรณ์เป็นสถานะปัจจุบัน",
   "staleData": "{{error}} (ด้านล่างยังเป็นข้อมูลที่โหลดครั้งก่อน)",
@@ -45,28 +43,17 @@
     "times_other": "{{count}} ครั้ง"
   },
   "devices": {
-    "title": "อุปกรณ์",
-    "out": "ยืมออก",
-    "inStock": "ในคลัง",
     "byCategory": "ตามประเภท",
     "topHolders": "ยืมมากที่สุด",
     "none": "ยังไม่มีอุปกรณ์",
-    "pieces_other": "{{count}} ชิ้น",
-    "people_other": "{{count}} คน",
     "byDepartment": "อุปกรณ์ตามแผนก",
     "noHolders": "ตอนนี้ไม่มีใครยืมอุปกรณ์",
     "departmentHint": "รวมตามแผนกของคนที่ยืมอุปกรณ์อยู่ เลือกแผนกให้แต่ละคนได้ใน \"การจัดการ\" → รายชื่อพนักงาน"
   },
   "reason": {
-    "used": "ใช้หมด",
-    "expired": "หมดอายุทิ้ง",
-    "broken": "เสีย",
-    "gift": "ให้คนอื่น",
-    "other": "อื่น ๆ",
     "none": "ไม่ได้ระบุเหตุผล"
   },
   "noConfig": "ไม่ได้บันทึกสเปก",
-  "uncategorized": "ไม่ได้เลือกหมวดหมู่",
   "categoryWithKind": "{{category}} ({{kind}})",
   "restCategories_other": "อีก {{count}} หมวดหมู่",
   "detail": {
@@ -79,18 +66,15 @@
       "devices": "รายละเอียดอุปกรณ์"
     },
     "now": "ตอนนี้",
-    "allCategories": "ทุกหมวดหมู่",
     "allDeviceCategories": "ทุกประเภท",
     "total_other": "ทั้งหมด {{count}} รายการ",
     "searchProducts": "ค้นหาชื่อ",
     "searchDevices": "ค้นหาชื่อ รุ่น หมายเลขเครื่อง หรือผู้ใช้",
     "searchDevicesHome": "ค้นหาชื่อ รุ่น หมายเลขเครื่อง หรือคนที่ใช้อยู่",
-    "noMatch": "ไม่พบรายการที่ตรงกัน",
     "noMatchHint": "ลองคำค้นหรือตัวกรองอื่น",
     "end": "หมดแล้ว",
     "status": {
-      "out": "ยืมออกอยู่",
-      "inStock": "ในคลัง"
+      "out": "ยืมออกอยู่"
     },
     "deviceTotal_other": "รวม {{count}} ชิ้น",
     "deviceOut": "ยืมออก {{qty}}",
@@ -111,58 +95,17 @@
     "devices": "ส่งออกรายการอุปกรณ์",
     "nothing": "ไม่มีรายการให้ส่งออก",
     "nothingInPeriod": "ไม่มีรายการรับเข้า-เบิกออกใน {{period}}",
-    "failed": "ส่งออกไม่สำเร็จ",
-    "retry": "โปรดลองอีกครั้ง",
     "incomplete": "ได้รับข้อมูลรายงานไม่ครบ (การเชื่อมต่อขาดหรือเซิร์ฟเวอร์ผิดพลาด) โปรดลองอีกครั้ง",
     "fileMovements": "รายการรับเข้า-เบิกออก",
     "fileStock": "สต็อกปัจจุบัน",
     "fileDevices": "รายการอุปกรณ์",
     "columns": {
-      "time": "เวลา",
-      "kind": "กลุ่ม",
-      "category": "หมวดหมู่",
       "product": "สิ่งของ",
       "type": "ประเภท",
-      "delta": "จำนวนที่เปลี่ยน",
-      "unit": "หน่วย",
       "inputAs": "หน่วยที่กรอก",
-      "unitPrice": "ราคาต่อหน่วย",
-      "totalPrice": "ราคารวม",
       "note": "เหตุผล/หมายเหตุ",
       "order": "เอกสาร",
-      "reversal": "การกลับรายการ",
-      "barcode": "บาร์โค้ด",
-      "quantity": "จำนวน",
-      "expiryDate": "วันหมดอายุ",
-      "addedOn": "วันที่รับเข้า",
-      "location": "ที่เก็บ",
-      "deviceCategory": "ประเภท",
-      "name": "ชื่อ",
-      "model": "รุ่น",
-      "chip": "ชิป",
-      "memory": "หน่วยความจำ",
-      "storage": "ที่เก็บข้อมูล",
-      "serialNo": "หมายเลขเครื่อง",
-      "invoiceNo": "เลขที่ใบแจ้งหนี้",
-      "out": "ยืมออก",
-      "inStock": "ในคลัง",
-      "holders": "ผู้ใช้",
-      "holdersHome": "คนที่ใช้อยู่",
-      "purchaseDate": "วันที่ซื้อ",
-      "warrantyUntil": "ประกันถึง",
-      "accessories": "อุปกรณ์เสริม"
-    },
-    "movementType": {
-      "in": "รับเข้า",
-      "out": "เบิกออก",
-      "adjust": "ปรับปรุง",
-      "countOffset": "รวมในการตรวจนับแล้ว"
-    },
-    "orderKind": {
-      "transfer": "ใบโอนย้าย",
-      "reversal": "ใบกลับรายการ",
-      "stockIn": "ใบรับเข้า",
-      "stockOut": "ใบเบิกออก"
+      "holdersHome": "คนที่ใช้อยู่"
     },
     "reverses": "กลับรายการ{{type}} {{qty}} เมื่อ {{time}}",
     "reversedAt": "ถูกกลับรายการแล้ว ({{time}})"

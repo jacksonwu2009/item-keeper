@@ -234,7 +234,7 @@ export default function ReportDetailScreen() {
   const scope = [officeText, detailUsesPeriod(kind) ? base.label : t('report.detail.now')].filter(Boolean).join(' · ');
   const categoryOptions = useMemo(
     () => [
-      { value: '', label: products ? t('report.detail.allCategories') : t('report.detail.allDeviceCategories') },
+      { value: '', label: products ? t('common.allCategories') : t('report.detail.allDeviceCategories') },
       ...categories.map((value) => ({ value, label: value })),
     ],
     [categories, products, t],
@@ -306,7 +306,7 @@ export default function ReportDetailScreen() {
           firstLoad ? (
             <ListPlaceholder rows={PLACEHOLDER_ROWS} rowHeight={ROW_HEIGHT} />
           ) : switching ? undefined : (
-            <Empty icon="search-outline" title={t('report.detail.noMatch')} text={t('report.detail.noMatchHint')} />
+            <Empty icon="search-outline" title={t('common.noResults')} text={t('report.detail.noMatchHint')} />
           )
         }
         ListFooterComponent={

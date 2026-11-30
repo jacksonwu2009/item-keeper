@@ -58,7 +58,7 @@ export function PriceFields({
         </View>
         <View style={priceStyles.cell}>
           <NumberField
-            label={t('stock.field.totalPrice')}
+            label={t('common.fields.totalPrice')}
             value={totalText}
             onChangeText={(text) => onChange({ source: 'total', text })}
             decimals={TOTAL_PRICE_DECIMALS}

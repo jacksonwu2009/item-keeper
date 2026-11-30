@@ -37,31 +37,35 @@
     "reminderPrefixHome": "Nhà: ",
     "reminderPrefixOffice": "Công ty: "
   },
-  "all": "Tất cả",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "Đang tải",
   "loadFailed": "Không tải được dữ liệu",
-  "loadFailedRetry": "Không tải được dữ liệu, vui lòng thử lại.",
   "copyFailed": "Không sao chép được. Hãy tự chọn đoạn chữ ở trên để sao chép.",
   "qrScanHint": "Quét mã QR này bằng ứng dụng xác thực",
   "actions": {
     "close": "Đóng",
-    "cancel": "Hủy",
-    "confirm": "OK",
     "clear": "Bỏ chọn",
-    "delete": "Xóa",
-    "edit": "Sửa",
     "undo": "Hoàn tác",
-    "retry": "Thử lại",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
     "more": "Xem thêm",
     "addManually": "Thêm thủ công",
-    "save": "Lưu",
-    "ok": "OK",
     "open": "Mở",
-    "retryLater": "Vui lòng thử lại."
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "delete": "Xóa",
+    "edit": "Sửa",
+    "retry": "Thử lại",
+    "add": "Thêm",
+    "confirm": "OK",
+    "retryLater": "Vui lòng thử lại.",
+    "done": "Xong",
+    "lookAgain": "Xem lại",
+    "rename": "Đổi tên",
+    "saveChanges": "Lưu thay đổi",
+    "addToList": "Thêm",
+    "addAndScanNext": "Thêm và quét tiếp",
+    "newProduct": "Mặt hàng mới"
   },
   "nav": {
     "home": "Trang chủ",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "Thực phẩm",
-    "daily": "Đồ dùng"
+    "daily": "Đồ dùng",
+    "devices": "Thiết bị"
   },
   "tabs": {
-    "home": "Nhắc nhở",
-    "devices": "Thiết bị",
     "settings": "Cài đặt"
   },
   "screens": {
-    "manage": "Quản lý",
     "newProduct": "Thêm mặt hàng",
+    "orders": "Phiếu",
+    "stocktake": "Kiểm kê",
+    "backup": "Nhập & xuất",
     "editProduct": "Sửa mặt hàng",
     "newDevice": "Thêm thiết bị",
     "editDevice": "Sửa thiết bị",
-    "orders": "Phiếu",
-    "stockIn": "Phiếu nhập",
-    "stockOut": "Phiếu xuất",
-    "transfer": "Phiếu điều chuyển",
-    "stocktake": "Kiểm kê",
-    "backup": "Nhập & xuất"
+    "manage": "Quản lý"
   },
   "status": {
     "expired": "Đã hết hạn",
     "expiring": "Sắp hết hạn",
     "lowStock": "Sắp hết hàng",
     "warrantySoon": "Sắp hết bảo hành",
-    "warrantyExpired": "Hết bảo hành"
+    "warrantyExpired": "Hết bảo hành",
+    "inStock": "Trong kho",
+    "checkedOut": "Đang mượn"
   },
   "alert": {
     "webChoice": "Nhấn OK để: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "Giảm",
     "decreaseLabeled": "Giảm {{label}}",
     "increase": "Tăng",
-    "increaseLabeled": "Tăng {{label}}"
+    "increaseLabeled": "Tăng {{label}}",
+    "qtyPositive": "Nhập số lượng lớn hơn 0"
   },
   "export": {
     "shareTitle": "Lưu hoặc gửi bảng tính",
-    "shareUnavailable": "Điện thoại này không hỗ trợ chia sẻ của hệ thống nên không lưu được bảng tính"
+    "shareUnavailable": "Điện thoại này không hỗ trợ chia sẻ của hệ thống nên không lưu được bảng tính",
+    "failed": "Xuất không thành công"
   },
   "dates": {
     "today": "Hôm nay",
@@ -136,7 +140,9 @@
     "dueInDays_other": "Còn {{count}} ngày hết hạn",
     "shelfLifeDays_other": "{{count}} ngày",
     "shelfLifeMonths_other": "{{count}} tháng",
-    "shelfLifeYears_other": "{{count}} năm"
+    "shelfLifeYears_other": "{{count}} năm",
+    "expiresOn": "Hết hạn {{date}}",
+    "noExpiry": "Không ghi hạn"
   },
   "datePicker": {
     "chooseDate": "Chọn ngày",
@@ -147,7 +153,6 @@
     "timeLabel": "Giờ",
     "pick": "Chọn {{label}}",
     "required": "Hãy chọn {{label}}",
-    "year": "{{year}}",
     "yearColumn": "Năm",
     "monthColumn": "Tháng",
     "dayColumn": "Ngày",
@@ -172,13 +177,102 @@
     "timeHint": "Nhập giờ theo dạng 09:30",
     "noSuchTime": "Không có giờ này. Nhập giờ theo dạng 09:30"
   },
-  "cancel": "Hủy",
-  "delete": "Xóa",
-  "save": "Lưu",
-  "edit": "Sửa",
-  "add": "Thêm",
-  "saveFailed": "Lưu không thành công, hãy thử lại",
   "addFailed": "Thêm không thành công, hãy thử lại",
   "deleteFailed": "Xóa không thành công, hãy thử lại",
-  "retry": "Thử lại"
+  "missing": {
+    "product": "Mặt hàng này không tồn tại hoặc đã bị xóa",
+    "device": "Thiết bị không tồn tại hoặc đã bị xóa",
+    "record": "Bản ghi này không tồn tại hoặc đã bị xóa",
+    "maybeDeleted": "Có thể đã bị xóa."
+  },
+  "orderKind": {
+    "stockIn": "Phiếu nhập",
+    "stockOut": "Phiếu xuất",
+    "transfer": "Phiếu điều chuyển",
+    "reversal": "Phiếu đảo"
+  },
+  "movement": {
+    "in": "Nhập",
+    "out": "Xuất",
+    "adjust": "Điều chỉnh",
+    "countAbsorbed": "Đã tính trong kiểm kê",
+    "reverse": "Đảo ngược"
+  },
+  "stockIn": {
+    "confirm": "Xác nhận nhập",
+    "failed": "Không nhập kho được"
+  },
+  "stockOut": {
+    "confirm": "Xác nhận xuất",
+    "failed": "Không xuất kho được",
+    "notePlaceholder": "Tùy chọn, VD: dùng cho tiệc"
+  },
+  "reverse": {
+    "reason": "Lý do đảo ngược",
+    "confirm": "Xác nhận đảo ngược",
+    "failed": "Không đảo ngược được"
+  },
+  "fields": {
+    "name": "Tên",
+    "quantity": "Số lượng",
+    "note": "Ghi chú",
+    "unit": "Đơn vị",
+    "category": "Danh mục",
+    "location": "Vị trí cất",
+    "expiryDate": "Hạn sử dụng",
+    "productionDate": "Ngày sản xuất",
+    "totalPrice": "Thành tiền",
+    "unitPrice": "Đơn giá",
+    "barcode": "Mã vạch",
+    "spec": "Quy cách",
+    "packs": "Quy cách đóng gói",
+    "packUnit": "Đơn vị đóng gói",
+    "lowStockThreshold": "Mức tồn tối thiểu",
+    "shelfLife": "Hạn dùng",
+    "addedOn": "Ngày nhập kho",
+    "delta": "Thay đổi số lượng",
+    "movements": "Lịch sử nhập xuất",
+    "reason": "Lý do",
+    "kind": "Nhóm",
+    "time": "Thời gian",
+    "deviceCategory": "Loại",
+    "model": "Mẫu",
+    "chip": "Chip",
+    "memory": "RAM",
+    "storage": "Ổ cứng",
+    "serialNo": "Số sê-ri",
+    "invoiceNo": "Số hóa đơn",
+    "purchaseDate": "Ngày mua",
+    "accessories": "Phụ kiện",
+    "person": "Người sử dụng",
+    "issuedOn": "Ngày nhận",
+    "returnedOn": "Ngày trả",
+    "warrantyUntil": "Ngày hết bảo hành",
+    "warrantyEnd": "Hết bảo hành",
+    "personName": "Tên",
+    "email": "Email",
+    "department": "Phòng ban"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "Lên đầu trang",
+  "saveFailed": "Lưu không thành công, hãy thử lại",
+  "loadFailedRetry": "Không tải được dữ liệu, vui lòng thử lại.",
+  "actionFailed": "Thao tác thất bại, hãy thử lại",
+  "noResults": "Không có kết quả",
+  "noRecords": "Chưa có bản ghi.",
+  "notRecorded": "Chưa ghi",
+  "nameRequired": "Nhập tên",
+  "optional": "Không bắt buộc",
+  "info": "Thông tin",
+  "all": "Tất cả",
+  "allCategories": "Tất cả danh mục",
+  "uncategorized": "Chưa chọn danh mục",
+  "searchWithSerial": "Tìm tên, mã vạch, số sê-ri",
+  "warrantyUntil": "Bảo hành đến {{date}}",
+  "deviceUnit": "chiếc",
+  "pieces_other": "{{count}} chiếc",
+  "peopleCount_other": "{{count}} người",
+  "reminders": "Nhắc nhở",
+  "appName": "Item Keeper",
+  "renameTitle": "Đổi tên: {{name}}"
 }

@@ -320,7 +320,7 @@ export function DateWheelSheet({
       <WheelGroup>
         <WheelColumn
           accessibilityLabel={t('common.datePicker.yearColumn')}
-          items={years.map((year) => ({ label: t('common.datePicker.year', { year }), disabled: isYearDisabled(year, minimumDate) }))}
+          items={years.map((year) => ({ label: formatDate({ year, month: 1, day: 1 }, 'year', lang), disabled: isYearDisabled(year, minimumDate) }))}
           selectedIndex={Math.max(0, years.indexOf(selection.year))}
           onSelect={(index) => update({ year: years[index] })}
         />

@@ -1,33 +1,17 @@
 {
-  "title": "Orders",
-  "kind": {
-    "transfer": "Transfer order",
-    "in": "Stock-in order",
-    "out": "Stock-out order"
-  },
-  "reversalOrder": "Reversal order",
-  "deviceUnit": "pcs",
   "lineCount_one": "{{count}} line",
   "lineCount_other": "{{count}} lines",
   "totalAmount": "Total {{amount}}",
   "available": "In stock: {{quantity}} {{unit}}",
   "availableWithBreakdown": "In stock: {{quantity}} {{unit}} ({{breakdown}})",
   "qtyConverted": "{{qty}} {{unit}} ({{baseQty}} {{baseUnit}})",
-  "expires": "Expires {{date}}",
-  "noExpiry": "No expiry date",
   "linePrice": "Price {{amount}}",
   "noPrice": "No price",
   "removeLine": "Delete line {{line}}",
   "itemsCount": "Items ({{count}})",
   "actions": {
-    "cancel": "Cancel",
-    "done": "Done",
     "viewOrder": "View order",
-    "lookAgain": "Go back",
     "clearAndSwitch": "Clear and switch",
-    "add": "Add",
-    "save": "Save",
-    "addAndScanNext": "Add & scan next",
     "saveAndScan": "Save & scan"
   },
   "draft": {
@@ -40,17 +24,15 @@
     "badLineTitle": "A line isn’t complete"
   },
   "fields": {
-    "note": "Note",
     "outReason": "Reason",
-    "office": "Office",
     "fromOffice": "Source office",
     "toOffice": "Destination office",
     "transferQty": "Transfer quantity",
     "stockInQty": "Stock-in quantity",
-    "stockOutQty": "Stock-out quantity"
+    "stockOutQty": "Stock-out quantity",
+    "office": "Office"
   },
   "errors": {
-    "retry": "Please try again.",
     "officeMissing": "{{label}} doesn’t exist",
     "tooManyLines": "An order can have up to {{max}} lines. Please split it up",
     "line": "Line {{line}}: {{reason}}",
@@ -67,15 +49,12 @@
     "deviceTwice": "This device appears twice in the order",
     "targetDeviceTwice": "The destination device appears twice in the order",
     "quantityPositive": "{{label}} must be greater than 0",
-    "productMissing": "The item doesn’t exist or was deleted",
-    "deviceMissing": "The device doesn’t exist or was deleted",
     "productNotInOffice": "This item isn’t in “{{office}}”",
     "deviceNotInOffice": "This device isn’t in “{{office}}”",
     "notEnoughToTransfer": "{{office}} only has {{available}} {{unit}}, not enough to transfer {{quantity}} {{unit}}",
     "allLentOut": "All units are checked out. Return them before transferring",
     "deviceNotEnough": "Only {{inStock}} in stock, can’t transfer {{quantity}}",
     "deviceOverMax": "The quantity after transfer exceeds the limit ({{max}})",
-    "enterPositiveQty": "Enter a quantity greater than 0",
     "notEnoughStock": "Only {{available}} {{unit}} in stock",
     "deviceInStockOnly": "Only {{inStock}} in stock"
   },
@@ -96,7 +75,6 @@
     "rebatchUnsettled": "Stock was short when this stock-out was recorded and it hasn’t synced yet. The server decides how much was actually deducted, so change batches after syncing",
     "reasonRequired": "Enter a reason, e.g. “wrong quantity”",
     "reasonTooLong": "The reason can be at most {{max}} characters",
-    "recordMissing": "The record doesn’t exist or was deleted",
     "recordNoId": "This record has no ID, so it can’t be reversed",
     "onlyOutRebatch": "Only stock-out records can change batches",
     "batchGone": "The chosen batch is gone. Please choose again",
@@ -120,7 +98,6 @@
     "sourceDeviceMoved": "The original device is no longer in “{{office}}”, so it can’t be moved back"
   },
   "list": {
-    "all": "All",
     "loadFailed": "Couldn’t load. Please try again",
     "searchMore": "Search more orders (incl. item and device names)",
     "loadOlder": "Load older orders",
@@ -147,8 +124,6 @@
     "confirmTitle": "Confirm stock-in?",
     "confirmText_one": "Stock in {{count}} item to “{{office}}”. {{total}}.",
     "confirmText_other": "Stock in {{count}} items to “{{office}}”. {{total}}.",
-    "confirm": "Confirm stock-in",
-    "failed": "Couldn’t stock in",
     "doneCount_one": "{{count}} item stocked in",
     "doneCount_other": "{{count}} items stocked in",
     "noPriceOrder": "No prices on this order.",
@@ -156,13 +131,10 @@
     "officeLabel": "Stock in to which office",
     "noWritableOffice": "You have no office you can edit, so you can’t stock in.",
     "registerDevice": "Add device",
-    "newProduct": "New item",
     "pickerHint": "Scan one, fill one. Scanning the same item again opens its line. Tap a line to edit, tap × to delete.",
-    "total": "Total",
     "unpricedLines_one": "{{count}} line has no price and isn’t included.",
     "unpricedLines_other": "{{count}} lines have no price and aren’t included.",
     "notePlaceholder": "Optional, e.g. supplier, invoice no.",
-    "quantity": "Quantity",
     "mergeHint": "If the expiry date matches an existing batch, it’s merged into that batch."
   },
   "stockOut": {
@@ -173,8 +145,6 @@
     "confirmTitle": "Confirm stock-out?",
     "confirmText_one": "Remove {{count}} item from “{{office}}”. Reason: {{reason}}. {{short}}",
     "confirmText_other": "Remove {{count}} items from “{{office}}”. Reason: {{reason}}. {{short}}",
-    "confirm": "Confirm stock-out",
-    "failed": "Couldn’t stock out",
     "doneCount_one": "{{count}} item removed",
     "doneCount_other": "{{count}} items removed",
     "doneCountShort_one": "{{count}} item removed, {{short}} short on stock (deducted to 0)",
@@ -187,14 +157,11 @@
     "reasonLabel": "Reason (one per order)",
     "pickerHint": "Scanning the same item again adds 1. Each line uses the earliest-expiring stock first; for items with several batches you can choose the batches.",
     "quantityLabel": "Quantity to remove",
-    "shortWarning": "Not enough stock. Only deducts to 0 ({{quantity}} {{unit}} short)",
-    "notePlaceholder": "Optional, e.g. for the company party"
+    "shortWarning": "Not enough stock. Only deducts to 0 ({{quantity}} {{unit}} short)"
   },
   "transfer": {
     "doneTitle": "Transfer complete",
     "confirmTitle": "Review transfer",
-    "deviceQty_one": "{{count}} pc",
-    "deviceQty_other": "{{count}} pcs",
     "deviceQtyWhole_one": "{{count}} pc (whole record moves)",
     "deviceQtyWhole_other": "{{count}} pcs (whole record moves)",
     "batchesChosen": "{{qty}}, batches chosen",
@@ -236,7 +203,6 @@
     "sides": {
       "out": "Out",
       "in": "In",
-      "device": "Devices",
       "batch": "Items"
     },
     "notFound": "Order not found",
@@ -245,12 +211,7 @@
     "reversesChip": "Reversal · reverses {{uid}} ›",
     "reversedChip": "Reversed · reversal {{uid}} ›",
     "partlyReversedChip": "Partly reversed · reversal {{uid}} ›",
-    "office": "Office",
-    "time": "Time",
     "lineCount": "Lines",
-    "reason": "Reason",
-    "total": "Total",
-    "note": "Note",
     "number": "Order no.",
     "otherSideHidden": "You can’t see the other office, so its records aren’t shown here.",
     "reverseHint": "Made a mistake? Reverse it: the original stays as is and an opposite reversal order is created.",
@@ -265,22 +226,19 @@
     "reverseTransfer": "Reverse this transfer",
     "transferSheetHint": "Moves everything back: the destination deducts from the batches it received (not possible if already used) and the source gets it back; devices move back whole or by quantity.",
     "stockSheetHint": "Each line gets an opposite reversal record; the original records stay as they are.",
-    "reasonLabel": "Reason for reversal",
     "reasonPlaceholder": "e.g. wrong order, wrong quantity",
-    "confirm": "Confirm reversal",
-    "failed": "Couldn’t reverse",
     "reversed": "Reversed"
   },
   "picker": {
     "notHereTitle": "Not in this office",
     "codeNotFound": "Barcode {{code}} wasn’t found in this office.",
     "codeOrSerialNotFound": "Barcode or serial number {{code}} wasn’t found in this office.",
-    "searchWithSerial": "Search name, barcode, serial no.",
     "search": "Search name, barcode",
     "scanAdd": "Scan to add a line",
     "noMatchWithDevices": "No matching items or devices in this office.",
     "noMatch": "No matching items in this office.",
     "deviceStock": "In stock {{inStock}} / {{total}}",
     "tooMany": "Too many results, only the first few are shown. Type more to narrow it down."
-  }
+  },
+  "total": "Total"
 }

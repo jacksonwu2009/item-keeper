@@ -4,8 +4,6 @@
   "daysUnit": "hari",
   "sections": {
     "offices": "Kantor",
-    "manage": "Kelola",
-    "reminders": "Pengingat",
     "notifications": "Notifikasi",
     "entry": "Input data",
     "data": "Data",
@@ -13,7 +11,7 @@
   },
   "offices": {
     "manage": "Kelola kantor",
-    "hint": "Makanan, perlengkapan, dan peralatan masing-masing masuk ke satu kantor",
+    "hint": "Makanan, kebutuhan harian, dan perangkat masing-masing masuk ke satu kantor",
     "count": "{{count}}"
   },
   "manage": {
@@ -23,8 +21,8 @@
   },
   "reminders": {
     "expiry": "Pengingat kedaluwarsa",
-    "expiryHint": "Ingatkan saat makanan atau perlengkapan hampir atau sudah kedaluwarsa",
-    "expiryHintHome": "Ingatkan saat makanan atau perlengkapan hampir atau sudah kedaluwarsa, dan sekali 30 hari sebelum garansi perangkat habis",
+    "expiryHint": "Ingatkan saat makanan atau kebutuhan harian hampir atau sudah kedaluwarsa",
+    "expiryHintHome": "Ingatkan saat makanan atau kebutuhan harian hampir atau sudah kedaluwarsa, dan sekali 30 hari sebelum garansi perangkat habis",
     "lead": "Mulai ingatkan berapa hari sebelumnya",
     "leadHint": "Jumlah hari untuk tiap barang bisa diatur terpisah di halaman edit.",
     "leadValue_other": "{{count}} hari sebelumnya",
@@ -58,7 +56,6 @@
     "onlineLookupHint": "Hanya barcode yang dikirim ke basis data terbuka Open Food Facts. Beberapa produk lokal mungkin tidak ditemukan; ketik namanya sekali dan perangkat ini akan mengingatnya."
   },
   "data": {
-    "backup": "Impor & ekspor",
     "backupReminder": "Pengingat cadangan",
     "backupReminderValue_other": "Setelah {{count}} hari",
     "backupReminderOff": "Nonaktif",
@@ -74,10 +71,9 @@
     "currency": "Mata uang",
     "scene": "Mode penggunaan",
     "sceneHint": "Untuk rumah atau kantor, datanya dicatat terpisah",
-    "placeHint": "Makanan, perlengkapan, dan peralatan masing-masing masuk ke satu {{place}}",
+    "placeHint": "Makanan, kebutuhan harian, dan perangkat masing-masing masuk ke satu {{place}}",
     "rosterHintHome": "Pilih dari daftar ini saat mencatat siapa yang memakai",
     "rosterHintOffice": "Pilih dari daftar ini saat mencatat peminjaman",
-    "peopleCount_other": "{{count}} orang",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

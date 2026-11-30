@@ -4,8 +4,6 @@
   "daysUnit": "days",
   "sections": {
     "offices": "Offices",
-    "manage": "Management",
-    "reminders": "Reminders",
     "notifications": "Notifications",
     "entry": "Adding items",
     "data": "Data",
@@ -13,7 +11,7 @@
   },
   "offices": {
     "manage": "Manage offices",
-    "hint": "Each food item, supply and device belongs to one office",
+    "hint": "Each food item, household item and device belongs to one office",
     "count": "{{count}}"
   },
   "manage": {
@@ -23,8 +21,8 @@
   },
   "reminders": {
     "expiry": "Expiry reminders",
-    "expiryHint": "Remind me when food or supplies are about to expire or have expired",
-    "expiryHintHome": "Remind me when food or supplies are about to expire or have expired, and once 30 days before a device's warranty ends",
+    "expiryHint": "Remind me when food or household items are about to expire or have expired",
+    "expiryHintHome": "Remind me when food or household items are about to expire or have expired, and once 30 days before a device's warranty ends",
     "lead": "Days before expiry",
     "leadHint": "You can set a different number of days for an item on its edit page.",
     "leadValue_one": "{{count}} day before",
@@ -61,7 +59,6 @@
     "onlineLookupHint": "Only the barcode is sent to the Open Food Facts database. Some local products may not be found; type the name once and this device will remember it."
   },
   "data": {
-    "backup": "Import & export",
     "backupReminder": "Backup reminder",
     "backupReminderValue_one": "After {{count}} day",
     "backupReminderValue_other": "After {{count}} days",
@@ -79,11 +76,9 @@
     "currency": "Currency",
     "scene": "Usage mode",
     "sceneHint": "Home or work use. Each keeps its own data.",
-    "placeHint": "Each food item, supply and device belongs to one {{place}}",
+    "placeHint": "Each food item, household item and device belongs to one {{place}}",
     "rosterHintHome": "Pick from this list when recording who's using something",
     "rosterHintOffice": "Pick from this list when checking out equipment",
-    "peopleCount_one": "{{count}} person",
-    "peopleCount_other": "{{count}} people",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

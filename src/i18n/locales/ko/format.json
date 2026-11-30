@@ -12,6 +12,7 @@
   "listSeparator": ", ",
   "date": {
     "full": "{{year}}년 {{month}}월 {{day}}일",
+    "compact": "{{year}}. {{month}}. {{day}}.",
     "fullWeekday": "{{year}}년 {{month}}월 {{day}}일 {{weekday}}",
     "monthDay": "{{month}}월 {{day}}일",
     "monthDayWeekday": "{{month}}월 {{day}}일 {{weekday}}",
@@ -19,6 +20,11 @@
     "month": "{{month}}월",
     "day": "{{day}}일",
     "dayRange": "{{start}}~{{end}}일",
+    "year": "{{year}}년",
+    "monthRange": "{{year}}년 {{start}}~{{end}}",
+    "calendarYear": "{{year}}년",
+    "calendarYearMonth": "{{year}}년 {{month}}월",
+    "calendarMonth": "{{month}}월",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "1월",
@@ -58,6 +64,15 @@
       "6": "토요일"
     },
     "weekdaysShort": {
+      "0": "일",
+      "1": "월",
+      "2": "화",
+      "3": "수",
+      "4": "목",
+      "5": "금",
+      "6": "토"
+    },
+    "weekdaysNarrow": {
       "0": "일",
       "1": "월",
       "2": "화",

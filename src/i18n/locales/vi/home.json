@@ -23,7 +23,6 @@
     "daily": "hằng ngày",
     "everyDays_other": "mỗi {{count}} ngày"
   },
-  "warrantyUntil": "Bảo hành đến {{date}}",
   "empty": {
     "noItems": "Chưa có gì. Vào Thực phẩm, Đồ dùng để quét mã nhập kho, hoặc đăng ký máy tính và phụ kiện trong Thiết bị.",
     "noItemsHome": "Chưa có gì. Vào Thực phẩm, Đồ dùng để quét mã nhập kho, hoặc đăng ký đồ gia dụng và thiết bị số trong Thiết bị.",

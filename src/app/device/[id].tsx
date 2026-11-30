@@ -50,6 +50,8 @@ import { rescheduleReminders } from '../../lib/notifications';
 import { describeAccessories, warrantyStatus, type Accessory } from '../../lib/warranty';
 import { makeStyles, useColors } from '../../hooks/useTheme';
 import { font, radius } from '../../theme';
+import { errorText } from '../../i18n/serverErrors';
+import { currentLanguage } from '../../i18n/current';
 
 type SheetState =
   | { type: 'issue' }
@@ -112,7 +114,7 @@ export default function DeviceDetailScreen() {
     return (
       <Screen>
         <Stack.Screen options={{ title: '' }} />
-        <Empty icon="help-circle-outline" title={t('devices.detail.notFoundTitle')} text={t('devices.detail.notFoundText')} />
+        <Empty icon="help-circle-outline" title={t('devices.detail.notFoundTitle')} text={t('common.missing.maybeDeleted')} />
       </Screen>
     );
   }
@@ -134,9 +136,9 @@ export default function DeviceDetailScreen() {
       ? t('devices.detail.deleteMessageHome', { name: device.name })
       : t('devices.detail.deleteMessage', { name: device.name });
     Alert.alert(t('devices.detail.deleteTitle'), what, [
-      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.actions.cancel'), style: 'cancel' },
       {
-        text: t('common.delete'),
+        text: t('common.actions.delete'),
         style: 'destructive',
         onPress: async () => {
           await deleteDevice(db, device.id);
@@ -168,8 +170,8 @@ export default function DeviceDetailScreen() {
           <>
             <View style={deviceDetail.counts}>
               <Count label={t('devices.detail.total')} value={device.quantity} />
-              <Count label={t('devices.detail.out')} value={outQty} tone={outQty > 0 ? colors.info : undefined} />
-              <Count label={t('devices.detail.inStock')} value={available} tone={available > 0 ? colors.ok : undefined} />
+              <Count label={t('common.status.checkedOut')} value={outQty} tone={outQty > 0 ? colors.info : undefined} />
+              <Count label={t('common.status.inStock')} value={available} tone={available > 0 ? colors.ok : undefined} />
             </View>
             <Button
               title={t('devices.detail.issue')}
@@ -261,39 +263,39 @@ export default function DeviceDetailScreen() {
         </>
       ) : null}
 
-      <SectionTitle title={t('devices.detail.info')} />
+      <SectionTitle title={t('common.info')} />
       <GroupCard>
         {office.multiple ? (
           <InfoRow label={t(`common.terms.${scene}.placeLabel`)} value={office.officeName(device.officeId)} />
         ) : null}
-        <InfoRow label={t('devices.field.category')} value={categoryText} />
-        <InfoRow label={t('devices.field.model')} value={device.model ?? '—'} />
-        {showConfig ? <InfoRow label={t('devices.field.chip')} value={device.chip ?? '—'} /> : null}
-        {showConfig ? <InfoRow label={t('devices.field.memory')} value={device.memory ?? '—'} /> : null}
-        {showConfig ? <InfoRow label={t('devices.field.storage')} value={device.storage ?? '—'} /> : null}
-        <InfoRow label={t('devices.field.serialNo')} value={device.serialNo ?? '—'} />
-        <InfoRow label={t('devices.field.purchaseDate')} value={dateText(device.purchaseDate, lang)} />
-        <InfoRow label={t('devices.field.invoiceNo')} value={device.invoiceNo ?? '—'} />
+        <InfoRow label={t('common.fields.deviceCategory')} value={categoryText} />
+        <InfoRow label={t('common.fields.model')} value={device.model ?? '—'} />
+        {showConfig ? <InfoRow label={t('common.fields.chip')} value={device.chip ?? '—'} /> : null}
+        {showConfig ? <InfoRow label={t('common.fields.memory')} value={device.memory ?? '—'} /> : null}
+        {showConfig ? <InfoRow label={t('common.fields.storage')} value={device.storage ?? '—'} /> : null}
+        <InfoRow label={t('common.fields.serialNo')} value={device.serialNo ?? '—'} />
+        <InfoRow label={t('common.fields.purchaseDate')} value={dateText(device.purchaseDate, lang)} />
+        <InfoRow label={t('common.fields.invoiceNo')} value={device.invoiceNo ?? '—'} />
         <InfoRow
-          label={t('devices.field.warrantyEnd')}
-          value={device.warrantyUntil ? dateText(device.warrantyUntil, lang) : t('devices.noValue')}
+          label={t('common.fields.warrantyEnd')}
+          value={device.warrantyUntil ? dateText(device.warrantyUntil, lang) : t('common.notRecorded')}
         />
         <InfoRow
-          label={device.quantity > 1 ? t('devices.field.accessoriesEach') : t('devices.field.accessories')}
+          label={device.quantity > 1 ? t('devices.field.accessoriesEach') : t('common.fields.accessories')}
           value={accessoryText ?? t('devices.noAccessories')}
         />
-        {device.note ? <InfoRow label={t('devices.field.note')} value={device.note} /> : null}
+        {device.note ? <InfoRow label={t('common.fields.note')} value={device.note} /> : null}
       </GroupCard>
 
       <View style={deviceDetail.actions}>
         <Button
-          title={t('common.edit')}
+          title={t('common.actions.edit')}
           icon="create-outline"
           variant="secondary"
           onPress={() => router.push({ pathname: '/device/edit/[id]', params: { id: String(device.id) } })}
           style={deviceDetail.flex}
         />
-        <Button title={t('common.delete')} icon="trash-outline" variant="danger" onPress={confirmDelete} style={deviceDetail.flex} />
+        <Button title={t('common.actions.delete')} icon="trash-outline" variant="danger" onPress={confirmDelete} style={deviceDetail.flex} />
       </View>
 
       {sheet?.type === 'holder' ? (
@@ -403,7 +405,7 @@ function HolderSheet({
     try {
       await onSubmit(person, !!person && addToRoster && needsRosterAdd(roster, person));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : t('common.saveFailed'));
+      setError(caught instanceof Error ? errorText(caught, currentLanguage()) : t('devices.holder.saveFailed'));
       setBusy(false);
     }
   }
@@ -436,7 +438,7 @@ function HolderSheet({
           style={deviceDetail.flex}
         />
         <Button
-          title={t('common.save')}
+          title={t('common.actions.save')}
           loading={busy}
           disabled={!name.trim()}
           onPress={() => submit(name)}
@@ -510,7 +512,7 @@ function AssignmentSheet({
     try {
       await onSubmit({ person, quantity, issuedOn, returnedOn, note: note || null }, addPerson);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : t('common.saveFailed'));
+      setError(submitError instanceof Error ? errorText(submitError, currentLanguage()) : t('common.saveFailed'));
     } finally {
       setBusy(false);
     }
@@ -524,7 +526,7 @@ function AssignmentSheet({
         </View>
       ) : null}
       <Field
-        label={t('devices.field.person')}
+        label={t('common.fields.person')}
         required
         value={person}
         onChangeText={setPerson}
@@ -540,19 +542,19 @@ function AssignmentSheet({
       />
       {maxQuantity > 1 || (initial?.quantity ?? 1) > 1 ? (
         <IntegerField
-          label={t('devices.field.quantity')}
+          label={t('common.fields.quantity')}
           value={quantity}
           onChange={setQuantity}
           min={1}
           max={Math.max(1, maxQuantity)}
-          suffix={t('devices.unit')}
+          suffix={t('common.deviceUnit')}
           hint={t('devices.assignment.maxQuantity', { count: Math.max(1, maxQuantity) })}
         />
       ) : null}
-      <DateField label={t('devices.field.issuedOn')} required value={issuedOn} onChange={setIssuedOn} />
+      <DateField label={t('common.fields.issuedOn')} required value={issuedOn} onChange={setIssuedOn} />
       {initial ? (
         <DateField
-          label={t('devices.field.returnedOn')}
+          label={t('common.fields.returnedOn')}
           value={returnedOn}
           onChange={setReturnedOn}
           clearable
@@ -561,7 +563,7 @@ function AssignmentSheet({
         />
       ) : null}
       <Field
-        label={t('devices.field.note')}
+        label={t('common.fields.note')}
         value={note}
         onChangeText={setNote}
         placeholder={t('devices.assignment.notePlaceholder')}
@@ -575,13 +577,13 @@ function AssignmentSheet({
             style={deviceDetail.flex}
             onPress={() =>
               Alert.alert(t('devices.assignment.deleteRecordTitle'), t('devices.assignment.deleteRecordMessage'), [
-                { text: t('common.cancel'), style: 'cancel' },
-                { text: t('common.delete'), style: 'destructive', onPress: () => onDelete() },
+                { text: t('common.actions.cancel'), style: 'cancel' },
+                { text: t('common.actions.delete'), style: 'destructive', onPress: () => onDelete() },
               ])
             }
           />
         ) : null}
-        <Button title={t('common.save')} onPress={submit} loading={busy} style={deviceDetail.flex} />
+        <Button title={t('common.actions.save')} onPress={submit} loading={busy} style={deviceDetail.flex} />
       </View>
     </Sheet>
   );
@@ -622,7 +624,7 @@ function ReturnSheet({
         </View>
       ) : null}
       <DateField
-        label={t('devices.field.returnedOn')}
+        label={t('common.fields.returnedOn')}
         required
         value={returnedOn}
         onChange={setReturnedOn}
@@ -635,7 +637,7 @@ function ReturnSheet({
           onChange={setQuantity}
           min={1}
           max={assignment.quantity}
-          suffix={t('devices.unit')}
+          suffix={t('common.deviceUnit')}
           hint={t('devices.assignment.returnQuantityHint', { count: assignment.quantity })}
         />
       ) : null}
@@ -651,7 +653,7 @@ function ReturnSheet({
           try {
             await onSubmit(returnedOn, quantity);
           } catch (submitError) {
-            setError(submitError instanceof Error ? submitError.message : t('common.saveFailed'));
+            setError(submitError instanceof Error ? errorText(submitError, currentLanguage()) : t('common.saveFailed'));
           } finally {
             setBusy(false);
           }

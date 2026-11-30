@@ -10,7 +10,7 @@ export default function BackupScreen() {
   return (
     <Screen>
       {/* 标题在页面里设（和盘点页一样） */}
-      <Stack.Screen options={{ title: t('backup.title') }} />
+      <Stack.Screen options={{ title: t('common.screens.backup') }} />
       <BackupManager />
     </Screen>
   );

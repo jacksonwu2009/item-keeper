@@ -4,8 +4,6 @@
   "daysUnit": "ngày",
   "sections": {
     "offices": "Văn phòng",
-    "manage": "Quản lý",
-    "reminders": "Nhắc nhở",
     "notifications": "Thông báo",
     "entry": "Nhập liệu",
     "data": "Dữ liệu",
@@ -58,7 +56,6 @@
     "onlineLookupHint": "Chỉ gửi mã vạch đến cơ sở dữ liệu mở Open Food Facts. Có thể không tìm thấy một số sản phẩm trong nước; nhập tay một lần là máy sẽ nhớ."
   },
   "data": {
-    "backup": "Nhập & xuất",
     "backupReminder": "Nhắc sao lưu",
     "backupReminderValue_other": "Sau {{count}} ngày",
     "backupReminderOff": "Tắt",
@@ -77,7 +74,6 @@
     "placeHint": "Thực phẩm, đồ dùng và thiết bị đều thuộc về một {{place}}",
     "rosterHintHome": "Chọn từ danh sách khi ghi ai đang dùng",
     "rosterHintOffice": "Chọn từ danh sách khi ghi nhận cấp phát",
-    "peopleCount_other": "{{count}} người",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

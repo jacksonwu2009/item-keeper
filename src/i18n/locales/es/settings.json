@@ -4,8 +4,6 @@
   "daysUnit": "días",
   "sections": {
     "offices": "Oficinas",
-    "manage": "Administración",
-    "reminders": "Recordatorios",
     "notifications": "Notificaciones",
     "entry": "Registro",
     "data": "Datos",
@@ -13,7 +11,7 @@
   },
   "offices": {
     "manage": "Gestionar oficinas",
-    "hint": "Cada alimento, artículo y equipo pertenece a una oficina",
+    "hint": "Cada alimento, artículo del hogar y dispositivo pertenece a una oficina",
     "count": "{{count}}"
   },
   "manage": {
@@ -23,8 +21,8 @@
   },
   "reminders": {
     "expiry": "Avisos de caducidad",
-    "expiryHint": "Avisar cuando alimentos o artículos estén por caducar o hayan caducado",
-    "expiryHintHome": "Avisar cuando alimentos o artículos estén por caducar o hayan caducado, y una vez 30 días antes de que acabe la garantía de un dispositivo",
+    "expiryHint": "Avisar cuando alimentos o artículos del hogar estén por caducar o hayan caducado",
+    "expiryHintHome": "Avisar cuando alimentos o artículos del hogar estén por caducar o hayan caducado, y una vez 30 días antes de que acabe la garantía de un dispositivo",
     "lead": "Días de antelación",
     "leadHint": "Puedes poner otro número de días para un artículo en su página de edición.",
     "leadValue_one": "{{count}} día antes",
@@ -61,7 +59,6 @@
     "onlineLookupHint": "Solo se envía el código de barras a la base de datos abierta Open Food Facts. Puede que algunos productos locales no aparezcan; escribe el nombre una vez y este dispositivo lo recordará."
   },
   "data": {
-    "backup": "Importar y exportar",
     "backupReminder": "Aviso de copia de seguridad",
     "backupReminderValue_one": "Tras {{count}} día",
     "backupReminderValue_other": "Tras {{count}} días",
@@ -79,11 +76,9 @@
     "currency": "Moneda",
     "scene": "Modo de uso",
     "sceneHint": "En casa o en el trabajo; los datos se guardan por separado",
-    "placeHint": "Los alimentos, artículos y equipos se organizan por {{place}}",
+    "placeHint": "Los alimentos, artículos del hogar y dispositivos se organizan por {{place}}",
     "rosterHintHome": "Elige de esta lista al anotar quién lo usa",
     "rosterHintOffice": "Elige de esta lista al registrar préstamos",
-    "peopleCount_one": "{{count}} persona",
-    "peopleCount_other": "{{count}} personas",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

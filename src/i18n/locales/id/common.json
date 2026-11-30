@@ -7,7 +7,7 @@
       "placeInline": "kantor",
       "newPlacePlaceholder": "Nama kantor baru, mis. Kantor Jakarta",
       "roster": "Daftar karyawan",
-      "rosterHint": "Pilih dari daftar saat meminjamkan peralatan; nama di luar daftar juga bisa diketik.",
+      "rosterHint": "Pilih dari daftar saat meminjamkan perangkat; nama di luar daftar juga bisa diketik.",
       "personNamePlaceholder": "Nama",
       "personNotePlaceholder": "Catatan (opsional)",
       "assignmentRecords": "catatan peminjaman",
@@ -32,36 +32,40 @@
   "scene": {
     "home": "Rumah",
     "office": "Kantor",
-    "homeDescription": "Tempat disebut \"lokasi\", misalnya rumah atau rumah orang tua. Perangkat mencatat siapa yang memakai, kapan dibeli, dan sampai kapan garansinya.",
-    "officeDescription": "Tempat disebut \"kantor\", misalnya Kantor Jakarta. Peralatan dicatat saat dipinjam dan dikembalikan.",
+    "homeDescription": "Lokasi disebut \"lokasi\", misalnya rumah atau rumah orang tua. Perangkat mencatat siapa yang memakai, kapan dibeli, dan sampai kapan garansinya.",
+    "officeDescription": "Lokasi disebut \"kantor\", misalnya Kantor Jakarta. Perangkat dicatat saat dipinjam dan dikembalikan.",
     "reminderPrefixHome": "Rumah: ",
     "reminderPrefixOffice": "Kantor: "
   },
-  "all": "Semua",
-  "appName": "Item Keeper",
   "phraseSeparator": ", ",
   "loading": "Memuat",
   "loadFailed": "Gagal memuat data",
-  "loadFailedRetry": "Gagal memuat data. Coba lagi.",
   "copyFailed": "Gagal menyalin. Pilih teks di atas lalu salin secara manual.",
   "qrScanHint": "Pindai kode QR ini dengan aplikasi autentikator",
   "actions": {
     "close": "Tutup",
-    "cancel": "Batal",
-    "confirm": "OK",
     "clear": "Kosongkan",
-    "delete": "Hapus",
-    "edit": "Edit",
     "undo": "Urungkan",
-    "retry": "Coba lagi",
     "copy": "Salin",
     "copied": "Disalin",
     "more": "Selengkapnya",
     "addManually": "Tambah manual",
-    "save": "Simpan",
-    "ok": "OK",
     "open": "Buka",
-    "retryLater": "Silakan coba lagi."
+    "cancel": "Batal",
+    "save": "Simpan",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "retry": "Coba lagi",
+    "add": "Tambah",
+    "confirm": "OK",
+    "retryLater": "Silakan coba lagi.",
+    "done": "Selesai",
+    "lookAgain": "Periksa lagi",
+    "rename": "Ganti nama",
+    "saveChanges": "Simpan perubahan",
+    "addToList": "Tambah",
+    "addAndScanNext": "Tambah & pindai lagi",
+    "newProduct": "Barang baru"
   },
   "nav": {
     "home": "Beranda",
@@ -69,32 +73,30 @@
   },
   "kind": {
     "food": "Makanan",
-    "daily": "Kebutuhan harian"
+    "daily": "Kebutuhan harian",
+    "devices": "Perangkat"
   },
   "tabs": {
-    "home": "Pengingat",
-    "devices": "Perangkat",
     "settings": "Pengaturan"
   },
   "screens": {
-    "manage": "Kelola",
     "newProduct": "Barang baru",
+    "orders": "Dokumen",
+    "stocktake": "Stok opname",
+    "backup": "Impor & ekspor",
     "editProduct": "Edit barang",
     "newDevice": "Perangkat baru",
     "editDevice": "Edit perangkat",
-    "orders": "Dokumen",
-    "stockIn": "Nota masuk",
-    "stockOut": "Nota keluar",
-    "transfer": "Nota transfer",
-    "stocktake": "Stok opname",
-    "backup": "Impor & ekspor"
+    "manage": "Kelola"
   },
   "status": {
     "expired": "Kedaluwarsa",
     "expiring": "Segera kedaluwarsa",
     "lowStock": "Stok menipis",
     "warrantySoon": "Garansi segera habis",
-    "warrantyExpired": "Garansi habis"
+    "warrantyExpired": "Garansi habis",
+    "inStock": "Di gudang",
+    "checkedOut": "Dipinjam"
   },
   "alert": {
     "webChoice": "Klik OK untuk: {{action}}"
@@ -120,11 +122,13 @@
     "decrease": "Kurangi",
     "decreaseLabeled": "Kurangi {{label}}",
     "increase": "Tambah",
-    "increaseLabeled": "Tambah {{label}}"
+    "increaseLabeled": "Tambah {{label}}",
+    "qtyPositive": "Isi jumlah lebih dari 0"
   },
   "export": {
     "shareTitle": "Simpan atau kirim tabel",
-    "shareUnavailable": "Ponsel ini tidak mendukung fitur berbagi sistem, jadi tabel tidak bisa disimpan"
+    "shareUnavailable": "Ponsel ini tidak mendukung fitur berbagi sistem, jadi tabel tidak bisa disimpan",
+    "failed": "Ekspor gagal"
   },
   "dates": {
     "today": "Hari ini",
@@ -136,7 +140,9 @@
     "dueInDays_other": "Kedaluwarsa {{count}} hari lagi",
     "shelfLifeDays_other": "{{count}} hari",
     "shelfLifeMonths_other": "{{count}} bulan",
-    "shelfLifeYears_other": "{{count}} tahun"
+    "shelfLifeYears_other": "{{count}} tahun",
+    "expiresOn": "Kedaluwarsa {{date}}",
+    "noExpiry": "Tanpa tanggal kedaluwarsa"
   },
   "datePicker": {
     "chooseDate": "Pilih tanggal",
@@ -147,7 +153,6 @@
     "timeLabel": "Waktu",
     "pick": "Pilih {{label}}",
     "required": "Pilih {{label}}",
-    "year": "{{year}}",
     "yearColumn": "Tahun",
     "monthColumn": "Bulan",
     "dayColumn": "Tanggal",
@@ -172,13 +177,102 @@
     "timeHint": "Tulis waktu seperti 09:30",
     "noSuchTime": "Waktu ini tidak ada. Tulis waktu seperti 09:30"
   },
-  "cancel": "Batal",
-  "delete": "Hapus",
-  "save": "Simpan",
-  "edit": "Ubah",
-  "add": "Tambah",
-  "saveFailed": "Gagal menyimpan, coba lagi",
   "addFailed": "Gagal menambah, coba lagi",
   "deleteFailed": "Gagal menghapus, coba lagi",
-  "retry": "Coba lagi"
+  "missing": {
+    "product": "Barang tidak ada atau sudah dihapus",
+    "device": "Perangkat tidak ada atau sudah dihapus",
+    "record": "Catatan ini tidak ada atau sudah dihapus",
+    "maybeDeleted": "Mungkin sudah dihapus."
+  },
+  "orderKind": {
+    "stockIn": "Dokumen masuk",
+    "stockOut": "Dokumen keluar",
+    "transfer": "Dokumen transfer",
+    "reversal": "Dokumen pembalikan"
+  },
+  "movement": {
+    "in": "Masuk",
+    "out": "Keluar",
+    "adjust": "Penyesuaian",
+    "countAbsorbed": "Sudah termasuk stok opname",
+    "reverse": "Balik"
+  },
+  "stockIn": {
+    "confirm": "Catat masuk",
+    "failed": "Gagal mencatat masuk"
+  },
+  "stockOut": {
+    "confirm": "Catat keluar",
+    "failed": "Gagal mencatat keluar",
+    "notePlaceholder": "Opsional, mis. untuk acara"
+  },
+  "reverse": {
+    "reason": "Alasan pembalikan",
+    "confirm": "Balik",
+    "failed": "Gagal membalik"
+  },
+  "fields": {
+    "name": "Nama",
+    "quantity": "Jumlah",
+    "note": "Catatan",
+    "unit": "Satuan",
+    "category": "Kategori",
+    "location": "Lokasi simpan",
+    "expiryDate": "Tanggal kedaluwarsa",
+    "productionDate": "Tanggal produksi",
+    "totalPrice": "Harga total",
+    "unitPrice": "Harga satuan",
+    "barcode": "Barcode",
+    "spec": "Ukuran",
+    "packs": "Ukuran kemasan",
+    "packUnit": "Satuan kemasan",
+    "lowStockThreshold": "Stok minimum",
+    "shelfLife": "Masa simpan",
+    "addedOn": "Tanggal masuk",
+    "delta": "Perubahan jumlah",
+    "movements": "Riwayat stok",
+    "reason": "Alasan",
+    "kind": "Kelompok",
+    "time": "Waktu",
+    "deviceCategory": "Kategori",
+    "model": "Model",
+    "chip": "Chip",
+    "memory": "RAM",
+    "storage": "Penyimpanan",
+    "serialNo": "Nomor seri",
+    "invoiceNo": "No. faktur",
+    "purchaseDate": "Tanggal beli",
+    "accessories": "Aksesori",
+    "person": "Pengguna",
+    "issuedOn": "Tanggal pinjam",
+    "returnedOn": "Tanggal kembali",
+    "warrantyUntil": "Tanggal akhir garansi",
+    "warrantyEnd": "Garansi berakhir",
+    "personName": "Nama",
+    "email": "Email",
+    "department": "Departemen"
+  },
+  "sentence": "{{text}}.",
+  "scrollTop": "Kembali ke atas",
+  "saveFailed": "Gagal menyimpan, coba lagi",
+  "loadFailedRetry": "Gagal memuat data. Coba lagi.",
+  "actionFailed": "Gagal, coba lagi",
+  "noResults": "Tidak ada yang cocok",
+  "noRecords": "Belum ada catatan.",
+  "notRecorded": "Tidak dicatat",
+  "nameRequired": "Isi nama",
+  "optional": "Opsional",
+  "info": "Info",
+  "all": "Semua",
+  "allCategories": "Semua kategori",
+  "uncategorized": "Tanpa kategori",
+  "searchWithSerial": "Cari nama, barcode, nomor seri",
+  "warrantyUntil": "Garansi sampai {{date}}",
+  "deviceUnit": "unit",
+  "pieces_other": "{{count}} unit",
+  "peopleCount_other": "{{count}} orang",
+  "reminders": "Pengingat",
+  "appName": "Item Keeper",
+  "renameTitle": "Ganti nama: {{name}}"
 }

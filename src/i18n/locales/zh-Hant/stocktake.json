@@ -1,10 +1,4 @@
 {
-  "title": "盤點",
-  "kind": {
-    "food": "食品",
-    "daily": "日用品",
-    "devices": "設備"
-  },
   "status": {
     "open": "進行中",
     "done": "已完成",
@@ -16,7 +10,6 @@
     "surplus": "盤盈",
     "deficit": "盤虧"
   },
-  "deviceUnit": "件",
   "startedAt": "{{time}} 開始",
   "progress": "已盤 {{counted}} / {{total}}",
   "clause": "{{text}}，{{more}}",
@@ -34,11 +27,9 @@
     "more": "多 {{quantity}}"
   },
   "fields": {
-    "countedQty": "實盤數量",
-    "quantity": "數量"
+    "countedQty": "實盤數量"
   },
   "errors": {
-    "retry": "請重試",
     "ended": "這次盤點已經結束了",
     "notFound": "找不到這次盤點",
     "pickKind": "請至少選一個分類",
@@ -60,29 +51,21 @@
     "extraDuplicate": "已經有「{{batch}}」的一批了，直接填那一批的數量",
     "readOnly": "你在這個{{place}}只有唯讀權限，不能盤點",
     "startFailed": "開始盤點失敗，請重試",
-    "saveFailed": "儲存失敗，請重試",
     "enterCount": "請填數到的數量（沒有就填 0）",
     "batchLinesFailed": "沒能讀到這一項的批次，請再點一次"
   },
   "batch": {
-    "expires": "{{date}} 到期",
-    "noExpiry": "不記到期日",
     "extra": "多出的一批（{{batch}}）",
     "unknown_other": "盤點開始後又入了 {{count}} 批（{{batches}}），這幾批沒有按這次盤點調整，請再核對一下",
     "superseded": "已被之後的盤點或改數量取代，這項沒有調整",
     "lineSuperseded": "已被之後的盤點或改數量取代，這一批沒有調整"
   },
   "csv": {
-    "kind": "大類",
-    "name": "名稱",
     "batch": "批次",
-    "unit": "單位",
     "book": "帳面數量",
-    "counted": "實盤數量",
     "difference": "差異",
     "result": "結果",
     "adjusted": "是否已調整庫存",
-    "note": "備註",
     "batchTotal": "合計（按批次數）",
     "remarkSeparator": "；",
     "no": "否",
@@ -95,8 +78,6 @@
     "yes": "是（{{quantity}}）"
   },
   "scope": {
-    "all": "全部",
-    "noCategory": "未選分類",
     "noLocation": "未填位置",
     "nothingPicked": "這次挑出來沒有要盤的東西",
     "nameWithKind": "{{name}}（{{kind}}）",
@@ -142,8 +123,6 @@
     "whatToCount": "盤哪些",
     "devicesHint": "設備盤的是在庫數量（總數減去借出的）。",
     "devicesHintHome": "設備盤的是一共有幾件（正在用的也算）。",
-    "category": "分類",
-    "location": "存放位置",
     "pickKindsFirst": "先選盤哪些",
     "noLocationForDevices": "只盤設備時不按位置挑",
     "pickHint": "不選就是全部。分類和存放位置同時選時，盤兩樣都符合的。",
@@ -192,15 +171,12 @@
     "finishDevices_other": "{{count}} 種設備有差異，只記錄，不自動改數量。",
     "finishIrreversible": "完成後物品按實盤數調整庫存，不能復原。",
     "finishTitle": "完成盤點？",
-    "lookAgain": "再看看",
-    "finish": "完成",
     "finishButton": "完成盤點",
     "finishFailed": "完成失敗",
     "progressOf": "已盤 {{counted}} / 共 {{total}}",
     "progressA11y": "已盤 {{counted}} 項，共 {{total}} 項",
     "categoryPick": "分類：{{value}}",
     "locationPick": "位置：{{value}}",
-    "search": "搜尋名稱、條碼、序號",
     "searchScanner": "搜尋名稱、條碼、序號；用掃描器掃進來按 Enter 直接清點",
     "scanFind": "掃碼找物品",
     "viewTally_other": "篩出 {{number}} 樣，已盤 {{counted}}",
@@ -211,7 +187,6 @@
     "byCategory": "按分類看",
     "byLocation": "按存放位置看",
     "kindProgress": "{{kind}}（已盤 {{counted}} / {{total}}）",
-    "allCategories": "全部分類",
     "allLocations": "全部位置",
     "savedByBatch": "{{name}}：已按批次記好",
     "savedCount": "{{name}}：已記 {{quantity}} {{unit}}",
@@ -221,7 +196,6 @@
     "rowA11y": "{{name}}，{{detail}}，{{difference}}",
     "batchesDiffer": "總數相符，批次有出入",
     "book": "帳面",
-    "inStock": "在庫",
     "totalHome": "一共",
     "bookText": "{{label}} {{quantity}} {{unit}}",
     "bookTextBreakdown": "{{label}} {{quantity}} {{unit}}（{{breakdown}}）",
@@ -231,7 +205,6 @@
     "deviceHint": "借出去的不算，只數{{place}}裡的。",
     "deviceHintHome": "正在用的也算上。",
     "sameAsBook": "和帳面一樣",
-    "save": "儲存",
     "uncount": "改回未盤",
     "batchMode": "按批次數",
     "batchModeCount_other": "按批次數（{{count}} 批）",
@@ -255,7 +228,6 @@
   },
   "result": {
     "shareTitle": "儲存或傳送盤點表",
-    "exportFailed": "匯出失敗",
     "title": "盤點結果",
     "cancelledTitle": "已放棄的盤點",
     "scope": "範圍",

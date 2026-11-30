@@ -1,32 +1,16 @@
 {
-  "title": "Phiếu",
-  "kind": {
-    "transfer": "Phiếu điều chuyển",
-    "in": "Phiếu nhập kho",
-    "out": "Phiếu xuất kho"
-  },
-  "reversalOrder": "Phiếu đảo",
-  "deviceUnit": "cái",
   "lineCount_other": "{{count}} dòng",
   "totalAmount": "Tổng {{amount}}",
   "available": "Còn {{quantity}} {{unit}}",
   "availableWithBreakdown": "Còn {{quantity}} {{unit}} ({{breakdown}})",
   "qtyConverted": "{{qty}} {{unit}} ({{baseQty}} {{baseUnit}})",
-  "expires": "HSD {{date}}",
-  "noExpiry": "Không có hạn dùng",
   "linePrice": "Thành tiền {{amount}}",
   "noPrice": "Chưa nhập giá",
   "removeLine": "Xóa dòng {{line}}",
   "itemsCount": "Mặt hàng ({{count}})",
   "actions": {
-    "cancel": "Hủy",
-    "done": "Xong",
     "viewOrder": "Xem phiếu",
-    "lookAgain": "Xem lại",
     "clearAndSwitch": "Xóa và đổi",
-    "add": "Thêm",
-    "save": "Lưu",
-    "addAndScanNext": "Thêm và quét tiếp",
     "saveAndScan": "Lưu và quét"
   },
   "draft": {
@@ -38,17 +22,15 @@
     "badLineTitle": "Có dòng chưa nhập đủ"
   },
   "fields": {
-    "note": "Ghi chú",
     "outReason": "Lý do xuất",
-    "office": "Văn phòng",
     "fromOffice": "Văn phòng chuyển đi",
     "toOffice": "Văn phòng nhận",
     "transferQty": "Số lượng điều chuyển",
     "stockInQty": "Số lượng nhập",
-    "stockOutQty": "Số lượng xuất"
+    "stockOutQty": "Số lượng xuất",
+    "office": "Văn phòng"
   },
   "errors": {
-    "retry": "Vui lòng thử lại.",
     "officeMissing": "{{label}} không tồn tại",
     "tooManyLines": "Mỗi phiếu tối đa {{max}} dòng. Hãy chia thành nhiều phiếu",
     "line": "Dòng {{line}}: {{reason}}",
@@ -65,15 +47,12 @@
     "deviceTwice": "Thiết bị này xuất hiện hai lần trong phiếu",
     "targetDeviceTwice": "Thiết bị nhận xuất hiện hai lần trong phiếu",
     "quantityPositive": "{{label}} phải lớn hơn 0",
-    "productMissing": "Mặt hàng không tồn tại hoặc đã bị xóa",
-    "deviceMissing": "Thiết bị không tồn tại hoặc đã bị xóa",
     "productNotInOffice": "Mặt hàng này không thuộc “{{office}}”",
     "deviceNotInOffice": "Thiết bị này không thuộc “{{office}}”",
     "notEnoughToTransfer": "{{office}} chỉ còn {{available}} {{unit}}, không đủ để chuyển {{quantity}} {{unit}}",
     "allLentOut": "Tất cả đang cho mượn. Hãy trả lại trước khi điều chuyển",
     "deviceNotEnough": "Trong kho chỉ còn {{inStock}}, không thể chuyển {{quantity}}",
     "deviceOverMax": "Số lượng sau khi chuyển vượt giới hạn ({{max}})",
-    "enterPositiveQty": "Nhập số lượng lớn hơn 0",
     "notEnoughStock": "Chỉ còn {{available}} {{unit}}, không đủ",
     "deviceInStockOnly": "Trong kho chỉ còn {{inStock}}"
   },
@@ -94,7 +73,6 @@
     "rebatchUnsettled": "Lần xuất này được ghi khi thiếu hàng và chưa đồng bộ lên máy chủ. Số thực trừ do máy chủ quyết định, hãy đổi lô sau khi đồng bộ xong",
     "reasonRequired": "Hãy nhập lý do đảo, ví dụ “nhập sai số lượng”",
     "reasonTooLong": "Lý do tối đa {{max}} ký tự",
-    "recordMissing": "Bản ghi không tồn tại hoặc đã bị xóa",
     "recordNoId": "Bản ghi này không có mã nên không thể đảo",
     "onlyOutRebatch": "Chỉ bản ghi xuất kho mới đổi lô được",
     "batchGone": "Lô đã chọn không còn nữa, hãy chọn lại",
@@ -118,7 +96,6 @@
     "sourceDeviceMoved": "Thiết bị gốc không còn ở “{{office}}” nên không thể chuyển về"
   },
   "list": {
-    "all": "Tất cả",
     "loadFailed": "Không tải được, vui lòng thử lại",
     "searchMore": "Tìm thêm phiếu (gồm tên mặt hàng, thiết bị)",
     "loadOlder": "Xem phiếu cũ hơn",
@@ -131,7 +108,7 @@
     "noMatchHint": "Thử từ khóa hoặc loại khác.",
     "empty": "Chưa có phiếu nào",
     "emptyHint": "Các phiếu điều chuyển, nhập kho, xuất kho đã lập sẽ hiện ở đây.",
-    "intro": "Một phiếu có thể có nhiều dòng và áp dụng cùng lúc: phiếu nhập kho nhập nhiều mặt hàng một lần, phiếu xuất kho xuất nhiều mặt hàng một lần. Nhập, xuất từng món vẫn làm ở trang mặt hàng.",
+    "intro": "Một phiếu có thể có nhiều dòng và áp dụng cùng lúc: phiếu nhập kho nhập nhiều mặt hàng một lần, phiếu xuất kho xuất nhiều mặt hàng một lần. Nhập, xuất từng mặt hàng vẫn làm ở trang mặt hàng.",
     "transferNeedsTwo": "Điều chuyển cần hai văn phòng mà bạn đều sửa được.",
     "singleOffice": "Chỉ có một văn phòng thì không cần điều chuyển; thêm văn phòng trong Cài đặt để dùng.",
     "records": "Lịch sử phiếu",
@@ -144,20 +121,15 @@
     "nothingAdded": "Quét mã hoặc tìm kiếm để thêm hàng vừa mua.",
     "confirmTitle": "Xác nhận nhập kho?",
     "confirmText_other": "Nhập {{count}} mặt hàng vào “{{office}}”. {{total}}.",
-    "confirm": "Xác nhận nhập",
-    "failed": "Không nhập kho được",
     "doneCount_other": "Đã nhập {{count}} mặt hàng",
     "noPriceOrder": "Phiếu này chưa nhập giá.",
     "again": "Lập phiếu nhập mới",
     "officeLabel": "Nhập vào văn phòng nào",
     "noWritableOffice": "Bạn không có văn phòng nào sửa được nên không thể nhập kho.",
     "registerDevice": "Thêm thiết bị",
-    "newProduct": "Mặt hàng mới",
-    "pickerHint": "Quét món nào điền món đó; quét lại cùng mặt hàng sẽ mở dòng đó để sửa. Nhấn một dòng để sửa, nhấn × bên phải để xóa.",
-    "total": "Tổng",
+    "pickerHint": "Quét mặt hàng nào điền mặt hàng đó; quét lại cùng mặt hàng sẽ mở dòng đó để sửa. Nhấn một dòng để sửa, nhấn × bên phải để xóa.",
     "unpricedLines_other": "{{count}} dòng chưa nhập giá, không tính vào.",
     "notePlaceholder": "Không bắt buộc, ví dụ: nhà cung cấp, số hóa đơn",
-    "quantity": "Số lượng",
     "mergeHint": "Nếu hạn dùng trùng với lô đã có thì gộp vào lô đó."
   },
   "stockOut": {
@@ -166,8 +138,6 @@
     "shortLines_other": "Trong đó {{count}} dòng thiếu hàng, chỉ trừ về 0.",
     "confirmTitle": "Xác nhận xuất kho?",
     "confirmText_other": "Xuất {{count}} mặt hàng từ “{{office}}”, lý do: {{reason}}. {{short}}",
-    "confirm": "Xác nhận xuất",
-    "failed": "Không xuất kho được",
     "doneCount_other": "Đã xuất {{count}} mặt hàng",
     "doneCountShort_other": "Đã xuất {{count}} mặt hàng, {{short}} mặt hàng thiếu hàng chỉ trừ về 0",
     "shortfall": "Thiếu hàng, trừ thiếu {{quantity}} {{unit}}",
@@ -178,13 +148,11 @@
     "reasonLabel": "Lý do (một lý do cho cả phiếu)",
     "pickerHint": "Quét lại cùng mặt hàng sẽ cộng thêm 1. Mỗi dòng mặc định trừ lô sắp hết hạn trước; mặt hàng có nhiều lô có thể tự chọn lô.",
     "quantityLabel": "Số lượng xuất",
-    "shortWarning": "Không đủ hàng, xác nhận thì chỉ trừ về 0 (thiếu {{quantity}} {{unit}})",
-    "notePlaceholder": "Không bắt buộc, ví dụ: dùng cho tiệc cuối năm"
+    "shortWarning": "Không đủ hàng, xác nhận thì chỉ trừ về 0 (thiếu {{quantity}} {{unit}})"
   },
   "transfer": {
     "doneTitle": "Đã điều chuyển",
     "confirmTitle": "Kiểm tra phiếu điều chuyển",
-    "deviceQty_other": "{{count}} cái",
     "deviceQtyWhole_other": "{{count}} cái (chuyển cả bản ghi)",
     "batchesChosen": "{{qty}}, đã chọn lô",
     "switchFromTitle": "Đổi văn phòng chuyển đi?",
@@ -223,7 +191,6 @@
     "sides": {
       "out": "Chuyển đi",
       "in": "Nhận về",
-      "device": "Thiết bị",
       "batch": "Mặt hàng"
     },
     "notFound": "Không tìm thấy phiếu",
@@ -232,12 +199,7 @@
     "reversesChip": "Phiếu đảo · đảo {{uid}} ›",
     "reversedChip": "Đã đảo · phiếu đảo {{uid}} ›",
     "partlyReversedChip": "Đã đảo một phần · phiếu đảo {{uid}} ›",
-    "office": "Văn phòng",
-    "time": "Thời gian",
     "lineCount": "Số dòng",
-    "reason": "Lý do",
-    "total": "Tổng",
-    "note": "Ghi chú",
     "number": "Số phiếu",
     "otherSideHidden": "Bạn không xem được văn phòng bên kia nên bản ghi bên đó không hiện ở đây.",
     "reverseHint": "Ghi sai có thể đảo: phiếu gốc giữ nguyên, lập thêm một phiếu đảo ngược lại.",
@@ -251,22 +213,19 @@
     "reverseTransfer": "Đảo phiếu điều chuyển này",
     "transferSheetHint": "Chuyển về như cũ: bên nhận trừ lại theo lô đã nhận (đã dùng hết thì không đảo được), bên chuyển đi được cộng lại; thiết bị chuyển về cả chiếc hoặc giảm lại số lượng.",
     "stockSheetHint": "Mỗi dòng được ghi thêm một bản ghi đảo ngược lại, bản ghi gốc giữ nguyên.",
-    "reasonLabel": "Lý do đảo",
     "reasonPlaceholder": "Ví dụ: lập nhầm phiếu, nhập sai số lượng",
-    "confirm": "Xác nhận đảo",
-    "failed": "Không đảo được",
     "reversed": "Đã đảo"
   },
   "picker": {
     "notHereTitle": "Văn phòng này không có",
     "codeNotFound": "Không tìm thấy mã vạch {{code}} ở văn phòng này.",
     "codeOrSerialNotFound": "Không tìm thấy mã vạch hoặc số sê-ri {{code}} ở văn phòng này.",
-    "searchWithSerial": "Tìm tên, mã vạch, số sê-ri",
     "search": "Tìm tên, mã vạch",
     "scanAdd": "Quét để thêm dòng",
     "noMatchWithDevices": "Văn phòng này không có mặt hàng hay thiết bị phù hợp.",
     "noMatch": "Văn phòng này không có mặt hàng phù hợp.",
     "deviceStock": "Trong kho {{inStock}} / {{total}}",
     "tooMany": "Nhiều kết quả, chỉ hiện vài kết quả đầu. Gõ thêm để thu hẹp."
-  }
+  },
+  "total": "Tổng"
 }

@@ -97,7 +97,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
     async (next: Scene) => {
       if (!setup || next === setup.scene) return;
       const store = storeRef.current;
-      if (!store) throw new Error('场景没存上');
+      if (!store) throw new Error('场景没存上'); // i18n-allow: 不直接显示，调用方提示 settings.scene.saveFailed
       const updated: SceneSetup = { ...setup, scene: next };
       await writeSceneSetup(store, updated);
       setActiveSceneSetup(next, updated.databases);
@@ -133,7 +133,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
 
 export function useScene(): SceneState {
   const value = useContext(SceneContext);
-  if (!value) throw new Error('useScene 必须在 SceneProvider 里用');
+  if (!value) throw new Error('useScene 必须在 SceneProvider 里用'); // i18n-allow: 开发用的报错
   return value;
 }
 

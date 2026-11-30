@@ -303,7 +303,7 @@ export default function RemindersScreen() {
                 subtitle={[
                   showOffice && office.officeName(device.officeId),
                   device.category,
-                  device.warrantyUntil && t('home.warrantyUntil', { date: shortDateIn(device.warrantyUntil, today) }),
+                  device.warrantyUntil && t('common.warrantyUntil', { date: shortDateIn(device.warrantyUntil, today) }),
                 ]
                   .filter(Boolean)
                   .join(' · ')}

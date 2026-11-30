@@ -14,13 +14,13 @@ export const STOCKTAKE_KINDS: StocktakeKind[] = ['food', 'daily', 'devices'];
 /** 大类的名字：每次读时按当前语言取 */
 export const STOCKTAKE_KIND_LABEL: Readonly<Record<StocktakeKind, string>> = {
   get food() {
-    return i18n.t('stocktake.kind.food');
+    return i18n.t('common.kind.food');
   },
   get daily() {
-    return i18n.t('stocktake.kind.daily');
+    return i18n.t('common.kind.daily');
   },
   get devices() {
-    return i18n.t('stocktake.kind.devices');
+    return i18n.t('common.kind.devices');
   },
 };
 
@@ -232,7 +232,7 @@ export function adjustmentNote(expectedQty: number, countedQty: number, applied:
 
 /** 一项的单位：设备库里存的是「件」，按当前语言显示；物品是用户填的单位，原样 */
 export function itemUnit(item: { itemType: 'product' | 'device'; unit: string }): string {
-  return item.itemType === 'device' ? i18n.t('stocktake.deviceUnit') : item.unit;
+  return item.itemType === 'device' ? i18n.t('common.deviceUnit') : item.unit;
 }
 
 export type CsvItem = CountedValues & {
@@ -289,11 +289,11 @@ export function buildStocktakeCsv(items: readonly CsvItem[], status: StocktakeSt
   });
   return toCsv(
     [
-      i18n.t('stocktake.csv.kind'),
-      i18n.t('stocktake.csv.name'),
-      i18n.t('stocktake.csv.unit'),
+      i18n.t('common.fields.kind'),
+      i18n.t('common.fields.name'),
+      i18n.t('common.fields.unit'),
       i18n.t('stocktake.csv.book'),
-      i18n.t('stocktake.csv.counted'),
+      i18n.t('stocktake.fields.countedQty'),
       i18n.t('stocktake.csv.difference'),
       i18n.t('stocktake.csv.result'),
       i18n.t('stocktake.csv.adjusted'),

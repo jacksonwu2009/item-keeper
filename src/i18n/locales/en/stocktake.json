@@ -1,10 +1,4 @@
 {
-  "title": "Stocktake",
-  "kind": {
-    "food": "Food",
-    "daily": "Supplies",
-    "devices": "Devices"
-  },
   "status": {
     "open": "In progress",
     "done": "Completed",
@@ -16,7 +10,6 @@
     "surplus": "Surplus",
     "deficit": "Shortage"
   },
-  "deviceUnit": "pcs",
   "startedAt": "Started {{time}}",
   "progress": "Counted {{counted}} / {{total}}",
   "clause": "{{text}}, {{more}}",
@@ -34,11 +27,9 @@
     "more": "{{quantity}} more"
   },
   "fields": {
-    "countedQty": "Counted quantity",
-    "quantity": "Quantity"
+    "countedQty": "Counted quantity"
   },
   "errors": {
-    "retry": "Please try again.",
     "ended": "This stocktake has already ended",
     "notFound": "Stocktake not found",
     "pickKind": "Choose at least one category",
@@ -60,13 +51,10 @@
     "extraDuplicate": "There’s already a batch “{{batch}}”. Fill in that batch instead",
     "readOnly": "You have view-only access to this {{place}}, so you can’t do a stocktake",
     "startFailed": "Couldn’t start the stocktake. Please try again",
-    "saveFailed": "Couldn’t save. Please try again",
     "enterCount": "Enter the counted quantity (0 if none)",
     "batchLinesFailed": "Couldn’t load this item’s batches. Tap it again"
   },
   "batch": {
-    "expires": "Expires {{date}}",
-    "noExpiry": "No expiry date",
     "extra": "Extra batch ({{batch}})",
     "unknown_one": "{{count}} batch was stocked in after the stocktake started ({{batches}}) and wasn’t adjusted by this stocktake. Please check it again",
     "unknown_other": "{{count}} batches were stocked in after the stocktake started ({{batches}}) and weren’t adjusted by this stocktake. Please check them again",
@@ -74,16 +62,11 @@
     "lineSuperseded": "Replaced by a later stocktake or quantity change, this batch wasn’t adjusted"
   },
   "csv": {
-    "kind": "Type",
-    "name": "Name",
     "batch": "Batch",
-    "unit": "Unit",
     "book": "Recorded qty",
-    "counted": "Counted qty",
     "difference": "Difference",
     "result": "Result",
     "adjusted": "Stock adjusted",
-    "note": "Notes",
     "batchTotal": "Total (by batch)",
     "remarkSeparator": "; ",
     "no": "No",
@@ -96,8 +79,6 @@
     "yes": "Yes ({{quantity}})"
   },
   "scope": {
-    "all": "All",
-    "noCategory": "No category",
     "noLocation": "No location",
     "nothingPicked": "Nothing to count in this selection",
     "nameWithKind": "{{name}} ({{kind}})",
@@ -146,8 +127,6 @@
     "whatToCount": "What to count",
     "devicesHint": "Devices are counted by quantity in stock (total minus checked out).",
     "devicesHintHome": "Devices are counted by total quantity (including ones in use).",
-    "category": "Category",
-    "location": "Storage location",
     "pickKindsFirst": "Choose what to count first",
     "noLocationForDevices": "Not used when counting devices only",
     "pickHint": "Leave empty for all. If you pick both categories and locations, only things matching both are counted.",
@@ -206,15 +185,12 @@
     "finishDevices_other": "{{count}} devices have differences. They’re only recorded; quantities aren’t changed.",
     "finishIrreversible": "Completing adjusts item stock to the counted quantities. This can’t be undone.",
     "finishTitle": "Complete stocktake?",
-    "lookAgain": "Go back",
-    "finish": "Complete",
     "finishButton": "Complete stocktake",
     "finishFailed": "Couldn’t complete",
     "progressOf": "Counted {{counted}} / {{total}}",
     "progressA11y": "Counted {{counted}} of {{total}} items",
     "categoryPick": "Category: {{value}}",
     "locationPick": "Location: {{value}}",
-    "search": "Search name, barcode, serial no.",
     "searchScanner": "Search name, barcode, serial no.; scan + Enter to count",
     "scanFind": "Scan to find item",
     "viewTally_one": "{{number}} item shown, {{counted}} counted",
@@ -226,7 +202,6 @@
     "byCategory": "View by category",
     "byLocation": "View by location",
     "kindProgress": "{{kind}} (counted {{counted}} / {{total}})",
-    "allCategories": "All categories",
     "allLocations": "All locations",
     "savedByBatch": "{{name}}: saved by batch",
     "savedCount": "{{name}}: saved {{quantity}} {{unit}}",
@@ -237,7 +212,6 @@
     "rowA11y": "{{name}}, {{detail}}, {{difference}}",
     "batchesDiffer": "Total matches, batches differ",
     "book": "Recorded",
-    "inStock": "In stock",
     "totalHome": "Total",
     "bookText": "{{label}} {{quantity}} {{unit}}",
     "bookTextBreakdown": "{{label}} {{quantity}} {{unit}} ({{breakdown}})",
@@ -247,7 +221,6 @@
     "deviceHint": "Don’t count checked-out units, only those at the {{place}}.",
     "deviceHintHome": "Include the ones in use.",
     "sameAsBook": "Same as recorded",
-    "save": "Save",
     "uncount": "Mark as not counted",
     "batchMode": "Count by batch",
     "batchModeCount_one": "Count by batch ({{count}} batch)",
@@ -273,7 +246,6 @@
   },
   "result": {
     "shareTitle": "Save or send stocktake sheet",
-    "exportFailed": "Export failed",
     "title": "Stocktake result",
     "cancelledTitle": "Discarded stocktake",
     "scope": "Scope",

@@ -26,7 +26,6 @@
     "everyDays_one": "cada {{count}} día",
     "everyDays_other": "cada {{count}} días"
   },
-  "warrantyUntil": "Garantía hasta el {{date}}",
   "empty": {
     "noItems": "Aún no hay nada. Ve a Alimentos u Hogar para escanear y dar entrada, o registra ordenadores y accesorios en Dispositivos.",
     "noItemsHome": "Aún no hay nada. Ve a Alimentos u Hogar para escanear y dar entrada, o registra electrodomésticos y aparatos electrónicos en Dispositivos.",

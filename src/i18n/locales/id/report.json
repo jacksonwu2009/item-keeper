@@ -8,9 +8,7 @@
     "thisMonth": "Bulan ini",
     "lastMonth": "Bulan lalu",
     "last3Months": "3 bulan terakhir",
-    "thisYear": "Tahun ini",
-    "monthsInYear": "{{startMonth}}–{{endMonth}} {{year}}",
-    "year": "{{year}}"
+    "thisYear": "Tahun ini"
   },
   "scopeHint": "Pembelian dan pemakaian dihitung untuk {{period}}; ringkasan stok dan perangkat menunjukkan kondisi saat ini.",
   "staleData": "{{error}} (di bawah masih data yang terakhir dimuat)",
@@ -45,28 +43,17 @@
     "times_other": "{{count}} kali"
   },
   "devices": {
-    "title": "Perangkat",
-    "out": "Dipinjam",
-    "inStock": "Di gudang",
     "byCategory": "Per jenis",
     "topHolders": "Paling banyak meminjam",
     "none": "Belum ada perangkat.",
-    "pieces_other": "{{count}} unit",
-    "people_other": "{{count}} orang",
     "byDepartment": "Perangkat per departemen",
     "noHolders": "Saat ini tidak ada yang meminjam perangkat.",
     "departmentHint": "Dijumlahkan per departemen orang yang sedang meminjam perangkat; atur departemen tiap orang di Kelola → Daftar karyawan."
   },
   "reason": {
-    "used": "Habis dipakai",
-    "expired": "Kedaluwarsa dibuang",
-    "broken": "Rusak",
-    "gift": "Diberikan",
-    "other": "Lainnya",
     "none": "Tanpa alasan"
   },
   "noConfig": "Spesifikasi belum dicatat",
-  "uncategorized": "Tanpa kategori",
   "categoryWithKind": "{{category}} ({{kind}})",
   "restCategories_other": "{{count}} kategori lainnya",
   "detail": {
@@ -79,18 +66,15 @@
       "devices": "Detail perangkat"
     },
     "now": "Saat ini",
-    "allCategories": "Semua kategori",
     "allDeviceCategories": "Semua jenis",
     "total_other": "{{count}} entri",
     "searchProducts": "Cari nama",
     "searchDevices": "Cari nama, model, nomor seri, atau pengguna",
     "searchDevicesHome": "Cari nama, model, nomor seri, atau siapa yang memakai",
-    "noMatch": "Tidak ada yang cocok",
     "noMatchHint": "Coba kata kunci atau filter lain.",
     "end": "Sudah semua",
     "status": {
-      "out": "Sedang dipinjam",
-      "inStock": "Di gudang"
+      "out": "Sedang dipinjam"
     },
     "deviceTotal_other": "Total {{count}} unit",
     "deviceOut": "Dipinjam {{qty}}",
@@ -111,60 +95,19 @@
     "devices": "Ekspor daftar perangkat",
     "nothing": "Tidak ada catatan untuk diekspor",
     "nothingInPeriod": "Tidak ada catatan stok masuk-keluar pada {{period}}.",
-    "failed": "Ekspor gagal",
-    "retry": "Coba lagi.",
     "incomplete": "Data laporan belum diterima lengkap (koneksi terputus atau server bermasalah). Coba lagi.",
     "fileMovements": "Rincian stok masuk-keluar",
     "fileStock": "Stok saat ini",
     "fileDevices": "Daftar perangkat",
     "columns": {
-      "time": "Waktu",
-      "kind": "Kelompok",
-      "category": "Kategori",
       "product": "Barang",
       "type": "Jenis",
-      "delta": "Perubahan jumlah",
-      "unit": "Satuan",
       "inputAs": "Satuan input",
-      "unitPrice": "Harga satuan",
-      "totalPrice": "Harga total",
       "note": "Alasan/Catatan",
       "order": "Dokumen",
-      "reversal": "Pembatalan",
-      "barcode": "Barcode",
-      "quantity": "Jumlah",
-      "expiryDate": "Tanggal kedaluwarsa",
-      "addedOn": "Tanggal masuk",
-      "location": "Lokasi simpan",
-      "deviceCategory": "Jenis",
-      "name": "Nama",
-      "model": "Model",
-      "chip": "Chip",
-      "memory": "Memori",
-      "storage": "Penyimpanan",
-      "serialNo": "Nomor seri",
-      "invoiceNo": "Nomor faktur",
-      "out": "Dipinjam",
-      "inStock": "Di gudang",
-      "holders": "Pengguna",
-      "holdersHome": "Siapa yang memakai",
-      "purchaseDate": "Tanggal beli",
-      "warrantyUntil": "Garansi sampai",
-      "accessories": "Aksesori"
+      "holdersHome": "Siapa yang memakai"
     },
-    "movementType": {
-      "in": "Masuk",
-      "out": "Keluar",
-      "adjust": "Penyesuaian",
-      "countOffset": "Sudah termasuk stok opname"
-    },
-    "orderKind": {
-      "transfer": "Nota transfer",
-      "reversal": "Nota pembatalan",
-      "stockIn": "Nota masuk",
-      "stockOut": "Nota keluar"
-    },
-    "reverses": "Membatalkan {{type}} {{qty}} pada {{time}}",
-    "reversedAt": "Sudah dibatalkan ({{time}})"
+    "reverses": "Membalik {{type}} {{qty}} pada {{time}}",
+    "reversedAt": "Sudah dibalik ({{time}})"
   }
 }

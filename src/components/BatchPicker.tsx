@@ -51,9 +51,9 @@ export function pickedAllocation(
 
 /** 批次那一行的标题：今年到期的只写月日（窄屏上和 − / + 放得下一行），别的年份写全 */
 function batchTitle(expiryDate: string | null): string {
-  if (!expiryDate) return i18n.t('stock.batch.noExpiry');
+  if (!expiryDate) return i18n.t('common.dates.noExpiry');
   const thisYear = expiryDate.slice(0, 4) === String(new Date().getFullYear());
-  return i18n.t('stock.batch.expiresOn', { date: thisYear ? formatShortDate(expiryDate) : formatDate(expiryDate) });
+  return i18n.t('common.dates.expiresOn', { date: thisYear ? formatShortDate(expiryDate) : formatDate(expiryDate) });
 }
 
 /**
@@ -162,7 +162,7 @@ export function BatchPicker({
                     max={batch.quantity}
                     disabled={disabled}
                     placeholder={disabled ? '—' : '0'}
-                    accessibilityLabel={t('stock.batchPick.rowAmount', { batch: batch.expiryDate ?? t('stock.batch.noExpiry') })}
+                    accessibilityLabel={t('stock.batchPick.rowAmount', { batch: batch.expiryDate ?? t('common.dates.noExpiry') })}
                     inputStyle={[pickerStyles.input, disabled && pickerStyles.inputLocked]}
                   />
                 </View>

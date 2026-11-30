@@ -11,6 +11,8 @@ import { CURRENCY_CHOICES, type CurrencyChoice } from '../i18n/currencies';
 import { useCurrencyControl } from '../i18n/currencyControl';
 import { currencyName, formatMoney } from '../i18n/format';
 import { useFormat } from '../i18n/locale';
+import { errorText } from '../i18n/serverErrors';
+import { currentLanguage } from '../i18n/current';
 
 /** 每一项下面写的例子 */
 const SAMPLE_AMOUNT = 1234.5;
@@ -34,7 +36,7 @@ export default function CurrencyScreen() {
     setError(null);
     control
       .save(choice)
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : String(reason)))
+      .catch((reason: unknown) => setError(reason instanceof Error ? errorText(reason, currentLanguage()) : String(reason)))
       .finally(() => setSaving(null));
   };
 

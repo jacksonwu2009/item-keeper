@@ -1,4 +1,5 @@
 import { Slot, Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Platform } from 'react-native';
 
 import { useOffice } from '../hooks/useOffice';
@@ -28,6 +29,8 @@ export function TabStack({ route, withOffice = true }: { route: TabRoute; withOf
 
 /** iOS：一层系统导航栏，里面只有这个标签的页面（同一文件夹下的 index），标题栏开大标题 */
 function LargeTitleStack({ route, withOffice }: { route: TabRoute; withOffice: boolean }) {
+  // 标题从 TAB_TITLES 读（按当前语言）：用上 useTranslation，换语言时这里重画、大标题跟着换
+  useTranslation();
   const colors = useColors();
   const office = useOffice();
   // 办公点切换只有多个办公点时才显示。系统标题栏右边放了按钮位就会画按钮底（iOS 26 起是玻璃底），里面是空的也会画，所以没东西时别放

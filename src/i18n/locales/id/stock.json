@@ -1,8 +1,4 @@
 {
-  "kind": {
-    "food": "Makanan",
-    "daily": "Rumah tangga"
-  },
   "unit": {
     "piece": "pcs",
     "each": "buah",
@@ -35,34 +31,19 @@
     "other": "Lainnya"
   },
   "outReason": {
+    "separator": ", ",
     "used": "Terpakai",
     "expired": "Kedaluwarsa",
     "broken": "Rusak",
     "gift": "Diberikan",
-    "other": "Lainnya",
-    "separator": ", "
+    "other": "Lainnya"
   },
   "movementNote": {
-    "batchDeleted": "Batch dihapus"
+    "batchDeleted": "Batch dihapus",
+    "initialStock": "Stok saat sinkronisasi diaktifkan"
   },
   "field": {
-    "name": "Nama",
-    "category": "Kategori",
-    "spec": "Ukuran",
-    "unit": "Satuan",
-    "location": "Lokasi simpan",
-    "barcode": "Barcode",
-    "note": "Catatan",
-    "lowStock": "Stok minimum",
-    "packUnit": "Satuan kemasan",
-    "packBarcode": "Barcode kemasan",
-    "reason": "Alasan",
-    "quantity": "Jumlah",
-    "shelfLife": "Masa simpan",
-    "expiryDate": "Tanggal kedaluwarsa",
-    "productionDate": "Tanggal produksi",
-    "packs": "Ukuran kemasan",
-    "totalPrice": "Total harga"
+    "packBarcode": "Barcode kemasan"
   },
   "limits": {
     "textTooLong": "{{label}} maksimal {{max}} karakter",
@@ -73,7 +54,6 @@
     "totalPriceRange": "Total harga harus antara 0 dan {{max}}",
     "integerRange": "{{label}} harus bilangan bulat 1 sampai {{max}}",
     "qtyRequired": "Isi jumlah",
-    "qtyPositive": "Isi jumlah lebih dari 0",
     "leadDaysRange": "Hari pengingat kedaluwarsa harus antara 0 dan {{max}}",
     "shelfLifeRange": "Masa simpan harus bilangan bulat 1 sampai {{max}}, dalam hari, bulan, atau tahun",
     "packSizeRange": "Isi kemasan harus antara 0 dan {{max}}"
@@ -135,24 +115,20 @@
     "usedByPack": "Barcode {{code}} sudah dipakai {{unit}} \"{{name}}\""
   },
   "form": {
-    "nameRequired": "Isi nama",
     "shelfLifeInvalid": "Isi bilangan bulat 1–9999, atau kosongkan",
     "lowStockInvalid": "Isi angka, atau kosongkan agar tidak diingatkan",
     "leadInvalid": "Isi bilangan bulat 0–365, atau kosongkan untuk memakai bawaan",
     "readOnly": "Anda hanya bisa melihat di {{place}} ini, tidak bisa menambah atau mengubah",
     "optional": "Opsional",
-    "optionalFill": "Opsional",
     "qtyRequiredZeroOk": "Isi jumlah (boleh 0)",
     "packsSection": "Ukuran kemasan (opsional)",
     "lastStockInPrice": "Harga stok masuk terakhir",
     "thisStockIn": "Stok masuk ini",
-    "remindersSection": "Pengingat",
     "barcodePlaceholder": "Pindai atau ketik (opsional)",
     "scanBarcode": "Pindai barcode",
     "namePlaceholder": "Mis. Susu murni",
     "nameCandidates": "Mungkin juga:",
     "useCandidate": "Pakai nama {{name}}",
-    "kindLabel": "Jenis",
     "categoryLabel": "Kategori (opsional, ketuk lagi untuk batal)",
     "specPlaceholder": "Mis. 550 ml",
     "shelfLifeHint": "Jika diisi, saat stok masuk tanggal kedaluwarsa dihitung dari tanggal produksi + masa simpan, dan tanggal produksi bisa difoto",
@@ -171,13 +147,9 @@
     "discardTitle": "Buang barang baru ini?",
     "discardMessage": "Isian yang sudah diisi tidak akan disimpan",
     "keepEditing": "Lanjut isi",
-    "discard": "Buang",
-    "createdButMissing": "Barang sudah dibuat tetapi tidak terbaca. Cari namanya di nota masuk untuk menambah baris.",
-    "title": "Barang baru",
-    "unknownBarcode": "Barcode {{code}} belum punya barang di {{place}} ini. Buat di sini dan akan masuk ke nota masuk.",
-    "createFailed": "Gagal membuat barang, coba lagi",
-    "addAndScan": "Tambah & pindai lagi",
-    "add": "Tambah"
+    "createdButMissing": "Barang sudah dibuat tetapi tidak terbaca. Cari namanya di dokumen masuk untuk menambah baris.",
+    "unknownBarcode": "Barcode {{code}} belum punya barang di {{place}} ini. Buat di sini dan akan masuk ke dokumen masuk.",
+    "createFailed": "Gagal membuat barang, coba lagi"
   },
   "locate": {
     "denied": "Akses lokasi tidak diizinkan, Anda bisa mengetik nama sendiri",
@@ -193,9 +165,7 @@
     "record": "Masuk {{qty}} pada {{day}}",
     "recordWithExpiry": "Masuk {{qty}} pada {{day}}, kedaluwarsa {{date}}",
     "lastPriceHint": "Diisi dari harga beli terakhir ({{day}}, {{price}} per {{unit}}). Ubah jika harganya berbeda.",
-    "mergeHint": "Jika tanggal kedaluwarsa sama dengan batch yang ada, akan digabung.",
-    "confirm": "Catat masuk",
-    "failed": "Gagal mencatat masuk"
+    "mergeHint": "Jika tanggal kedaluwarsa sama dengan batch yang ada, akan digabung."
   },
   "labelScan": {
     "tipCloser": "Dekatkan agar tulisan memenuhi bingkai, fokuskan lalu foto",
@@ -224,7 +194,6 @@
     "notOnReversal": "Harga catatan pembalikan tidak bisa diubah",
     "alreadyReversed": "Catatan ini sudah dibalik, harganya tidak bisa diubah",
     "notOnTransfer": "Harga catatan pemindahan tidak bisa diubah",
-    "recordGone": "Catatan ini tidak ada atau sudah dihapus",
     "recordMissing": "Catatan ini sudah tidak ada",
     "unitPricePer": "Harga satuan (per {{unit}})",
     "hint": "Opsional, tapi disarankan. Isi harga satuan untuk menghitung total, atau total untuk menghitung harga satuan.",
@@ -236,9 +205,7 @@
     "stockInFailed": "Barang sudah dibuat, tetapi stok masuk kali ini gagal: {{reason}}"
   },
   "detail": {
-    "gone": "Barang tidak ada atau sudah dihapus",
     "notFound": "Barang tidak ditemukan",
-    "notFoundHint": "Mungkin sudah dihapus.",
     "deleteTitle": "Hapus barang ini?",
     "deleteMessage": "\"{{name}}\" dan semua batch-nya akan dihapus dan tidak bisa dikembalikan.",
     "scanned": "Ditemukan: {{name}}. Ini dibeli atau dipakai?",
@@ -256,16 +223,12 @@
     "batchLabel": "satu batch ({{qty}})",
     "batchDeleted": "{{batch}} dihapus",
     "addedOn": "Masuk {{date}}",
-    "movements": "Riwayat stok",
-    "noMovements": "Belum ada catatan.",
     "priceHint": "Ketuk \"Ubah harga\" pada catatan masuk untuk mengubah harga",
     "collapse": "Ciutkan",
     "showAll_other": "Lihat semua {{count}} catatan",
-    "info": "Info",
     "packBarcode": "Barcode {{unit}}",
     "lastPrice": "Harga beli terakhir",
     "lastPriceValue": "{{price}} per {{unit}} ({{day}})",
-    "noRecord": "Tidak dicatat",
     "lowStockReminder": "Pengingat stok",
     "noReminder": "Tidak",
     "lowStockAt": "Saat ≤ {{qty}}",
@@ -293,16 +256,12 @@
     "changed": "Batch ini baru berubah (habis atau nomornya berubah saat sinkron). Buka lagi untuk mengubah.",
     "expiryTaken": "Sudah ada batch dengan tanggal ini. Ubah jumlah batch itu saja.",
     "expiryUsedBefore": "Barang ini pernah punya batch dengan tanggal ini, jadi tidak bisa diganti. Atur batch ini ke 0, lalu catat masuk dengan tanggal baru.",
-    "expiresOn": "Kedaluwarsa {{date}}",
-    "noExpiry": "Tanpa tanggal kedaluwarsa",
     "noExpiryRecorded": "Tanggal kedaluwarsa tidak dicatat"
   },
   "server": {
     "productRejected": "Server tidak menerima barang ini",
     "stockInRejected": "Server tidak menerima stok masuk ini"
   },
-  "saveFailed": "Gagal menyimpan, coba lagi",
-  "loadFailed": "Gagal memuat data, coba lagi",
   "labelWithUnit": "{{label}} ({{unit}})",
   "inStock": "Stok {{qty}}",
   "inStockBreakdown": "Stok {{qty}} ({{breakdown}})",
@@ -353,22 +312,11 @@
     "croppedDate": "Tanggal yang difoto"
   },
   "movement": {
-    "in": "Masuk",
-    "out": "Keluar",
-    "adjust": "Penyesuaian",
     "unitPrice": "Harga satuan {{price}}/{{unit}}",
     "totalPrice": "Total {{price}}",
     "enteredAs": "Sebagai {{qty}}",
-    "order": {
-      "transfer": "Nota pindah",
-      "reversal": "Nota pembalikan",
-      "stockIn": "Nota masuk",
-      "stockOut": "Nota keluar"
-    },
     "count": {
-      "absorbed": "Sudah termasuk stok opname",
-      "byBatch": "Stok opname (per batch)",
-      "plain": "Stok opname"
+      "byBatch": "Stok opname (per batch)"
     },
     "wasAt": "Saat itu di \"{{name}}\"",
     "absorbedBy": "Termasuk stok opname {{time}}",
@@ -380,7 +328,6 @@
     "reversalChip": "Pembalikan ›",
     "editPrice": "Ubah harga",
     "cannotReverse": "Tidak bisa dibalik",
-    "reverse": "Balik",
     "cannotRebatch": "Tidak bisa ganti batch",
     "rebatch": "Ganti batch",
     "editPriceHint": "Ubah harga stok masuk ini"
@@ -390,10 +337,7 @@
     "titleOut": "Balik stok keluar ini",
     "bodyIn": "Stok masuk {{qty}} pada {{time}}. Pembalikan tidak mengubah catatan ini, tetapi menambah catatan \"pembalikan\" yang mengurangi batch ini (jika batch sudah habis, gunakan \"Sesuaikan batch\").",
     "bodyOut": "Stok keluar {{qty}} pada {{time}}. Pembalikan tidak mengubah catatan ini, tetapi menambah catatan \"pembalikan\" yang mengembalikan jumlahnya ke batch asal.",
-    "reason": "Alasan pembalikan",
-    "reasonPlaceholder": "Mis. jumlah salah, barang salah",
-    "confirm": "Balik",
-    "failed": "Gagal membalik"
+    "reasonPlaceholder": "Mis. jumlah salah, barang salah"
   },
   "rebatch": {
     "body": "{{qty}} sudah dikeluarkan. Konfirmasi akan membalik pengeluaran ini (kembali ke batch asal) lalu mengeluarkan {{qty}} lagi dari batch yang dipilih di bawah. Keduanya tetap di riwayat.",
@@ -408,18 +352,11 @@
   "stockOut": {
     "max": "Maksimal {{qty}} (seluruh stok)",
     "firstBatch": "Diambil dulu dari batch kedaluwarsa {{date}}.",
-    "notePlaceholder": "Opsional, mis. untuk acara",
-    "useAll": "Pakai semua",
-    "confirm": "Catat keluar",
-    "failed": "Gagal mencatat keluar"
-  },
-  "edit": {
-    "title": "Edit barang",
-    "save": "Simpan perubahan"
+    "useAll": "Pakai semua"
   },
   "new": {
     "titleFood": "Tambah makanan",
-    "titleDaily": "Tambah barang rumah tangga",
+    "titleDaily": "Tambah kebutuhan harian",
     "barcodeTakenTitle": "Barcode ini sudah tersimpan",
     "barcodeTaken": "\"{{name}}\" sudah memakai barcode ini. Catat masuk dari sana.",
     "barcodeTakenPack": "{{unit}} \"{{name}}\" sudah memakai barcode ini. Catat masuk dari sana.",
@@ -483,21 +420,28 @@
     "readOnly": "Hanya baca: {{place}} ini hanya bisa dilihat",
     "usbScannerHint": "Punya pemindai USB? Pindai ke kotak pencarian di bawah; Enter akan membuka atau menambah barang",
     "searchFood": "Cari makanan berdasarkan nama, kategori, lokasi, atau barcode",
-    "searchDaily": "Cari barang rumah tangga berdasarkan nama, kategori, lokasi, atau barcode",
-    "filterAll": "Semua",
+    "searchDaily": "Cari kebutuhan harian berdasarkan nama, kategori, lokasi, atau barcode",
     "filterAllTotal": "Semua {{total}}",
     "filterAttention": "Hampir/sudah kedaluwarsa",
-    "lowStock": "Stok menipis",
-    "allCategories": "Semua kategori",
     "gestureHint": "Ketuk untuk detail, tekan lama untuk edit, geser kiri untuk hapus",
     "emptyFood": "Belum ada makanan",
-    "emptyDaily": "Belum ada barang rumah tangga",
+    "emptyDaily": "Belum ada kebutuhan harian",
     "emptyFoodHint": "Pindai barcode di kemasan untuk menambah, lalu isi tanggal kedaluwarsa dan jumlah. Anda akan diingatkan saat hampir kedaluwarsa atau stok menipis sesuai pengaturan.",
     "emptyDailyHint": "Untuk barang seperti tisu, deterjen, dan baterai, pindai atau tambah manual lalu catat jumlahnya. Anda akan diingatkan untuk restok saat hampir habis.",
-    "noMatch": "Tidak ada yang cocok",
     "noMatchHint": "Coba kata kunci atau filter lain.",
     "deleted": "\"{{name}}\" dihapus",
     "rowA11y": "{{name}}, {{qty}}",
     "storedAt": "Di {{location}}"
+  },
+  "dateGuess": {
+    "gapYear": "sekitar setahun",
+    "gapTwoYears": "sekitar dua tahun",
+    "gapMonths_other": "sekitar {{count}} bulan",
+    "production": "Di samping tulisan \"生产\" (produksi)",
+    "productionByTime": "Diikuti jam, sepertinya tanggal produksi",
+    "expiry": "Di samping tulisan \"保质期至 / 有效期至 / EXP\" (kedaluwarsa)",
+    "later": "{{gap}} setelah tanggal sebelumnya, sepertinya tanggal kedaluwarsa",
+    "afterToday": "Setelah hari ini, sepertinya tanggal kedaluwarsa",
+    "first": "Muncul lebih dulu, sepertinya tanggal produksi"
   }
 }

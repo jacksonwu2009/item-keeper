@@ -4,8 +4,6 @@
   "daysUnit": "วัน",
   "sections": {
     "offices": "สำนักงาน",
-    "manage": "การจัดการ",
-    "reminders": "การเตือน",
     "notifications": "การแจ้งเตือน",
     "entry": "การบันทึก",
     "data": "ข้อมูล",
@@ -58,7 +56,6 @@
     "onlineLookupHint": "ส่งเฉพาะบาร์โค้ดไปยังฐานข้อมูลเปิด Open Food Facts สินค้าบางรายการอาจค้นไม่เจอ พิมพ์ชื่อเองครั้งเดียวแล้วเครื่องนี้จะจำไว้"
   },
   "data": {
-    "backup": "นำเข้าและส่งออก",
     "backupReminder": "เตือนสำรองข้อมูล",
     "backupReminderValue_other": "เกิน {{count}} วัน",
     "backupReminderOff": "ปิด",
@@ -77,7 +74,6 @@
     "placeHint": "อาหาร ของใช้ และอุปกรณ์ทั้งหมดจัดอยู่ใน{{place}}ใดที่หนึ่ง",
     "rosterHintHome": "เลือกจากรายชื่อนี้เมื่อบันทึกว่าใครกำลังใช้",
     "rosterHintOffice": "เลือกจากรายชื่อนี้เมื่อบันทึกการเบิกใช้",
-    "peopleCount_other": "{{count}} คน",
     "appVersion": "Item Keeper {{version}}"
   },
   "colorMode": {

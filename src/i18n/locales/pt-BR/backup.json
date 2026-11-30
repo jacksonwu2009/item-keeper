@@ -1,11 +1,7 @@
 {
-  "title": "Importar e exportar",
   "scope": {
-    "food": "Alimentos",
-    "daily": "Itens de casa",
-    "devices": "Dispositivos",
     "reminderSettings": "Ajustes de lembretes",
-    "settings": "Configurações"
+    "settings": "Ajustes"
   },
   "scopeCount": "{{scope}} ({{number}})",
   "replacedCount": "{{scope}} ({{number}} atuais)",
@@ -88,56 +84,21 @@
     "neverExported_one": "Você registra dados há {{count}} dia e ainda não exportou um backup",
     "neverExported_other": "Você registra dados há {{count}} dias e ainda não exportou um backup",
     "title": "Hora de fazer backup",
-    "body": "{{message}}. Abra o Item Keeper e exporte uma cópia em Configurações → Importar e exportar."
+    "body": "{{message}}. Abra o Item Keeper e exporte uma cópia em Ajustes → Importar e exportar."
   },
   "field": {
-    "name": "Nome",
     "office": "Escritório",
     "batches": "Lotes",
-    "quantity": "Quantidade",
-    "expiryDate": "Data de validade",
-    "addedOn": "Data de entrada",
-    "note": "Observação",
-    "movements": "Movimentações",
-    "delta": "Variação de quantidade",
     "inputQty": "Quantidade informada",
     "inputUnit": "Unidade informada",
-    "unitPrice": "Preço unitário",
-    "totalPrice": "Preço total",
-    "productionDate": "Data de fabricação",
-    "unit": "Unidade",
-    "packs": "Embalagens",
-    "packUnit": "Unidade da embalagem",
     "packSize": "Unidades por embalagem",
-    "barcode": "Código de barras",
-    "category": "Categoria",
-    "spec": "Especificação",
-    "location": "Local de armazenamento",
-    "lowStockThreshold": "Estoque mínimo",
     "expiryLeadDays": "Dias de aviso antes do vencimento",
-    "shelfLife": "Prazo de validade",
     "assignments": "Registros de retirada",
-    "issuedOn": "Data de retirada",
-    "returnedOn": "Data de devolução",
-    "person": "Usuário",
-    "accessories": "Acessórios",
-    "purchaseDate": "Data da compra",
-    "deviceCategory": "Tipo",
-    "model": "Modelo",
-    "chip": "Chip",
-    "memory": "Memória",
-    "storage": "Armazenamento",
-    "warrantyUntil": "Fim da garantia",
-    "serialNo": "Número de série",
-    "invoiceNo": "Número da nota fiscal",
     "scope": "Categorias",
     "offices": "Escritórios",
     "products": "Itens",
     "devices": "Dispositivos",
-    "department": "Departamento",
     "departments": "Departamentos",
-    "email": "E-mail",
-    "personName": "Nome",
     "people": "Lista de pessoas"
   },
   "where": {
@@ -200,19 +161,16 @@
     "intro": "Importe do Excel os dispositivos, alimentos e itens de casa contados antes de usar o sistema. Preencha o modelo ou use uma planilha exportada de “Lista de dispositivos” ou “Estoque atual”. Primeiro aparece uma prévia; nada é gravado até você confirmar.",
     "kindLabel": "O que importar",
     "kind": {
-      "devices": "Dispositivos",
-      "stock": "Alimentos e casa"
+      "stock": "Alimentos e itens de casa"
     },
     "downloadTemplate": "Baixar modelo",
     "template": {
       "devices": "Modelo de importação de dispositivos.xlsx",
-      "stock": "Modelo de importação de alimentos e casa.xlsx"
+      "stock": "Modelo de importação de alimentos e itens de casa.xlsx"
     },
     "office": {
       "label": "Linhas sem escritório vão para",
-      "unassigned": "Nenhum",
       "noneYet": "Ainda não há escritórios. Crie um acima e depois importe.",
-      "notOwner": "Você ainda não é responsável por nenhum escritório.",
       "unassignedFails": "Sem escolher, as linhas sem escritório darão erro.",
       "sheetWins": "Linhas que indicam o escritório vão para ele.",
       "ownOnly": " Você só pode importar para escritórios sob sua responsabilidade."

@@ -4,8 +4,6 @@
   "daysUnit": "天",
   "sections": {
     "offices": "办公点",
-    "manage": "管理",
-    "reminders": "提醒",
     "notifications": "通知",
     "entry": "录入",
     "data": "数据",
@@ -58,7 +56,6 @@
     "onlineLookupHint": "只把条码发给 Open Food Facts 开放商品库；国产商品可能查不到，手填一次后本机就记住了。"
   },
   "data": {
-    "backup": "导入导出",
     "backupReminder": "备份提醒",
     "backupReminderValue_other": "超过 {{count}} 天提醒",
     "backupReminderOff": "不提醒",
@@ -77,7 +74,6 @@
     "placeHint": "食品、日用品、设备都归到某个{{place}}下",
     "rosterHintHome": "记谁在用时直接从名单里选",
     "rosterHintOffice": "登记领用时直接从名单里选",
-    "peopleCount_other": "{{count}} 人",
     "appVersion": "物品管家 {{version}}"
   },
   "colorMode": {

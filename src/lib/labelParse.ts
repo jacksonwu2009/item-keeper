@@ -35,6 +35,7 @@
  *   「见包装检验合格」这类连写在下一个字段名处截断。
  */
 
+import { i18n } from '../i18n/i18n';
 import { addYears, diffDays, expiryFromShelfLife, isValidDateStr, type ShelfLife, type ShelfLifeUnit } from './dates';
 
 export type { ShelfLife };
@@ -576,11 +577,12 @@ export function matchesShelfLife(production: string, expiry: string, shelfLife: 
   return Math.abs(diffDays(expiry, computed)) <= 1;
 }
 
+/** 两个日期隔多久（给人看的说明，按当前语言） */
 function describeGap(days: number): string {
-  if (days >= 330 && days <= 400) return '差不多一年';
-  if (days >= 700 && days <= 760) return '差不多两年';
-  if (days >= 28 && days < 330) return `差不多 ${Math.round(days / 30)} 个月`;
-  return `${days} 天`;
+  if (days >= 330 && days <= 400) return i18n.t('stock.dateGuess.gapYear');
+  if (days >= 700 && days <= 760) return i18n.t('stock.dateGuess.gapTwoYears');
+  if (days >= 28 && days < 330) return i18n.t('stock.dateGuess.gapMonths', { count: Math.round(days / 30) });
+  return i18n.t('common.dates.shelfLifeDays', { count: days });
 }
 
 /** 按先后填时，到期日最少比生产日期晚几天、最多晚几年 */
@@ -619,11 +621,11 @@ export function decideDates(
   const choose = (): DateDecision => {
     const options = sorted.map((item, index): DateOption => {
       let note = '';
-      if (item.role === 'production') note = item.byTime ? '后面跟着时间，像是生产日期' : '旁边写着「生产」';
-      else if (item.role === 'expiry') note = '旁边写着「保质期至 / 有效期至 / EXP」';
-      else if (index > 0) note = `比前一个晚${describeGap(diffDays(item.date, sorted[index - 1].date))}，像是保质期至`;
-      else if (item.date > today) note = '在今天以后，像是到期日';
-      else if (sorted.length > 1) note = '排在前面，像是生产日期';
+      if (item.role === 'production') note = i18n.t(item.byTime ? 'stock.dateGuess.productionByTime' : 'stock.dateGuess.production');
+      else if (item.role === 'expiry') note = i18n.t('stock.dateGuess.expiry');
+      else if (index > 0) note = i18n.t('stock.dateGuess.later', { gap: describeGap(diffDays(item.date, sorted[index - 1].date)) });
+      else if (item.date > today) note = i18n.t('stock.dateGuess.afterToday');
+      else if (sorted.length > 1) note = i18n.t('stock.dateGuess.first');
       return { date: item.date, role: item.role, note };
     });
     // 建议：要生产日期时选最早的一个不在今天以后的；要到期日时选最晚的

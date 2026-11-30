@@ -12,6 +12,7 @@
   "listSeparator": "、",
   "date": {
     "full": "{{year}}年{{month}}月{{day}}日",
+    "compact": "{{year}}-{{month2}}-{{day2}}",
     "fullWeekday": "{{year}}年{{month}}月{{day}}日 {{weekday}}",
     "monthDay": "{{month}}月{{day}}日",
     "monthDayWeekday": "{{month}}月{{day}}日 {{weekday}}",
@@ -19,6 +20,11 @@
     "month": "{{month}}月",
     "day": "{{day}}日",
     "dayRange": "{{start}}–{{end}}日",
+    "year": "{{year}}年",
+    "monthRange": "{{year}}年{{start}}–{{end}}",
+    "calendarYear": "{{year}} 年",
+    "calendarYearMonth": "{{year}} 年 {{month}} 月",
+    "calendarMonth": "{{month}} 月",
     "dateTime": "{{date}} {{time}}",
     "months": {
       "1": "1月",
@@ -65,6 +71,15 @@
       "4": "周四",
       "5": "周五",
       "6": "周六"
+    },
+    "weekdaysNarrow": {
+      "0": "日",
+      "1": "一",
+      "2": "二",
+      "3": "三",
+      "4": "四",
+      "5": "五",
+      "6": "六"
     }
   }
 }

@@ -22,33 +22,13 @@
     "router": "路由器"
   },
   "field": {
-    "category": "类别",
-    "name": "名称",
-    "model": "型号",
-    "serialNo": "序列号",
-    "invoiceNo": "发票号",
-    "chip": "芯片",
-    "memory": "内存",
-    "storage": "硬盘",
-    "quantity": "数量",
-    "note": "备注",
-    "purchaseDate": "购买日期",
     "warranty": "保修",
     "warrantyPeriod": "保修期",
-    "warrantyUntil": "保修到期日",
-    "warrantyEnd": "保修到期",
-    "accessories": "配件",
     "accessoriesEach": "配件（每件）",
     "accessoryName": "配件名称",
     "accessoryQuantity": "配件数量",
-    "person": "使用人",
-    "issuedOn": "领取日期",
-    "returnedOn": "退还日期",
     "returnQuantity": "退还数量"
   },
-  "unit": "件",
-  "pieces_other": "{{count}} 件",
-  "noValue": "没记录",
   "noAccessories": "没有",
   "product": {
     "inchName": "{{name}} {{size}} 英寸",
@@ -79,8 +59,7 @@
   "warranty": {
     "expired_other": "已过保 {{count}} 天",
     "endsToday": "保修今天到期",
-    "daysLeft_other": "保修还剩 {{count}} 天",
-    "until": "保修到 {{date}}"
+    "daysLeft_other": "保修还剩 {{count}} 天"
   },
   "form": {
     "quickPick": "快速选择",
@@ -96,10 +75,8 @@
     "storagePlaceholder": "如 512G",
     "serialPlaceholder": "可不填；多台同款建议分开登记",
     "scanSerial": "扫描序列号",
-    "optional": "可不填",
     "allMovedOutHint": "这条记录的设备已全部调走（数量 0）；有设备调回来时用调拨单，不用在这里改",
     "quantityBelowInUse_other": "目前有 {{count}} 件在用，数量不能比这个少",
-    "nameRequired": "请填写名称",
     "quantityRequired": "请填数量（{{min}} 到 9999）",
     "warrantyPeriodRequired": "请填保修期（1 到 120）",
     "warrantyNeedsPurchaseDate": "按保修期算需要先填购买日期",
@@ -121,24 +98,18 @@
     "saveAndScanNextHint": "同款批量登记：下一台沿用这台的名称、配置、配件、购买日期、发票号和保修，只换序列号。"
   },
   "new": {
-    "title": "新增设备",
     "readOnlyOffice": "你在这个办公点只有只读权限，不能新建或修改",
     "serialTaken": "序列号 {{serial}} 已经登记过：「{{name}}」",
     "registeredTitle": "已登记",
     "registeredMessage": "「{{name}}」已登记，在设备页能看到。"
   },
   "edit": {
-    "title": "编辑设备",
-    "saveChanges": "保存修改",
     "quantityBelowOut_other": "目前借出 {{count}} 件，数量不能比这个少"
   },
   "detail": {
     "notFoundTitle": "找不到这台设备",
-    "notFoundText": "可能已经被删除了。",
     "modelLine": "型号 {{model}}",
     "total": "总数",
-    "out": "借出",
-    "inStock": "在库",
     "totalLine_other": "共 {{count}} 件",
     "issue": "登记领用",
     "readOnly": "只读权限：这个办公点只能查看，不能登记领用、退还或修改。",
@@ -152,7 +123,6 @@
     "returnedTag": "已退还",
     "transfers": "调拨记录（{{total}}）",
     "transferOrder": "调拨单 ›",
-    "info": "信息",
     "transferOut": "调拨到别的办公点",
     "transferNeedsReturn": "全部借出了，退还后才能调拨。",
     "deleteTitle": "删除这台设备？",
@@ -172,7 +142,8 @@
     "hint": "不用填日期，也不用归还；换人直接改名字，没人用就清空。",
     "clear": "清空",
     "changedToast": "已改成：{{name}}在用",
-    "clearedToast": "已清空谁在用"
+    "clearedToast": "已清空谁在用",
+    "saveFailed": "没存上，请重试"
   },
   "assignment": {
     "issuedOnDate": "{{date}} 领取",
@@ -215,11 +186,8 @@
     "searchPeople": "搜索使用人或设备",
     "byDevice": "按设备",
     "byPerson": "按使用人",
-    "filterAll": "全部",
     "filterOut": "有借出",
     "filterIn": "有在库",
-    "filterWarrantySoon": "保修快到期",
-    "filterWarrantyExpired": "已过保",
     "departmentFilterHint": "按使用人的部门筛：只列现在借给这个部门的人的设备",
     "summary": "{{kinds}}，{{pieces}}；{{out}}",
     "summaryHome": "{{kinds}}，{{pieces}}",
@@ -231,7 +199,6 @@
     "emptyText": "把电脑、显示器、键鼠这些登记进来，记下型号和数量；谁领走、哪天领、哪天还，都在设备详情里登记。",
     "emptyTextHome": "把电视、冰箱、手机、电脑这些登记进来，记下哪天买的、保修到哪天；保修快到期时会提醒。",
     "nobodyBorrowing": "现在没有人借着设备",
-    "noMatch": "没有符合条件的",
     "deleted": "已删除「{{name}}」和它的领用记录",
     "deletedHome": "已删除「{{name}}」",
     "personWithDepartment": "{{person}}（{{department}}）",
@@ -246,7 +213,6 @@
     "totalCount": "共 {{total}}"
   },
   "error": {
-    "notFoundOrDeleted": "设备不存在或已删除",
     "notFound": "设备不存在",
     "notEnoughInStock": "在库只剩 {{available}} 件，不能领用 {{quantity}} 件",
     "assignmentNotFound": "领用记录不存在",

@@ -1,32 +1,16 @@
 {
-  "title": "单据",
-  "kind": {
-    "transfer": "调拨单",
-    "in": "入库单",
-    "out": "出库单"
-  },
-  "reversalOrder": "冲正单",
-  "deviceUnit": "件",
   "lineCount_other": "{{count}} 行",
   "totalAmount": "总金额 {{amount}}",
   "available": "现有 {{quantity}} {{unit}}",
   "availableWithBreakdown": "现有 {{quantity}} {{unit}}（{{breakdown}}）",
   "qtyConverted": "{{qty}} {{unit}}（{{baseQty}} {{baseUnit}}）",
-  "expires": "{{date}} 到期",
-  "noExpiry": "不记过期日期",
   "linePrice": "总价 {{amount}}",
   "noPrice": "没填价格",
   "removeLine": "删除第 {{line}} 行",
   "itemsCount": "物品（{{count}}）",
   "actions": {
-    "cancel": "取消",
-    "done": "完成",
     "viewOrder": "查看这张单",
-    "lookAgain": "再看看",
     "clearAndSwitch": "清空并换",
-    "add": "加入",
-    "save": "保存",
-    "addAndScanNext": "加入并扫下一个",
     "saveAndScan": "保存并扫码"
   },
   "draft": {
@@ -38,17 +22,15 @@
     "badLineTitle": "有一行没填好"
   },
   "fields": {
-    "note": "备注",
     "outReason": "出库原因",
-    "office": "办公点",
     "fromOffice": "调出办公点",
     "toOffice": "调入办公点",
     "transferQty": "调拨数量",
     "stockInQty": "入库数量",
-    "stockOutQty": "出库数量"
+    "stockOutQty": "出库数量",
+    "office": "办公点"
   },
   "errors": {
-    "retry": "请重试",
     "officeMissing": "{{label}}不存在",
     "tooManyLines": "一张单最多 {{max}} 行，请分几张",
     "line": "第 {{line}} 行：{{reason}}",
@@ -65,15 +47,12 @@
     "deviceTwice": "这台设备在这张单里出现了两次",
     "targetDeviceTwice": "调入的设备在这张单里出现了两次",
     "quantityPositive": "{{label}}要大于 0",
-    "productMissing": "物品不存在或已删除",
-    "deviceMissing": "设备不存在或已删除",
     "productNotInOffice": "这个物品不在「{{office}}」",
     "deviceNotInOffice": "这台设备不在「{{office}}」",
     "notEnoughToTransfer": "{{office}}只有 {{available}} {{unit}}，不够调 {{quantity}} {{unit}}",
     "allLentOut": "都借出去了，先退还再调拨",
     "deviceNotEnough": "在库只有 {{inStock}} 件，不能调 {{quantity}} 件",
     "deviceOverMax": "调入后数量超出上限（{{max}}）",
-    "enterPositiveQty": "请填大于 0 的数量",
     "notEnoughStock": "现有 {{available}} {{unit}}，不够",
     "deviceInStockOnly": "在库只有 {{inStock}} 件"
   },
@@ -94,7 +73,6 @@
     "rebatchUnsettled": "这条出库记下时库存不够，还没同步到服务端，实际扣了多少以服务端为准，同步完成后再改批次",
     "reasonRequired": "请写冲正原因，比如「数量记错了」",
     "reasonTooLong": "原因最多 {{max}} 个字",
-    "recordMissing": "这条记录不存在或已删除",
     "recordNoId": "这条记录没有编号，不能冲正",
     "onlyOutRebatch": "只有出库记录能改批次",
     "batchGone": "指定的批次已经没有了，请重新选",
@@ -118,7 +96,6 @@
     "sourceDeviceMoved": "原设备已经不在「{{office}}」，不能调回"
   },
   "list": {
-    "all": "全部",
     "loadFailed": "没能查到，请重试",
     "searchMore": "搜索更多单据（含单里的物品、设备名称）",
     "loadOlder": "查更早的单据",
@@ -144,20 +121,15 @@
     "nothingAdded": "扫码或搜索，把买回来的东西加进来。",
     "confirmTitle": "确认入库？",
     "confirmText_other": "「{{office}}」入库 {{count}} 种物品，{{total}}。",
-    "confirm": "确认入库",
-    "failed": "没能入库",
     "doneCount_other": "已入库 {{count}} 种物品",
     "noPriceOrder": "这张单没填价格。",
     "again": "再入一单",
     "officeLabel": "入库到哪个办公点",
     "noWritableOffice": "你没有能修改的办公点，不能入库。",
     "registerDevice": "登记设备",
-    "newProduct": "新建物品",
     "pickerHint": "扫一个填一个；同一个物品再扫会打开那一行修改。点一行可以改，右边的 × 删除。",
-    "total": "总金额",
     "unpricedLines_other": "{{count}} 行没填价格，不算在里面。",
     "notePlaceholder": "选填，比如：供应商、发票号",
-    "quantity": "数量",
     "mergeHint": "过期日期和已有批次相同时会合并到那一批。"
   },
   "stockOut": {
@@ -166,8 +138,6 @@
     "shortLines_other": "其中 {{count}} 行库存不够，只扣到 0。",
     "confirmTitle": "确认出库？",
     "confirmText_other": "「{{office}}」出库 {{count}} 种物品，原因：{{reason}}。{{short}}",
-    "confirm": "确认出库",
-    "failed": "没能出库",
     "doneCount_other": "已出库 {{count}} 种物品",
     "doneCountShort_other": "已出库 {{count}} 种物品，{{short}} 种库存不够只扣到 0",
     "shortfall": "库存不够，少扣了 {{quantity}} {{unit}}",
@@ -178,13 +148,11 @@
     "reasonLabel": "原因（整单一个）",
     "pickerHint": "同一个物品再扫一次数量加 1。每行默认按最早到期的先扣；有几批的物品可以点开「从哪一批出」自己选。",
     "quantityLabel": "出库多少",
-    "shortWarning": "库存不够，确认后只扣到 0（少 {{quantity}} {{unit}}）",
-    "notePlaceholder": "选填，比如：年会用"
+    "shortWarning": "库存不够，确认后只扣到 0（少 {{quantity}} {{unit}}）"
   },
   "transfer": {
     "doneTitle": "调拨完成",
     "confirmTitle": "核对调拨单",
-    "deviceQty_other": "{{count}} 件",
     "deviceQtyWhole_other": "{{count}} 件（整条记录调走）",
     "batchesChosen": "{{qty}}，指定了批次",
     "switchFromTitle": "换调出办公点？",
@@ -223,7 +191,6 @@
     "sides": {
       "out": "调出",
       "in": "调入",
-      "device": "设备",
       "batch": "物品"
     },
     "notFound": "找不到这张单",
@@ -232,12 +199,7 @@
     "reversesChip": "冲正单 · 冲正了 {{uid}} ›",
     "reversedChip": "已冲正 · 冲正单 {{uid}} ›",
     "partlyReversedChip": "部分行已冲正 · 冲正单 {{uid}} ›",
-    "office": "办公点",
-    "time": "时间",
     "lineCount": "行数",
-    "reason": "原因",
-    "total": "总金额",
-    "note": "备注",
     "number": "单号",
     "otherSideHidden": "另一边办公点你看不到，那边的记录不会显示在这里。",
     "reverseHint": "记错了可以冲正：原单不动，另开一张相反的冲正单。",
@@ -251,22 +213,19 @@
     "reverseTransfer": "冲正这张调拨单",
     "transferSheetHint": "原样调回：调入那边按原来调入的批次扣回（已经用掉就不能冲正），调出那边加回；设备整台移回或数量减回。",
     "stockSheetHint": "每一行另记一条相反的冲正记录，原来的记录保留不动。",
-    "reasonLabel": "冲正原因",
     "reasonPlaceholder": "比如：开错了单、数量记错了",
-    "confirm": "确认冲正",
-    "failed": "没能冲正",
     "reversed": "已冲正"
   },
   "picker": {
     "notHereTitle": "这个办公点没有它",
     "codeNotFound": "条码 {{code}} 在这个办公点找不到。",
     "codeOrSerialNotFound": "条码或序列号 {{code}} 在这个办公点找不到。",
-    "searchWithSerial": "搜名称、条码、序列号",
     "search": "搜名称、条码",
     "scanAdd": "扫码加一行",
     "noMatchWithDevices": "这个办公点没有匹配的物品或设备。",
     "noMatch": "这个办公点没有匹配的物品。",
     "deviceStock": "在库 {{inStock}} / {{total}}",
     "tooMany": "结果较多，只列出前面几个，多输几个字缩小范围。"
-  }
+  },
+  "total": "总金额"
 }
