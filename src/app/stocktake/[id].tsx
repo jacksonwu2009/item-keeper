@@ -10,6 +10,7 @@ import { CheckListSheet } from '../../components/CheckListSheet';
 import { CardList, CardListRow, RowChip, useCardListStyles } from '../../components/CardList';
 import { NumberField } from '../../components/NumberField';
 import { ScanSearchField } from '../../components/ScanSearchField';
+import { SCROLL_TOP_MARGIN, SCROLL_TOP_SIZE, ScrollTopButton, useScrollTop } from '../../components/ScrollTopButton';
 import {
   Button,
   Card,
@@ -103,6 +104,12 @@ type ItemSection = ViewSection<StocktakeItem>;
 
 /** 浮在列表底部的「已盘 x / y · 放弃 · 完成盘点」一条占的高度（列表底下留出这么多，最后一行不被挡住） */
 const FLOAT_BAR_SPACE = 96;
+/** 浮条离底部安全区多远 */
+const FLOAT_BAR_BOTTOM = 12;
+/** 浮条本身多高（量到之前先按这个算，量到后按实际的） */
+const FLOAT_BAR_HEIGHT = 57;
+/** 列表底下留的空：浮条，再加上浮条上方的「回到顶部」按钮 */
+const LIST_BOTTOM_SPACE = FLOAT_BAR_SPACE + SCROLL_TOP_SIZE + SCROLL_TOP_MARGIN;
 
 /** 按分类、按位置看时说明「只筛列表」 */
 const VIEW_HINT = '只改列表里显示哪些，不改这次盘点的范围；已经填的数量都保留。';
@@ -122,6 +129,10 @@ export default function StocktakeScreen() {
   const [viewFilter, setViewFilter] = useState<ViewFilter>(NO_VIEW_FILTER);
   const [viewPicker, setViewPicker] = useState<'category' | 'location' | null>(null);
   const insets = useSafeAreaInsets();
+  // 滑过两屏后出现「回到顶部」，放在底部浮条上方
+  const listRef = useRef<SectionList<StocktakeItem, ItemSection>>(null);
+  const scrollTop = useScrollTop(listRef);
+  const [floatBarHeight, setFloatBarHeight] = useState(FLOAT_BAR_HEIGHT);
   const [countTarget, setCountTarget] = useState<CountTarget | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -379,8 +390,10 @@ export default function StocktakeScreen() {
       <Stack.Screen options={{ title: '盘点' }} />
       {/* 几千项时只画看得见的几行：按分类分组的 SectionList，每行是 memo 的 ItemRow */}
       <SectionList
+        ref={listRef}
+        onScroll={scrollTop.onScroll}
         style={pageStyles.screen}
-        contentContainerStyle={[pageStyles.listContent, { paddingBottom: FLOAT_BAR_SPACE + insets.bottom }]}
+        contentContainerStyle={[pageStyles.listContent, { paddingBottom: LIST_BOTTOM_SPACE + insets.bottom }]}
         sections={sections}
         keyExtractor={itemKey}
         renderItem={renderItem}
@@ -393,8 +406,9 @@ export default function StocktakeScreen() {
       />
 
       {/* 浮在列表上的一条：左边已盘几样，右边放弃、完成（点了照旧弹确认框）。只有进行中的盘点有（完成、放弃的走 ResultView） */}
-      <View pointerEvents="box-none" style={[pageStyles.floatWrap, { bottom: insets.bottom + 12 }]}>
-        <View style={pageStyles.floatBar}>
+      <ScrollTopButton control={scrollTop} bottom={insets.bottom + FLOAT_BAR_BOTTOM + floatBarHeight + SCROLL_TOP_MARGIN} />
+      <View pointerEvents="box-none" style={[pageStyles.floatWrap, { bottom: insets.bottom + FLOAT_BAR_BOTTOM }]}>
+        <View style={pageStyles.floatBar} onLayout={(event) => setFloatBarHeight(event.nativeEvent.layout.height)}>
           <Text style={pageStyles.floatText} numberOfLines={1}>
             已盘 <Text style={pageStyles.floatCount}>{summary.counted}</Text> / {summary.total}
           </Text>

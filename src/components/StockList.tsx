@@ -22,6 +22,7 @@ import { expiryStatus, isLowStock, type ExpiryStatus } from '../lib/status';
 import { formatQty, KIND_LABEL, type StockKind } from '../lib/stock';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { font, radius } from '../theme';
+import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop } from './ScrollTopButton';
 import { SwipeRow, UndoBar } from './SwipeRow';
 import { Chip, ChoiceChips, Empty, LARGE_TITLE_SCROLL_INSET, ListActions, SearchField, Segmented } from './ui';
 
@@ -37,6 +38,8 @@ export function StockList({ kind }: { kind: StockKind }) {
   // 已经在这个标签时再点一下底部标签，列表回到顶部（搜索框、筛选在最上面）
   const listRef = useRef<FlatList<StockRowData>>(null);
   useScrollToTop(listRef);
+  // 滑过两屏后右下角出现「回到顶部」（页面底下就是标签栏，按钮在标签栏上方）
+  const scrollTop = useScrollTop(listRef);
   const officeFilter = office.filterId;
   const showOffice = office.multiple && officeFilter === null;
   // 切回这个标签时库里数据没变过（日期也没变）就给回上次读到的同一份，不重读、不重画（lib/sameDataRead）；变了照旧重读
@@ -172,6 +175,7 @@ export function StockList({ kind }: { kind: StockKind }) {
     <View style={listStyles.screen}>
       <FlatList
         ref={listRef}
+        onScroll={scrollTop.onScroll}
         style={listStyles.list}
         contentContainerStyle={listStyles.content}
         data={rows}
@@ -198,6 +202,7 @@ export function StockList({ kind }: { kind: StockKind }) {
         }
         renderItem={renderItem}
       />
+      <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null} />
       {deletion.pending ? <UndoBar text={`已删除「${deletion.pending.label}」`} onUndo={deletion.undo} /> : null}
     </View>
   );
@@ -283,7 +288,8 @@ const useListStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
   gestureHint: { fontSize: font.small, color: colors.faint, textAlign: 'center' },
   list: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
+  // 底下留出右下角「回到顶部」按钮的位置，滑到最底时最后一行不被挡住
+  content: { padding: 16, paddingBottom: SCROLL_TOP_LIST_SPACE },
   header: { gap: 12, marginBottom: 12 },
   separator: { height: 8 },
   row: {

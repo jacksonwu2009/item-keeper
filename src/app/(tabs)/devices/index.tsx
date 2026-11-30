@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams, useScrollToTop } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, SectionList, View, type SectionListRenderItem } from 'react-native';
 import { Text } from '../../../components/Text';
 
+import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop, type ScrollableList } from '../../../components/ScrollTopButton';
 import { SwipeRow, UndoBar } from '../../../components/SwipeRow';
 import { Chip, ChoiceChips, Empty, LARGE_TITLE_SCROLL_INSET, LIST_PRESS_DELAY, ListActions, SearchField, Segmented } from '../../../components/ui';
 import {
@@ -50,6 +51,11 @@ export default function DevicesScreen() {
     },
   });
   useScrollToTop(scrollTarget);
+  // 滑过两屏后右下角出现「回到顶部」（页面底下就是标签栏，按钮在标签栏上方）。同样滚正在显示的那个列表
+  const shownListRef = useRef<ScrollableList>({
+    getScrollResponder: () => (deviceListRef.current ?? personListRef.current)?.getScrollResponder(),
+  });
+  const scrollTop = useScrollTop(shownListRef);
   const { scene } = useScene();
   // 家庭场景：没有领用、按使用人和借出 / 在库，改成看保修
   const home = scene === 'home';
@@ -81,6 +87,8 @@ export default function DevicesScreen() {
   }
   const [chosenFilter, setFilter] = useState<Filter>('all');
   const mode: ListMode = home ? 'device' : chosenMode;
+  // 按设备看、按人看切换后是另一个列表，从顶部开始：先把「回到顶部」收起来
+  useEffect(() => scrollTop.reset(), [mode, scrollTop]);
   // 换了场景，另一个场景的筛选就不算了
   const filter: Filter = (home ? HOME_FILTERS : OFFICE_FILTERS).includes(chosenFilter) ? chosenFilter : 'all';
   const [query, setQuery] = useState('');
@@ -233,12 +241,14 @@ export default function DevicesScreen() {
       onUndo={deletion.undo}
     />
   ) : null;
+  const scrollTopButton = <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null} />;
 
   if (mode === 'person') {
     return (
       <View style={deviceStyles.screen}>
         <SectionList
           ref={personListRef}
+          onScroll={scrollTop.onScroll}
           style={deviceStyles.list}
           contentContainerStyle={deviceStyles.content}
           sections={personSections}
@@ -254,6 +264,7 @@ export default function DevicesScreen() {
           ItemSeparatorComponent={RowGap}
           windowSize={11}
         />
+        {scrollTopButton}
         {undoBar}
       </View>
     );
@@ -263,6 +274,7 @@ export default function DevicesScreen() {
     <View style={deviceStyles.screen}>
       <SectionList
         ref={deviceListRef}
+        onScroll={scrollTop.onScroll}
         style={deviceStyles.list}
         contentContainerStyle={deviceStyles.content}
         sections={deviceSections}
@@ -278,6 +290,7 @@ export default function DevicesScreen() {
         ItemSeparatorComponent={RowGap}
         windowSize={11}
       />
+      {scrollTopButton}
       {undoBar}
     </View>
   );
@@ -431,7 +444,8 @@ const useDeviceStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
   gestureHint: { fontSize: font.small, color: colors.faint, textAlign: 'center' },
   list: { flex: 1, backgroundColor: colors.bg },
-  content: { padding: 16, paddingBottom: 40 },
+  // 底下留出右下角「回到顶部」按钮的位置，滑到最底时最后一行不被挡住
+  content: { padding: 16, paddingBottom: SCROLL_TOP_LIST_SPACE },
   header: { gap: 12, marginBottom: 4 },
   summary: { fontSize: font.small, color: colors.muted },
   sectionTitle: { fontSize: font.small, fontWeight: '500', color: colors.muted, paddingHorizontal: 4, paddingTop: 12 },
