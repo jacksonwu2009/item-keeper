@@ -1,4 +1,19 @@
 {
   "unknown": "Terjadi kesalahan. Coba lagi nanti.",
-  "codes": {}
+  "common": {
+    "line_rejected": "Baris {{line}}: {{inner}}",
+    "line_rejected_named": "Baris {{line}} ({{name}}): {{inner}}",
+    "internal_error": "Terjadi kesalahan di server. Coba lagi nanti."
+  },
+  "company": {
+    "currency_admin_only": "Hanya admin yang bisa mengubah mata uang perusahaan.",
+    "bad_currency": "Mata uang tidak didukung: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "Batch ini sudah terpakai {{used}}, jadi tidak bisa dibatalkan seluruhnya. Sesuaikan batch ini saja."
+  },
+  "field": {
+    "required": "Harap isi {{label}}"
+  },
+  "fields": {}
 }

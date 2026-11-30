@@ -1,4 +1,19 @@
 {
   "unknown": "出错了，请稍后再试。",
-  "codes": {}
+  "common": {
+    "line_rejected": "第 {{line}} 行：{{inner}}",
+    "line_rejected_named": "第 {{line}} 行（{{name}}）：{{inner}}",
+    "internal_error": "服务器出错了，请稍后再试"
+  },
+  "company": {
+    "currency_admin_only": "只有管理员能改公司的币种",
+    "bad_currency": "不支持的币种：{{currency}}"
+  },
+  "reversal": {
+    "batch_used": "这一批已经用掉 {{used}}，不能整条冲正，请用调整这一批"
+  },
+  "field": {
+    "required": "请填写{{label}}"
+  },
+  "fields": {}
 }

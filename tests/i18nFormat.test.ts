@@ -7,7 +7,7 @@ import { formatDate, formatDateTime, formatDayRange, formatMoney, formatNumber, 
 import { fixedT, i18n } from '../src/i18n/i18n';
 import { fallbackChain, LANGUAGES, matchLanguageTag, resolveLanguage, resolveSystemLanguage, type Language } from '../src/i18n/languages';
 import { selectPlural } from '../src/i18n/pluralRules';
-import { errorText, serverErrorText } from '../src/i18n/serverErrors';
+import { errorText, previewMessageTexts, readErrorDetail, rejectionText, serverErrorText } from '../src/i18n/serverErrors';
 import { chartUnitText, formatColumnValue, formatMoneyShort, fullValueParts, pickChartScale } from '../src/lib/reportNumber';
 
 /** 每种语言、一个日期（2026-11-29 是星期日）的几种写法 */
@@ -299,22 +299,63 @@ describe('币种', () => {
 });
 
 describe('服务端的错误', () => {
-  it('认得的错误码按语言翻、拼进 params；不认得或没有码显示原文；原文也没有写通用的', () => {
-    // 单测里临时加的错误码，只在这个进程里
-    i18n.addResource('zh-Hans', 'translation', 'errors.codes.TEST_OFFICE_GONE', '办公点「{{name}}」已经删了');
-    i18n.addResource('en', 'translation', 'errors.codes.TEST_OFFICE_GONE', 'The office "{{name}}" has been deleted');
-    {
-      const error = { code: 'TEST_OFFICE_GONE', params: { name: 'HQ' }, message: '原文' };
-      assert.equal(serverErrorText(error, 'en'), 'The office "HQ" has been deleted');
-      assert.equal(serverErrorText(error, 'zh-Hans'), '办公点「HQ」已经删了');
-      // 日语没翻：先找英文
-      assert.equal(serverErrorText(error, 'ja'), 'The office "HQ" has been deleted');
-      assert.equal(serverErrorText({ code: 'SOMETHING_NEW', message: '服务端原文' }, 'en'), '服务端原文');
-      assert.equal(serverErrorText({ code: 'not a code', message: '原文' }, 'en'), '原文');
-      assert.equal(serverErrorText({}, 'en'), 'Something went wrong. Please try again later.');
-      assert.equal(errorText(Object.assign(new Error('原文'), { code: 'TEST_OFFICE_GONE', params: { name: 'A' } }), 'en'), 'The office "A" has been deleted');
-      assert.equal(errorText(new Error('普通错误'), 'en'), '普通错误');
-    }
+  it('认得的编号按语言翻、拼进插值；没有编号、不认得的显示中文原文；原文也没有写通用的', () => {
+    const detail = { code: 'company.bad_currency', params: { currency: 'GBP' } };
+    assert.equal(serverErrorText(detail, '不支持的币种：GBP', 'en'), 'Unsupported currency: GBP');
+    assert.equal(serverErrorText(detail, '原文', 'ja'), '対応していない通貨です：GBP');
+    assert.equal(serverErrorText(detail, '原文', 'zh-Hans'), '不支持的币种：GBP');
+    assert.equal(serverErrorText({ code: 'something.new_code' }, '服务端原文', 'en'), '服务端原文');
+    // BAD_REQUEST 这种是给程序判断的，不当编号
+    assert.equal(serverErrorText({ code: 'BAD_REQUEST' }, '服务端原文', 'en'), '服务端原文');
+    assert.equal(serverErrorText(null, '服务端原文', 'en'), '服务端原文');
+    assert.equal(serverErrorText(null, null, 'en'), 'Something went wrong. Please try again later.');
+  });
+
+  it('「第 N 行：原因」先翻里面一层再填进外层，可以套几层；任何一层不认得整句用原文', () => {
+    const rejected = {
+      reason: '第 3 行（牛奶）：这一批已经用掉 2，不能整条冲正，请用调整这一批',
+      code: 'common.line_rejected_named',
+      params: { line: 3, name: '牛奶' },
+      inner: { code: 'reversal.batch_used', params: { used: '2' } },
+    };
+    assert.equal(rejectionText(rejected, 'en'), "Line 3 (牛奶): 2 of this batch has already been used, so it can't be fully reversed. Adjust the batch instead.");
+    assert.equal(rejectionText(rejected, 'zh-Hans'), rejected.reason);
+    const nested = { reason: '原文', code: 'common.line_rejected', params: { line: 1 }, inner: { ...rejected, reason: undefined } };
+    assert.equal(rejectionText(nested, 'es'), 'Línea 1: Línea 3 (牛奶): Ya se usaron 2 de este lote, así que no se puede revertir entero. Ajusta el lote.');
+    const unknownInner = { ...rejected, inner: { code: 'reversal.not_translated_yet' } };
+    assert.equal(rejectionText(unknownInner, 'en'), rejected.reason);
+    // v19 之前存下的结果没有编号
+    assert.equal(rejectionText({ reason: '老的中文原因' }, 'en'), '老的中文原因');
+  });
+
+  it('插值里有 field、文案里有这个字段的译名时，换掉服务端给的中文 label', () => {
+    i18n.addResource('en', 'translation', 'errors.fields.testQuantity', 'quantity');
+    const detail = { code: 'field.required', params: { field: 'testQuantity', label: '数量' } };
+    assert.equal(serverErrorText(detail, '请填写数量', 'en'), 'Please fill in quantity');
+    assert.equal(serverErrorText({ code: 'field.required', params: { field: 'other', label: '备注' } }, '请填写备注', 'en'), 'Please fill in 备注');
+  });
+
+  it('导入预览一行的提醒：messageCodes 和 messages 一一对应，老服务端没有 messageCodes', () => {
+    const row = { messages: ['服务器出错了，请稍后再试', '新的提醒'], messageCodes: [{ code: 'common.internal_error' }, { code: 'import.new_thing' }] };
+    assert.deepEqual(previewMessageTexts(row, 'ko'), ['서버에 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.', '新的提醒']);
+    assert.deepEqual(previewMessageTexts({ messages: ['老的提醒'] }, 'ko'), ['老的提醒']);
+  });
+
+  it('抛出来的错误：带 detail 的按编号翻，普通 Error 用 message', () => {
+    const error = Object.assign(new Error('只有管理员能改公司的币种'), { detail: { code: 'company.currency_admin_only' } });
+    assert.equal(errorText(error, 'en'), 'Only admins can change the company currency.');
+    assert.equal(errorText(new Error('普通错误'), 'en'), '普通错误');
+    assert.equal(errorText(undefined, 'th'), 'เกิดข้อผิดพลาด โปรดลองอีกครั้งภายหลัง');
+  });
+
+  it('服务端回的东西读成编号、插值、里面一层：字段不对的扔掉', () => {
+    assert.deepEqual(readErrorDetail({ code: 'a.b', params: { x: 1 }, inner: { code: 'c.d' } }), {
+      code: 'a.b',
+      params: { x: 1 },
+      inner: { code: 'c.d', params: null, inner: null },
+    });
+    assert.equal(readErrorDetail({ reason: '只有原文' }), null);
+    assert.equal(readErrorDetail('not an object'), null);
   });
 });
 

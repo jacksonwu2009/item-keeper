@@ -1,4 +1,19 @@
 {
   "unknown": "エラーが発生しました。しばらくしてからもう一度お試しください。",
-  "codes": {}
+  "common": {
+    "line_rejected": "{{line}} 行目：{{inner}}",
+    "line_rejected_named": "{{line}} 行目（{{name}}）：{{inner}}",
+    "internal_error": "サーバーでエラーが発生しました。しばらくしてからもう一度お試しください。"
+  },
+  "company": {
+    "currency_admin_only": "会社の通貨を変更できるのは管理者だけです。",
+    "bad_currency": "対応していない通貨です：{{currency}}"
+  },
+  "reversal": {
+    "batch_used": "このロットはすでに {{used}} 使用済みのため、全体を取り消せません。ロットの数量調整を使ってください。"
+  },
+  "field": {
+    "required": "{{label}}を入力してください"
+  },
+  "fields": {}
 }

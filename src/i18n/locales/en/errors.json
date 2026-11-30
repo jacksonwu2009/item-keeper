@@ -1,4 +1,19 @@
 {
   "unknown": "Something went wrong. Please try again later.",
-  "codes": {}
+  "common": {
+    "line_rejected": "Line {{line}}: {{inner}}",
+    "line_rejected_named": "Line {{line}} ({{name}}): {{inner}}",
+    "internal_error": "Something went wrong on the server. Please try again later."
+  },
+  "company": {
+    "currency_admin_only": "Only admins can change the company currency.",
+    "bad_currency": "Unsupported currency: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "{{used}} of this batch has already been used, so it can't be fully reversed. Adjust the batch instead."
+  },
+  "field": {
+    "required": "Please fill in {{label}}"
+  },
+  "fields": {}
 }

@@ -1,4 +1,19 @@
 {
   "unknown": "Đã xảy ra lỗi, vui lòng thử lại sau.",
-  "codes": {}
+  "common": {
+    "line_rejected": "Dòng {{line}}: {{inner}}",
+    "line_rejected_named": "Dòng {{line}} ({{name}}): {{inner}}",
+    "internal_error": "Máy chủ gặp lỗi, vui lòng thử lại sau."
+  },
+  "company": {
+    "currency_admin_only": "Chỉ quản trị viên mới đổi được tiền tệ của công ty.",
+    "bad_currency": "Không hỗ trợ tiền tệ: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "Lô này đã dùng {{used}}, không thể hoàn tác toàn bộ; hãy điều chỉnh lô này."
+  },
+  "field": {
+    "required": "Vui lòng nhập {{label}}"
+  },
+  "fields": {}
 }

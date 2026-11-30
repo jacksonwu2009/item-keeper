@@ -1,4 +1,19 @@
 {
   "unknown": "오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
-  "codes": {}
+  "common": {
+    "line_rejected": "{{line}}번째 줄: {{inner}}",
+    "line_rejected_named": "{{line}}번째 줄({{name}}): {{inner}}",
+    "internal_error": "서버에 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+  },
+  "company": {
+    "currency_admin_only": "회사 통화는 관리자만 바꿀 수 있습니다.",
+    "bad_currency": "지원하지 않는 통화입니다: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "이 배치는 이미 {{used}}만큼 사용해서 전체를 취소할 수 없습니다. 배치 수량 조정을 이용해 주세요."
+  },
+  "field": {
+    "required": "{{label}}을(를) 입력해 주세요"
+  },
+  "fields": {}
 }

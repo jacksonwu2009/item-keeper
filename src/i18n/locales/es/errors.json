@@ -1,4 +1,19 @@
 {
   "unknown": "Algo salió mal. Inténtalo de nuevo más tarde.",
-  "codes": {}
+  "common": {
+    "line_rejected": "Línea {{line}}: {{inner}}",
+    "line_rejected_named": "Línea {{line}} ({{name}}): {{inner}}",
+    "internal_error": "Hubo un error en el servidor. Inténtalo de nuevo más tarde."
+  },
+  "company": {
+    "currency_admin_only": "Solo los administradores pueden cambiar la moneda de la empresa.",
+    "bad_currency": "Moneda no admitida: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "Ya se usaron {{used}} de este lote, así que no se puede revertir entero. Ajusta el lote."
+  },
+  "field": {
+    "required": "Rellena {{label}}"
+  },
+  "fields": {}
 }

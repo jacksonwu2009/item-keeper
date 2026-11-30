@@ -1,4 +1,19 @@
 {
   "unknown": "เกิดข้อผิดพลาด โปรดลองอีกครั้งภายหลัง",
-  "codes": {}
+  "common": {
+    "line_rejected": "แถวที่ {{line}}: {{inner}}",
+    "line_rejected_named": "แถวที่ {{line}} ({{name}}): {{inner}}",
+    "internal_error": "เซิร์ฟเวอร์เกิดข้อผิดพลาด โปรดลองอีกครั้งภายหลัง"
+  },
+  "company": {
+    "currency_admin_only": "เฉพาะผู้ดูแลระบบเท่านั้นที่เปลี่ยนสกุลเงินของบริษัทได้",
+    "bad_currency": "ไม่รองรับสกุลเงิน: {{currency}}"
+  },
+  "reversal": {
+    "batch_used": "ล็อตนี้ใช้ไปแล้ว {{used}} จึงกลับรายการทั้งหมดไม่ได้ โปรดใช้การปรับล็อตนี้แทน"
+  },
+  "field": {
+    "required": "โปรดกรอก{{label}}"
+  },
+  "fields": {}
 }

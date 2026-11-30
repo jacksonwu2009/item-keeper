@@ -1,4 +1,19 @@
 {
   "unknown": "出錯了，請稍後再試。",
-  "codes": {}
+  "common": {
+    "line_rejected": "第 {{line}} 行：{{inner}}",
+    "line_rejected_named": "第 {{line}} 行（{{name}}）：{{inner}}",
+    "internal_error": "伺服器出錯了，請稍後再試"
+  },
+  "company": {
+    "currency_admin_only": "只有管理員能改公司的幣別",
+    "bad_currency": "不支援的幣別：{{currency}}"
+  },
+  "reversal": {
+    "batch_used": "這一批已經用掉 {{used}}，不能整筆沖正，請用調整這一批"
+  },
+  "field": {
+    "required": "請填寫{{label}}"
+  },
+  "fields": {}
 }
