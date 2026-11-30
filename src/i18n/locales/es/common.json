@@ -9,7 +9,9 @@
       "rosterHint": "Elige de la lista al prestar un equipo; también puedes escribir un nombre que no esté.",
       "personNamePlaceholder": "Nombre",
       "personNotePlaceholder": "Nota (opcional)",
-      "assignmentRecords": "registros de préstamo"
+      "assignmentRecords": "registros de préstamo",
+      "placeField": "Oficina",
+      "allPlaces": "Todas las oficinas"
     },
     "home": {
       "place": "Lugares",
@@ -19,7 +21,9 @@
       "rosterHint": "Elige de la lista al anotar quién lo usa; también puedes escribir un nombre que no esté.",
       "personNamePlaceholder": "Nombre, p. ej., Papá",
       "personNotePlaceholder": "Nota (opcional), p. ej., parentesco",
-      "assignmentRecords": "registros de \"quién lo usa\""
+      "assignmentRecords": "registros de \"quién lo usa\"",
+      "placeField": "Lugar",
+      "allPlaces": "Todos los lugares"
     }
   },
   "scene": {
@@ -29,5 +33,143 @@
     "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los equipos se registran al prestarlos y devolverlos.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Oficina: "
+  },
+  "all": "Todos",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "Cargando",
+  "loadFailed": "No se pudieron cargar los datos",
+  "loadFailedRetry": "No se pudieron cargar los datos. Inténtalo de nuevo.",
+  "copyFailed": "No se pudo copiar. Selecciona el texto de arriba y cópialo a mano.",
+  "qrScanHint": "Escanea este código QR con tu app de autenticación",
+  "actions": {
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "confirm": "Aceptar",
+    "clear": "Quitar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "undo": "Deshacer",
+    "retry": "Reintentar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "more": "Más",
+    "addManually": "Añadir a mano"
+  },
+  "nav": {
+    "home": "Inicio",
+    "backToHome": "Volver al inicio"
+  },
+  "kind": {
+    "food": "Alimentos",
+    "daily": "Hogar"
+  },
+  "tabs": {
+    "home": "Recordatorios",
+    "devices": "Dispositivos",
+    "settings": "Ajustes"
+  },
+  "screens": {
+    "manage": "Administración",
+    "newProduct": "Nuevo artículo",
+    "editProduct": "Editar artículo",
+    "newDevice": "Nuevo dispositivo",
+    "editDevice": "Editar dispositivo",
+    "orders": "Documentos",
+    "stockIn": "Entrada de stock",
+    "stockOut": "Salida de stock",
+    "transfer": "Traslado",
+    "stocktake": "Inventario",
+    "backup": "Importar y exportar"
+  },
+  "status": {
+    "expired": "Caducados",
+    "expiring": "Caducan pronto",
+    "lowStock": "Poco stock",
+    "warrantySoon": "Garantía por vencer",
+    "warrantyExpired": "Garantía vencida"
+  },
+  "alert": {
+    "webChoice": "Pulsa Aceptar para: {{action}}"
+  },
+  "discardEdit": {
+    "title": "¿Descartar los cambios?",
+    "message": "Los cambios no se guardarán",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
+  },
+  "swipe": {
+    "hint": "Mantén pulsado para editar, desliza a la izquierda para eliminar"
+  },
+  "scanTag": {
+    "recognized": "Reconocido",
+    "missing": "No reconocido",
+    "last": "Como la última vez",
+    "saved": "Según la ficha"
+  },
+  "number": {
+    "max": "No puede superar {{max}}",
+    "range": "Introduce un número entre {{min}} y {{max}}",
+    "decrease": "Reducir",
+    "decreaseLabeled": "Reducir {{label}}",
+    "increase": "Aumentar",
+    "increaseLabeled": "Aumentar {{label}}"
+  },
+  "export": {
+    "shareTitle": "Guardar o enviar la hoja",
+    "shareUnavailable": "Este teléfono no permite compartir desde el sistema, así que no se puede guardar la hoja"
+  },
+  "dates": {
+    "today": "Hoy",
+    "daysLater_one": "en {{count}} día",
+    "daysLater_other": "en {{count}} días",
+    "daysAgo_one": "hace {{count}} día",
+    "daysAgo_other": "hace {{count}} días",
+    "expiredDays_one": "Caducó hace {{count}} día",
+    "expiredDays_other": "Caducó hace {{count}} días",
+    "dueToday": "Caduca hoy",
+    "dueTomorrow": "Caduca mañana",
+    "dueInDays_one": "Caduca en {{count}} día",
+    "dueInDays_other": "Caduca en {{count}} días",
+    "shelfLifeDays_one": "{{count}} día",
+    "shelfLifeDays_other": "{{count}} días",
+    "shelfLifeMonths_one": "{{count}} mes",
+    "shelfLifeMonths_other": "{{count}} meses",
+    "shelfLifeYears_one": "{{count}} año",
+    "shelfLifeYears_other": "{{count}} años"
+  },
+  "datePicker": {
+    "chooseDate": "Elegir fecha",
+    "chooseTime": "Elegir hora",
+    "notSet": "Sin definir",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "Fecha",
+    "timeLabel": "Hora",
+    "pick": "{{label}}: elegir",
+    "required": "Elige un valor para {{label}}",
+    "year": "{{year}}",
+    "yearColumn": "Año",
+    "monthColumn": "Mes",
+    "dayColumn": "Día",
+    "hourColumn": "Hora",
+    "minuteColumn": "Minuto",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "Año anterior",
+    "nextYear": "Año siguiente",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "backToDays": "{{year}}, volver a los días",
+    "chooseMonth": "{{month}}, toca para elegir año y mes",
+    "selected": "seleccionado",
+    "unavailable": "no disponible",
+    "dateA11y": "{{label}}: {{value}}. Puedes escribirla, por ejemplo 2027-05-20; pulsa la flecha abajo para abrir el calendario",
+    "timeA11y": "{{label}}: {{value}}. Puedes escribirla, por ejemplo 09:30; pulsa la flecha abajo para abrir el selector",
+    "dateHint": "Escribe la fecha así: 2027-05-20",
+    "unreadable": "No se entiende esta fecha. {{hint}}",
+    "noSuchDay": "Esa fecha no existe ({{text}}). {{hint}}",
+    "notBefore": "No puede ser anterior al {{date}}",
+    "timeHint": "Escribe la hora así: 09:30",
+    "noSuchTime": "Esa hora no existe. Escribe la hora así: 09:30"
   }
 }

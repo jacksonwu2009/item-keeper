@@ -1,11 +1,12 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { formatSignature } from '../i18n/current';
+import { i18n } from '../i18n/i18n';
 import { loadOverviewRows } from '../db/reportOverview';
 import { getSettings } from '../db/settings';
 import { todayStr } from './dates';
 import { peekPage, prefetchPage, readPage } from './pageReads';
-import { PERIOD_OPTIONS, periodRange, type ReportPeriodKey } from './report';
+import { PERIOD_KEYS, periodRange, type ReportPeriodKey } from './report';
 import { buildOverview, periodBuckets, type HolderRow, type ReportOverview } from './reportOverview';
 
 /**
@@ -22,6 +23,7 @@ export type ReportHomeData = {
   /** 办公点和时间段（reportHomeKey） */
   key: string;
   periodLabel: string;
+  /** 进货柱状图的标题：进货金额按周 / 按月（按读的时候的语言写） */
   columnsTitle: string;
   overview: ReportOverview;
   /** 借着设备的人（联网版「设备按部门」用） */
@@ -40,7 +42,7 @@ export function reportHomeKey(officeId: number | null, periodKey: ReportPeriodKe
 
 /** 记在 pageReads 里的 key：条件 + 今天（过了零点「本月」「今年」等跟着变）。到期前几天在设置表里，改了算数据变了，会重读 */
 function cacheKey(officeId: number | null, periodKey: ReportPeriodKey, now: Date): string {
-  return `报表首页|${reportHomeKey(officeId, periodKey)}|${todayStr(now)}`;
+  return `报表首页|${reportHomeKey(officeId, periodKey)}|${todayStr(now)}`; // i18n-allow: 缓存的键
 }
 
 async function loadReportHome(db: SQLiteDatabase, officeId: number | null, periodKey: ReportPeriodKey, now: Date): Promise<ReportHomeData> {
@@ -52,7 +54,7 @@ async function loadReportHome(db: SQLiteDatabase, officeId: number | null, perio
   return {
     key: reportHomeKey(officeId, periodKey),
     periodLabel: period.label,
-    columnsTitle: periodKey === 'thisMonth' || periodKey === 'lastMonth' ? '按周' : '按月',
+    columnsTitle: periodKey === 'thisMonth' || periodKey === 'lastMonth' ? i18n.t('report.purchases.chartByWeek') : i18n.t('report.purchases.chartByMonth'),
     overview: buildOverview(rows, labels),
     holders: rows.holders,
     rowsJson: JSON.stringify([rows, labels]),
@@ -78,7 +80,7 @@ export function peekReportHome(db: SQLiteDatabase, officeId: number | null, peri
 
 /** 提前读别的时间段的先后：离现在选的近的先读（本月 → 上月、近 3 个月、今年） */
 export function otherPeriodsByDistance(current: ReportPeriodKey): ReportPeriodKey[] {
-  const keys = PERIOD_OPTIONS.map((option) => option.value);
+  const keys = PERIOD_KEYS;
   const at = keys.indexOf(current);
   return keys
     .filter((key) => key !== current)

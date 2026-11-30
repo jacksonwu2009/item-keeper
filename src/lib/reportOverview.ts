@@ -7,18 +7,43 @@
  * （/api/view/report-summary、/api/view/report-details）。两边交到这里的「聚合行」是一个样子。
  * 规则和逐条算的 lib/report.ts（导出表格时用）一致：调拨、冲正记录、被冲正的记录不算进货也不算消耗，
  * 估算损失按出库前最近一次的进价；单测拿同一批数据比对两种算法。
+ * 给人看的字（柱子的标签、条形右边的数、明细每行的说明）按当前语言写（locales 的 report.json）；
+ * 出库原因按存库的中文原值汇总、排序，显示时按 i18n/builtins/report.ts 翻。
  */
 
-import { currentFormat } from '../i18n/current';
-import { formatDate, formatDayRange } from '../i18n/format';
+import { builtinLabel } from '../i18n/builtins';
+import { OUT_REASON_LABELS } from '../i18n/builtins/report';
+import { currentFormat, currentLanguage } from '../i18n/current';
+import { formatDate, formatDayRange, formatNumber } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
 import { compareDefault, compareZh } from './collate';
 import { usedCategories } from './categories';
 import { describeDaysLeft, diffDays, formatShortDate, toDateStr } from './dates';
 import { describeConfig } from './devicePresets';
-import { formatPrice, perBaseUnitPrice, roundTotalPrice } from './price';
+import { perBaseUnitPrice, roundTotalPrice } from './price';
 import { formatMoneyShort } from './reportNumber';
-import { KIND_LABEL, roundQty, type StockKind } from './stock';
+import { roundQty, type StockKind } from './stock';
 import { warrantyStatus } from './warranty';
+
+/** 大类的名字：食品、日用品（按当前语言） */
+export function kindLabel(kind: StockKind): string {
+  return kind === 'food' ? i18n.t('common.kind.food') : i18n.t('common.kind.daily');
+}
+
+/** 出库原因的显示名：内置的按当前语言写，用户自己填的原样 */
+export function reasonLabel(reason: string): string {
+  return builtinLabel(OUT_REASON_LABELS, reason, currentLanguage());
+}
+
+/** 数量（最多两位小数）按当前语言写 */
+function qtyText(value: number): string {
+  return formatNumber(roundQty(value), currentLanguage());
+}
+
+/** 金额（两位小数，不带币种）按当前语言写 */
+function amountText(value: number): string {
+  return formatNumber(value, currentLanguage(), { minDecimals: 2, maxDecimals: 2 });
+}
 
 // ---------- 时间分桶（进货的柱状图） ----------
 
@@ -108,11 +133,12 @@ export const OVERVIEW_TOP = 5;
 
 // ---------- 损耗 ----------
 
-/** 出库原因的固定顺序（和出库面板一致），别的原因排在后面 */
-export const REASON_ORDER = ['用掉', '过期丢弃', '坏了', '送人', '其他'];
+/** 出库原因的固定顺序（和出库面板一致），别的原因排在后面（存库的中文原值） */
+export const REASON_ORDER = ['用掉', '过期丢弃', '坏了', '送人', '其他']; // i18n-allow: 存库的值
 /** 算作损失、要估金额的出库原因 */
-export const LOSS_REASON_LIST = ['过期丢弃', '坏了'];
-export const NO_REASON = '没写原因';
+export const LOSS_REASON_LIST = ['过期丢弃', '坏了']; // i18n-allow: 存库的值
+/** 没写原因的出库归到这一组（汇总用这个值，显示时用 reasonLabel 翻） */
+export const NO_REASON = '没写原因'; // i18n-allow: 汇总里的分组值，显示时再翻
 
 /** 出库备注当原因：去掉首尾空白，空的算「没写原因」 */
 export function reasonOf(note: string | null | undefined): string {
@@ -201,26 +227,32 @@ export const EMPTY_OVERVIEW_ROWS: OverviewRows = {
   holders: [],
 };
 
-/** 取前 top 条，其余合成一条「其余 N 个」（只多一个时直接列出来） */
-function topWithRest(items: BarDatum[], top: number, restText: (value: number) => string, unit: string): BarDatum[] {
+/** 取前 top 条，其余合成一条「其余 N 类」（只多一个时直接列出来） */
+function topWithRest(items: BarDatum[], top: number, restText: (value: number) => string): BarDatum[] {
   if (items.length <= top + 1) return items;
   const rest = items.slice(top);
   const value = rest.reduce((sum, item) => sum + item.value, 0);
-  return [...items.slice(0, top), { key: '__rest__', label: `其余 ${rest.length} ${unit}`, value, text: restText(value) }];
+  return [...items.slice(0, top), { key: '__rest__', label: i18n.t('report.restCategories', { count: rest.length }), value, text: restText(value) }];
+}
+
+/** 件数：「3 件」（按当前语言） */
+function piecesText(count: number): string {
+  return i18n.t('report.devices.pieces', { count });
 }
 
 /** 分类的显示名：没选的叫「没选分类」；同一个名字两个大类都有（比如「其他」）时后面注上大类 */
 function categoryLabels(rows: readonly { kind: StockKind; category: string | null }[]): (kind: StockKind, category: string | null) => string {
   const kindsByName = new Map<string, Set<StockKind>>();
+  const uncategorized = i18n.t('report.uncategorized');
   for (const row of rows) {
-    const name = row.category ?? '没选分类';
+    const name = row.category ?? uncategorized;
     const kinds = kindsByName.get(name) ?? new Set<StockKind>();
     kinds.add(row.kind);
     kindsByName.set(name, kinds);
   }
   return (kind, category) => {
-    const name = category ?? '没选分类';
-    return (kindsByName.get(name)?.size ?? 0) > 1 ? `${name}（${KIND_LABEL[kind]}）` : name;
+    const name = category ?? uncategorized;
+    return (kindsByName.get(name)?.size ?? 0) > 1 ? i18n.t('report.categoryWithKind', { category: name, kind: kindLabel(kind) }) : name;
   };
 }
 
@@ -285,7 +317,7 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
   };
   const reasons = [...reasonCounts.entries()]
     .sort(([left, leftCount], [right, rightCount]) => orderOf(left) - orderOf(right) || rightCount - leftCount || compareZh(left, right))
-    .map(([reason, count]) => ({ key: reason, label: reason, value: count, text: `${count} 次` }));
+    .map(([reason, count]) => ({ key: reason, label: reasonLabel(reason), value: count, text: i18n.t('report.consumption.times', { count }) }));
   const top = rows.consumers
     .map((row) => ({ ...row, quantity: roundQty(row.quantity) }))
     .sort((left, right) => right.count - left.count || right.quantity - left.quantity || compareDefault(left.name, right.name))
@@ -304,13 +336,13 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
   }
   const deviceBars = [...rows.devices]
     .sort((left, right) => right.quantity - left.quantity || compareZh(left.category, right.category))
-    .map((row) => ({ key: row.category, label: row.category, value: row.quantity, text: `${row.quantity} 件` }));
+    .map((row) => ({ key: row.category, label: row.category, value: row.quantity, text: piecesText(row.quantity) }));
   const holderTotals = new Map<string, number>();
   for (const row of rows.holders) holderTotals.set(row.person, (holderTotals.get(row.person) ?? 0) + row.quantity);
   const holders = [...holderTotals.entries()]
     .sort(([left, leftQty], [right, rightQty]) => rightQty - leftQty || compareZh(left, right))
     .slice(0, OVERVIEW_TOP)
-    .map(([person, quantity]) => ({ key: person, label: person, value: quantity, text: `${quantity} 件` }));
+    .map(([person, quantity]) => ({ key: person, label: person, value: quantity, text: piecesText(quantity) }));
 
   return {
     inventory: { total: byKind.food + byKind.daily, byKind, lowStock, expiring, expired },
@@ -320,14 +352,14 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
       unpricedCount,
       amountByKind: { food: roundTotalPrice(amountByKind.food), daily: roundTotalPrice(amountByKind.daily) },
       columns,
-      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatMoneyShort(roundTotalPrice(value), currentFormat()).text, '类'),
+      categories: topWithRest(categoryBars, OVERVIEW_TOP, (value) => formatMoneyShort(roundTotalPrice(value), currentFormat()).text),
     },
     consumption: { count: outCount, reasons, top, losses: rows.losses },
     devices: {
       total: deviceTotal,
       out: deviceOut,
       inStock: deviceTotal - deviceOut,
-      categories: topWithRest(deviceBars, OVERVIEW_TOP, (value) => `${value} 件`, '类'),
+      categories: topWithRest(deviceBars, OVERVIEW_TOP, piecesText),
       warrantySoon,
       warrantyExpired,
       holders,
@@ -339,19 +371,18 @@ export function buildOverview(rows: OverviewRows, bucketLabels: readonly string[
 
 export type ReportDetailKind = 'products' | 'purchases' | 'consumption' | 'losses' | 'lowStock' | 'expiring' | 'expired' | 'devices';
 
-export const DETAIL_TITLE: Record<ReportDetailKind, string> = {
-  products: '物品明细',
-  purchases: '进货明细',
-  consumption: '消耗明细',
-  losses: '损耗明细',
-  lowStock: '库存不足',
-  expiring: '快到期',
-  expired: '已过期',
-  devices: '设备明细',
-};
+const DETAIL_KINDS: readonly ReportDetailKind[] = ['products', 'purchases', 'consumption', 'losses', 'lowStock', 'expiring', 'expired', 'devices'];
+
+/** 明细页的标题（按当前语言） */
+export function detailTitle(kind: ReportDetailKind): string {
+  if (kind === 'lowStock') return i18n.t('common.status.lowStock');
+  if (kind === 'expiring') return i18n.t('common.status.expiring');
+  if (kind === 'expired') return i18n.t('common.status.expired');
+  return i18n.t(`report.detail.titles.${kind}`);
+}
 
 export function isDetailKind(value: unknown): value is ReportDetailKind {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(DETAIL_TITLE, value);
+  return DETAIL_KINDS.includes(value as ReportDetailKind);
 }
 
 /** 按时间段统计的明细（标题下面写时间段）；其余是现在的情况 */
@@ -369,13 +400,26 @@ export const DETAIL_PAGE_SIZE = 40;
 
 export type DeviceStatusFilter = 'all' | 'out' | 'inStock' | 'warrantySoon' | 'warrantyExpired';
 
-export const DEVICE_STATUS_OPTIONS: { value: DeviceStatusFilter; label: string }[] = [
-  { value: 'all', label: '全部' },
-  { value: 'out', label: '借出中' },
-  { value: 'inStock', label: '在库' },
-  { value: 'warrantySoon', label: '保修快到期' },
-  { value: 'warrantyExpired', label: '已过保' },
-];
+const DEVICE_STATUS_FILTERS: readonly DeviceStatusFilter[] = ['all', 'out', 'inStock', 'warrantySoon', 'warrantyExpired'];
+
+export function isDeviceStatus(value: unknown): value is DeviceStatusFilter {
+  return DEVICE_STATUS_FILTERS.includes(value as DeviceStatusFilter);
+}
+
+/** 设备明细的状态筛选（按当前语言）；lending 为 false（单机版家庭场景）时不分借出、在库 */
+export function deviceStatusOptions(lending = true): { value: DeviceStatusFilter; label: string }[] {
+  const labels: Record<DeviceStatusFilter, string> = {
+    all: i18n.t('common.all'),
+    out: i18n.t('report.detail.status.out'),
+    inStock: i18n.t('report.detail.status.inStock'),
+    warrantySoon: i18n.t('common.status.warrantySoon'),
+    warrantyExpired: i18n.t('common.status.warrantyExpired'),
+  };
+  return DEVICE_STATUS_FILTERS.filter((value) => lending || (value !== 'out' && value !== 'inStock')).map((value) => ({
+    value,
+    label: labels[value],
+  }));
+}
 
 /** 明细查询的条件：时间段、今天、到期前几天由首页带过来；stockKind、category、search 是明细页上的筛选 */
 export type ReportDetailQuery = {
@@ -487,7 +531,7 @@ function localDay(iso: string): string {
 }
 
 function kindAndCategory(item: { kind: StockKind; category: string | null }): string {
-  return item.category ? `${KIND_LABEL[item.kind]}·${item.category}` : KIND_LABEL[item.kind];
+  return item.category ? `${kindLabel(item.kind)}·${item.category}` : kindLabel(item.kind);
 }
 
 /**
@@ -503,16 +547,21 @@ export function detailRowView(
   if (item.type === 'device') {
     const config = describeConfig(item);
     const out = Math.min(item.outQty, item.quantity);
-    const parts = [item.category, [item.model, config].filter(Boolean).join(' '), `共 ${item.quantity} 件`];
-    if (lending && out > 0) parts.push(`借出 ${out}`);
-    if (item.holders) parts.push([...new Set(item.holders.split('、'))].join('、'));
+    const parts = [item.category, [item.model, config].filter(Boolean).join(' '), i18n.t('report.detail.deviceTotal', { count: item.quantity })];
+    if (lending && out > 0) parts.push(i18n.t('report.detail.deviceOut', { qty: out }));
+    // 查询时用「、」把使用人连起来，这里拆开去重，再按当前语言的分隔符连
+    if (item.holders) parts.push([...new Set(item.holders.split('、'))].join(i18n.t('format.listSeparator'))); // i18n-allow: 拼接用的分隔符
     const warranty = warrantyStatus(item.warrantyUntil, today);
     const flagged = warranty && warranty.level !== 'ok';
     return {
       key: `d${item.deviceId}`,
       title: item.name,
       subtitle: parts.filter(Boolean).join(' · '),
-      value: flagged ? warranty.text : lending ? `${item.quantity - out}/${item.quantity} 在库` : `${item.quantity} 件`,
+      value: flagged
+        ? warranty.text
+        : lending
+          ? i18n.t('report.detail.inStockRatio', { inStock: item.quantity - out, total: item.quantity })
+          : piecesText(item.quantity),
       tone: flagged ? (warranty.level === 'expired' ? 'danger' : 'warn') : null,
       productId: null,
       deviceId: item.deviceId,
@@ -523,8 +572,8 @@ export function detailRowView(
     return {
       key: `l${item.movementId}`,
       title: item.name,
-      subtitle: `${localDay(item.happenedAt)} · ${reasonOf(item.note)} ${roundQty(item.quantity)} ${item.unit} · ${kindAndCategory(item)}`,
-      value: estimate === null ? '—' : formatPrice(estimate),
+      subtitle: `${localDay(item.happenedAt)} · ${reasonLabel(reasonOf(item.note))} ${qtyText(item.quantity)} ${item.unit} · ${kindAndCategory(item)}`,
+      value: estimate === null ? '—' : amountText(estimate),
       tone: null,
       productId: item.productId,
       deviceId: null,
@@ -532,23 +581,28 @@ export function detailRowView(
   }
   const base = { key: `p${item.productId}`, title: item.name, productId: item.productId, deviceId: null };
   const label = kindAndCategory(item);
-  const current = `现有 ${roundQty(item.totalQty)} ${item.unit}`;
+  const current = i18n.t('report.detail.current', { qty: qtyText(item.totalQty), unit: item.unit });
   if (kind === 'purchases') {
     return {
       ...base,
-      subtitle: `${label} · 入库 ${item.inCount} 次，共 ${roundQty(item.inQty)} ${item.unit}`,
-      value: item.purchaseAmount === null ? '—' : formatPrice(item.purchaseAmount),
+      subtitle: `${label} · ${i18n.t('report.detail.purchaseLine', { count: item.inCount, qty: qtyText(item.inQty), unit: item.unit })}`,
+      value: item.purchaseAmount === null ? '—' : amountText(item.purchaseAmount),
       tone: null,
     };
   }
   if (kind === 'consumption') {
-    return { ...base, subtitle: `${label} · 共 ${roundQty(item.outQty)} ${item.unit} · ${current}`, value: `${item.outCount} 次`, tone: null };
+    return {
+      ...base,
+      subtitle: `${label} · ${i18n.t('report.detail.outTotal', { qty: qtyText(item.outQty), unit: item.unit })} · ${current}`,
+      value: i18n.t('report.consumption.times', { count: item.outCount }),
+      tone: null,
+    };
   }
   if (kind === 'lowStock') {
     return {
       ...base,
-      subtitle: `${label} · 库存下限 ${roundQty(item.lowStockThreshold ?? 0)} ${item.unit}`,
-      value: `剩 ${roundQty(item.totalQty)} ${item.unit}`,
+      subtitle: `${label} · ${i18n.t('report.detail.lowStockLine', { qty: qtyText(item.lowStockThreshold ?? 0), unit: item.unit })}`,
+      value: i18n.t('report.detail.remaining', { qty: qtyText(item.totalQty), unit: item.unit }),
       tone: 'warn',
     };
   }
@@ -556,15 +610,15 @@ export function detailRowView(
     const daysLeft = item.nearestExpiry ? diffDays(item.nearestExpiry, today) : 0;
     return {
       ...base,
-      subtitle: `${label} · ${current} · ${formatShortDate(item.nearestExpiry)}到期`,
+      subtitle: `${label} · ${current} · ${i18n.t('report.detail.expiresOn', { date: formatShortDate(item.nearestExpiry) })}`,
       value: describeDaysLeft(daysLeft),
       tone: daysLeft < 0 ? 'danger' : 'warn',
     };
   }
   return {
     ...base,
-    subtitle: `${label} · 入 ${roundQty(item.inQty)} · 出 ${roundQty(item.outQty)} · ${current}`,
-    value: item.purchaseAmount === null ? '—' : formatPrice(item.purchaseAmount),
+    subtitle: `${label} · ${i18n.t('report.detail.inOut', { inQty: qtyText(item.inQty), outQty: qtyText(item.outQty) })} · ${current}`,
+    value: item.purchaseAmount === null ? '—' : amountText(item.purchaseAmount),
     tone: null,
   };
 }

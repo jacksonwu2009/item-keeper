@@ -1,14 +1,23 @@
 /**
  * 报表的纯函数：算时间段、汇总库存 / 进货 / 消耗 / 设备，生成导出表格的行。有单测。
  * 数据由 src/db/report.ts 一次取回，这里只做计算，不碰数据库。
+ * 时间段的名字、导出表格的表头和「类型」「大类」这两列按当前语言写（locales 的 report.json）；
+ * 出库原因是内置选项的（用掉、过期丢弃……）也按当前语言写，用户自己填的备注、分类、名称原样写。
+ * 汇总里的原因、配置分组用存库的中文原值，显示时再翻（i18n/builtins/report.ts）。
  */
 
+import { builtinLabel } from '../i18n/builtins';
+import { OUT_REASON_LABELS } from '../i18n/builtins/report';
+import { currentLanguage } from '../i18n/current';
+import { formatDate, formatNumber, monthName } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
 import { textCell, type CsvCell } from './csv';
 import { describeConfig, hasComputerConfig } from './devicePresets';
 import { perBaseUnitPrice, roundTotalPrice } from './price';
 import { expiryStatus, isLowStock } from './status';
-import { KIND_LABEL, roundQty, type StockKind } from './stock';
-import { currentScene, currentTerms } from './terms';
+import { kindLabel } from './reportOverview';
+import { roundQty, type StockKind } from './stock';
+import { currentScene } from './terms';
 import { describeAccessories, warrantyStatus, type Accessory } from './warranty';
 import { compareDefault, compareZh } from './collate';
 
@@ -16,12 +25,17 @@ import { compareDefault, compareZh } from './collate';
 
 export type ReportPeriodKey = 'thisMonth' | 'lastMonth' | 'last3Months' | 'thisYear';
 
-export const PERIOD_OPTIONS: { value: ReportPeriodKey; label: string }[] = [
-  { value: 'thisMonth', label: '本月' },
-  { value: 'lastMonth', label: '上月' },
-  { value: 'last3Months', label: '近 3 个月' },
-  { value: 'thisYear', label: '今年' },
-];
+/** 能选的时间段，按选项的先后 */
+export const PERIOD_KEYS: readonly ReportPeriodKey[] = ['thisMonth', 'lastMonth', 'last3Months', 'thisYear'];
+
+export function isPeriodKey(value: unknown): value is ReportPeriodKey {
+  return PERIOD_KEYS.includes(value as ReportPeriodKey);
+}
+
+/** 时间段选项的名字：本月、上月、近 3 个月、今年（按当前语言） */
+export function periodOptionLabel(key: ReportPeriodKey): string {
+  return i18n.t(`report.period.${key}`);
+}
 
 export type ReportPeriod = {
   key: ReportPeriodKey;
@@ -33,10 +47,10 @@ export type ReportPeriod = {
 };
 
 function monthLabel(year: number, monthIndex: number): string {
-  return `${year}年${monthIndex + 1}月`;
+  return formatDate({ year, month: monthIndex + 1, day: 1 }, 'yearMonth', currentLanguage());
 }
 
-/** 按手机本地时区算时间段。「近 3 个月」是本月加前两个月。 */
+/** 按手机本地时区算时间段。「近 3 个月」是本月加前两个月。标签按当前语言写。 */
 export function periodRange(key: ReportPeriodKey, now: Date = new Date()): ReportPeriod {
   const year = now.getFullYear();
   const month = now.getMonth();
@@ -56,12 +70,16 @@ export function periodRange(key: ReportPeriodKey, now: Date = new Date()): Repor
     end = new Date(year, month + 1, 1);
     label =
       start.getFullYear() === year
-        ? `${year}年${start.getMonth() + 1}月–${month + 1}月`
+        ? i18n.t('report.period.monthsInYear', {
+            year,
+            startMonth: monthName(start.getMonth() + 1, currentLanguage()),
+            endMonth: monthName(month + 1, currentLanguage()),
+          })
         : `${monthLabel(start.getFullYear(), start.getMonth())}–${monthLabel(year, month)}`;
   } else {
     start = new Date(year, 0, 1);
     end = new Date(year + 1, 0, 1);
-    label = `${year}年`;
+    label = i18n.t('report.period.year', { year });
   }
   return { key, label, startIso: start.toISOString(), endIso: end.toISOString() };
 }
@@ -165,7 +183,7 @@ export function summarizeInventory(
         productId: product.id,
         name: product.name,
         kind: product.kind,
-        detail: `剩 ${roundQty(product.totalQty)} ${product.unit}`,
+        detail: i18n.t('report.detail.remaining', { qty: formatNumber(roundQty(product.totalQty), currentLanguage()), unit: product.unit }),
       });
     }
     const status = expiryStatus(product.nearestExpiry, today, product.expiryLeadDays ?? defaultLeadDays);
@@ -242,11 +260,12 @@ export function summarizePurchases(movements: readonly ReportMovement[], topCoun
 
 // ---------- 消耗 ----------
 
-/** 出库原因的固定顺序，和出库面板一致；别的原因排在后面 */
-const REASON_ORDER = ['用掉', '过期丢弃', '坏了', '送人', '其他'];
+/** 出库原因的固定顺序，和出库面板一致；别的原因排在后面（存库的中文原值） */
+const REASON_ORDER = ['用掉', '过期丢弃', '坏了', '送人', '其他']; // i18n-allow: 存库的值
 /** 算作损失、要估金额的出库原因 */
-export const LOSS_REASONS = ['过期丢弃', '坏了'];
-const NO_REASON = '没写原因';
+export const LOSS_REASONS = ['过期丢弃', '坏了']; // i18n-allow: 存库的值
+/** 没写原因的出库归到这一组（汇总里用这个值，显示时按 OUT_REASON_LABELS 翻） */
+const NO_REASON = '没写原因'; // i18n-allow: 汇总里的分组值，显示时再翻
 
 export type ReasonCount = { reason: string; count: number };
 /** 出库排行：count 是出库次数，quantity 是出库数量（按该物品的最小单位） */
@@ -461,7 +480,7 @@ export type DeviceSummary = {
   out: number;
   inStock: number;
   byCategory: DeviceCategoryRow[];
-  /** 只算笔记本、台式机；没记配置的归到「没记配置」 */
+  /** 只算笔记本、台式机；没记配置的归到 NO_CONFIG（「没记配置」，显示时按 NO_CONFIG_LABEL 翻） */
   byConfig: DeviceConfigRow[];
   /** 30 天内到期（含今天），按件数 */
   warrantySoonQty: number;
@@ -470,6 +489,14 @@ export type DeviceSummary = {
   warrantyExpired: WarrantyRef[];
   holders: HolderRank[];
 };
+
+/** 电脑没记配置时归的组（汇总里用这个值） */
+export const NO_CONFIG = '没记配置'; // i18n-allow: 汇总里的分组值，显示时再翻
+
+/** 配置分组的显示名：没记配置的按当前语言写 */
+export function configLabel(config: string): string {
+  return config === NO_CONFIG ? i18n.t('report.noConfig') : config;
+}
 
 export function summarizeDevices(
   devices: readonly ReportDevice[],
@@ -498,7 +525,7 @@ export function summarizeDevices(
     row.inStock += device.quantity - out;
     categories.set(device.category, row);
     if (hasComputerConfig(device.category)) {
-      const config = describeConfig(device) || '没记配置';
+      const config = describeConfig(device) || NO_CONFIG;
       const configRow = configs.get(config) ?? { config, total: 0, out: 0, inStock: 0 };
       configRow.total += device.quantity;
       configRow.out += out;
@@ -523,7 +550,7 @@ export function summarizeDevices(
   );
   summary.byConfig = [...configs.values()].sort(
     (left, right) =>
-      Number(left.config === '没记配置') - Number(right.config === '没记配置') ||
+      Number(left.config === NO_CONFIG) - Number(right.config === NO_CONFIG) ||
       right.total - left.total ||
       compareZh(left.config, right.config),
   );
@@ -541,7 +568,12 @@ export function summarizeDevices(
 
 export type CsvTable = { header: string[]; rows: CsvCell[][] };
 
-const MOVEMENT_TYPE_LABEL: Record<ReportMovement['type'], string> = { in: '入库', out: '出库', adjust: '调整' };
+/** 「类型」列：入库、出库、调整（按当前语言） */
+function movementTypeLabel(type: ReportMovement['type']): string {
+  if (type === 'in') return i18n.t('report.export.movementType.in');
+  if (type === 'out') return i18n.t('report.export.movementType.out');
+  return i18n.t('report.export.movementType.adjust');
+}
 
 function pad2(value: number): string {
   return value < 10 ? `0${value}` : String(value);
@@ -558,23 +590,47 @@ export function formatLocalTimestamp(iso: string): string {
 
 type OfficeNameOf = (officeId: number) => string;
 
+/** 「原因/备注」列：出库原因是内置选项的按当前语言写，别的备注原样 */
+function noteCell(movement: Pick<ReportMovement, 'type' | 'note'>): string | null {
+  if (movement.type !== 'out' || !movement.note) return movement.note;
+  return builtinLabel(OUT_REASON_LABELS, movement.note, currentLanguage());
+}
+
+/** 「办公点 / 地点」列的表头（按使用场景和当前语言） */
+function placeColumn(): string {
+  return currentScene() === 'home' ? i18n.t('common.terms.home.placeField') : i18n.t('common.terms.office.placeField');
+}
+
 export function movementTable(movements: readonly ReportMovement[], officeName: OfficeNameOf): CsvTable {
   return {
     // 大类是食品 / 日用品，分类是粮油米面这些
-    header: ['时间', currentTerms().place, '大类', '分类', '物品', '类型', '数量变化', '单位', '按什么单位输入', '单价', '总价', '原因/备注'],
+    header: [
+      i18n.t('report.export.columns.time'),
+      placeColumn(),
+      i18n.t('report.export.columns.kind'),
+      i18n.t('report.export.columns.category'),
+      i18n.t('report.export.columns.product'),
+      i18n.t('report.export.columns.type'),
+      i18n.t('report.export.columns.delta'),
+      i18n.t('report.export.columns.unit'),
+      i18n.t('report.export.columns.inputAs'),
+      i18n.t('report.export.columns.unitPrice'),
+      i18n.t('report.export.columns.totalPrice'),
+      i18n.t('report.export.columns.note'),
+    ],
     rows: movements.map((movement) => [
       formatLocalTimestamp(movement.happenedAt),
       officeName(movement.officeId),
-      KIND_LABEL[movement.kind],
+      kindLabel(movement.kind),
       movement.category,
       movement.productName,
-      MOVEMENT_TYPE_LABEL[movement.type],
+      movementTypeLabel(movement.type),
       roundQty(movement.delta),
       movement.unit,
       movement.inputUnit && movement.inputQty !== null ? `${roundQty(movement.inputQty)} ${movement.inputUnit}` : null,
       movement.unitPrice,
       movement.totalPrice,
-      movement.note,
+      noteCell(movement),
     ]),
   };
 }
@@ -595,7 +651,7 @@ export function stockTable(
   for (const product of products) {
     const base: CsvCell[] = [
       officeName(product.officeId),
-      KIND_LABEL[product.kind],
+      kindLabel(product.kind),
       product.category,
       product.name,
       textCell(product.barcode),
@@ -609,7 +665,21 @@ export function stockTable(
       rows.push([...base, roundQty(batch.quantity), product.unit, batch.expiryDate, batch.addedOn, product.location]);
     }
   }
-  return { header: [currentTerms().place, '大类', '分类', '物品', '条码', '数量', '单位', '过期日期', '入库日期', '存放位置'], rows };
+  return {
+    header: [
+      placeColumn(),
+      i18n.t('report.export.columns.kind'),
+      i18n.t('report.export.columns.category'),
+      i18n.t('report.export.columns.product'),
+      i18n.t('report.export.columns.barcode'),
+      i18n.t('report.export.columns.quantity'),
+      i18n.t('report.export.columns.unit'),
+      i18n.t('report.export.columns.expiryDate'),
+      i18n.t('report.export.columns.addedOn'),
+      i18n.t('report.export.columns.location'),
+    ],
+    rows,
+  };
 }
 
 export function deviceTable(
@@ -619,14 +689,21 @@ export function deviceTable(
 ): CsvTable {
   const table = fullDeviceTable(devices, accessoriesByDevice, officeName);
   if (currentScene() !== 'home') return table;
-  // 家庭场景：没有借出、在库，「使用人」叫「谁在用」
-  const dropped = new Set(['借出', '在库'].map((name) => table.header.indexOf(name)));
+  // 家庭场景：没有借出、在库，「使用人」叫「谁在用」（列的位置见 fullDeviceTable）
+  const dropped = new Set([DEVICE_OUT_COLUMN, DEVICE_IN_STOCK_COLUMN]);
   const keep = (_: unknown, index: number) => !dropped.has(index);
   return {
-    header: table.header.filter(keep).map((name) => (name === '使用人' ? '谁在用' : name)),
+    header: table.header
+      .map((name, index) => (index === DEVICE_HOLDERS_COLUMN ? i18n.t('report.export.columns.holdersHome') : name))
+      .filter(keep),
     rows: table.rows.map((row) => row.filter(keep)),
   };
 }
+
+/** 设备表里借出、在库、使用人这几列的位置（家庭场景去掉、改名用） */
+const DEVICE_OUT_COLUMN = 10;
+const DEVICE_IN_STOCK_COLUMN = 11;
+const DEVICE_HOLDERS_COLUMN = 12;
 
 function fullDeviceTable(
   devices: readonly ReportDevice[],
@@ -635,26 +712,29 @@ function fullDeviceTable(
 ): CsvTable {
   return {
     header: [
-      currentTerms().place,
-      '类别',
-      '名称',
-      '型号',
-      '芯片',
-      '内存',
-      '硬盘',
-      '序列号',
-      '发票号',
-      '数量',
-      '借出',
-      '在库',
-      '使用人',
-      '购买日期',
-      '保修到期',
-      '配件',
+      placeColumn(),
+      i18n.t('report.export.columns.deviceCategory'),
+      i18n.t('report.export.columns.name'),
+      i18n.t('report.export.columns.model'),
+      i18n.t('report.export.columns.chip'),
+      i18n.t('report.export.columns.memory'),
+      i18n.t('report.export.columns.storage'),
+      i18n.t('report.export.columns.serialNo'),
+      i18n.t('report.export.columns.invoiceNo'),
+      i18n.t('report.export.columns.quantity'),
+      i18n.t('report.export.columns.out'),
+      i18n.t('report.export.columns.inStock'),
+      i18n.t('report.export.columns.holders'),
+      i18n.t('report.export.columns.purchaseDate'),
+      i18n.t('report.export.columns.warrantyUntil'),
+      i18n.t('report.export.columns.accessories'),
     ],
     rows: devices.map((device) => {
       const out = Math.min(device.outQty, device.quantity);
-      const holders = device.holders ? [...new Set(device.holders.split('、'))].join('，') : null;
+      // 查询时用「、」把使用人连起来，这里拆开去重，再按当前语言的分隔符连
+      const holders = device.holders
+        ? [...new Set(device.holders.split('、'))].join(i18n.t('common.phraseSeparator')) // i18n-allow: 拼接用的分隔符
+        : null;
       const accessories = accessoriesByDevice.get(device.id) ?? [];
       return [
         officeName(device.officeId),
@@ -678,7 +758,8 @@ function fullDeviceTable(
   };
 }
 
-/** 导出文件名：「出入库明细-北京-2026年11月.csv」；全部办公点写「全部办公点」 */
+/** 导出文件名：「出入库明细-北京-2026年11月.csv」；全部办公点写「全部办公点」（家庭场景「全部地点」，按当前语言） */
 export function reportFileName(title: string, officeLabel: string | null, periodLabel: string | null): string {
-  return [title, officeLabel ?? `全部${currentTerms().place}`, periodLabel].filter(Boolean).join('-') + '.csv';
+  const allPlaces = currentScene() === 'home' ? i18n.t('common.terms.home.allPlaces') : i18n.t('common.terms.office.allPlaces');
+  return [title, officeLabel ?? allPlaces, periodLabel].filter(Boolean).join('-') + '.csv';
 }

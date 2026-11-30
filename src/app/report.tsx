@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Text } from '../components/Text';
 
@@ -19,12 +20,32 @@ import { toCsv } from '../lib/csv';
 import { todayStr } from '../lib/dates';
 import { shareCsv } from '../lib/exportCsv';
 import { peekReportHome, preloadOtherPeriods, readReportHome, reportHomeKey, type ReportHomeData } from '../lib/reportHomeOpen';
-import { deviceTable, movementTable, PERIOD_OPTIONS, periodRange, reportFileName, stockTable, type CsvTable, type ReportPeriodKey } from '../lib/report';
+import {
+  deviceTable,
+  movementTable,
+  PERIOD_KEYS,
+  periodOptionLabel,
+  periodRange,
+  reportFileName,
+  stockTable,
+  type CsvTable,
+  type ReportPeriodKey,
+} from '../lib/report';
 import type { FormatLocale } from '../i18n/format';
 import { useFormat } from '../i18n/locale';
+import { errorText } from '../i18n/serverErrors';
+import { i18n } from '../i18n/i18n';
 import { formatMoneyShort, type ChartMeasure } from '../lib/reportNumber';
-import { buildOverview, EMPTY_OVERVIEW_ROWS, isLossNote, type BarDatum, type ColumnDatum, type DeviceStatusFilter, type ReportDetailKind } from '../lib/reportOverview';
-import { KIND_LABEL } from '../lib/stock';
+import {
+  buildOverview,
+  EMPTY_OVERVIEW_ROWS,
+  isLossNote,
+  kindLabel,
+  type BarDatum,
+  type ColumnDatum,
+  type DeviceStatusFilter,
+  type ReportDetailKind,
+} from '../lib/reportOverview';
 import { font } from '../theme';
 
 type ExportKind = 'movements' | 'stock' | 'devices';
@@ -52,7 +73,7 @@ const PURCHASE_MEASURE: ChartMeasure = { kind: 'money' };
 
 /** 点进货的柱子时小框第二行：这一段时间的入库次数 */
 function purchaseCountLine(column: ColumnDatum) {
-  return `入库 ${column.count} 次`;
+  return i18n.t('report.purchases.stockInTimes', { count: column.count });
 }
 
 /** 顶部大数字里的金额：上万缩写成「764.81 万」，下面小字写完整的「7648050.42 元」；不到 1 万写「7587.30 元」 */
@@ -79,13 +100,14 @@ function openProductByKey(key: string) {
  *   SWITCH_SPINNER_DELAY_MS 以内换上的不转圈。
  */
 export default function ReportScreen() {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useReportStyles();
   const db = useSQLiteContext();
   // 金额、柱子的标签按语言和币种写：换了重读（reportHomeKey 里也带着语言和币种）
   const fmt = useFormat();
   const office = useOffice();
-  const { scene, terms } = useScene();
+  const { scene } = useScene();
   // 家庭场景：设备不看借出、在库和领用排行
   const home = scene === 'home';
   const [officeChoice, setOfficeChoice] = useState<number>(office.filterId ?? ALL_OFFICES);
@@ -166,51 +188,57 @@ export default function ReportScreen() {
 
   const inventoryStats = useMemo<StatItem[]>(
     () => [
-      { key: 'low', label: '库存不足', value: String(overview.inventory.lowStock), tone: 'warn', onPress: () => openDetail('lowStock'), onPressIn: () => prepareDetail('lowStock') },
-      { key: 'soon', label: '快到期', value: String(overview.inventory.expiring), tone: 'warn', onPress: () => openDetail('expiring'), onPressIn: () => prepareDetail('expiring') },
-      { key: 'expired', label: '已过期', value: String(overview.inventory.expired), tone: 'danger', onPress: () => openDetail('expired'), onPressIn: () => prepareDetail('expired') },
+      { key: 'low', label: t('common.status.lowStock'), value: String(overview.inventory.lowStock), tone: 'warn', onPress: () => openDetail('lowStock'), onPressIn: () => prepareDetail('lowStock') },
+      { key: 'soon', label: t('common.status.expiring'), value: String(overview.inventory.expiring), tone: 'warn', onPress: () => openDetail('expiring'), onPressIn: () => prepareDetail('expiring') },
+      { key: 'expired', label: t('common.status.expired'), value: String(overview.inventory.expired), tone: 'danger', onPress: () => openDetail('expired'), onPressIn: () => prepareDetail('expired') },
     ],
-    [overview.inventory, openDetail, prepareDetail],
+    [overview.inventory, openDetail, prepareDetail, t],
   );
   const kindSegments = useMemo(
     () => [
-      { key: 'food', label: KIND_LABEL.food, value: overview.inventory.byKind.food, text: `${overview.inventory.byKind.food} 种`, tone: 'accent' as const },
-      { key: 'daily', label: KIND_LABEL.daily, value: overview.inventory.byKind.daily, text: `${overview.inventory.byKind.daily} 种`, tone: 'info' as const },
+      { key: 'food', label: kindLabel('food'), value: overview.inventory.byKind.food, text: t('report.inventory.kinds', { count: overview.inventory.byKind.food }), tone: 'accent' as const },
+      { key: 'daily', label: kindLabel('daily'), value: overview.inventory.byKind.daily, text: t('report.inventory.kinds', { count: overview.inventory.byKind.daily }), tone: 'info' as const },
     ],
-    [overview.inventory],
+    [overview.inventory, t],
   );
   const purchaseStats = useMemo<StatItem[]>(
     () => [
-      { key: 'amount', label: '进货金额', ...moneyStat(overview.purchases.amount, fmt) },
-      { key: 'count', label: '入库次数', value: String(overview.purchases.count) },
+      { key: 'amount', label: t('report.purchases.amount'), ...moneyStat(overview.purchases.amount, fmt) },
+      { key: 'count', label: t('report.purchases.count'), value: String(overview.purchases.count) },
     ],
-    [overview.purchases, fmt],
+    [overview.purchases, fmt, t],
   );
   const consumptionStats = useMemo<StatItem[]>(
     () => [
-      { key: 'count', label: '出库次数', value: String(overview.consumption.count) },
+      { key: 'count', label: t('report.consumption.count'), value: String(overview.consumption.count) },
       {
         key: 'losses',
-        label: '过期丢弃和坏了',
+        label: t('report.consumption.losses'),
         value: String(overview.consumption.losses.count),
         tone: overview.consumption.losses.count > 0 ? 'warn' : undefined,
         onPress: overview.consumption.losses.count > 0 ? () => openDetail('losses') : undefined,
         onPressIn: () => prepareDetail('losses'),
       },
-      { key: 'estimate', label: '估算损失', ...moneyStat(overview.consumption.losses.estimatedTotal, fmt) },
+      { key: 'estimate', label: t('report.consumption.estimatedLoss'), ...moneyStat(overview.consumption.losses.estimatedTotal, fmt) },
     ],
-    [overview.consumption, openDetail, prepareDetail, fmt],
+    [overview.consumption, openDetail, prepareDetail, fmt, t],
   );
   const topConsumers = useMemo<BarDatum[]>(
-    () => overview.consumption.top.map((row) => ({ key: String(row.productId), label: row.name, value: row.count, text: `${row.count} 次` })),
-    [overview.consumption.top],
+    () =>
+      overview.consumption.top.map((row) => ({
+        key: String(row.productId),
+        label: row.name,
+        value: row.count,
+        text: t('report.consumption.times', { count: row.count }),
+      })),
+    [overview.consumption.top, t],
   );
   const deviceStats = useMemo<StatItem[]>(
     () => [
-      { key: 'total', label: '设备', value: `${overview.devices.total} 件` },
+      { key: 'total', label: t('report.devices.title'), value: t('report.devices.pieces', { count: overview.devices.total }) },
       {
         key: 'soon',
-        label: '保修快到期',
+        label: t('common.status.warrantySoon'),
         value: String(overview.devices.warrantySoon),
         tone: overview.devices.warrantySoon > 0 ? 'warn' : undefined,
         onPress: () => openDetail('devices', 'warrantySoon'),
@@ -218,22 +246,24 @@ export default function ReportScreen() {
       },
       {
         key: 'expired',
-        label: '已过保',
+        label: t('common.status.warrantyExpired'),
         value: String(overview.devices.warrantyExpired),
         tone: overview.devices.warrantyExpired > 0 ? 'danger' : undefined,
         onPress: () => openDetail('devices', 'warrantyExpired'),
         onPressIn: () => prepareDetail('devices', 'warrantyExpired'),
       },
     ],
-    [overview.devices, openDetail, prepareDetail],
+    [overview.devices, openDetail, prepareDetail, t],
   );
   const deviceSegments = useMemo(
     () => [
-      { key: 'out', label: '借出', value: overview.devices.out, text: `${overview.devices.out} 件`, tone: 'info' as const },
-      { key: 'in', label: '在库', value: overview.devices.inStock, text: `${overview.devices.inStock} 件`, tone: 'ok' as const },
+      { key: 'out', label: t('report.devices.out'), value: overview.devices.out, text: t('report.devices.pieces', { count: overview.devices.out }), tone: 'info' as const },
+      { key: 'in', label: t('report.devices.inStock'), value: overview.devices.inStock, text: t('report.devices.pieces', { count: overview.devices.inStock }), tone: 'ok' as const },
     ],
-    [overview.devices],
+    [overview.devices, t],
   );
+  // 选项按当前语言每次生成（useTranslation 让换了语言时重画）
+  const periodOptions = PERIOD_KEYS.map((value) => ({ value, label: periodOptionLabel(value) }));
 
   async function exportTable(kind: ExportKind) {
     // 导出要逐条的数据：点了才读
@@ -250,89 +280,98 @@ export default function ReportScreen() {
       let fileName: string;
       if (kind === 'movements') {
         if (!source.movements.length) {
-          Alert.alert('没有可导出的记录', `${period.label}没有出入库记录。`);
+          Alert.alert(t('report.export.nothing'), t('report.export.nothingInPeriod', { period: period.label }));
           return;
         }
         table = movementTable(source.movements, officeNameOf);
-        fileName = reportFileName('出入库明细', officeLabel, period.label);
+        fileName = reportFileName(t('report.export.fileMovements'), officeLabel, period.label);
       } else if (kind === 'stock') {
         table = stockTable(source.products, source.batches, officeNameOf);
-        fileName = reportFileName('当前库存', officeLabel, today);
+        fileName = reportFileName(t('report.export.fileStock'), officeLabel, today);
       } else {
         table = deviceTable(source.devices, source.accessoriesByDevice, officeNameOf);
-        fileName = reportFileName('设备清单', officeLabel, today);
+        fileName = reportFileName(t('report.export.fileDevices'), officeLabel, today);
       }
       await shareCsv(fileName, toCsv(table.header, table.rows));
     } catch (error) {
-      Alert.alert('导出失败', error instanceof Error ? error.message : '请重试');
+      Alert.alert(t('report.export.failed'), error instanceof Error ? errorText(error, fmt.lang) : t('report.export.retry'));
     } finally {
       setExporting(null);
     }
   }
 
   const periodLabel = loaded ? data.periodLabel : periodRange(periodKey).label;
-  const periodSuffix = `（${periodLabel}）`;
   const { purchases, consumption, devices, inventory } = overview;
 
   return (
     // 点柱状图以外的地方收起柱子上弹出的小框
     <ChartTapArea style={styles.screen}>
-      <Stack.Screen options={{ title: '报表' }} />
+      <Stack.Screen options={{ title: t('report.title') }} />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Card>
           {office.multiple ? (
             <View style={styles.group}>
-              <Label>{terms.place}</Label>
+              <Label>{t(`common.terms.${scene}.placeField`)}</Label>
               <ChoiceChips
-                options={[{ value: ALL_OFFICES, label: '全部' }, ...office.offices.map((item) => ({ value: item.id, label: item.name }))]}
+                options={[{ value: ALL_OFFICES, label: t('common.all') }, ...office.offices.map((item) => ({ value: item.id, label: item.name }))]}
                 value={officeFilter ?? ALL_OFFICES}
                 onChange={setOfficeChoice}
               />
             </View>
           ) : null}
           <View style={styles.group}>
-            <Label>时间段</Label>
-            <ChoiceChips options={PERIOD_OPTIONS} value={periodKey} onChange={setPeriodKey} />
+            <Label>{t('report.period.label')}</Label>
+            <ChoiceChips options={periodOptions} value={periodKey} onChange={setPeriodKey} />
           </View>
           <View style={styles.hintRow}>
-            <Text style={[styles.hint, styles.hintText]}>进货、消耗按 {periodRange(periodKey).label} 统计；库存概况和设备是现在的情况。</Text>
+            <Text style={[styles.hint, styles.hintText]}>{t('report.scopeHint', { period: periodRange(periodKey).label })}</Text>
             {!loaded || slowSwitch ? <ActivityIndicator size="small" color={colors.accent} /> : null}
           </View>
         </Card>
 
-        <Section title="库存概况" onMore={() => openDetail('products')} onMorePressIn={() => prepareDetail('products')} moreLabel="物品明细">
+        <Section
+          title={t('report.inventory.title')}
+          onMore={() => openDetail('products')}
+          onMorePressIn={() => prepareDetail('products')}
+          moreLabel={t('report.detail.titles.products')}
+        >
           {!loaded ? (
             <ChartPlaceholder lines={1} />
           ) : (
             <>
               <StatRow items={inventoryStats} />
               <SegmentBar segments={kindSegments} />
-              <Text style={styles.hint}>共 {inventory.total} 种；点上面的数看名单。</Text>
+              <Text style={styles.hint}>{t('report.inventory.totalHint', { count: inventory.total })}</Text>
             </>
           )}
         </Section>
 
-        <Section title={`进货${periodSuffix}`} onMore={() => openDetail('purchases')} onMorePressIn={() => prepareDetail('purchases')} moreLabel="进货明细">
+        <Section
+          title={t('report.purchases.titleWithPeriod', { period: periodLabel })}
+          onMore={() => openDetail('purchases')}
+          onMorePressIn={() => prepareDetail('purchases')}
+          moreLabel={t('report.detail.titles.purchases')}
+        >
           {!loaded ? (
             <ChartPlaceholder lines={4} />
           ) : purchases.count === 0 ? (
-            <Text style={styles.muted}>这段时间没有入库。</Text>
+            <Text style={styles.muted}>{t('report.purchases.none')}</Text>
           ) : (
             <>
               <StatRow items={purchaseStats} />
               {purchases.unpricedCount > 0 ? (
-                <Text style={styles.hint}>{purchases.unpricedCount} 次入库没填价格，没算进金额。</Text>
+                <Text style={styles.hint}>{t('report.purchases.unpriced', { count: purchases.unpricedCount })}</Text>
               ) : null}
               <ColumnChart
-                title={`进货金额${data.columnsTitle}`}
+                title={data.columnsTitle}
                 columns={purchases.columns}
                 measure={PURCHASE_MEASURE}
-                seriesLabel="进货"
+                seriesLabel={t('report.purchases.series')}
                 extraOf={purchaseCountLine}
               />
               {purchases.categories.length ? (
                 <>
-                  <Text style={styles.subTitle}>按分类</Text>
+                  <Text style={styles.subTitle}>{t('report.purchases.byCategory')}</Text>
                   <BarList items={purchases.categories} tone="accent" />
                 </>
               ) : null}
@@ -340,43 +379,51 @@ export default function ReportScreen() {
           )}
         </Section>
 
-        <Section title={`消耗${periodSuffix}`} onMore={() => openDetail('consumption')} onMorePressIn={() => prepareDetail('consumption')} moreLabel="消耗明细">
+        <Section
+          title={t('report.consumption.titleWithPeriod', { period: periodLabel })}
+          onMore={() => openDetail('consumption')}
+          onMorePressIn={() => prepareDetail('consumption')}
+          moreLabel={t('report.detail.titles.consumption')}
+        >
           {!loaded ? (
             <ChartPlaceholder lines={4} />
           ) : consumption.count === 0 ? (
-            <Text style={styles.muted}>这段时间没有出库。</Text>
+            <Text style={styles.muted}>{t('report.consumption.none')}</Text>
           ) : (
             <>
               <StatRow items={consumptionStats} />
               {consumption.losses.unestimatedCount > 0 ? (
-                <Text style={styles.hint}>
-                  估算损失按出库前最近一次的进价算；{consumption.losses.unestimatedCount} 条没有进价，没算进去。
-                </Text>
+                <Text style={styles.hint}>{t('report.consumption.lossHintUnpriced', { count: consumption.losses.unestimatedCount })}</Text>
               ) : (
-                <Text style={styles.hint}>估算损失按出库前最近一次的进价算。</Text>
+                <Text style={styles.hint}>{t('report.consumption.lossHint')}</Text>
               )}
-              <Text style={styles.subTitle}>按原因</Text>
+              <Text style={styles.subTitle}>{t('report.consumption.byReason')}</Text>
               <BarList items={consumption.reasons} toneOf={reasonTone} />
-              <Text style={styles.subTitle}>出库次数最多</Text>
+              <Text style={styles.subTitle}>{t('report.consumption.topProducts')}</Text>
               <BarList items={topConsumers} tone="info" onPressItem={openProductByKey} />
             </>
           )}
         </Section>
 
-        <Section title="设备" onMore={() => openDetail('devices')} onMorePressIn={() => prepareDetail('devices')} moreLabel="设备明细">
+        <Section
+          title={t('report.devices.title')}
+          onMore={() => openDetail('devices')}
+          onMorePressIn={() => prepareDetail('devices')}
+          moreLabel={t('report.detail.titles.devices')}
+        >
           {!loaded ? (
             <ChartPlaceholder lines={3} />
           ) : devices.total === 0 ? (
-            <Text style={styles.muted}>还没有设备。</Text>
+            <Text style={styles.muted}>{t('report.devices.none')}</Text>
           ) : (
             <>
               <StatRow items={deviceStats} />
               {home ? null : <SegmentBar segments={deviceSegments} />}
-              <Text style={styles.subTitle}>按类别</Text>
+              <Text style={styles.subTitle}>{t('report.devices.byCategory')}</Text>
               <BarList items={devices.categories} tone="accent" />
               {!home && devices.holders.length ? (
                 <>
-                  <Text style={styles.subTitle}>领用最多</Text>
+                  <Text style={styles.subTitle}>{t('report.devices.topHolders')}</Text>
                   <BarList items={devices.holders} tone="info" />
                 </>
               ) : null}
@@ -384,19 +431,25 @@ export default function ReportScreen() {
           )}
         </Section>
 
-        <SectionTitle title="导出表格" />
+        <SectionTitle title={t('report.export.title')} />
         <Card style={styles.exportCard}>
-          <Text style={styles.hint}>导出成 CSV 文件，可以用 Excel、WPS、Numbers 打开，或者直接发给同事。</Text>
+          <Text style={styles.hint}>{t('report.export.hint')}</Text>
           <Button
-            title={`导出出入库明细（${periodRange(periodKey).label}）`}
+            title={t('report.export.movements', { period: periodRange(periodKey).label })}
             icon="list-outline"
             variant="secondary"
             loading={exporting === 'movements'}
             onPress={() => exportTable('movements')}
           />
-          <Button title="导出当前库存" icon="cube-outline" variant="secondary" loading={exporting === 'stock'} onPress={() => exportTable('stock')} />
           <Button
-            title="导出设备清单"
+            title={t('report.export.stock')}
+            icon="cube-outline"
+            variant="secondary"
+            loading={exporting === 'stock'}
+            onPress={() => exportTable('stock')}
+          />
+          <Button
+            title={t('report.export.devices')}
             icon="laptop-outline"
             variant="secondary"
             loading={exporting === 'devices'}
@@ -428,6 +481,7 @@ function Section({
   moreLabel?: string;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const styles = useReportStyles();
   return (
@@ -438,13 +492,13 @@ function Section({
           onMore ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={moreLabel ? `更多：${moreLabel}` : '更多'}
+              accessibilityLabel={moreLabel ? t('report.moreA11y', { name: moreLabel }) : t('common.actions.more')}
               hitSlop={8}
               onPress={onMore}
               onPressIn={onMorePressIn}
               style={({ pressed }) => [styles.more, pressed && styles.morePressed]}
             >
-              <Text style={[styles.moreText, { color: colors.accent }]}>更多</Text>
+              <Text style={[styles.moreText, { color: colors.accent }]}>{t('common.actions.more')}</Text>
               <Ionicons name="chevron-forward" size={14} color={colors.accent} />
             </Pressable>
           ) : null

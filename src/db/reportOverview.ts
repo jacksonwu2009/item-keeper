@@ -42,7 +42,8 @@ function pricedIn(alias: string): string {
   return `${alias}.type = 'in' AND ${alias}.delta > 0 AND (${alias}.unit_price IS NOT NULL OR ${alias}.total_price IS NOT NULL)`;
 }
 
-/** 损耗：原因（备注去掉首尾空白）是过期丢弃、坏了 */
+/** 损耗：原因（备注去掉首尾空白）是过期丢弃、坏了（存库的中文原值，见 lib/reportOverview 的 LOSS_REASON_LIST） */
+// i18n-allow: 存库的值
 const LOSS_NOTE = `TRIM(m.note, ' ' || char(9) || char(10) || char(13) || char(12288)) IN ('过期丢弃', '坏了')`;
 
 /** 有库存的批次按物品合计：数量、最早的过期日期（同 listProducts） */
@@ -383,6 +384,8 @@ async function devicePage(db: SQLiteDatabase, query: ReportDetailQuery, offset: 
   const status = DEVICE_STATUS_WHERE[query.deviceStatus];
   where += status.replaceAll(':today', '?');
   for (let index = 0; index < (status.match(/:today/g)?.length ?? 0); index++) params.push(query.today);
+  // 使用人用「、」连起来（只是拼接用的分隔符，显示时 lib/reportOverview 再按语言拆开重连）
+  // i18n-allow: 拼接用的分隔符
   const from = `FROM device d
      LEFT JOIN (SELECT device_id, SUM(quantity) AS out_qty, GROUP_CONCAT(person, '、') AS holders
                   FROM device_assignment WHERE returned_on IS NULL GROUP BY device_id) a ON a.device_id = d.id

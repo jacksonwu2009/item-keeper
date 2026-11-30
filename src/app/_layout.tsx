@@ -129,12 +129,12 @@ export default function RootLayout() {
             >
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal', headerShown: false }} />
-              <Stack.Screen name="stock/new" options={{ title: '新增物品' }} />
+              <Stack.Screen name="stock/new" options={{ title: t('common.screens.newProduct') }} />
               <Stack.Screen name="stock/[id]" options={{ title: '' }} />
-              <Stack.Screen name="stock/edit/[id]" options={{ title: '编辑物品' }} />
-              <Stack.Screen name="device/new" options={{ title: '新增设备' }} />
+              <Stack.Screen name="stock/edit/[id]" options={{ title: t('common.screens.editProduct') }} />
+              <Stack.Screen name="device/new" options={{ title: t('common.screens.newDevice') }} />
               <Stack.Screen name="device/[id]" options={{ title: '' }} />
-              <Stack.Screen name="device/edit/[id]" options={{ title: '编辑设备' }} />
+              <Stack.Screen name="device/edit/[id]" options={{ title: t('common.screens.editDevice') }} />
             </Stack>
           </ThemeProvider>
         </OfficeProvider>

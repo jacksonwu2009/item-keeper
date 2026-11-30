@@ -9,7 +9,9 @@
       "rosterHint": "领用设备时直接从名单里选；名单外的人也能手填。",
       "personNamePlaceholder": "姓名",
       "personNotePlaceholder": "备注（选填）",
-      "assignmentRecords": "领用记录"
+      "assignmentRecords": "领用记录",
+      "placeField": "办公点",
+      "allPlaces": "全部办公点"
     },
     "home": {
       "place": "地点",
@@ -19,7 +21,9 @@
       "rosterHint": "记谁在用时直接从名单里选；名单外的人也能手填。",
       "personNamePlaceholder": "名字，如 爸爸",
       "personNotePlaceholder": "备注（选填），如 关系",
-      "assignmentRecords": "「谁在用」记录"
+      "assignmentRecords": "「谁在用」记录",
+      "placeField": "地点",
+      "allPlaces": "全部地点"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "地点叫「办公点」，比如上海办公室；设备按领用、退还登记。",
     "reminderPrefixHome": "家里：",
     "reminderPrefixOffice": "公司："
+  },
+  "all": "全部",
+  "appName": "物品管家",
+  "phraseSeparator": "，",
+  "loading": "正在读取",
+  "loadFailed": "没能读到数据",
+  "loadFailedRetry": "没能读到数据，请重试",
+  "copyFailed": "没复制上，请手动选中上面的文字复制。",
+  "qrScanHint": "用验证器 App 扫这个二维码",
+  "actions": {
+    "close": "关闭",
+    "cancel": "取消",
+    "confirm": "确定",
+    "clear": "清除",
+    "delete": "删除",
+    "edit": "编辑",
+    "undo": "撤销",
+    "retry": "重试",
+    "copy": "复制",
+    "copied": "已复制",
+    "more": "更多",
+    "addManually": "手动添加"
+  },
+  "nav": {
+    "home": "首页",
+    "backToHome": "回到首页"
+  },
+  "kind": {
+    "food": "食品",
+    "daily": "日用品"
+  },
+  "tabs": {
+    "home": "提醒",
+    "devices": "设备",
+    "settings": "设置"
+  },
+  "screens": {
+    "manage": "管理",
+    "newProduct": "新增物品",
+    "editProduct": "编辑物品",
+    "newDevice": "新增设备",
+    "editDevice": "编辑设备",
+    "orders": "单据",
+    "stockIn": "入库单",
+    "stockOut": "出库单",
+    "transfer": "调拨单",
+    "stocktake": "盘点",
+    "backup": "导入导出"
+  },
+  "status": {
+    "expired": "已过期",
+    "expiring": "快到期",
+    "lowStock": "库存不足",
+    "warrantySoon": "保修快到期",
+    "warrantyExpired": "已过保"
+  },
+  "alert": {
+    "webChoice": "点「确定」：{{action}}"
+  },
+  "discardEdit": {
+    "title": "放弃修改？",
+    "message": "改过的内容不会保存",
+    "keepEditing": "继续编辑",
+    "discard": "放弃"
+  },
+  "swipe": {
+    "hint": "长按编辑，向左滑删除"
+  },
+  "scanTag": {
+    "recognized": "识别",
+    "missing": "没认出来",
+    "last": "按上次",
+    "saved": "按资料"
+  },
+  "number": {
+    "max": "不能超过 {{max}}",
+    "range": "请填 {{min}} 到 {{max}} 之间的数",
+    "decrease": "减少",
+    "decreaseLabeled": "减少{{label}}",
+    "increase": "增加",
+    "increaseLabeled": "增加{{label}}"
+  },
+  "export": {
+    "shareTitle": "保存或发送表格",
+    "shareUnavailable": "这台手机不支持系统分享，没法把表格存出去"
+  },
+  "dates": {
+    "today": "今天",
+    "daysLater_other": "{{count}} 天后",
+    "daysAgo_other": "{{count}} 天前",
+    "expiredDays_other": "已过期 {{count}} 天",
+    "dueToday": "今天到期",
+    "dueTomorrow": "明天到期",
+    "dueInDays_other": "{{count}} 天后到期",
+    "shelfLifeDays_other": "{{count}} 天",
+    "shelfLifeMonths_other": "{{count}} 个月",
+    "shelfLifeYears_other": "{{count}} 年"
+  },
+  "datePicker": {
+    "chooseDate": "选择日期",
+    "chooseTime": "选择时间",
+    "notSet": "未设置",
+    "fieldValue": "{{label}}：{{value}}",
+    "dateLabel": "日期",
+    "timeLabel": "时间",
+    "pick": "选{{label}}",
+    "required": "请选{{label}}",
+    "year": "{{year}}年",
+    "yearColumn": "年",
+    "monthColumn": "月",
+    "dayColumn": "日",
+    "hourColumn": "时",
+    "minuteColumn": "分",
+    "hourItem": "{{hour}} 时",
+    "minuteItem": "{{minute}} 分",
+    "prevYear": "上一年",
+    "nextYear": "下一年",
+    "prevMonth": "上个月",
+    "nextMonth": "下个月",
+    "backToDays": "{{year}}，回到日期",
+    "chooseMonth": "{{month}}，点一下选年份和月份",
+    "selected": "已选",
+    "unavailable": "不能选",
+    "dateA11y": "{{label}}：{{value}}。可以直接键入，比如 2027-05-20，按下箭头打开日历",
+    "timeA11y": "{{label}}：{{value}}。可以直接键入，比如 09:30，按下箭头打开选择",
+    "dateHint": "日期写成 2027-05-20 这样",
+    "unreadable": "看不懂这个日期，{{hint}}",
+    "noSuchDay": "没有这一天（{{text}}），{{hint}}",
+    "notBefore": "不能早于{{date}}",
+    "timeHint": "时间写成 09:30 这样",
+    "noSuchTime": "没有这个时间，时间写成 09:30 这样"
   }
 }

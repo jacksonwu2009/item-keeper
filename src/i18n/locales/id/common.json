@@ -9,7 +9,9 @@
       "rosterHint": "Pilih dari daftar saat meminjamkan peralatan; nama di luar daftar juga bisa diketik.",
       "personNamePlaceholder": "Nama",
       "personNotePlaceholder": "Catatan (opsional)",
-      "assignmentRecords": "catatan peminjaman"
+      "assignmentRecords": "catatan peminjaman",
+      "placeField": "Kantor",
+      "allPlaces": "Semua kantor"
     },
     "home": {
       "place": "Lokasi",
@@ -19,7 +21,9 @@
       "rosterHint": "Pilih dari daftar saat mencatat siapa yang memakai; nama di luar daftar juga bisa diketik.",
       "personNamePlaceholder": "Nama, mis. Ayah",
       "personNotePlaceholder": "Catatan (opsional), mis. hubungan",
-      "assignmentRecords": "catatan \"siapa yang memakai\""
+      "assignmentRecords": "catatan \"siapa yang memakai\"",
+      "placeField": "Lokasi",
+      "allPlaces": "Semua lokasi"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "Tempat disebut \"kantor\", misalnya Kantor Jakarta. Peralatan dicatat saat dipinjam dan dikembalikan.",
     "reminderPrefixHome": "Rumah: ",
     "reminderPrefixOffice": "Kantor: "
+  },
+  "all": "Semua",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "Memuat",
+  "loadFailed": "Gagal memuat data",
+  "loadFailedRetry": "Gagal memuat data. Coba lagi.",
+  "copyFailed": "Gagal menyalin. Pilih teks di atas lalu salin secara manual.",
+  "qrScanHint": "Pindai kode QR ini dengan aplikasi autentikator",
+  "actions": {
+    "close": "Tutup",
+    "cancel": "Batal",
+    "confirm": "OK",
+    "clear": "Kosongkan",
+    "delete": "Hapus",
+    "edit": "Edit",
+    "undo": "Urungkan",
+    "retry": "Coba lagi",
+    "copy": "Salin",
+    "copied": "Disalin",
+    "more": "Selengkapnya",
+    "addManually": "Tambah manual"
+  },
+  "nav": {
+    "home": "Beranda",
+    "backToHome": "Kembali ke beranda"
+  },
+  "kind": {
+    "food": "Makanan",
+    "daily": "Kebutuhan harian"
+  },
+  "tabs": {
+    "home": "Pengingat",
+    "devices": "Perangkat",
+    "settings": "Pengaturan"
+  },
+  "screens": {
+    "manage": "Kelola",
+    "newProduct": "Barang baru",
+    "editProduct": "Edit barang",
+    "newDevice": "Perangkat baru",
+    "editDevice": "Edit perangkat",
+    "orders": "Dokumen",
+    "stockIn": "Nota masuk",
+    "stockOut": "Nota keluar",
+    "transfer": "Nota transfer",
+    "stocktake": "Stok opname",
+    "backup": "Impor & ekspor"
+  },
+  "status": {
+    "expired": "Kedaluwarsa",
+    "expiring": "Segera kedaluwarsa",
+    "lowStock": "Stok menipis",
+    "warrantySoon": "Garansi segera habis",
+    "warrantyExpired": "Garansi habis"
+  },
+  "alert": {
+    "webChoice": "Klik OK untuk: {{action}}"
+  },
+  "discardEdit": {
+    "title": "Buang perubahan?",
+    "message": "Perubahan tidak akan disimpan",
+    "keepEditing": "Lanjut mengedit",
+    "discard": "Buang"
+  },
+  "swipe": {
+    "hint": "Tekan lama untuk mengedit, geser ke kiri untuk menghapus"
+  },
+  "scanTag": {
+    "recognized": "Terbaca",
+    "missing": "Tidak terbaca",
+    "last": "Sama seperti terakhir",
+    "saved": "Dari data tersimpan"
+  },
+  "number": {
+    "max": "Tidak boleh lebih dari {{max}}",
+    "range": "Masukkan angka {{min}} sampai {{max}}",
+    "decrease": "Kurangi",
+    "decreaseLabeled": "Kurangi {{label}}",
+    "increase": "Tambah",
+    "increaseLabeled": "Tambah {{label}}"
+  },
+  "export": {
+    "shareTitle": "Simpan atau kirim tabel",
+    "shareUnavailable": "Ponsel ini tidak mendukung fitur berbagi sistem, jadi tabel tidak bisa disimpan"
+  },
+  "dates": {
+    "today": "Hari ini",
+    "daysLater_other": "{{count}} hari lagi",
+    "daysAgo_other": "{{count}} hari lalu",
+    "expiredDays_other": "Kedaluwarsa {{count}} hari",
+    "dueToday": "Kedaluwarsa hari ini",
+    "dueTomorrow": "Kedaluwarsa besok",
+    "dueInDays_other": "Kedaluwarsa {{count}} hari lagi",
+    "shelfLifeDays_other": "{{count}} hari",
+    "shelfLifeMonths_other": "{{count}} bulan",
+    "shelfLifeYears_other": "{{count}} tahun"
+  },
+  "datePicker": {
+    "chooseDate": "Pilih tanggal",
+    "chooseTime": "Pilih waktu",
+    "notSet": "Belum diatur",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "Tanggal",
+    "timeLabel": "Waktu",
+    "pick": "Pilih {{label}}",
+    "required": "Pilih {{label}}",
+    "year": "{{year}}",
+    "yearColumn": "Tahun",
+    "monthColumn": "Bulan",
+    "dayColumn": "Tanggal",
+    "hourColumn": "Jam",
+    "minuteColumn": "Menit",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "Tahun sebelumnya",
+    "nextYear": "Tahun berikutnya",
+    "prevMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "backToDays": "{{year}}, kembali ke tanggal",
+    "chooseMonth": "{{month}}, ketuk untuk memilih tahun dan bulan",
+    "selected": "dipilih",
+    "unavailable": "tidak tersedia",
+    "dateA11y": "{{label}}: {{value}}. Bisa diketik langsung, misalnya 2027-05-20; tekan panah bawah untuk membuka kalender",
+    "timeA11y": "{{label}}: {{value}}. Bisa diketik langsung, misalnya 09:30; tekan panah bawah untuk membuka pilihan",
+    "dateHint": "Tulis tanggal seperti 2027-05-20",
+    "unreadable": "Tanggal ini tidak bisa dibaca. {{hint}}",
+    "noSuchDay": "Tanggal ini tidak ada ({{text}}). {{hint}}",
+    "notBefore": "Tidak boleh sebelum {{date}}",
+    "timeHint": "Tulis waktu seperti 09:30",
+    "noSuchTime": "Waktu ini tidak ada. Tulis waktu seperti 09:30"
   }
 }

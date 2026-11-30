@@ -9,7 +9,9 @@
       "rosterHint": "Escolha na lista ao emprestar equipamentos; também dá para digitar um nome que não esteja nela.",
       "personNamePlaceholder": "Nome",
       "personNotePlaceholder": "Observação (opcional)",
-      "assignmentRecords": "registros de retirada"
+      "assignmentRecords": "registros de retirada",
+      "placeField": "Escritório",
+      "allPlaces": "Todos os escritórios"
     },
     "home": {
       "place": "Locais",
@@ -19,7 +21,9 @@
       "rosterHint": "Escolha na lista ao registrar quem está usando; também dá para digitar um nome que não esteja nela.",
       "personNamePlaceholder": "Nome, ex.: Pai",
       "personNotePlaceholder": "Observação (opcional), ex.: parentesco",
-      "assignmentRecords": "registros de \"quem está usando\""
+      "assignmentRecords": "registros de \"quem está usando\"",
+      "placeField": "Local",
+      "allPlaces": "Todos os locais"
     }
   },
   "scene": {
@@ -29,5 +33,143 @@
     "officeDescription": "Os locais se chamam escritórios, como Escritório São Paulo. Os equipamentos são registrados na retirada e na devolução.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Escritório: "
+  },
+  "all": "Todos",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "Carregando",
+  "loadFailed": "Não foi possível carregar os dados",
+  "loadFailedRetry": "Não foi possível carregar os dados. Tente de novo.",
+  "copyFailed": "Não foi possível copiar. Selecione o texto acima e copie manualmente.",
+  "qrScanHint": "Escaneie este QR code com seu app autenticador",
+  "actions": {
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "confirm": "OK",
+    "clear": "Limpar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "undo": "Desfazer",
+    "retry": "Tentar de novo",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "more": "Mais",
+    "addManually": "Adicionar manualmente"
+  },
+  "nav": {
+    "home": "Início",
+    "backToHome": "Voltar ao início"
+  },
+  "kind": {
+    "food": "Alimentos",
+    "daily": "Casa"
+  },
+  "tabs": {
+    "home": "Lembretes",
+    "devices": "Dispositivos",
+    "settings": "Ajustes"
+  },
+  "screens": {
+    "manage": "Gerenciamento",
+    "newProduct": "Novo item",
+    "editProduct": "Editar item",
+    "newDevice": "Novo dispositivo",
+    "editDevice": "Editar dispositivo",
+    "orders": "Documentos",
+    "stockIn": "Entrada de estoque",
+    "stockOut": "Saída de estoque",
+    "transfer": "Transferência",
+    "stocktake": "Inventário",
+    "backup": "Importar e exportar"
+  },
+  "status": {
+    "expired": "Vencidos",
+    "expiring": "Vencendo",
+    "lowStock": "Estoque baixo",
+    "warrantySoon": "Garantia acabando",
+    "warrantyExpired": "Garantia vencida"
+  },
+  "alert": {
+    "webChoice": "Clique em OK para: {{action}}"
+  },
+  "discardEdit": {
+    "title": "Descartar alterações?",
+    "message": "As alterações não serão salvas",
+    "keepEditing": "Continuar editando",
+    "discard": "Descartar"
+  },
+  "swipe": {
+    "hint": "Toque e segure para editar, deslize para a esquerda para excluir"
+  },
+  "scanTag": {
+    "recognized": "Reconhecido",
+    "missing": "Não reconhecido",
+    "last": "Igual à última vez",
+    "saved": "Do cadastro"
+  },
+  "number": {
+    "max": "Não pode passar de {{max}}",
+    "range": "Informe um número entre {{min}} e {{max}}",
+    "decrease": "Diminuir",
+    "decreaseLabeled": "Diminuir {{label}}",
+    "increase": "Aumentar",
+    "increaseLabeled": "Aumentar {{label}}"
+  },
+  "export": {
+    "shareTitle": "Salvar ou enviar planilha",
+    "shareUnavailable": "Este celular não tem o compartilhamento do sistema, então não dá para salvar a planilha"
+  },
+  "dates": {
+    "today": "Hoje",
+    "daysLater_one": "daqui a {{count}} dia",
+    "daysLater_other": "daqui a {{count}} dias",
+    "daysAgo_one": "há {{count}} dia",
+    "daysAgo_other": "há {{count}} dias",
+    "expiredDays_one": "Venceu há {{count}} dia",
+    "expiredDays_other": "Venceu há {{count}} dias",
+    "dueToday": "Vence hoje",
+    "dueTomorrow": "Vence amanhã",
+    "dueInDays_one": "Vence em {{count}} dia",
+    "dueInDays_other": "Vence em {{count}} dias",
+    "shelfLifeDays_one": "{{count}} dia",
+    "shelfLifeDays_other": "{{count}} dias",
+    "shelfLifeMonths_one": "{{count}} mês",
+    "shelfLifeMonths_other": "{{count}} meses",
+    "shelfLifeYears_one": "{{count}} ano",
+    "shelfLifeYears_other": "{{count}} anos"
+  },
+  "datePicker": {
+    "chooseDate": "Escolher data",
+    "chooseTime": "Escolher hora",
+    "notSet": "Não definido",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "Data",
+    "timeLabel": "Hora",
+    "pick": "{{label}}: escolher",
+    "required": "Escolha um valor para {{label}}",
+    "year": "{{year}}",
+    "yearColumn": "Ano",
+    "monthColumn": "Mês",
+    "dayColumn": "Dia",
+    "hourColumn": "Hora",
+    "minuteColumn": "Minuto",
+    "hourItem": "{{hour}}",
+    "minuteItem": "{{minute}}",
+    "prevYear": "Ano anterior",
+    "nextYear": "Próximo ano",
+    "prevMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "backToDays": "{{year}}, voltar aos dias",
+    "chooseMonth": "{{month}}, toque para escolher ano e mês",
+    "selected": "selecionado",
+    "unavailable": "indisponível",
+    "dateA11y": "{{label}}: {{value}}. Dá para digitar, por exemplo 2027-05-20; pressione a seta para baixo para abrir o calendário",
+    "timeA11y": "{{label}}: {{value}}. Dá para digitar, por exemplo 09:30; pressione a seta para baixo para abrir a seleção",
+    "dateHint": "Escreva a data assim: 2027-05-20",
+    "unreadable": "Não foi possível entender esta data. {{hint}}",
+    "noSuchDay": "Esta data não existe ({{text}}). {{hint}}",
+    "notBefore": "Não pode ser antes de {{date}}",
+    "timeHint": "Escreva a hora assim: 09:30",
+    "noSuchTime": "Este horário não existe. Escreva a hora assim: 09:30"
   }
 }

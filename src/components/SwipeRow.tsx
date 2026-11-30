@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './Text';
 import { GestureDetector, Pressable as GesturePressable, usePanGesture } from 'react-native-gesture-handler';
@@ -59,6 +60,7 @@ export function SwipeRow({
   /** 外框圆角（裁掉滑出来的删除按钮的角），和这一行卡片自己的圆角一样；默认 radius.md */
   cornerRadius?: number;
 }) {
+  const { t } = useTranslation();
   /** 删除按钮露出来多少：0 = 收起，ACTION_WIDTH = 完全露出 */
   const colors = useColors();
   const swipeStyles = useSwipeStyles();
@@ -167,10 +169,10 @@ export function SwipeRow({
           <GesturePressable
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
-            accessibilityHint="长按编辑，向左滑删除"
+            accessibilityHint={t('common.swipe.hint')}
             accessibilityActions={[
-              ...(onLongPress ? [{ name: 'longpress', label: '编辑' }] : []),
-              { name: 'delete', label: '删除' },
+              ...(onLongPress ? [{ name: 'longpress', label: t('common.actions.edit') }] : []),
+              { name: 'delete', label: t('common.actions.delete') },
             ]}
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'delete') remove();
@@ -191,12 +193,12 @@ export function SwipeRow({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="删除"
+              accessibilityLabel={t('common.actions.delete')}
               onPress={remove}
               style={({ pressed }) => [swipeStyles.deleteAction, pressed && { opacity: 0.8 }]}
             >
               <Ionicons name="trash-outline" size={20} color={colors.dangerFillInk} />
-              <Text style={swipeStyles.deleteText}>删除</Text>
+              <Text style={swipeStyles.deleteText}>{t('common.actions.delete')}</Text>
             </Pressable>
           </Animated.View>
         </View>
@@ -207,6 +209,7 @@ export function SwipeRow({
 
 /** 删除后底部出现几秒的「撤销」条。 */
 export function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) {
+  const { t } = useTranslation();
   const swipeStyles = useSwipeStyles();
   const insets = useSafeAreaInsets();
   return (
@@ -218,7 +221,7 @@ export function UndoBar({ text, onUndo }: { text: string; onUndo: () => void }) 
         {text}
       </Text>
       <Pressable accessibilityRole="button" onPress={onUndo} hitSlop={10} style={swipeStyles.undoButton}>
-        <Text style={swipeStyles.undoButtonText}>撤销</Text>
+        <Text style={swipeStyles.undoButtonText}>{t('common.actions.undo')}</Text>
       </Pressable>
     </View>
   );

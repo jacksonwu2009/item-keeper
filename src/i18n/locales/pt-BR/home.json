@@ -1,1 +1,35 @@
-{}
+{
+  "headline": {
+    "attention_one": "{{count}} item precisa de atenção",
+    "attention_other": "{{count}} itens precisam de atenção",
+    "allClear": "Nada pendente por enquanto"
+  },
+  "notifications": {
+    "off": "As notificações estão desativadas. Ative para receber todo dia às {{time}} um aviso do que está vencendo ou com estoque baixo.",
+    "openSettings": "Ativar nos Ajustes",
+    "enable": "Ativar notificações"
+  },
+  "backup": {
+    "noticeIos": "{{status}}. Os dados ficam só neste celular: exporte uma cópia para o iCloud Drive ou envie para você mesmo para recuperar se perder ou trocar de celular.",
+    "notice": "{{status}}. Os dados ficam só neste celular: exporte uma cópia para a nuvem ou envie para você mesmo para recuperar se perder ou trocar de celular.",
+    "export": "Exportar"
+  },
+  "tiles": {
+    "borrowed": "Dispositivos emprestados",
+    "warrantySoon": "Garantia acabando"
+  },
+  "next": {
+    "scheduled_one": "Próximo lembrete: {{date}} às {{time}} ({{repeat}}, a partir de {{count}} dia antes do vencimento)",
+    "scheduled_other": "Próximo lembrete: {{date}} às {{time}} ({{repeat}}, a partir de {{count}} dias antes do vencimento)",
+    "none": "Nenhum lembrete nos próximos 60 dias.",
+    "daily": "todo dia",
+    "everyDays_one": "a cada {{count}} dia",
+    "everyDays_other": "a cada {{count}} dias"
+  },
+  "warrantyUntil": "Garantia até {{date}}",
+  "empty": {
+    "noItems": "Nada cadastrado ainda. Vá em Alimentos ou Casa para escanear e dar entrada, ou cadastre computadores e acessórios em Dispositivos.",
+    "noItemsHome": "Nada cadastrado ainda. Vá em Alimentos ou Casa para escanear e dar entrada, ou cadastre eletrodomésticos e eletrônicos em Dispositivos.",
+    "allGood": "Nada vencido, vencendo ou com estoque baixo."
+  }
+}

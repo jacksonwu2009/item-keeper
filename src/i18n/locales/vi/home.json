@@ -1,1 +1,32 @@
-{}
+{
+  "headline": {
+    "attention_other": "Có {{count}} món cần xử lý",
+    "allClear": "Hiện không có gì cần xử lý"
+  },
+  "notifications": {
+    "off": "Thông báo đang tắt. Bật lên để mỗi ngày lúc {{time}} được nhắc về hàng sắp hết hạn và sắp hết hàng.",
+    "openSettings": "Bật trong Cài đặt hệ thống",
+    "enable": "Bật thông báo"
+  },
+  "backup": {
+    "noticeIos": "{{status}}. Dữ liệu chỉ lưu trên điện thoại này; hãy xuất một bản lên iCloud Drive hoặc gửi cho chính mình để lấy lại được khi mất hay đổi điện thoại.",
+    "notice": "{{status}}. Dữ liệu chỉ lưu trên điện thoại này; hãy xuất một bản lên bộ nhớ đám mây hoặc gửi cho chính mình để lấy lại được khi mất hay đổi điện thoại.",
+    "export": "Đi xuất"
+  },
+  "tiles": {
+    "borrowed": "Thiết bị đang mượn",
+    "warrantySoon": "Sắp hết bảo hành"
+  },
+  "next": {
+    "scheduled_other": "Nhắc lần tới: {{date}} {{time}} ({{repeat}}, từ {{count}} ngày trước hạn)",
+    "none": "Không có nhắc nhở nào trong 60 ngày tới.",
+    "daily": "hằng ngày",
+    "everyDays_other": "mỗi {{count}} ngày"
+  },
+  "warrantyUntil": "Bảo hành đến {{date}}",
+  "empty": {
+    "noItems": "Chưa có gì. Vào Thực phẩm, Đồ dùng để quét mã nhập kho, hoặc đăng ký máy tính và phụ kiện trong Thiết bị.",
+    "noItemsHome": "Chưa có gì. Vào Thực phẩm, Đồ dùng để quét mã nhập kho, hoặc đăng ký đồ gia dụng và thiết bị số trong Thiết bị.",
+    "allGood": "Không có gì đã hết hạn, sắp hết hạn hay sắp hết hàng."
+  }
+}

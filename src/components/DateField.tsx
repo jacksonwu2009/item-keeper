@@ -1,10 +1,13 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Platform, Pressable, View } from 'react-native';
 import { Text } from './Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Language } from '../i18n/languages';
+import { useFormat } from '../i18n/locale';
 import { dateStrToLocalDate, formatDate, formatTime, toDateStr, todayStr } from '../lib/dates';
 import type { ScanTag } from '../lib/labelScan';
 import { makeStyles, useColors, useColorScheme } from '../hooks/useTheme';
@@ -21,6 +24,26 @@ type PickerMode = 'date' | 'time';
  */
 const USE_WHEEL_SHEET = Platform.OS === 'android';
 
+/** iOS 系统滚轮的地区：月份名字跟着界面语言 */
+const PICKER_LOCALES: Record<Language, string> = {
+  'zh-Hans': 'zh-CN',
+  'zh-Hant': 'zh-TW',
+  en: 'en-US',
+  ja: 'ja-JP',
+  ko: 'ko-KR',
+  vi: 'vi-VN',
+  th: 'th-TH',
+  id: 'id-ID',
+  es: 'es-ES',
+  'pt-BR': 'pt-BR',
+};
+
+/** 时间滚轮一律 24 小时制（docs/i18n.md「钟点」）：用 24 小时制的地区，不出上午 / 下午 */
+function pickerLocale(mode: PickerMode, language: Language): string {
+  if (mode === 'date') return PICKER_LOCALES[language];
+  return language === 'zh-Hans' ? 'zh-CN' : 'en-GB';
+}
+
 /** iOS 底部弹出的系统滚轮：拨动时只改面板里的值，点「确定」才交给 onConfirm */
 function IosPickerSheet({
   mode,
@@ -35,6 +58,8 @@ function IosPickerSheet({
   onConfirm: (date: Date) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const colors = useColors();
   const scheme = useColorScheme();
   const pickerStyles = usePickerStyles();
@@ -42,13 +67,13 @@ function IosPickerSheet({
   const [draft, setDraft] = useState(initialValue);
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={pickerStyles.backdrop} onPress={onClose} accessibilityLabel="取消" />
+      <Pressable style={pickerStyles.backdrop} onPress={onClose} accessibilityLabel={t('common.actions.cancel')} />
       <View style={[pickerStyles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
         <DateTimePicker
           value={draft}
           mode={mode}
           display="spinner"
-          locale="zh-CN"
+          locale={pickerLocale(mode, lang)}
           minimumDate={minimumDate}
           minuteInterval={mode === 'time' ? 5 : undefined}
           accentColor={colors.accent}
@@ -56,7 +81,7 @@ function IosPickerSheet({
           onValueChange={(_event, date) => setDraft(date)}
         />
         <Button
-          title="确定"
+          title={t('common.actions.confirm')}
           onPress={() => {
             onConfirm(draft);
             onClose();
@@ -73,7 +98,7 @@ export function DateField({
   onChange,
   required,
   clearable,
-  placeholder = '选择日期',
+  placeholder,
   minimumDate,
   hint,
   tag,
@@ -92,6 +117,7 @@ export function DateField({
   /** 日期框右边放的东西（比如「拍日期」） */
   right?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const pickerStyles = usePickerStyles();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -106,22 +132,22 @@ export function DateField({
       <View style={pickerStyles.row}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={label ? `${label}：${value ? formatDate(value) : '未设置'}` : undefined}
+          accessibilityLabel={label ? t('common.datePicker.fieldValue', { label, value: value ? formatDate(value) : t('common.datePicker.notSet') }) : undefined}
           style={[pickerStyles.box, tag === 'recognized' && recognizedInputStyle(colors)]}
           onPress={() => setPickerOpen(true)}
         >
           <Ionicons name="calendar-outline" size={18} color={colors.accent} />
           <Text style={[pickerStyles.boxText, !value && pickerStyles.placeholder]}>
-            {value ? formatDate(value) : placeholder}
+            {value ? formatDate(value) : (placeholder ?? t('common.datePicker.chooseDate'))}
           </Text>
         </Pressable>
-        {clearable && value ? <Button title="清除" variant="ghost" compact onPress={() => onChange(null)} /> : null}
+        {clearable && value ? <Button title={t('common.actions.clear')} variant="ghost" compact onPress={() => onChange(null)} /> : null}
         {right}
       </View>
       {hint ? <Text style={pickerStyles.hint}>{hint}</Text> : null}
       {pickerOpen && USE_WHEEL_SHEET ? (
         <DateWheelSheet
-          title={label ?? '选择日期'}
+          title={label ?? t('common.datePicker.chooseDate')}
           value={value}
           minimumDate={minimumDate ?? null}
           clearable={!!clearable}
@@ -156,6 +182,7 @@ export function TimeField({
   minute: number;
   onChange: (hour: number, minute: number) => void;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
   const pickerStyles = usePickerStyles();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -174,7 +201,7 @@ export function TimeField({
       </Pressable>
       {pickerOpen && USE_WHEEL_SHEET ? (
         <TimeWheelSheet
-          title={label ?? '选择时间'}
+          title={label ?? t('common.datePicker.chooseTime')}
           hour={hour}
           minute={minute}
           onConfirm={(nextHour, nextMinute) => {

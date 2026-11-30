@@ -9,7 +9,9 @@
       "rosterHint": "장비를 대여할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
       "personNamePlaceholder": "이름",
       "personNotePlaceholder": "메모(선택)",
-      "assignmentRecords": "대여 기록"
+      "assignmentRecords": "대여 기록",
+      "placeField": "사무실",
+      "allPlaces": "전체 사무실"
     },
     "home": {
       "place": "장소",
@@ -19,7 +21,9 @@
       "rosterHint": "누가 쓰는지 기록할 때 명단에서 고르고, 명단에 없는 사람은 직접 입력할 수도 있습니다.",
       "personNamePlaceholder": "이름 (예: 아빠)",
       "personNotePlaceholder": "메모(선택, 예: 관계)",
-      "assignmentRecords": "'사용자' 기록"
+      "assignmentRecords": "'사용자' 기록",
+      "placeField": "장소",
+      "allPlaces": "전체 장소"
     }
   },
   "scene": {
@@ -29,5 +33,136 @@
     "officeDescription": "장소는 '사무실'이라고 부릅니다(예: 서울 사무실). 장비는 대여·반납으로 기록합니다.",
     "reminderPrefixHome": "집: ",
     "reminderPrefixOffice": "회사: "
+  },
+  "all": "전체",
+  "appName": "Item Keeper",
+  "phraseSeparator": ", ",
+  "loading": "불러오는 중",
+  "loadFailed": "데이터를 불러오지 못했습니다",
+  "loadFailedRetry": "데이터를 불러오지 못했습니다. 다시 시도해 주세요.",
+  "copyFailed": "복사하지 못했습니다. 위의 텍스트를 직접 선택해 복사해 주세요.",
+  "qrScanHint": "인증 앱으로 이 QR 코드를 스캔하세요",
+  "actions": {
+    "close": "닫기",
+    "cancel": "취소",
+    "confirm": "확인",
+    "clear": "지우기",
+    "delete": "삭제",
+    "edit": "편집",
+    "undo": "실행 취소",
+    "retry": "다시 시도",
+    "copy": "복사",
+    "copied": "복사됨",
+    "more": "더보기",
+    "addManually": "직접 추가"
+  },
+  "nav": {
+    "home": "홈",
+    "backToHome": "홈으로"
+  },
+  "kind": {
+    "food": "식품",
+    "daily": "생활용품"
+  },
+  "tabs": {
+    "home": "알림",
+    "devices": "기기",
+    "settings": "설정"
+  },
+  "screens": {
+    "manage": "관리",
+    "newProduct": "물품 추가",
+    "editProduct": "물품 편집",
+    "newDevice": "기기 추가",
+    "editDevice": "기기 편집",
+    "orders": "전표",
+    "stockIn": "입고 전표",
+    "stockOut": "출고 전표",
+    "transfer": "이동 전표",
+    "stocktake": "재고 조사",
+    "backup": "가져오기·내보내기"
+  },
+  "status": {
+    "expired": "기한 지남",
+    "expiring": "기한 임박",
+    "lowStock": "재고 부족",
+    "warrantySoon": "보증 만료 임박",
+    "warrantyExpired": "보증 만료"
+  },
+  "alert": {
+    "webChoice": "'확인'을 누르면: {{action}}"
+  },
+  "discardEdit": {
+    "title": "변경 사항을 버릴까요?",
+    "message": "변경한 내용은 저장되지 않습니다",
+    "keepEditing": "계속 편집",
+    "discard": "버리기"
+  },
+  "swipe": {
+    "hint": "길게 눌러 편집, 왼쪽으로 밀어 삭제"
+  },
+  "scanTag": {
+    "recognized": "인식됨",
+    "missing": "인식 못 함",
+    "last": "지난번과 같음",
+    "saved": "저장된 정보"
+  },
+  "number": {
+    "max": "{{max}} 이하로 입력하세요",
+    "range": "{{min}}~{{max}} 사이의 수를 입력하세요",
+    "decrease": "줄이기",
+    "decreaseLabeled": "{{label}} 줄이기",
+    "increase": "늘리기",
+    "increaseLabeled": "{{label}} 늘리기"
+  },
+  "export": {
+    "shareTitle": "표 저장 또는 보내기",
+    "shareUnavailable": "이 휴대폰은 시스템 공유를 지원하지 않아 표를 저장할 수 없습니다"
+  },
+  "dates": {
+    "today": "오늘",
+    "daysLater_other": "{{count}}일 후",
+    "daysAgo_other": "{{count}}일 전",
+    "expiredDays_other": "{{count}}일 지남",
+    "dueToday": "오늘 만료",
+    "dueTomorrow": "내일 만료",
+    "dueInDays_other": "{{count}}일 후 만료",
+    "shelfLifeDays_other": "{{count}}일",
+    "shelfLifeMonths_other": "{{count}}개월",
+    "shelfLifeYears_other": "{{count}}년"
+  },
+  "datePicker": {
+    "chooseDate": "날짜 선택",
+    "chooseTime": "시간 선택",
+    "notSet": "설정 안 됨",
+    "fieldValue": "{{label}}: {{value}}",
+    "dateLabel": "날짜",
+    "timeLabel": "시간",
+    "pick": "{{label}} 선택",
+    "required": "{{label}}을(를) 선택하세요",
+    "year": "{{year}}년",
+    "yearColumn": "년",
+    "monthColumn": "월",
+    "dayColumn": "일",
+    "hourColumn": "시",
+    "minuteColumn": "분",
+    "hourItem": "{{hour}}시",
+    "minuteItem": "{{minute}}분",
+    "prevYear": "이전 연도",
+    "nextYear": "다음 연도",
+    "prevMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "backToDays": "{{year}}, 날짜로 돌아가기",
+    "chooseMonth": "{{month}}, 눌러서 연도와 월 선택",
+    "selected": "선택됨",
+    "unavailable": "선택 불가",
+    "dateA11y": "{{label}}: {{value}}. 2027-05-20처럼 직접 입력할 수 있습니다. 아래쪽 화살표 키로 달력을 엽니다",
+    "timeA11y": "{{label}}: {{value}}. 09:30처럼 직접 입력할 수 있습니다. 아래쪽 화살표 키로 선택 창을 엽니다",
+    "dateHint": "날짜는 2027-05-20처럼 입력하세요",
+    "unreadable": "날짜를 인식할 수 없습니다. {{hint}}",
+    "noSuchDay": "없는 날짜입니다({{text}}). {{hint}}",
+    "notBefore": "{{date}}보다 이전일 수 없습니다",
+    "timeHint": "시간은 09:30처럼 입력하세요",
+    "noSuchTime": "없는 시간입니다. 시간은 09:30처럼 입력하세요"
   }
 }
