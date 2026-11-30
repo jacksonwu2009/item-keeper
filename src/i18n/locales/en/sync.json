@@ -1,1 +1,135 @@
-{}
+{
+  "connection": {
+    "offline": "Can't reach the server (connect to the company network or VPN)",
+    "serverError": "Server error. Try again later"
+  },
+  "error": {
+    "accountSwitched": "The account changed during sync, so this sync was stopped. Confirm in Settings, then sync again.",
+    "unreachable": "Can't reach the sync service (connect to the company VPN or office network)",
+    "temporarilyDown": "The sync service is temporarily unavailable ({{status}}). It will retry automatically",
+    "serverStatus": "Sync service error ({{status}})",
+    "tooManyOps": "You can send at most {{max}} changes at a time",
+    "notAccepted": "The server didn't accept this change",
+    "notConfigured": "No sync service is configured"
+  },
+  "engine": {
+    "gaveUp": "The server failed to process this change several times, so it was dropped",
+    "rejected": "The server rejected this change",
+    "accountChanged": "A different account signed in: the data on this phone belongs to “{{name}}”. Confirm in Settings whether to switch accounts; nothing syncs until then.",
+    "uploadFailed": "The upload didn't finish. Sync was turned off and the data on this phone was kept. The server rejected:",
+    "moreReasons_one": "…and {{count}} more",
+    "moreReasons_other": "…and {{count}} more",
+    "uploadFailedHint": "The server may have accepted part of it. After fixing the problems, choose “Use server data” to turn on sync; export a backup first if needed.",
+    "uploadPending": "This phone's data hasn't finished uploading. It will continue later",
+    "uploadPendingReason": "This phone's data hasn't finished uploading. It will continue later ({{reason}})",
+    "failed": "Sync failed"
+  },
+  "upload": {
+    "blocked": "Nothing was uploaded and the data on this phone is unchanged. Fix these problems first:",
+    "moreProblems_one": "…and {{count}} more",
+    "moreProblems_other": "…and {{count}} more",
+    "missingUids_one": "{{count}} record on this phone has no sync ID yet ({{table}}). Try uploading again",
+    "missingUids_other": "{{count}} records on this phone have no sync ID yet ({{table}}). Try uploading again",
+    "labeled": "{{label}}: {{message}}",
+    "outOfRange": "Out of range",
+    "officeLabel": "Office “{{name}}”",
+    "productLabel": "Item “{{name}}”",
+    "deviceLabel": "Device “{{name}}”",
+    "assignmentLabel": "Checkout of “{{device}}” ({{person}})",
+    "alreadyOnServer": "{{label}} is already on the server (this phone may have used sync before)",
+    "badBarcode": "{{label}}: {{error}} (currently “{{value}}”)",
+    "badPackBarcode": "{{label}}, {{unit}}: {{error}} (currently “{{value}}”)",
+    "packBarcode": "Barcode of {{unit}}",
+    "packOwner": "{{name}} ({{unit}})",
+    "barcodeTaken": "“{{office}}” barcode {{code}}: already used by “{{owner}}” on the server, but by “{{name}}” on this phone",
+    "serialOnServer": "{{label}}: serial number {{serial}} is already registered on the server (“{{owner}}”)",
+    "serialDuplicate": "{{label}}: serial number {{serial}} duplicates “{{owner}}” on this phone",
+    "warrantyBeforePurchase": "{{label}}: warranty end ({{warranty}}) is before the purchase date ({{purchase}}), which the server won't accept",
+    "assignmentQuantity": "Checkout quantity",
+    "adminOnly": "Only admins can upload this phone's data. Choose “Use server data”",
+    "everLinked": "This phone has used sync before, so its data may already be on the server and uploading again would duplicate stock. Choose “Use server data”"
+  },
+  "reversalFailed": {
+    "title": "Reversal failed",
+    "message": "{{reasons}}\nThis phone has been rolled back to match the server."
+  },
+  "switch": {
+    "title": "This phone has someone else's data",
+    "owner": "The data on this phone belongs to “{{owner}}”, but {{current}} is signed in.",
+    "ownerWithEmail": "The data on this phone belongs to “{{owner}}” ({{email}}), but {{current}} is signed in.",
+    "previousUser": "the previous user",
+    "anotherAccount": "another account",
+    "pending_one": "The previous user has {{count}} change that hasn't been uploaded. Switching accounts will discard it.",
+    "pending_other": "The previous user has {{count}} changes that haven't been uploaded. Switching accounts will discard them.",
+    "hint": "Switch to this account: clear the data on this phone and load what the new account can see (using server data). Otherwise, sign out of this account and leave the data for the original user, who can keep syncing after signing in with their own account.",
+    "confirm": "Switch to this account",
+    "cancel": "Sign out of this account"
+  },
+  "link": {
+    "exported": "Backup exported. Once it's saved, choose again what to do with this phone's data.",
+    "fromServerTitle": "Use server data?",
+    "fromServerMessage": "This clears the offices, items, devices, stock records and stock counts on this phone, then downloads the data of the offices you can see from the server. Cleared data can't be recovered, so export a backup first.",
+    "exportFirst": "Export first",
+    "clearAndSync": "Clear and sync",
+    "uploadTitle": "Upload this phone's data?",
+    "uploadMessage": "Offices on this phone are matched to the server's by name (missing ones are created); items are stocked in with their current quantities, and devices and checkout records are uploaded. Barcodes and serial numbers are checked against the server first; if there's a problem nothing is uploaded and this phone is unchanged. When everything is uploaded, the stock records on this phone are replaced by “Stock when sync was turned on”; if the server rejects something midway, it stops and the data here is kept. Each phone can upload only once, so export a backup first.",
+    "upload": "Upload",
+    "pulling": "Downloading data from the server…",
+    "question": "This phone already has data. What should happen to it?",
+    "fromServer": "Use server data",
+    "fromServerHint": "Clears this phone and downloads the server's data. Choose this if your data is already on the server.",
+    "uploadAction": "Upload this phone's data",
+    "uploadHint": "Admins only: sends what's recorded on this phone to the server. Each phone can upload only once.",
+    "everLinkedHint": "This phone has used sync before, so its data may already be on the server. Only “Use server data” is available (uploading again would duplicate stock)."
+  },
+  "outcome": {
+    "uploadInterrupted": "Lost the connection to the server midway through the upload. This phone's data is unchanged; the upload resumes automatically on the company VPN, and only switches to the server's records when it's done.",
+    "counts": "{{pushed}} sent, {{pulled}} received",
+    "rejected_one": "{{count}} rejected by the server and undone ({{reasons}})",
+    "rejected_other": "{{count}} rejected by the server and undone ({{reasons}})",
+    "dropped_one": "{{count}} record had no matching item or device and wasn't saved",
+    "dropped_other": "{{count}} records had no matching item or device and weren't saved",
+    "synced": "Synced: {{parts}}.",
+    "partSeparator": "; ",
+    "reasonSeparator": "; "
+  },
+  "progress": {
+    "rows": "Downloading… {{rows}} records so far",
+    "percentRows": "Downloading {{percent}}% · {{rows}} records so far",
+    "gate": "{{progress}}. Please keep the app open.",
+    "home": "{{progress}}. Until it finishes, lists may be incomplete."
+  },
+  "section": {
+    "title": "Sync",
+    "lastSync": "Last sync",
+    "never": "Never",
+    "pending": "Waiting to send",
+    "pendingValue_one": "{{count}} change",
+    "pendingValue_other": "{{count}} changes",
+    "nonePending": "None",
+    "syncNow": "Sync now",
+    "notSynced_one": "Not synced: can't reach the server. {{count}} change is waiting and will be sent automatically once you're on the company VPN.",
+    "notSynced_other": "Not synced: can't reach the server. {{count}} changes are waiting and will be sent automatically once you're on the company VPN."
+  },
+  "signOut": {
+    "title": "Sign out?",
+    "message": "The data on this phone is kept; sign in with the same account to keep syncing.{{pendingNote}}",
+    "pendingNote_one": " {{count}} change hasn't been sent to the server yet; it'll be sent after you sign in with the same account. Signing in with a different account will discard it.",
+    "pendingNote_other": " {{count}} changes haven't been sent to the server yet; they'll be sent after you sign in with the same account. Signing in with a different account will discard them.",
+    "messageWeb": "You'll need to sign in again to use it. All data is on the server, so nothing is lost.",
+    "confirm": "Sign out",
+    "failed": "Couldn't sign out. Try again"
+  },
+  "web": {
+    "timeout": "The server took too long to reply",
+    "noServer": "No server address is configured",
+    "requestFailed": "The request failed ({{status}})",
+    "keyCollision": "ID conflict: {{uid}} and {{other}} map to the same ID on the web. Contact your admin",
+    "badKey": "Not a valid ID: {{uid}}",
+    "allOffices": "“All offices”",
+    "dataTitle": "Data",
+    "refresh": "Refresh",
+    "refreshFailed": "Couldn't refresh. Try again",
+    "hint": "The web version reads and writes the server directly and stores nothing in the browser, so you can open several tabs. It needs the company network or VPN. To see others' latest changes, switch back to the page or tap Refresh."
+  }
+}

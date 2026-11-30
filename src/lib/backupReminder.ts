@@ -8,6 +8,7 @@
 
 // 只引类型：backup → db/settings → 这里，引值会绕成循环依赖
 import type { BackupScope } from './backup';
+import { i18n } from '../i18n/i18n';
 import { addDays, dateStrToLocalDate, diffDays, toDateStr, todayStr } from './dates';
 import type { PlannedReminder } from './reminderPlan';
 
@@ -72,8 +73,8 @@ export function backupStatus(input: {
 /** 提醒页和通知里的那句话 */
 export function backupMessage(status: Pick<BackupStatus, 'lastExportDay' | 'daysSince'>): string {
   return status.lastExportDay
-    ? `已经 ${status.daysSince} 天没导出备份了`
-    : `数据已经记了 ${status.daysSince} 天，还没导出过备份`;
+    ? i18n.t('backup.reminder.notExported', { count: status.daysSince })
+    : i18n.t('backup.reminder.neverExported', { count: status.daysSince });
 }
 
 /** 排通知：从该提醒的那天（已经过了就从今天或明天）起，每 7 天一条，最多 maxCount 条。 */
@@ -95,8 +96,8 @@ export function planBackupReminders(
       plan.push({
         day,
         at,
-        title: '该备份了',
-        body: `${backupMessage({ lastExportDay: status.lastExportDay, daysSince })}。打开物品管家，在「设置 → 导入导出」导出一份存好。`,
+        title: i18n.t('backup.reminder.title'),
+        body: i18n.t('backup.reminder.body', { message: backupMessage({ lastExportDay: status.lastExportDay, daysSince }) }),
       });
       day = addDays(day, BACKUP_REPEAT_DAYS);
     } else {

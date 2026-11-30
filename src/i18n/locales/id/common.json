@@ -178,5 +178,6 @@
   "add": "Tambah",
   "saveFailed": "Gagal menyimpan, coba lagi",
   "addFailed": "Gagal menambah, coba lagi",
-  "deleteFailed": "Gagal menghapus, coba lagi"
+  "deleteFailed": "Gagal menghapus, coba lagi",
+  "retry": "Coba lagi"
 }

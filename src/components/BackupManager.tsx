@@ -1,5 +1,6 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 
@@ -9,13 +10,14 @@ import { listOpenStocktakeScopes } from '../db/stocktake';
 import { useFocusData } from '../hooks/useFocusData';
 import { useOffice } from '../hooks/useOffice';
 import { useScene } from '../hooks/useScene';
-import { ALL_SCOPES, SCOPE_LABEL, type BackupData, type BackupScope, type BackupSummary } from '../lib/backup';
+import { ALL_SCOPES, scopeLabel, type BackupData, type BackupScope, type BackupSummary } from '../lib/backup';
 import { notifyDataChanged } from '../lib/dataEvents';
 import { exportBackup, importBackup, pickBackup, readUndoSnapshot, undoLastImport } from '../lib/dataTransfer';
 import { currentLanguage } from '../i18n/current';
 import { formatDateTime as formatLocalDateTime } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
-import { diffDays, formatDateTime, toDateStr, todayStr } from '../lib/dates';
+import { useFormat } from '../i18n/locale';
+import { diffDays, toDateStr, todayStr } from '../lib/dates';
 import { stocktakesClearedByImport, type OpenStocktakeScope } from '../lib/stocktake';
 import { currentTerms, SCENE_LABELS } from '../lib/terms';
 import { makeStyles, useColors } from '../hooks/useTheme';
@@ -32,21 +34,33 @@ type Counts = Pick<BackupSummary, 'food' | 'daily' | 'devices'>;
 
 /** 某个分类的说法：「食品 3 种」「提醒设置」。counts 是 null（还没数好）时只写分类名，不先写个 0 */
 function describeScopeItem(scope: BackupScope, counts: Counts | null): string {
-  return scope === 'settings' || !counts ? SCOPE_LABEL[scope] : `${SCOPE_LABEL[scope]} ${counts[scope]} 种`;
+  return scope === 'settings' || !counts
+    ? scopeLabel(scope)
+    : i18n.t('backup.scopeCount', { scope: scopeLabel(scope), number: counts[scope] });
 }
 
 /** 列出所选分类：「食品 3 种、设备 1 种、提醒设置」。 */
 function describeSummary(counts: Counts, scope: readonly BackupScope[] = ['food', 'daily', 'devices']): string {
   return ALL_SCOPES.filter((item) => scope.includes(item))
     .map((item) => describeScopeItem(item, counts))
-    .join('、');
+    .join(i18n.t('format.listSeparator'));
 }
 
 /** 导入时会被替换掉的某个办公点的数据：「食品（现有 8 种）、设备（现有 3 种）」。 */
 function describeReplaced(scope: readonly BackupScope[], counts: Counts): string {
   return ALL_SCOPES.filter((item) => scope.includes(item) && item !== 'settings')
-    .map((item) => `${SCOPE_LABEL[item as Exclude<BackupScope, 'settings'>]}（现有 ${counts[item as keyof Counts]} 种）`)
-    .join('、');
+    .map((item) =>
+      i18n.t('backup.replacedCount', {
+        scope: scopeLabel(item),
+        number: counts[item as keyof Counts],
+      }),
+    )
+    .join(i18n.t('format.listSeparator'));
+}
+
+/** 句子中间说「办公点 / 地点」的写法（按当前场景） */
+function placeInline(): string {
+  return currentTerms().placeInline;
 }
 
 /** 「上次备份：11月18日 15:20（3 天前）」；没导出过写明（设置页「导入导出」一行下面也用这句） */
@@ -67,6 +81,8 @@ type PendingImport = { fileName: string; data: BackupData; summary: BackupSummar
 type DataNotice = { text: string; tone: 'ok' | 'error' };
 
 export function BackupManager() {
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const colors = useColors();
   const backupStyles = useBackupStyles();
   const db = useSQLiteContext();
@@ -117,14 +133,20 @@ export function BackupManager() {
     setDataNotice(null);
     try {
       const summary = await exportBackup(db, exportScope, exportAllOffices ? null : chosenExportOffices);
-      const where = office.multiple && !exportAllOffices ? `${summary.offices.map((item) => item.name).join('、')}：` : '';
+      const described = describeSummary(summary, summary.scope);
       setDataNotice({
-        text: `已生成备份（${where}${describeSummary(summary, summary.scope)}）。没存好的话可以再导一次。`,
+        text:
+          office.multiple && !exportAllOffices
+            ? t('backup.exportedOffices', {
+                offices: summary.offices.map((item) => item.name).join(t('format.listSeparator')),
+                summary: described,
+              })
+            : t('backup.exported', { summary: described }),
         tone: 'ok',
       });
       await reload();
     } catch (error) {
-      setDataNotice({ text: error instanceof Error ? error.message : '导出失败，请重试', tone: 'error' });
+      setDataNotice({ text: error instanceof Error ? error.message : t('backup.exportFailed'), tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -137,14 +159,14 @@ export function BackupManager() {
       const picked = await pickBackup();
       if (!picked) return;
       if (!picked.result.ok) {
-        setDataNotice({ text: `没法导入「${picked.fileName}」：${picked.result.error}`, tone: 'error' });
+        setDataNotice({ text: t('backup.cannotImport', { file: picked.fileName, error: picked.result.error }), tone: 'error' });
         return;
       }
       setPending({ fileName: picked.fileName, data: picked.result.data, summary: picked.result.summary });
       setImportScope(picked.result.summary.scope);
       setImportOffices(picked.result.data.offices);
     } catch (error) {
-      setDataNotice({ text: error instanceof Error ? error.message : '选文件时出错了，请重试', tone: 'error' });
+      setDataNotice({ text: error instanceof Error ? error.message : t('backup.pickFailed'), tone: 'error' });
     } finally {
       setBusy(null);
     }
@@ -158,11 +180,8 @@ export function BackupManager() {
       setPending(null);
       setDataNotice(
         undoSaved
-          ? { text: `已导入，没选的${terms.place}和分类没动。导入前的数据留了一份，可以撤销。`, tone: 'ok' }
-          : {
-              text: `已导入，没选的${terms.place}和分类没动。但导入前的数据没能留底（手机存储可能满了），这次撤销不了。`,
-              tone: 'error',
-            },
+          ? { text: t('backup.imported', { place: terms.placeInline }), tone: 'ok' }
+          : { text: t('backup.importedNoUndo', { place: terms.placeInline }), tone: 'error' },
       );
       await Promise.all([reload(), office.reload()]);
       // 别的页面也跟着重新读
@@ -170,7 +189,7 @@ export function BackupManager() {
     } catch (error) {
       setPending(null);
       setDataNotice({
-        text: `导入失败，手机上的数据没有改动。${error instanceof Error ? error.message : ''}`,
+        text: t('backup.importFailed', { reason: error instanceof Error ? error.message : '' }).trim(),
         tone: 'error',
       });
     } finally {
@@ -187,11 +206,11 @@ export function BackupManager() {
       return;
     }
     Alert.alert(
-      '导入到当前场景？',
-      `这份备份是在「${SCENE_LABELS[fileScene]}」场景导出的，要导入到现在的「${SCENE_LABELS[scene]}」吗？`,
+      t('backup.sceneConfirm.title'),
+      t('backup.sceneConfirm.message', { fileScene: SCENE_LABELS[fileScene], scene: SCENE_LABELS[scene] }),
       [
-        { text: '取消', style: 'cancel' },
-        { text: '导入', onPress: () => runImport() },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('backup.sceneConfirm.import'), onPress: () => runImport() },
       ],
     );
   }
@@ -199,13 +218,11 @@ export function BackupManager() {
   function confirmUndo() {
     if (!data.undo) return;
     // 撤销会重建全部物品和设备，进行中的盘点对不上了，都会清掉
-    const stocktakeNote = data.openStocktakes.length
-      ? `进行中的盘点也会清掉（已录的实盘数不保留）。`
-      : '';
-    Alert.alert('撤销上次导入？', `会换回导入前的数据（${describeSummary(data.undo)}），导入之后新记的东西会丢掉。${stocktakeNote}`, [
-      { text: '取消', style: 'cancel' },
+    const stocktakeNote = data.openStocktakes.length ? t('backup.undo.stocktakeNote') : '';
+    Alert.alert(t('backup.undo.title'), t('backup.undo.message', { summary: describeSummary(data.undo), stocktakeNote }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: '撤销导入',
+        text: t('backup.undo.confirm'),
         style: 'destructive',
         onPress: async () => {
           setBusy('undo');
@@ -214,11 +231,11 @@ export function BackupManager() {
             await office.reload();
             notifyDataChanged();
             setDataNotice(
-              restored ? { text: '已换回导入前的数据。', tone: 'ok' } : { text: '找不到导入前的数据。', tone: 'error' },
+              restored ? { text: t('backup.undo.done'), tone: 'ok' } : { text: t('backup.undo.missing'), tone: 'error' },
             );
             await reload();
           } catch {
-            setDataNotice({ text: '撤销失败，手机上的数据没有改动。', tone: 'error' });
+            setDataNotice({ text: t('backup.undo.failed'), tone: 'error' });
           } finally {
             setBusy(null);
           }
@@ -232,16 +249,16 @@ export function BackupManager() {
       {/* 说明放在卡片上面，和鸿蒙版的导入导出页一样 */}
       <View style={backupStyles.notes}>
         <Footnote>
-          数据只存在这台手机上。导出会生成一个文件（.json），用微信、隔空投送等发给别的手机，对方在这里导入；换手机、备份也用它。
-          {office.multiple ? `每个${terms.place}由一台手机负责记，定期把自己${terms.place}导出发给汇总的人，对方导入时只替换这个${terms.place}。` : ''}
-          {`导出、导入、撤销都只对现在的「${SCENE_LABELS[scene]}」场景，另一个场景的数据不动。`}
+          {t('backup.notes.localOnly')}
+          {office.multiple ? t('backup.notes.perPlace', { place: terms.placeInline }) : ''}
+          {t('backup.notes.sceneOnly', { scene: SCENE_LABELS[scene] })}
         </Footnote>
         {loaded ? <Footnote>{describeLastExport(data.lastExportAt)}</Footnote> : null}
       </View>
       <Card>
         {office.multiple ? (
           <View style={backupStyles.group}>
-            <Label>导出哪些{terms.place}</Label>
+            <Label>{t('backup.exportPlaces', { place: terms.place })}</Label>
             <MultiChips
               options={office.offices.map((item) => ({ value: String(item.id), label: item.name }))}
               values={chosenExportOffices.map(String)}
@@ -250,7 +267,7 @@ export function BackupManager() {
           </View>
         ) : null}
         <View style={backupStyles.group}>
-          <Label>导出哪些分类</Label>
+          <Label>{t('backup.exportScope')}</Label>
           <MultiChips
             options={ALL_SCOPES.map((item) => ({ value: item, label: describeScopeItem(item, loaded ? exportCounts : null) }))}
             values={exportScope}
@@ -259,7 +276,7 @@ export function BackupManager() {
         </View>
         <View style={backupStyles.row}>
           <Button
-            title={exportScope.length === ALL_SCOPES.length && exportAllOffices ? '导出全部' : '导出所选'}
+            title={exportScope.length === ALL_SCOPES.length && exportAllOffices ? t('backup.exportAll') : t('backup.exportSelected')}
             icon="share-outline"
             compact
             loading={busy === 'export'}
@@ -269,7 +286,7 @@ export function BackupManager() {
             onPress={() => runExport()}
           />
           <Button
-            title="从备份导入"
+            title={t('backup.importFromFile')}
             icon="download-outline"
             compact
             variant="secondary"
@@ -286,11 +303,14 @@ export function BackupManager() {
         {data.undo ? (
           <View style={backupStyles.undo}>
             <Text style={backupStyles.hint}>
-              {formatDateTime(data.undo.exportedAt)} 导入过一次备份，导入前的全部数据（{describeSummary(data.undo)}）还留着。
+              {t('backup.undo.available', {
+                time: formatLocalDateTime(new Date(data.undo.exportedAt), lang),
+                summary: describeSummary(data.undo),
+              })}
             </Text>
             <View style={backupStyles.row}>
               <Button
-                title="撤销上次导入"
+                title={t('backup.undo.action')}
                 icon="arrow-undo-outline"
                 compact
                 variant="ghost"
@@ -304,27 +324,35 @@ export function BackupManager() {
       </Card>
 
       {pending ? (
-        <Sheet visible title="确认导入" onClose={() => (busy === 'import' ? undefined : setPending(null))}>
+        <Sheet visible title={t('backup.pending.title')} onClose={() => (busy === 'import' ? undefined : setPending(null))}>
           <Card style={backupStyles.summary}>
             <Text style={backupStyles.body} numberOfLines={2}>
               {pending.fileName}
             </Text>
-            <Text style={backupStyles.hint}>备份时间：{formatDateTime(pending.summary.exportedAt)}</Text>
+            <Text style={backupStyles.hint}>
+              {t('backup.pending.exportedAt', { time: formatLocalDateTime(new Date(pending.summary.exportedAt), lang) })}
+            </Text>
             {pending.summary.offices.map((item) => (
               <Text key={item.name} style={backupStyles.body}>
-                {item.name}：{describeSummary(item, pending.summary.scope)}
+                {t('backup.pending.officeLine', { office: item.name, summary: describeSummary(item, pending.summary.scope) })}
               </Text>
             ))}
             <Text style={backupStyles.hint}>
-              含 {pending.summary.batches} 个批次、{pending.summary.movements} 条出入库记录、
-              {pending.summary.assignments} 条设备{scene === 'home' ? '「谁在用」' : '领用'}记录
-              {pending.summary.people ? `，${terms.roster} ${pending.summary.people} 人` : ''}
-              {pending.summary.departments ? `，部门 ${pending.summary.departments} 个` : ''}。
+              {t(scene === 'home' ? 'backup.pending.contentsHome' : 'backup.pending.contents', {
+                batches: pending.summary.batches,
+                movements: pending.summary.movements,
+                assignments: pending.summary.assignments,
+                more:
+                  (pending.summary.people
+                    ? t('backup.pending.morePeople', { roster: terms.roster, number: pending.summary.people })
+                    : '') +
+                  (pending.summary.departments ? t('backup.pending.moreDepartments', { number: pending.summary.departments }) : ''),
+              })}
             </Text>
           </Card>
           {pending.data.offices.length > 1 ? (
             <View style={backupStyles.group}>
-              <Label>导入哪些{terms.place}</Label>
+              <Label>{t('backup.importPlaces', { place: terms.place })}</Label>
               <MultiChips
                 options={pending.data.offices.map((name) => ({ value: name, label: name }))}
                 values={importOffices}
@@ -333,11 +361,11 @@ export function BackupManager() {
             </View>
           ) : null}
           <View style={backupStyles.group}>
-            <Label>导入哪些分类</Label>
+            <Label>{t('backup.importScope')}</Label>
             <MultiChips
               options={pending.summary.scope.map((item) => ({
                 value: item,
-                label: SCOPE_LABEL[item],
+                label: scopeLabel(item),
               }))}
               values={importScope}
               onChange={setImportScope}
@@ -360,14 +388,14 @@ export function BackupManager() {
           </Text>
           <View style={backupStyles.row}>
             <Button
-              title="取消"
+              title={t('common.cancel')}
               variant="secondary"
               style={backupStyles.flex}
               disabled={busy === 'import'}
               onPress={() => setPending(null)}
             />
             <Button
-              title="替换并导入"
+              title={t('backup.pending.confirm')}
               style={backupStyles.flex}
               loading={busy === 'import'}
               disabled={
@@ -406,29 +434,43 @@ function importPlanText({
   /** 这次导入会清掉进行中盘点的办公点 */
   clearedStocktakes: string[];
 }): string {
-  if (!scope.length) return '至少选一类。';
+  if (!scope.length) return i18n.t('backup.importPlan.needScope');
   const dataScope = scope.filter((item) => item !== 'settings');
   const names = fileOffices.filter((name) => chosenOffices.includes(name));
-  if (dataScope.length && !names.length) return `至少选一个${currentTerms().place}。`;
+  if (dataScope.length && !names.length) return i18n.t('backup.importPlan.needPlace', { place: placeInline() });
   const parts: string[] = [];
   if (dataScope.length) {
     for (const name of names) {
-      parts.push(exists(name) ? `${name}的${describeReplaced(dataScope, countsOf(name))}` : `${name}（本机还没有，会新建）`);
+      parts.push(
+        exists(name)
+          ? i18n.t('backup.importPlan.replaced', { office: name, data: describeReplaced(dataScope, countsOf(name)) })
+          : i18n.t('backup.importPlan.created', { office: name }),
+      );
     }
   }
-  if (scope.includes('settings')) parts.push(SCOPE_LABEL.settings);
+  if (scope.includes('settings')) parts.push(scopeLabel('settings'));
   const terms = currentTerms();
   const peopleNote = !dataScope.includes('devices')
     ? ''
     : mergesDepartments
-      ? `部门按名称${mergesPeople ? `、${terms.roster}按姓名` : ''}合并进来，本机多出来的${mergesPeople ? '部门和人都' : '部门'}不删。`
+      ? mergesPeople
+        ? i18n.t('backup.importPlan.mergeDepartmentsAndPeople', { roster: terms.roster })
+        : i18n.t('backup.importPlan.mergeDepartments')
       : mergesPeople
-        ? `${terms.roster}按姓名合并进来，本机多出来的人不删。`
+        ? i18n.t('backup.importPlan.mergePeople', { roster: terms.roster })
         : '';
   const stocktakeNote = clearedStocktakes.length
-    ? `会清掉${clearedStocktakes.map((name) => `「${name}」`).join('、')}进行中的盘点（已录的实盘数不保留）。`
+    ? i18n.t('backup.importPlan.stocktakesCleared', {
+        offices: clearedStocktakes
+          .map((name) => i18n.t('backup.importPlan.quoted', { name }))
+          .join(i18n.t('format.listSeparator')),
+      })
     : '';
-  return `会替换本机的：${parts.join('；')}。没选的${terms.place}和分类不动。${peopleNote}${stocktakeNote}替换前会自动留一份，导错了可以撤销。`;
+  return i18n.t('backup.importPlan.summary', {
+    parts: parts.join(i18n.t('backup.importPlan.partSeparator')),
+    place: terms.placeInline,
+    notes: `${peopleNote}${stocktakeNote}`,
+  });
 }
 
 const useBackupStyles = makeStyles((colors) => ({

@@ -1,1 +1,126 @@
-{}
+{
+  "connection": {
+    "offline": "連不上伺服器（要連公司網路或 VPN）",
+    "serverError": "伺服器出錯了，稍後再試"
+  },
+  "error": {
+    "accountSwitched": "同步途中帳號已切換，這次同步已停止。到設定頁確認後再同步。",
+    "unreachable": "連不上同步服務（要連公司 VPN 或在辦公室網路裡）",
+    "temporarilyDown": "同步服務暫時連不上（{{status}}），稍後會自動再試",
+    "serverStatus": "同步服務出錯（{{status}}）",
+    "tooManyOps": "一次最多推送 {{max}} 個操作",
+    "notAccepted": "伺服器沒有接受這個變更",
+    "notConfigured": "沒有設定同步服務"
+  },
+  "engine": {
+    "gaveUp": "伺服器多次處理失敗，已放棄這筆變更",
+    "rejected": "伺服器拒絕了這個操作",
+    "accountChanged": "換了帳號登入：這支手機上的資料屬於「{{name}}」。到設定頁確認要不要換帳號，確認前不會同步。",
+    "uploadFailed": "上傳沒有完成，已關閉同步，本機資料保留。伺服器拒絕了：",
+    "moreReasons_other": "……還有 {{count}} 筆",
+    "uploadFailedHint": "伺服器可能已經收下了一部分。處理好後請選「以伺服器為準」開啟同步，需要的話先匯出備份。",
+    "uploadPending": "本機資料還沒上傳完，稍後會接著上傳",
+    "uploadPendingReason": "本機資料還沒上傳完，稍後會接著上傳（{{reason}}）",
+    "failed": "同步失敗"
+  },
+  "upload": {
+    "blocked": "沒有上傳，本機資料沒動。先處理這些問題：",
+    "moreProblems_other": "……還有 {{count}} 處",
+    "missingUids_other": "本機有 {{count}} 筆資料還沒有同步編號（{{table}}），請重試上傳",
+    "labeled": "{{label}}：{{message}}",
+    "outOfRange": "超出範圍",
+    "officeLabel": "辦公點「{{name}}」",
+    "productLabel": "物品「{{name}}」",
+    "deviceLabel": "設備「{{name}}」",
+    "assignmentLabel": "「{{device}}」的領用（{{person}}）",
+    "alreadyOnServer": "{{label}}已經在伺服器上了（這支手機可能以前開過同步）",
+    "badBarcode": "{{label}}：{{error}}（現在是「{{value}}」）",
+    "badPackBarcode": "{{label}}：{{unit}}的{{error}}（現在是「{{value}}」）",
+    "packBarcode": "{{unit}}的條碼",
+    "packOwner": "{{name}}（{{unit}}）",
+    "barcodeTaken": "「{{office}}」條碼 {{code}}：伺服器已經給「{{owner}}」用了，本機是「{{name}}」",
+    "serialOnServer": "{{label}}：序號 {{serial}} 在伺服器上已經登記過（「{{owner}}」）",
+    "serialDuplicate": "{{label}}：序號 {{serial}} 和本機的「{{owner}}」重複",
+    "warrantyBeforePurchase": "{{label}}：保固到期（{{warranty}}）早於購買日期（{{purchase}}），伺服器不接受",
+    "assignmentQuantity": "領用數量",
+    "adminOnly": "只有管理員能上傳本機資料，請選「以伺服器為準」",
+    "everLinked": "這支手機開過同步，本機資料可能已經在伺服器上了，再上傳會重複入庫。請選「以伺服器為準」"
+  },
+  "reversalFailed": {
+    "title": "沖正沒有成功",
+    "message": "{{reasons}}\n本機已經按伺服器撤回。"
+  },
+  "switch": {
+    "title": "這支手機上是別人的資料",
+    "owner": "這支手機上的資料屬於「{{owner}}」，現在登入的是 {{current}}。",
+    "ownerWithEmail": "這支手機上的資料屬於「{{owner}}」（{{email}}），現在登入的是 {{current}}。",
+    "previousUser": "上一位使用者",
+    "anotherAccount": "另一個帳號",
+    "pending_other": "上一位使用者還有 {{count}} 筆變更沒上傳，換帳號會丟掉這些變更。",
+    "hint": "換成這個帳號：清空這支手機上的資料，換成新帳號能看到的（以伺服器為準）。不換的話登出這個帳號，手機上的資料留給原來的人，他用自己的帳號登入後接著同步。",
+    "confirm": "換成這個帳號",
+    "cancel": "登出這個帳號"
+  },
+  "link": {
+    "exported": "備份已匯出。存好後再選一次怎麼處理本機資料。",
+    "fromServerTitle": "以伺服器為準？",
+    "fromServerMessage": "會清空這支手機上的辦公點、物品、設備、出入庫紀錄和盤點，然後從伺服器拉回你能看到的辦公點的資料。清空後找不回來，建議先匯出一份備份。",
+    "exportFirst": "先匯出",
+    "clearAndSync": "清空並同步",
+    "uploadTitle": "上傳本機資料？",
+    "uploadMessage": "本機的辦公點按名稱對上伺服器的（沒有就新建），物品按現有庫存入庫、設備和領用紀錄都傳上去。上傳前會先檢查條碼、序號有沒有和伺服器重複，有問題就不傳、本機不動。全部傳完後，本機原來的出入庫紀錄換成「開啟同步時的庫存」；中途被伺服器拒絕就停下，本機資料保留。每支手機只能上傳一次，建議先匯出一份備份。",
+    "upload": "上傳",
+    "pulling": "正在從伺服器拉取資料…",
+    "question": "這支手機上已經記過東西，怎麼處理？",
+    "fromServer": "以伺服器為準",
+    "fromServerHint": "清空本機，拉回伺服器的資料。資料已經在伺服器上的，選這個。",
+    "uploadAction": "上傳本機資料",
+    "uploadHint": "只有管理員能選：把這支手機上已經記的東西傳到伺服器。每支手機只能上傳一次。",
+    "everLinkedHint": "這支手機開過同步，本機資料可能已經在伺服器上了，只能選「以伺服器為準」（再上傳會重複入庫）。"
+  },
+  "outcome": {
+    "uploadInterrupted": "上傳到一半連不上伺服器了。本機資料沒動，連上公司 VPN 後會自動接著上傳，傳完才換成伺服器的紀錄。",
+    "counts": "推送 {{pushed}} 筆，拉回 {{pulled}} 筆",
+    "rejected_other": "{{count}} 筆被伺服器拒絕、已撤回（{{reasons}}）",
+    "dropped_other": "{{count}} 筆找不到所屬的物品或設備，沒寫進本機",
+    "synced": "已同步：{{parts}}。",
+    "partSeparator": "，",
+    "reasonSeparator": "；"
+  },
+  "progress": {
+    "rows": "正在下載，已下載 {{rows}} 筆",
+    "percentRows": "正在下載 {{percent}}%，已下載 {{rows}} 筆",
+    "gate": "{{progress}}，請不要關閉 App。",
+    "home": "{{progress}}。下載完之前，列表裡的東西可能不全。"
+  },
+  "section": {
+    "title": "同步",
+    "lastSync": "上次同步",
+    "never": "還沒同步過",
+    "pending": "待推送",
+    "pendingValue_other": "{{count}} 筆",
+    "nonePending": "沒有",
+    "syncNow": "立即同步",
+    "notSynced_other": "未同步：連不上伺服器，待推送 {{count}} 筆，連上公司 VPN 後會自動推送。"
+  },
+  "signOut": {
+    "title": "登出？",
+    "message": "手機上的資料保留，下次用同一個帳號登入後接著同步。{{pendingNote}}",
+    "pendingNote_other": "還有 {{count}} 筆變更沒推送到伺服器，用同一個帳號登入後接著推送；換別的帳號登入會丟掉這些變更。",
+    "messageWeb": "登出後要重新登入才能用。資料都在伺服器上，不會遺失。",
+    "confirm": "登出",
+    "failed": "登出失敗，請重試"
+  },
+  "web": {
+    "timeout": "等伺服器回覆逾時了",
+    "noServer": "沒有設定伺服器位址",
+    "requestFailed": "請求沒有成功（{{status}}）",
+    "keyCollision": "編號衝突：{{uid}} 和 {{other}} 在網頁版裡算出了同一個編號，請聯絡管理員",
+    "badKey": "不是有效的編號：{{uid}}",
+    "allOffices": "「全部辦公點」",
+    "dataTitle": "資料",
+    "refresh": "重新整理",
+    "refreshFailed": "重新整理失敗，請重試",
+    "hint": "網頁版直接讀寫伺服器，瀏覽器裡不存資料，可以同時開幾個分頁；要連公司網路或 VPN 才能用。別人剛改的，切回頁面或點「重新整理」就能看到。"
+  }
+}

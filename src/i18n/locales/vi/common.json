@@ -178,5 +178,6 @@
   "add": "Thêm",
   "saveFailed": "Lưu không thành công, hãy thử lại",
   "addFailed": "Thêm không thành công, hãy thử lại",
-  "deleteFailed": "Xóa không thành công, hãy thử lại"
+  "deleteFailed": "Xóa không thành công, hãy thử lại",
+  "retry": "Thử lại"
 }

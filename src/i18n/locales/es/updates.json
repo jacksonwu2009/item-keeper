@@ -1,1 +1,65 @@
-{}
+{
+  "versionWithBuild": "{{version}} (compilación {{build}})",
+  "webVersion": "Web {{version}}",
+  "webBar": "Hay una actualización de la web. Pulsa aquí para recargar",
+  "error": {
+    "badReply": "El servicio de versiones devolvió un formato inesperado",
+    "notConfigured": "No hay dirección de servidor ni canal de actualización configurados",
+    "status": "Error del servicio de versiones ({{status}})"
+  },
+  "download": {
+    "badUrl": "La dirección de descarga del instalador no es válida y no se descargó. Contacta con el administrador.",
+    "otherServer": "La dirección de descarga del instalador no es del servidor que usa esta app y no se descargó. Contacta con el administrador.",
+    "hashMismatch": "La dirección de descarga del instalador no coincide con su suma de verificación y no se descargó. Contacta con el administrador.",
+    "failed": "No se pudo descargar. Inténtalo de nuevo",
+    "interrupted": "La descarga no terminó: {{reason}}",
+    "interruptedOffline": "La descarga no terminó. Conéctate a internet e inténtalo de nuevo",
+    "httpStatus": "No se pudo descargar ({{status}}). Inténtalo más tarde",
+    "noResponse": "No se pudo descargar (sin respuesta). Inténtalo más tarde",
+    "badDigest": "El instalador descargado no pasó la verificación (incompleto o alterado) y se borró. Descárgalo de nuevo",
+    "button": "Descargar actualización ({{size}})",
+    "progress": "Descargando {{percent}} %",
+    "installing": "Abriendo el instalador…"
+  },
+  "mustUpdate": {
+    "title": "Actualiza a {{version}} para seguir usando la app",
+    "pending_one": "Hay {{count}} cambio sin enviar. Actualizar no lo borrará; se enviará solo al conectarte a la VPN de la empresa.",
+    "pending_other": "Hay {{count}} cambios sin enviar. Actualizar no los borrará; se enviarán solos al conectarte a la VPN de la empresa.",
+    "hint": "Tras instalar, tus datos y tu sesión se mantienen. La primera vez, Android preguntará si esta app puede instalar apps; elige Permitir."
+  },
+  "critical": {
+    "title": "Hay que reiniciar",
+    "message": "Esta actualización corrige un problema importante y se aplica al reiniciar.",
+    "messageWithNote": "Esta actualización corrige un problema importante: {{note}}",
+    "restart": "Reiniciar"
+  },
+  "check": {
+    "disabled": "Esta compilación no busca actualizaciones (vista previa de desarrollo o sin canal de actualización).",
+    "downloaded": "Se descargó una versión nueva que se aplica al reiniciar",
+    "newRelease": "Hay un instalador nuevo: {{version}}",
+    "newReleaseUnnamed": "Hay un instalador nuevo",
+    "separator": "; ",
+    "summary": "{{parts}}.",
+    "offline": "No se puede conectar con el servidor (conéctate a la red de la empresa o a la VPN). Inténtalo más tarde.",
+    "upToDate": "Ya tienes la versión más reciente.",
+    "webAlwaysLatest": "La versión web siempre está actualizada al abrirla."
+  },
+  "running": {
+    "embedded": "Usando la versión incluida en el instalador",
+    "updated": "Actualizado el {{time}}",
+    "updatedWithNote": "Actualizado el {{time}}: {{message}}"
+  },
+  "notice": {
+    "title": "Hay un instalador nuevo ({{version}}). Pulsa aquí para descargarlo",
+    "dismiss": "Cerrar aviso de instalador nuevo"
+  },
+  "section": {
+    "title": "Versión",
+    "current": "Versión actual",
+    "rollback": "Pulsa aquí para reiniciar y volver a la versión incluida",
+    "restart": "Nueva versión descargada. Pulsa aquí para reiniciar y aplicarla",
+    "rolledBack": "La actualización anterior se retiró",
+    "newRelease": "Hay un instalador nuevo ({{version}}). Pulsa aquí para descargarlo e instalarlo",
+    "check": "Buscar actualizaciones"
+  }
+}

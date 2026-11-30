@@ -1,1 +1,135 @@
-{}
+{
+  "connection": {
+    "offline": "Não foi possível conectar ao servidor (conecte-se à rede da empresa ou à VPN)",
+    "serverError": "Erro no servidor. Tente mais tarde"
+  },
+  "error": {
+    "accountSwitched": "A conta mudou durante a sincronização, que foi interrompida. Confirme em Configurações e sincronize de novo.",
+    "unreachable": "Não foi possível conectar ao serviço de sincronização (conecte-se à VPN ou à rede do escritório)",
+    "temporarilyDown": "O serviço de sincronização está indisponível no momento ({{status}}); vai tentar de novo sozinho",
+    "serverStatus": "Erro no serviço de sincronização ({{status}})",
+    "tooManyOps": "É possível enviar no máximo {{max}} alterações por vez",
+    "notAccepted": "O servidor não aceitou esta alteração",
+    "notConfigured": "Nenhum serviço de sincronização configurado"
+  },
+  "engine": {
+    "gaveUp": "O servidor falhou várias vezes ao processar esta alteração, que foi descartada",
+    "rejected": "O servidor recusou esta alteração",
+    "accountChanged": "Outra conta entrou: os dados deste celular são de “{{name}}”. Confirme em Configurações se quer trocar de conta; até lá nada é sincronizado.",
+    "uploadFailed": "O envio não terminou. A sincronização foi desativada e os dados do celular foram mantidos. O servidor recusou:",
+    "moreReasons_one": "…e mais {{count}}",
+    "moreReasons_other": "…e mais {{count}}",
+    "uploadFailedHint": "O servidor pode já ter recebido uma parte. Depois de resolver, escolha “Usar dados do servidor” para ativar a sincronização; se precisar, exporte um backup antes.",
+    "uploadPending": "Os dados deste celular ainda não terminaram de ser enviados; o envio continua depois",
+    "uploadPendingReason": "Os dados deste celular ainda não terminaram de ser enviados; o envio continua depois ({{reason}})",
+    "failed": "Falha na sincronização"
+  },
+  "upload": {
+    "blocked": "Nada foi enviado e os dados do celular não mudaram. Resolva estes problemas primeiro:",
+    "moreProblems_one": "…e mais {{count}}",
+    "moreProblems_other": "…e mais {{count}}",
+    "missingUids_one": "{{count}} registro deste celular ainda não tem ID de sincronização ({{table}}). Tente enviar de novo",
+    "missingUids_other": "{{count}} registros deste celular ainda não têm ID de sincronização ({{table}}). Tente enviar de novo",
+    "labeled": "{{label}}: {{message}}",
+    "outOfRange": "Fora do limite",
+    "officeLabel": "Escritório “{{name}}”",
+    "productLabel": "Item “{{name}}”",
+    "deviceLabel": "Dispositivo “{{name}}”",
+    "assignmentLabel": "Retirada de “{{device}}” ({{person}})",
+    "alreadyOnServer": "{{label}} já está no servidor (este celular pode ter usado a sincronização antes)",
+    "badBarcode": "{{label}}: {{error}} (atualmente “{{value}}”)",
+    "badPackBarcode": "{{label}}, {{unit}}: {{error}} (atualmente “{{value}}”)",
+    "packBarcode": "Código de barras de {{unit}}",
+    "packOwner": "{{name}} ({{unit}})",
+    "barcodeTaken": "“{{office}}”, código {{code}}: no servidor já é usado por “{{owner}}” e neste celular por “{{name}}”",
+    "serialOnServer": "{{label}}: o número de série {{serial}} já está cadastrado no servidor (“{{owner}}”)",
+    "serialDuplicate": "{{label}}: o número de série {{serial}} repete o de “{{owner}}” neste celular",
+    "warrantyBeforePurchase": "{{label}}: o fim da garantia ({{warranty}}) é anterior à data da compra ({{purchase}}); o servidor não aceita",
+    "assignmentQuantity": "Quantidade retirada",
+    "adminOnly": "Só administradores podem enviar os dados deste celular. Escolha “Usar dados do servidor”",
+    "everLinked": "Este celular já usou a sincronização; os dados podem já estar no servidor e enviar de novo duplicaria o estoque. Escolha “Usar dados do servidor”"
+  },
+  "reversalFailed": {
+    "title": "O estorno não foi concluído",
+    "message": "{{reasons}}\nEste celular foi revertido conforme o servidor."
+  },
+  "switch": {
+    "title": "Este celular tem dados de outra pessoa",
+    "owner": "Os dados deste celular são de “{{owner}}”, mas quem entrou foi {{current}}.",
+    "ownerWithEmail": "Os dados deste celular são de “{{owner}}” ({{email}}), mas quem entrou foi {{current}}.",
+    "previousUser": "o usuário anterior",
+    "anotherAccount": "outra conta",
+    "pending_one": "O usuário anterior tem {{count}} alteração não enviada; trocar de conta vai descartá-la.",
+    "pending_other": "O usuário anterior tem {{count}} alterações não enviadas; trocar de conta vai descartá-las.",
+    "hint": "Trocar para esta conta: apaga os dados deste celular e carrega o que a nova conta pode ver (usando dados do servidor). Se não trocar, saia desta conta e os dados ficam para a pessoa anterior, que continua sincronizando ao entrar com a própria conta.",
+    "confirm": "Trocar para esta conta",
+    "cancel": "Sair desta conta"
+  },
+  "link": {
+    "exported": "Backup exportado. Depois de salvar, escolha de novo o que fazer com os dados do celular.",
+    "fromServerTitle": "Usar dados do servidor?",
+    "fromServerMessage": "Os escritórios, itens, dispositivos, movimentações e inventários deste celular serão apagados e os dados dos escritórios que você pode ver serão baixados do servidor. O que for apagado não volta; exporte um backup antes.",
+    "exportFirst": "Exportar antes",
+    "clearAndSync": "Apagar e sincronizar",
+    "uploadTitle": "Enviar os dados deste celular?",
+    "uploadMessage": "Os escritórios do celular são combinados pelo nome com os do servidor (os que faltam são criados); os itens entram com o estoque atual e os dispositivos e retiradas são enviados. Antes, códigos de barras e números de série são conferidos contra o servidor; se houver problema, nada é enviado e o celular não muda. Ao terminar, as movimentações do celular são trocadas por “Estoque ao ativar a sincronização”; se o servidor recusar algo no meio, o envio para e os dados do celular são mantidos. Cada celular só pode enviar uma vez; exporte um backup antes.",
+    "upload": "Enviar",
+    "pulling": "Baixando dados do servidor…",
+    "question": "Este celular já tem dados. O que fazer com eles?",
+    "fromServer": "Usar dados do servidor",
+    "fromServerHint": "Apaga este celular e baixa os dados do servidor. Escolha se os dados já estão no servidor.",
+    "uploadAction": "Enviar dados deste celular",
+    "uploadHint": "Só administradores: envia ao servidor o que foi registrado neste celular. Cada celular só pode enviar uma vez.",
+    "everLinkedHint": "Este celular já usou a sincronização e os dados podem já estar no servidor; só dá para escolher “Usar dados do servidor” (enviar de novo duplicaria o estoque)."
+  },
+  "outcome": {
+    "uploadInterrupted": "A conexão com o servidor caiu no meio do envio. Os dados do celular não mudaram; ao conectar à VPN da empresa o envio continua sozinho e, ao terminar, passa a usar os registros do servidor.",
+    "counts": "{{pushed}} enviados, {{pulled}} recebidos",
+    "rejected_one": "{{count}} recusado pelo servidor e desfeito ({{reasons}})",
+    "rejected_other": "{{count}} recusados pelo servidor e desfeitos ({{reasons}})",
+    "dropped_one": "{{count}} registro sem item ou dispositivo correspondente não foi salvo",
+    "dropped_other": "{{count}} registros sem item ou dispositivo correspondente não foram salvos",
+    "synced": "Sincronizado: {{parts}}.",
+    "partSeparator": "; ",
+    "reasonSeparator": "; "
+  },
+  "progress": {
+    "rows": "Baixando… {{rows}} registros até agora",
+    "percentRows": "Baixando {{percent}}% · {{rows}} registros até agora",
+    "gate": "{{progress}}. Não feche o app.",
+    "home": "{{progress}}. Até terminar, as listas podem estar incompletas."
+  },
+  "section": {
+    "title": "Sincronização",
+    "lastSync": "Última sincronização",
+    "never": "Nunca",
+    "pending": "Aguardando envio",
+    "pendingValue_one": "{{count}} alteração",
+    "pendingValue_other": "{{count}} alterações",
+    "nonePending": "Nenhuma",
+    "syncNow": "Sincronizar agora",
+    "notSynced_one": "Não sincronizado: sem conexão com o servidor. {{count}} alteração aguarda envio e será enviada sozinha ao conectar à VPN da empresa.",
+    "notSynced_other": "Não sincronizado: sem conexão com o servidor. {{count}} alterações aguardam envio e serão enviadas sozinhas ao conectar à VPN da empresa."
+  },
+  "signOut": {
+    "title": "Sair?",
+    "message": "Os dados do celular são mantidos; ao entrar de novo com a mesma conta, a sincronização continua.{{pendingNote}}",
+    "pendingNote_one": " Há {{count}} alteração não enviada ao servidor; ela será enviada ao entrar com a mesma conta. Entrar com outra conta vai descartá-la.",
+    "pendingNote_other": " Há {{count}} alterações não enviadas ao servidor; elas serão enviadas ao entrar com a mesma conta. Entrar com outra conta vai descartá-las.",
+    "messageWeb": "Será preciso entrar de novo para usar. Todos os dados ficam no servidor; nada se perde.",
+    "confirm": "Sair",
+    "failed": "Não foi possível sair. Tente de novo"
+  },
+  "web": {
+    "timeout": "O servidor demorou demais para responder",
+    "noServer": "Nenhum endereço de servidor configurado",
+    "requestFailed": "A solicitação falhou ({{status}})",
+    "keyCollision": "Conflito de ID: {{uid}} e {{other}} geram o mesmo ID na web. Fale com o administrador",
+    "badKey": "ID inválido: {{uid}}",
+    "allOffices": "“Todos os escritórios”",
+    "dataTitle": "Dados",
+    "refresh": "Atualizar",
+    "refreshFailed": "Não foi possível atualizar. Tente de novo",
+    "hint": "A versão web lê e grava direto no servidor e não guarda dados no navegador, então dá para abrir várias abas; precisa da rede da empresa ou da VPN. Para ver o que outros acabaram de mudar, volte à página ou toque em Atualizar."
+  }
+}

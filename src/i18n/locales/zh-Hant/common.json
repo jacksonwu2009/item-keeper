@@ -178,5 +178,6 @@
   "add": "新增",
   "saveFailed": "儲存失敗，請重試",
   "addFailed": "新增失敗，請重試",
-  "deleteFailed": "刪除失敗，請重試"
+  "deleteFailed": "刪除失敗，請重試",
+  "retry": "重試"
 }

@@ -185,5 +185,6 @@
   "add": "Añadir",
   "saveFailed": "No se pudo guardar. Inténtalo de nuevo",
   "addFailed": "No se pudo añadir. Inténtalo de nuevo",
-  "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo"
+  "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo",
+  "retry": "Reintentar"
 }

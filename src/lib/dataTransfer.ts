@@ -15,6 +15,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { collectBackup, replaceData, restoreAll, type ImportChoice } from '../db/backup';
 import { setLastExportAt } from '../db/settings';
+import { i18n } from '../i18n/i18n';
 import {
   ALL_SCOPES,
   backupFileName,
@@ -47,11 +48,11 @@ export async function exportBackup(
   const file = new File(Paths.cache, backupFileName(new Date(), scope, officeIds === null ? null : data.offices));
   file.create({ overwrite: true });
   await file.write(JSON.stringify(data));
-  if (!(await Sharing.isAvailableAsync())) throw new Error('这台手机不支持系统分享，没法把备份文件存出去');
+  if (!(await Sharing.isAvailableAsync())) throw new Error(i18n.t('backup.share.unavailable'));
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/json',
     UTI: 'public.json',
-    dialogTitle: '保存或发送备份文件',
+    dialogTitle: i18n.t('backup.share.dialogTitle'),
   });
   // 分类、办公点都全选才算备份过，备份提醒从今天重新算（分享面板被取消也没法知道，按导出过算）
   if (countsAsBackup(scope, officeIds === null)) {
@@ -73,7 +74,7 @@ export async function pickBackup(): Promise<PickedBackup | null> {
   try {
     text = await file.text();
   } catch {
-    return { fileName: asset.name, result: { ok: false, error: '读不了这个文件' } };
+    return { fileName: asset.name, result: { ok: false, error: i18n.t('backup.import.unreadable') } };
   }
   return { fileName: asset.name, result: parseBackup(text) };
 }

@@ -131,9 +131,62 @@
       "src/web/reportLines.ts"
     ],
     "reminders": [],
-    "auth": [],
-    "sync": [],
-    "backup": [],
+    "auth": [
+      "src/components/AccountControls.tsx",
+      "src/components/AccountSecurity.tsx",
+      "src/components/AuthGate.tsx",
+      "src/components/AuthGate.web.tsx",
+      "src/components/AuthenticatorSetup.tsx",
+      "src/components/LoginFlow.tsx",
+      "src/components/LoginForm.tsx",
+      "src/sync/accounts.ts",
+      "src/sync/auth.ts",
+      "src/sync/authApi.ts",
+      "src/sync/session.ts"
+    ],
+    "sync": [
+      "src/components/PullProgressView.tsx",
+      "src/components/SyncSection.tsx",
+      "src/components/SyncSection.web.tsx",
+      "src/db/DatabaseProvider.tsx",
+      "src/db/DatabaseProvider.web.tsx",
+      "src/db/schema.ts",
+      "src/lib/ids.ts",
+      "src/lib/idsNative.ts",
+      "src/sync/SyncProvider.shared.ts",
+      "src/sync/SyncProvider.tsx",
+      "src/sync/SyncProvider.web.tsx",
+      "src/sync/api.ts",
+      "src/sync/apply.ts",
+      "src/sync/autoSync.ts",
+      "src/sync/batchEdit.ts",
+      "src/sync/batchEdit.web.ts",
+      "src/sync/config.ts",
+      "src/sync/engine.shared.ts",
+      "src/sync/engine.ts",
+      "src/sync/gate.ts",
+      "src/sync/link.ts",
+      "src/sync/ops.ts",
+      "src/sync/payloads.ts",
+      "src/sync/pullProgress.ts",
+      "src/sync/serverConfig.ts",
+      "src/web/api.ts",
+      "src/web/expo-sqlite.ts",
+      "src/web/keys.ts"
+    ],
+    "backup": [
+      "src/app/backup.tsx",
+      "src/components/BackupManager.tsx",
+      "src/components/ImportManager.tsx",
+      "src/components/ImportManager.web.tsx",
+      "src/db/backup.ts",
+      "src/lib/backup.ts",
+      "src/lib/backupReminder.ts",
+      "src/lib/dataTransfer.ts",
+      "src/lib/dataTransfer.web.ts",
+      "src/lib/importPreview.ts",
+      "src/web/importApi.ts"
+    ],
     "offices": [
       "src/app/manage.tsx",
       "src/app/offices.tsx",
@@ -161,7 +214,16 @@
       "src/sync/platformApi.ts",
       "src/sync/platformAudit.ts"
     ],
-    "updates": []
+    "updates": [
+      "src/components/MustUpdateGate.tsx",
+      "src/components/UpdateNotice.tsx",
+      "src/components/VersionSection.tsx",
+      "src/updates/AppUpdates.shared.ts",
+      "src/updates/AppUpdatesProvider.tsx",
+      "src/updates/AppUpdatesProvider.web.tsx",
+      "src/updates/apkInstaller.ts",
+      "src/updates/releaseCheck.ts"
+    ]
   },
   "allow": {
     "说明": "某个文件里允许留的中文字面量（写原文，一字不差）。能在那一行后面写 // i18n-allow: 原因 的，优先写注释，不用加到这里。"

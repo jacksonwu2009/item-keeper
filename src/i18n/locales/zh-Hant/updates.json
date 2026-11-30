@@ -1,1 +1,64 @@
-{}
+{
+  "versionWithBuild": "{{version}}（安裝包 {{build}}）",
+  "webVersion": "網頁版 {{version}}",
+  "webBar": "網頁版有更新，點這裡重新整理",
+  "error": {
+    "badReply": "版本介面回傳的格式不對",
+    "notConfigured": "沒有設定伺服器位址或更新管道",
+    "status": "版本介面出錯（{{status}}）"
+  },
+  "download": {
+    "badUrl": "安裝包的下載位址不對，沒有下載。請聯絡管理員。",
+    "otherServer": "安裝包的下載位址不是本 App 連的伺服器，沒有下載。請聯絡管理員。",
+    "hashMismatch": "安裝包的下載位址和它的校驗值對不上，沒有下載。請聯絡管理員。",
+    "failed": "下載失敗，請重試",
+    "interrupted": "下載沒完成：{{reason}}",
+    "interruptedOffline": "下載沒完成，請連上網路後再試",
+    "httpStatus": "下載失敗（{{status}}），請稍後再試",
+    "noResponse": "下載失敗（沒有回應），請稍後再試",
+    "badDigest": "下載的安裝包校驗不對（不完整或被改過），已經刪掉，請重新下載",
+    "button": "下載更新（{{size}}）",
+    "progress": "正在下載 {{percent}}%",
+    "installing": "正在打開安裝畫面…"
+  },
+  "mustUpdate": {
+    "title": "需要更新到 {{version}} 才能繼續使用",
+    "pending_other": "還有 {{count}} 筆變更沒推送。更新不會丟掉它們，連上公司 VPN 後會自動推送。",
+    "hint": "裝好後資料和登入都還在。第一次安裝時 Android 會問是否允許「物品管家」安裝應用程式，選允許。"
+  },
+  "critical": {
+    "title": "需要重新啟動",
+    "message": "這次更新修了重要問題，重新啟動後生效。",
+    "messageWithNote": "這次更新修了重要問題：{{note}}",
+    "restart": "重新啟動"
+  },
+  "check": {
+    "disabled": "這個安裝包不檢查更新（開發預覽或沒設定更新管道）。",
+    "downloaded": "新版本已下載，重新啟動後生效",
+    "newRelease": "有新安裝包 {{version}}",
+    "newReleaseUnnamed": "有新安裝包",
+    "separator": "；",
+    "summary": "{{parts}}。",
+    "offline": "連不上伺服器（要連公司網路或 VPN），稍後再試。",
+    "upToDate": "已經是最新版本。",
+    "webAlwaysLatest": "網頁版每次打開都是最新的。"
+  },
+  "running": {
+    "embedded": "用的是安裝包內建的版本",
+    "updated": "更新於 {{time}}",
+    "updatedWithNote": "更新於 {{time}}：{{message}}"
+  },
+  "notice": {
+    "title": "有新安裝包 {{version}}，點這裡下載更新",
+    "dismiss": "關閉新安裝包提示"
+  },
+  "section": {
+    "title": "版本",
+    "current": "目前版本",
+    "rollback": "點這裡重新啟動，退回安裝包內建的版本",
+    "restart": "新版本已下載，點這裡重新啟動生效",
+    "rolledBack": "之前的更新已經撤回",
+    "newRelease": "有新安裝包 {{version}}，點這裡下載安裝",
+    "check": "檢查更新"
+  }
+}

@@ -1,1 +1,65 @@
-{}
+{
+  "versionWithBuild": "{{version}} (build {{build}})",
+  "webVersion": "Web {{version}}",
+  "webBar": "A web update is available. Tap here to refresh",
+  "error": {
+    "badReply": "The version service returned an unexpected format",
+    "notConfigured": "No server address or update channel is configured",
+    "status": "Version service error ({{status}})"
+  },
+  "download": {
+    "badUrl": "The installer's download address is invalid, so it wasn't downloaded. Contact your admin.",
+    "otherServer": "The installer's download address isn't on the server this app uses, so it wasn't downloaded. Contact your admin.",
+    "hashMismatch": "The installer's download address doesn't match its checksum, so it wasn't downloaded. Contact your admin.",
+    "failed": "Download failed. Try again",
+    "interrupted": "Download didn't finish: {{reason}}",
+    "interruptedOffline": "Download didn't finish. Connect to the internet and try again",
+    "httpStatus": "Download failed ({{status}}). Try again later",
+    "noResponse": "Download failed (no response). Try again later",
+    "badDigest": "The downloaded installer failed verification (incomplete or altered) and was deleted. Download it again",
+    "button": "Download update ({{size}})",
+    "progress": "Downloading {{percent}}%",
+    "installing": "Opening the installer…"
+  },
+  "mustUpdate": {
+    "title": "Update to {{version}} to keep using the app",
+    "pending_one": "{{count}} change hasn't been sent yet. Updating won't lose it; it'll be sent automatically on the company VPN.",
+    "pending_other": "{{count}} changes haven't been sent yet. Updating won't lose them; they'll be sent automatically on the company VPN.",
+    "hint": "Your data and sign-in stay after installing. The first time, Android asks whether to allow this app to install apps; choose Allow."
+  },
+  "critical": {
+    "title": "Restart required",
+    "message": "This update fixes an important problem and takes effect after a restart.",
+    "messageWithNote": "This update fixes an important problem: {{note}}",
+    "restart": "Restart"
+  },
+  "check": {
+    "disabled": "This build doesn't check for updates (development preview or no update channel).",
+    "downloaded": "A new version has been downloaded and takes effect after a restart",
+    "newRelease": "New installer {{version}} available",
+    "newReleaseUnnamed": "New installer available",
+    "separator": "; ",
+    "summary": "{{parts}}.",
+    "offline": "Can't reach the server (connect to the company network or VPN). Try again later.",
+    "upToDate": "You're on the latest version.",
+    "webAlwaysLatest": "The web version is always up to date when opened."
+  },
+  "running": {
+    "embedded": "Using the version built into the installer",
+    "updated": "Updated {{time}}",
+    "updatedWithNote": "Updated {{time}}: {{message}}"
+  },
+  "notice": {
+    "title": "New installer {{version}}. Tap here to download the update",
+    "dismiss": "Dismiss new installer notice"
+  },
+  "section": {
+    "title": "Version",
+    "current": "Current version",
+    "rollback": "Tap here to restart and go back to the built-in version",
+    "restart": "New version downloaded. Tap here to restart and apply it",
+    "rolledBack": "The previous update was withdrawn",
+    "newRelease": "New installer {{version}}. Tap here to download and install",
+    "check": "Check for updates"
+  }
+}

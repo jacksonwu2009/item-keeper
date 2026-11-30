@@ -185,5 +185,6 @@
   "add": "Add",
   "saveFailed": "Couldn’t save. Try again",
   "addFailed": "Couldn’t add. Try again",
-  "deleteFailed": "Couldn’t delete. Try again"
+  "deleteFailed": "Couldn’t delete. Try again",
+  "retry": "Retry"
 }

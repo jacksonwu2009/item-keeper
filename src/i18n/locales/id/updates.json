@@ -1,1 +1,64 @@
-{}
+{
+  "versionWithBuild": "{{version}} (build {{build}})",
+  "webVersion": "Versi web {{version}}",
+  "webBar": "Ada pembaruan versi web, ketuk di sini untuk memuat ulang",
+  "error": {
+    "badReply": "Format data versi tidak sesuai",
+    "notConfigured": "Alamat server atau kanal pembaruan belum diatur",
+    "status": "Layanan versi bermasalah ({{status}})"
+  },
+  "download": {
+    "badUrl": "Alamat unduhan penginstal tidak valid, jadi tidak diunduh. Hubungi admin.",
+    "otherServer": "Alamat unduhan penginstal bukan server yang dipakai aplikasi ini, jadi tidak diunduh. Hubungi admin.",
+    "hashMismatch": "Alamat unduhan penginstal tidak cocok dengan checksum-nya, jadi tidak diunduh. Hubungi admin.",
+    "failed": "Unduhan gagal, coba lagi",
+    "interrupted": "Unduhan belum selesai: {{reason}}",
+    "interruptedOffline": "Unduhan belum selesai, sambungkan ke internet lalu coba lagi",
+    "httpStatus": "Unduhan gagal ({{status}}), coba lagi nanti",
+    "noResponse": "Unduhan gagal (tidak ada respons), coba lagi nanti",
+    "badDigest": "Penginstal yang diunduh gagal diverifikasi (tidak lengkap atau diubah) dan sudah dihapus. Unduh lagi",
+    "button": "Unduh pembaruan ({{size}})",
+    "progress": "Mengunduh {{percent}}%",
+    "installing": "Membuka penginstal…"
+  },
+  "mustUpdate": {
+    "title": "Perbarui ke {{version}} untuk terus memakai aplikasi",
+    "pending_other": "Masih ada {{count}} perubahan yang belum dikirim. Pembaruan tidak menghapusnya; akan dikirim otomatis saat terhubung ke VPN kantor.",
+    "hint": "Data dan login tetap ada setelah dipasang. Saat pertama kali, Android akan bertanya apakah aplikasi ini boleh memasang aplikasi; pilih Izinkan."
+  },
+  "critical": {
+    "title": "Perlu dimulai ulang",
+    "message": "Pembaruan ini memperbaiki masalah penting dan berlaku setelah dimulai ulang.",
+    "messageWithNote": "Pembaruan ini memperbaiki masalah penting: {{note}}",
+    "restart": "Mulai ulang"
+  },
+  "check": {
+    "disabled": "Build ini tidak memeriksa pembaruan (pratinjau pengembangan atau tanpa kanal pembaruan).",
+    "downloaded": "Versi baru sudah diunduh dan berlaku setelah dimulai ulang",
+    "newRelease": "Ada penginstal baru {{version}}",
+    "newReleaseUnnamed": "Ada penginstal baru",
+    "separator": "; ",
+    "summary": "{{parts}}.",
+    "offline": "Tidak bisa terhubung ke server (sambungkan ke jaringan kantor atau VPN). Coba lagi nanti.",
+    "upToDate": "Sudah versi terbaru.",
+    "webAlwaysLatest": "Versi web selalu terbaru setiap dibuka."
+  },
+  "running": {
+    "embedded": "Memakai versi bawaan penginstal",
+    "updated": "Diperbarui {{time}}",
+    "updatedWithNote": "Diperbarui {{time}}: {{message}}"
+  },
+  "notice": {
+    "title": "Ada penginstal baru {{version}}, ketuk di sini untuk mengunduh",
+    "dismiss": "Tutup pemberitahuan penginstal baru"
+  },
+  "section": {
+    "title": "Versi",
+    "current": "Versi saat ini",
+    "rollback": "Ketuk di sini untuk memulai ulang dan kembali ke versi bawaan",
+    "restart": "Versi baru sudah diunduh, ketuk di sini untuk memulai ulang",
+    "rolledBack": "Pembaruan sebelumnya sudah ditarik",
+    "newRelease": "Ada penginstal baru {{version}}, ketuk di sini untuk mengunduh dan memasang",
+    "check": "Periksa pembaruan"
+  }
+}

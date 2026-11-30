@@ -1,1 +1,64 @@
-{}
+{
+  "versionWithBuild": "{{version}}(빌드 {{build}})",
+  "webVersion": "웹 {{version}}",
+  "webBar": "웹 버전이 업데이트되었습니다. 여기를 눌러 새로 고치세요",
+  "error": {
+    "badReply": "버전 정보 형식이 올바르지 않습니다",
+    "notConfigured": "서버 주소나 업데이트 채널이 설정되지 않았습니다",
+    "status": "버전 정보 오류({{status}})"
+  },
+  "download": {
+    "badUrl": "설치 파일 다운로드 주소가 올바르지 않아 받지 않았습니다. 관리자에게 문의하세요.",
+    "otherServer": "설치 파일 다운로드 주소가 이 앱이 연결한 서버가 아니라 받지 않았습니다. 관리자에게 문의하세요.",
+    "hashMismatch": "설치 파일 다운로드 주소와 체크섬이 맞지 않아 받지 않았습니다. 관리자에게 문의하세요.",
+    "failed": "다운로드에 실패했습니다. 다시 시도하세요",
+    "interrupted": "다운로드가 끝나지 않았습니다: {{reason}}",
+    "interruptedOffline": "다운로드가 끝나지 않았습니다. 네트워크에 연결한 뒤 다시 시도하세요",
+    "httpStatus": "다운로드에 실패했습니다({{status}}). 잠시 후 다시 시도하세요",
+    "noResponse": "다운로드에 실패했습니다(응답 없음). 잠시 후 다시 시도하세요",
+    "badDigest": "받은 설치 파일 검증에 실패해(불완전하거나 변조됨) 삭제했습니다. 다시 받으세요",
+    "button": "업데이트 받기({{size}})",
+    "progress": "다운로드 중 {{percent}}%",
+    "installing": "설치 화면을 여는 중…"
+  },
+  "mustUpdate": {
+    "title": "계속 사용하려면 {{version}}(으)로 업데이트해야 합니다",
+    "pending_other": "아직 보내지 않은 변경 사항이 {{count}}건 있습니다. 업데이트해도 사라지지 않으며 회사 VPN에 연결하면 자동으로 보냅니다.",
+    "hint": "설치해도 데이터와 로그인은 그대로입니다. 처음 설치할 때 Android가 이 앱의 앱 설치 허용 여부를 물으면 허용을 선택하세요."
+  },
+  "critical": {
+    "title": "다시 시작해야 합니다",
+    "message": "이번 업데이트는 중요한 문제를 고쳤으며 다시 시작하면 적용됩니다.",
+    "messageWithNote": "이번 업데이트는 중요한 문제를 고쳤습니다: {{note}}",
+    "restart": "다시 시작"
+  },
+  "check": {
+    "disabled": "이 빌드는 업데이트를 확인하지 않습니다(개발 미리 보기이거나 업데이트 채널 없음).",
+    "downloaded": "새 버전을 받았으며 다시 시작하면 적용됩니다",
+    "newRelease": "새 설치 파일 {{version}}이(가) 있습니다",
+    "newReleaseUnnamed": "새 설치 파일이 있습니다",
+    "separator": "; ",
+    "summary": "{{parts}}.",
+    "offline": "서버에 연결할 수 없습니다(회사 네트워크나 VPN에 연결하세요). 잠시 후 다시 시도하세요.",
+    "upToDate": "최신 버전입니다.",
+    "webAlwaysLatest": "웹 버전은 열 때마다 최신입니다."
+  },
+  "running": {
+    "embedded": "설치 파일에 포함된 버전 사용 중",
+    "updated": "{{time}} 업데이트",
+    "updatedWithNote": "{{time}} 업데이트: {{message}}"
+  },
+  "notice": {
+    "title": "새 설치 파일 {{version}}. 여기를 눌러 업데이트를 받으세요",
+    "dismiss": "새 설치 파일 알림 닫기"
+  },
+  "section": {
+    "title": "버전",
+    "current": "현재 버전",
+    "rollback": "여기를 눌러 다시 시작하고 설치 파일 버전으로 되돌리기",
+    "restart": "새 버전을 받았습니다. 여기를 눌러 다시 시작하면 적용됩니다",
+    "rolledBack": "이전 업데이트가 철회되었습니다",
+    "newRelease": "새 설치 파일 {{version}}. 여기를 눌러 받아서 설치하세요",
+    "check": "업데이트 확인"
+  }
+}
