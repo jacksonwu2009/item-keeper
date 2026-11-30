@@ -5,6 +5,7 @@ import { readPage } from '../lib/pageReads';
 import { REMINDER_PREVIEW_LIMIT, sortLowStock } from '../lib/reminderList';
 import type { ExpiryEntry, LowStockEntry, PlanProduct, ReminderSettings } from '../lib/reminderPlan';
 import type { StockKind } from '../lib/stock';
+import { cleanScopeText } from '../lib/stocktakeScope';
 import { WARRANTY_SOON_DAYS } from '../lib/warranty';
 
 /**
@@ -95,6 +96,8 @@ type SummaryRow = {
   id: number;
   kind: StockKind;
   displayName: string;
+  category: string | null;
+  location: string | null;
   unit: string;
   lowStockThreshold: number | null;
   expiryLeadDays: number | null;
@@ -144,7 +147,7 @@ async function loadSummaryRows(
                          ELSE MAX(${start}, k.from_day + (((${start} - k.from_day) % k.rep) + k.rep) % k.rep) END
                   END) AS next_due
          FROM k
-         JOIN (SELECT p.id, p.office_id, p.kind, p.name, p.unit, p.low_stock_threshold, p.expiry_lead_days,
+         JOIN (SELECT p.id, p.office_id, p.kind, p.name, p.category, p.location, p.unit, p.low_stock_threshold, p.expiry_lead_days,
                       CASE WHEN p.expiry_lead_days IS NULL THEN k.lead WHEN p.expiry_lead_days > 0 THEN CAST(p.expiry_lead_days AS INTEGER) ELSE 0 END
                         AS lead_days
                  FROM k, stock_product p
@@ -176,7 +179,7 @@ async function loadSummaryRows(
             CASE WHEN ? = 1 AND (SELECT COUNT(*) FROM office) > 1
                  THEN COALESCE((SELECT o.name FROM office o WHERE o.id = w.office_id), '') || '·' || w.name
                  ELSE w.name END AS displayName,
-            w.unit, w.low_stock_threshold AS lowStockThreshold, w.expiry_lead_days AS expiryLeadDays,
+            w.category, w.location, w.unit, w.low_stock_threshold AS lowStockThreshold, w.expiry_lead_days AS expiryLeadDays,
             w.total_qty AS totalQty, w.nearest_expiry AS nearestExpiry, w.days_left AS daysLeft,
             CASE WHEN w.grp < 2 THEN (SELECT b.quantity FROM stock_batch b
                                        WHERE b.product_id = w.id AND b.quantity > 0 AND b.expiry_date = w.nearest_expiry
@@ -187,7 +190,7 @@ async function loadSummaryRows(
   );
 }
 
-/** 行里的物品：提醒文字只用到编号、大类、名称（带办公点前缀）、单位、下限 */
+/** 行里的物品：提醒文字只用到编号、大类、名称（带办公点前缀）、分类、位置、单位、下限 */
 function productOf(row: SummaryRow): PlanProduct {
   return {
     id: row.id,
@@ -198,6 +201,8 @@ function productOf(row: SummaryRow): PlanProduct {
     lowStockThreshold: row.lowStockThreshold,
     expiryLeadDays: row.expiryLeadDays,
     batches: [],
+    category: cleanScopeText(row.category),
+    location: cleanScopeText(row.location),
   };
 }
 

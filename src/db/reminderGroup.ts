@@ -4,6 +4,7 @@ import { epochDay } from '../lib/dates';
 import type { ExpiryEntry, LowStockEntry, PlanProduct, ReminderSettings } from '../lib/reminderPlan';
 import { sortLowStock } from '../lib/reminderList';
 import type { StockKind } from '../lib/stock';
+import { cleanScopeText } from '../lib/stocktakeScope';
 
 /**
  * 提醒明细页（app/reminders/[group].tsx，首页「已过期」「快到期」「库存不足」点进去）要的那一组，在 SQLite 里只挑这一组的物品，
@@ -67,6 +68,8 @@ function planProductOf(row: GroupRow, prefixes: Map<number, string> | null): Pla
     expiryLeadDays: row.expiryLeadDays,
     batches: [],
     searchFields: { name: row.name, category: row.category, spec: row.spec, location: row.location, barcode: row.barcode },
+    category: cleanScopeText(row.category),
+    location: cleanScopeText(row.location),
   };
 }
 

@@ -271,7 +271,7 @@ export default function RemindersScreen() {
           <SectionTitle title={REMINDER_GROUP_TITLES.lowStock} />
           <ReminderCard>
             {lowStock.items.map((entry, index) => {
-              const text = lowStockRowText(entry, lowStock.showKind);
+              const text = lowStockRowText(entry);
               return (
                 <ReminderRow
                   key={`${entry.product.id ?? entry.name}-low`}
@@ -441,14 +441,14 @@ function ExpirySection({
   onProductTouch: (product: PlanProduct) => void;
 }) {
   if (!summary.count) return null;
-  const { showKind, items: shown } = summary;
+  const { items: shown } = summary;
   const hidden = summary.count - shown.length;
   return (
     <>
       <SectionTitle title={REMINDER_GROUP_TITLES[group]} />
       <ReminderCard>
         {shown.map((entry, index) => {
-          const text = expiryRowText(entry, today, showKind);
+          const text = expiryRowText(entry, today);
           return (
             <ReminderRow
               key={`${entry.product.id ?? entry.name}-${entry.expiryDate}-${group}`}

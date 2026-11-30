@@ -23,6 +23,7 @@ import { DEFAULT_SETTINGS, type AppSettings } from '../src/db/settings';
 import { addDays, todayStr } from '../src/lib/dates';
 import { stockSearchText } from '../src/lib/listSearch';
 import { clearPageReads } from '../src/lib/pageReads';
+import type { ReminderFilterFields } from '../src/lib/reminderFilter';
 import {
   peekReminderGroup,
   prefetchReminderGroup,
@@ -104,14 +105,19 @@ function productSearchText(product: PlanProduct): string | null {
   return product.searchFields ? stockSearchText(product.searchFields) : null;
 }
 
+/** 按它筛的大类、分类、存放位置 */
+function filterFields(product: PlanProduct): ReminderFilterFields {
+  return { kind: product.kind === 'food' || product.kind === 'daily' ? product.kind : null, category: product.category ?? null, location: product.location ?? null };
+}
+
 /** 一组物品拼成页面上的行（和原来 app/reminders/[group].tsx 的 reminderItems 一样） */
 function itemsOf(group: 'expired' | 'expiring' | 'lowStock', expiry: ExpiryEntry[], low: LowStockEntry[], today: string): GroupPage {
   if (group === 'lowStock') {
-    const showKind = showKindFor(low);
     return {
       items: low.map((entry) => {
-        const text = lowStockRowText(entry, showKind);
+        const text = lowStockRowText(entry);
         return {
+          ...filterFields(entry.product),
           key: `${entry.product.id ?? entry.name}-low`,
           title: entry.name,
           subtitle: text.subtitle,
@@ -122,11 +128,11 @@ function itemsOf(group: 'expired' | 'expiring' | 'lowStock', expiry: ExpiryEntry
       }),
     };
   }
-  const showKind = showKindFor(expiry);
   return {
     items: expiry.map((entry) => {
-      const text = expiryRowText(entry, today, showKind);
+      const text = expiryRowText(entry, today);
       return {
+        ...filterFields(entry.product),
         key: `${entry.product.id ?? entry.name}-${entry.expiryDate}`,
         title: entry.name,
         subtitle: text.subtitle,

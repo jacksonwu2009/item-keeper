@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { PlanProduct, PlanWarranty } from '../lib/reminderPlan';
+import { cleanScopeText } from '../lib/stocktakeScope';
 import { listDevices } from './devices';
 import { listOffices } from './offices';
 import { listAllBatches, listProducts } from './stock';
@@ -33,6 +34,8 @@ export async function loadPlanProducts(db: SQLiteDatabase, officeId: number | nu
     expiryLeadDays: product.expiryLeadDays,
     batches: byProduct.get(product.id) ?? [],
     searchFields: product,
+    category: cleanScopeText(product.category),
+    location: cleanScopeText(product.location),
   }));
 }
 
