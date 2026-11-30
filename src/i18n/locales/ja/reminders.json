@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "保証期限間近の機器"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "{{date}}期限",
+    "threshold": "下限 {{qty}} {{unit}}",
+    "remaining": "残り {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "残り {{count}} 日"
+  },
+  "list": {
+    "viewAll_other": "すべて表示（{{count}} 品目）",
+    "titleCount": "{{title}}（{{total}}）",
+    "titleMatched": "{{title}}（{{matched}}/{{total}}）",
+    "search": "名前・カテゴリ・保管場所・バーコードで検索",
+    "scanSearch": "スキャンして検索",
+    "filtered_other": "{{number}} 品目を表示中",
+    "noFilterMatch": "絞り込みに一致するものはありません",
+    "emptyExpired": "期限切れの品目はありません",
+    "emptyExpiring": "期限間近の品目はありません",
+    "emptyLowStock": "在庫不足の品目はありません",
+    "emptyWarranty": "保証期限間近の機器はありません"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} 品目が期限間近",
+    "expiredCount_other": "{{count}} 品目が期限切れ",
+    "lowStockCount_other": "{{count}} 品目が在庫不足",
+    "warrantyCount_other": "{{count}} 台の機器の保証期限が間近",
+    "expiryLine": "{{name}} {{days}}",
+    "lowStockItem": "{{name}}（残り {{qty}} {{unit}}）",
+    "lowStockLine": "在庫不足：{{names}}",
+    "warrantyLine_other": "{{count}}日後に保証期限：{{names}}。不具合は保証期間内に修理を依頼しましょう",
+    "lineSeparator": " / "
+  }
+}

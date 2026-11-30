@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 
@@ -68,19 +69,22 @@ export function ReminderRow({
 
 /** 卡片最后一行「查看全部 12 样 ›」。onPressIn：手指按下时调（提前读那一组，lib/reminderGroupOpen） */
 export function ReminderMoreRow({ total, onPress, onPressIn }: { total: number; onPress: () => void; onPressIn?: () => void }) {
+  // 换了语言跟着重画（字由 moreText 按当前语言写）
+  useTranslation();
   const colors = useColors();
   const rowStyles = useRowStyles();
+  const label = moreText(total);
   return (
     <>
       <View style={rowStyles.divider} />
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={moreText(total)}
+        accessibilityLabel={label}
         onPress={onPress}
         onPressIn={onPressIn}
         style={({ pressed }) => [rowStyles.more, pressed && rowStyles.pressed]}
       >
-        <Text style={rowStyles.moreText}>{moreText(total)}</Text>
+        <Text style={rowStyles.moreText}>{label}</Text>
         <Ionicons name="chevron-forward" size={16} color={colors.accent} />
       </Pressable>
     </>

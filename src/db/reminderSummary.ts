@@ -1,4 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { officeDisplayName } from '../i18n/builtins/offices';
+import { currentLanguage, formatSignature } from '../i18n/current';
 
 import { addDays, dateStrToLocalDate, epochDay, todayStr } from '../lib/dates';
 import { readPage } from '../lib/pageReads';
@@ -95,7 +97,9 @@ type SummaryRow = {
   grp: 0 | 1 | 2 | null;
   id: number;
   kind: StockKind;
-  displayName: string;
+  /** 名称前面要加的办公点名（存的原值）；不用加为 null */
+  officeName: string | null;
+  productName: string;
   category: string | null;
   location: string | null;
   unit: string;
@@ -177,8 +181,8 @@ async function loadSummaryRows(
      )
      SELECT m.*, w.grp, w.id, w.kind,
             CASE WHEN ? = 1 AND (SELECT COUNT(*) FROM office) > 1
-                 THEN COALESCE((SELECT o.name FROM office o WHERE o.id = w.office_id), '') || '·' || w.name
-                 ELSE w.name END AS displayName,
+                 THEN COALESCE((SELECT o.name FROM office o WHERE o.id = w.office_id), '') END AS officeName,
+            w.name AS productName,
             w.category, w.location, w.unit, w.low_stock_threshold AS lowStockThreshold, w.expiry_lead_days AS expiryLeadDays,
             w.total_qty AS totalQty, w.nearest_expiry AS nearestExpiry, w.days_left AS daysLeft,
             CASE WHEN w.grp < 2 THEN (SELECT b.quantity FROM stock_batch b
@@ -190,12 +194,17 @@ async function loadSummaryRows(
   );
 }
 
+/** 名称：看全部办公点、又不止一个办公点时前面加办公点名（默认办公点、家的名字按语言翻） */
+function displayNameOf(row: SummaryRow): string {
+  return row.officeName === null ? row.productName : `${officeDisplayName(row.officeName, currentLanguage())}·${row.productName}`;
+}
+
 /** 行里的物品：提醒文字只用到编号、大类、名称（带办公点前缀）、分类、位置、单位、下限 */
 function productOf(row: SummaryRow): PlanProduct {
   return {
     id: row.id,
     kind: row.kind,
-    name: row.displayName,
+    name: displayNameOf(row),
     unit: row.unit,
     totalQty: row.totalQty,
     lowStockThreshold: row.lowStockThreshold,
@@ -210,7 +219,7 @@ function productOf(row: SummaryRow): PlanProduct {
 function expiryEntry(row: SummaryRow): ExpiryEntry {
   return {
     product: productOf(row),
-    name: row.displayName,
+    name: displayNameOf(row),
     daysLeft: row.daysLeft ?? 0,
     expiryDate: row.nearestExpiry ?? '',
     quantity: row.urgentQty ?? 0,
@@ -219,7 +228,8 @@ function expiryEntry(row: SummaryRow): ExpiryEntry {
 }
 
 function lowStockEntry(row: SummaryRow): LowStockEntry {
-  return { product: productOf(row), name: row.displayName, qty: row.totalQty, unit: row.unit };
+  const product = productOf(row);
+  return { product, name: product.name, qty: row.totalQty, unit: row.unit };
 }
 
 function emptyGroup<T>(): ReminderGroupSummary<T> {
@@ -365,6 +375,7 @@ export function readReminderSummary(
   warranty: boolean,
 ): Promise<ReminderSummary> {
   const now = new Date();
-  const key = `提醒首页|${officeId ?? 'all'}|${warranty ? '保修' : ''}|${reminderSummaryTimeKey(settings, now)}`;
+  // 名称前面的办公点名按语言写（默认办公点、家），语言变了要重读
+  const key = `提醒首页|${officeId ?? 'all'}|${warranty ? '保修' : ''}|${reminderSummaryTimeKey(settings, now)}|${formatSignature()}`; // i18n-allow: 缓存的键
   return readPage(db, key, () => loadReminderSummary(db, officeId, settings, warranty, now));
 }

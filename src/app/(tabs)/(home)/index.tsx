@@ -23,8 +23,8 @@ import {
   expiryRowText,
   lowStockRowText,
   REMINDER_GROUP_TITLES,
-  shortDateIn,
   warrantyChipText,
+  warrantyRowSubtitle,
   type ReminderGroup,
 } from '../../../lib/reminderList';
 import type { ExpiryEntry, PlanProduct } from '../../../lib/reminderPlan';
@@ -300,13 +300,7 @@ export default function RemindersScreen() {
                 key={device.id}
                 first={index === 0}
                 title={device.name}
-                subtitle={[
-                  showOffice && office.officeName(device.officeId),
-                  device.category,
-                  device.warrantyUntil && t('common.warrantyUntil', { date: shortDateIn(device.warrantyUntil, today) }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
+                subtitle={warrantyRowSubtitle(device, today, showOffice ? office.officeName(device.officeId) : null)}
                 chip={{ text: warrantyChipText(daysLeft), tone: 'warn' }}
                 onPress={() => router.push({ pathname: '/device/[id]', params: { id: String(device.id) } })}
               />

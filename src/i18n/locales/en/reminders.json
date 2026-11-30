@@ -1,1 +1,44 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "Devices with warranty ending soon"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "Expires {{date}}",
+    "threshold": "Min. {{qty}} {{unit}}",
+    "remaining": "{{qty}} {{unit}} left",
+    "warrantyDaysLeft_one": "{{count}} day left",
+    "warrantyDaysLeft_other": "{{count}} days left"
+  },
+  "list": {
+    "viewAll_one": "View {{count}} item",
+    "viewAll_other": "View all {{count}} items",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "Search by name, category, location or barcode",
+    "scanSearch": "Scan to search",
+    "filtered_one": "{{number}} item shown",
+    "filtered_other": "{{number}} items shown",
+    "noFilterMatch": "Nothing matches the filter",
+    "emptyExpired": "No expired items right now",
+    "emptyExpiring": "No items expiring soon",
+    "emptyLowStock": "No items low on stock",
+    "emptyWarranty": "No devices with warranty ending soon"
+  },
+  "notification": {
+    "expiringCount_one": "{{count}} item expiring soon",
+    "expiringCount_other": "{{count}} items expiring soon",
+    "expiredCount_one": "{{count}} item expired",
+    "expiredCount_other": "{{count}} items expired",
+    "lowStockCount_one": "{{count}} item low on stock",
+    "lowStockCount_other": "{{count}} items low on stock",
+    "warrantyCount_one": "Warranty ending soon on {{count}} device",
+    "warrantyCount_other": "Warranty ending soon on {{count}} devices",
+    "expiryLine": "{{name}}: {{days}}",
+    "lowStockItem": "{{name}} ({{qty}} {{unit}} left)",
+    "lowStockLine": "Low stock: {{names}}",
+    "warrantyLine_one": "Warranty ends in {{count}} day: {{names}}. Get any problems fixed while it’s still covered",
+    "warrantyLine_other": "Warranty ends in {{count}} days: {{names}}. Get any problems fixed while it’s still covered",
+    "lineSeparator": "; "
+  }
+}

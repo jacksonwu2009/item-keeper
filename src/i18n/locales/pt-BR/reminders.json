@@ -1,1 +1,44 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "Dispositivos com garantia acabando"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "Vence em {{date}}",
+    "threshold": "Mín. {{qty}} {{unit}}",
+    "remaining": "Restam {{qty}} {{unit}}",
+    "warrantyDaysLeft_one": "Resta {{count}} dia",
+    "warrantyDaysLeft_other": "Restam {{count}} dias"
+  },
+  "list": {
+    "viewAll_one": "Ver {{count}} item",
+    "viewAll_other": "Ver todos os {{count}} itens",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "Buscar por nome, categoria, local ou código",
+    "scanSearch": "Ler código para buscar",
+    "filtered_one": "{{number}} item filtrado",
+    "filtered_other": "{{number}} itens filtrados",
+    "noFilterMatch": "Nada corresponde ao filtro",
+    "emptyExpired": "Nenhum item vencido no momento",
+    "emptyExpiring": "Nenhum item vencendo no momento",
+    "emptyLowStock": "Nenhum item com estoque baixo no momento",
+    "emptyWarranty": "Nenhum dispositivo com garantia acabando no momento"
+  },
+  "notification": {
+    "expiringCount_one": "{{count}} item vencendo",
+    "expiringCount_other": "{{count}} itens vencendo",
+    "expiredCount_one": "{{count}} item vencido",
+    "expiredCount_other": "{{count}} itens vencidos",
+    "lowStockCount_one": "{{count}} item com estoque baixo",
+    "lowStockCount_other": "{{count}} itens com estoque baixo",
+    "warrantyCount_one": "{{count}} dispositivo com garantia acabando",
+    "warrantyCount_other": "{{count}} dispositivos com garantia acabando",
+    "expiryLine": "{{name}}: {{days}}",
+    "lowStockItem": "{{name}} (restam {{qty}} {{unit}})",
+    "lowStockLine": "Estoque baixo: {{names}}",
+    "warrantyLine_one": "A garantia acaba em {{count}} dia: {{names}}. Se der algum defeito, peça o reparo enquanto estiver na garantia",
+    "warrantyLine_other": "A garantia acaba em {{count}} dias: {{names}}. Se der algum defeito, peça o reparo enquanto estiver na garantia",
+    "lineSeparator": "; "
+  }
+}

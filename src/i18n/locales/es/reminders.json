@@ -1,1 +1,44 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "Dispositivos con la garantía por vencer"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "Caduca el {{date}}",
+    "threshold": "Mín. {{qty}} {{unit}}",
+    "remaining": "Quedan {{qty}} {{unit}}",
+    "warrantyDaysLeft_one": "Queda {{count}} día",
+    "warrantyDaysLeft_other": "Quedan {{count}} días"
+  },
+  "list": {
+    "viewAll_one": "Ver {{count}} elemento",
+    "viewAll_other": "Ver los {{count}} elementos",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "Buscar por nombre, categoría, ubicación o código",
+    "scanSearch": "Escanear para buscar",
+    "filtered_one": "{{number}} elemento filtrado",
+    "filtered_other": "{{number}} elementos filtrados",
+    "noFilterMatch": "Nada coincide con el filtro",
+    "emptyExpired": "Ahora no hay artículos caducados",
+    "emptyExpiring": "Ahora no hay artículos que caduquen pronto",
+    "emptyLowStock": "Ahora no hay artículos con poco stock",
+    "emptyWarranty": "Ahora no hay dispositivos con la garantía por vencer"
+  },
+  "notification": {
+    "expiringCount_one": "{{count}} artículo caduca pronto",
+    "expiringCount_other": "{{count}} artículos caducan pronto",
+    "expiredCount_one": "{{count}} artículo caducado",
+    "expiredCount_other": "{{count}} artículos caducados",
+    "lowStockCount_one": "{{count}} artículo con poco stock",
+    "lowStockCount_other": "{{count}} artículos con poco stock",
+    "warrantyCount_one": "{{count}} dispositivo con la garantía por vencer",
+    "warrantyCount_other": "{{count}} dispositivos con la garantía por vencer",
+    "expiryLine": "{{name}}: {{days}}",
+    "lowStockItem": "{{name}} (quedan {{qty}} {{unit}})",
+    "lowStockLine": "Poco stock: {{names}}",
+    "warrantyLine_one": "La garantía vence en {{count}} día: {{names}}. Si falla algo, llévalo a reparar mientras siga en garantía",
+    "warrantyLine_other": "La garantía vence en {{count}} días: {{names}}. Si falla algo, llévalo a reparar mientras siga en garantía",
+    "lineSeparator": "; "
+  }
+}

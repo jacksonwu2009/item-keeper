@@ -1,6 +1,8 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import type { TFunction } from 'i18next';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +18,8 @@ import { EARLY_DRAW_MS, useOpenTransition } from '../../hooks/useOpenTransition'
 import { useOffice } from '../../hooks/useOffice';
 import { useScene } from '../../hooks/useScene';
 import { makeStyles } from '../../hooks/useTheme';
+import { formatNumber } from '../../i18n/format';
+import { useFormat } from '../../i18n/locale';
 import {
   hasReminderFilter,
   matchesReminderFilter,
@@ -33,10 +37,10 @@ import {
   type ReminderGroupOpen,
   type ReminderItem,
 } from '../../lib/reminderGroupOpen';
-import { filterReminderItems, isReminderGroup, noMatchTitle, REMINDER_GROUP_TITLES, reminderGroupTitle } from '../../lib/reminderList';
+import { filterReminderItems, isReminderGroup, noMatchTitle, REMINDER_GROUP_TITLES, reminderGroupTitle, type ReminderGroup } from '../../lib/reminderList';
 import { takeScanResult } from '../../lib/scanHandoff';
 import { prefetchStockDetail } from '../../lib/stockDetailOpen';
-import { STOCKTAKE_KIND_LABEL, STOCKTAKE_KINDS, type StocktakeKind } from '../../lib/stocktake';
+import { NUMBER_MARK, splitAtNumber, STOCKTAKE_KIND_LABEL, STOCKTAKE_KINDS, type StocktakeKind } from '../../lib/stocktake';
 import { categoryLabel, describeViewPick, locationKey, locationLabel, parseCategoryKey, parseLocationKey } from '../../lib/stocktakeScope';
 import { font, radius } from '../../theme';
 
@@ -50,6 +54,14 @@ const INITIAL_ROWS = 12;
 
 /** 大类切换：「全部」和这一组里有的大类 */
 type KindChoice = StocktakeKind | 'all';
+
+/** 这一组本来就是空的时候的提示 */
+const EMPTY_GROUP_KEYS = {
+  expired: 'reminders.list.emptyExpired',
+  expiring: 'reminders.list.emptyExpiring',
+  lowStock: 'reminders.list.emptyLowStock',
+  warranty: 'reminders.list.emptyWarranty',
+} as const satisfies Record<ReminderGroup, string>;
 
 /**
  * 提醒页某一组的完整列表（提醒页每组只显示前几样）。看的是右上角选的办公点，和提醒页一样。
@@ -66,6 +78,8 @@ type KindChoice = StocktakeKind | 'all';
  * 手指一碰到某一行就开始读那样东西的详情（lib/stockDetailOpen）。
  */
 export default function ReminderGroupScreen() {
+  const { t } = useTranslation();
+  const fmt = useFormat();
   const pageStyles = usePageStyles();
   const db = useSQLiteContext();
   const office = useOffice();
@@ -141,12 +155,12 @@ export default function ReminderGroupScreen() {
     () =>
       data.showKind
         ? [
-            { value: 'all' as KindChoice, label: '全部' },
+            { value: 'all' as KindChoice, label: t('common.all') },
             { value: 'food' as KindChoice, label: STOCKTAKE_KIND_LABEL.food },
             { value: 'daily' as KindChoice, label: STOCKTAKE_KIND_LABEL.daily },
           ]
         : null,
-    [data.showKind],
+    [data.showKind, t],
   );
   // 两个下拉放不放：按整组（读全以前都先放着、置灰）
   const places = useMemo(() => (data.complete ? reminderPlaces(data.items) : { categories: true, locations: true }), [data.complete, data.items]);
@@ -179,17 +193,19 @@ export default function ReminderGroupScreen() {
     });
   }, []);
 
+  // 「筛出 N 样」：数加粗，拆成数前、数后两段
+  const filteredText = splitAtNumber(t('reminders.list.filtered', { count: items.length, number: NUMBER_MARK }));
   const header =
     // 这一组本来就是空的就不放搜索框
     loaded && (data.total > 0 || query !== '' || filtering) ? (
       <View style={pageStyles.header}>
         <ScanSearchField
-          placeholder={group === 'warranty' ? '搜索名称、型号、序列号或谁在用' : '搜索名称、分类、位置或条码'}
+          placeholder={group === 'warranty' ? t('devices.list.searchDevicesHome') : t('reminders.list.search')}
           value={query}
           onChangeText={setQuery}
           returnKeyType="search"
           clearButtonMode="while-editing"
-          scanLabel="扫码搜索"
+          scanLabel={t('reminders.list.scanSearch')}
           // 保修那一组是设备：扫码页按设备的码认序列号
           onScan={() =>
             router.push({ pathname: '/scan', params: group === 'warranty' ? { target: scanTarget, mode: 'device' } : { target: scanTarget } })
@@ -200,10 +216,15 @@ export default function ReminderGroupScreen() {
           <View style={pageStyles.viewRow}>
             {places.categories ? (
               <ViewDropdown
-                label={`分类：${describeViewPick(
-                  [...(filter.categories ?? [])].map((key) => categoryLabel(parseCategoryKey(key)?.category ?? null)),
-                  '类',
-                )}`}
+                label={t('stocktake.page.categoryPick', {
+                  value: describeViewPick(
+                    [...(filter.categories ?? [])].map((key) => {
+                      const picked = parseCategoryKey(key);
+                      return categoryLabel(picked?.category ?? null, picked?.kind ?? 'food');
+                    }),
+                    'stocktake.scope.moreCategories',
+                  ),
+                })}
                 active={!!filter.categories}
                 disabled={!pickerReady}
                 onPress={() => setViewPicker('category')}
@@ -211,7 +232,9 @@ export default function ReminderGroupScreen() {
             ) : null}
             {places.locations ? (
               <ViewDropdown
-                label={`位置：${describeViewPick([...(filter.locations ?? [])].map(locationLabel), '处')}`}
+                label={t('stocktake.page.locationPick', {
+                  value: describeViewPick([...(filter.locations ?? [])].map(locationLabel), 'stocktake.scope.moreLocations'),
+                })}
                 active={!!filter.locations}
                 disabled={!pickerReady}
                 onPress={() => setViewPicker('location')}
@@ -222,10 +245,13 @@ export default function ReminderGroupScreen() {
         {filtering && !completing ? (
           <View style={pageStyles.viewLine}>
             <Text style={pageStyles.sub}>
-              筛出 <Text style={pageStyles.viewCount}>{items.length}</Text> 样{' · '}
+              {filteredText[0]}
+              <Text style={pageStyles.viewCount}>{formatNumber(items.length, fmt.lang)}</Text>
+              {filteredText[1]}
+              {' · '}
             </Text>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={() => setFilter(NO_REMINDER_FILTER)}>
-              <Text style={pageStyles.link}>清除筛选</Text>
+              <Text style={pageStyles.link}>{t('stocktake.page.clearView')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -252,9 +278,9 @@ export default function ReminderGroupScreen() {
           !loaded || completing ? undefined : searching ? (
             <Empty icon="search-outline" title={noMatchTitle(query)} />
           ) : filtering ? (
-            <Empty icon="funnel-outline" title="没有符合筛选的" />
+            <Empty icon="funnel-outline" title={t('reminders.list.noFilterMatch')} />
           ) : (
-            <Empty icon="checkmark-circle-outline" title={group === 'warranty' ? '现在没有保修快到期的设备' : `现在没有${title}的`} />
+            <Empty icon="checkmark-circle-outline" title={t(EMPTY_GROUP_KEYS[group])} />
           )
         }
         ListFooterComponent={completing && !narrowed ? <ActivityIndicator style={pageStyles.more} /> : undefined}
@@ -265,14 +291,16 @@ export default function ReminderGroupScreen() {
 
       {viewPicker === 'category' && options ? (
         <CheckListSheet
-          title="按分类看"
-          groups={categorySections(options.categories)}
-          allRow={{ label: '全部分类', detail: `${sumCounts(options.categories)} 样` }}
+          title={t('stocktake.page.byCategory')}
+          groups={categorySections(options.categories, t)}
+          allRow={{ label: t('common.allCategories'), detail: t('stocktake.start.itemCount', { count: sumCounts(options.categories) }) }}
           initial={[...(filter.categories ?? [])]}
           confirmTitle={(keys) => {
             const picked = new Set(keys);
             const total = options.categories.reduce((sum, option) => sum + (picked.has(option.key) ? option.count : 0), 0);
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部分类，${sumCounts(options.categories)} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllCategories', { count: sumCounts(options.categories) });
           }}
           onConfirm={(keys) => {
             setFilter((current) => ({ ...current, categories: keys.length ? new Set(keys) : null }));
@@ -283,24 +311,26 @@ export default function ReminderGroupScreen() {
       ) : null}
       {viewPicker === 'location' && options ? (
         <CheckListSheet
-          title="按存放位置看"
-          searchPlaceholder={options.locations.length > 8 ? '搜位置' : undefined}
+          title={t('stocktake.page.byLocation')}
+          searchPlaceholder={options.locations.length > 8 ? t('stocktake.start.searchLocations') : undefined}
           groups={[
             {
               key: 'locations',
               options: options.locations.map((option) => ({
                 key: locationKey(option.location),
                 label: locationLabel(option.location),
-                detail: `${option.count} 样`,
+                detail: t('stocktake.start.itemCount', { count: option.count }),
               })),
             },
           ]}
-          allRow={{ label: '全部位置', detail: `${sumCounts(options.locations)} 样` }}
+          allRow={{ label: t('stocktake.page.allLocations'), detail: t('stocktake.start.itemCount', { count: sumCounts(options.locations) }) }}
           initial={[...(filter.locations ?? [])].map(locationKey)}
           confirmTitle={(keys) => {
             const picked = new Set(keys.map(parseLocationKey));
             const total = options.locations.reduce((sum, option) => sum + (picked.has(option.location) ? option.count : 0), 0);
-            return keys.length ? `确定（已选 ${keys.length} 个，${total} 样）` : `确定（全部位置，${sumCounts(options.locations)} 样）`;
+            return keys.length
+              ? t('stocktake.start.confirmPicked', { picked: keys.length, count: total })
+              : t('stocktake.start.confirmAllLocations', { count: sumCounts(options.locations) });
           }}
           onConfirm={(keys) => {
             setFilter((current) => ({ ...current, locations: keys.length ? new Set(keys.map(parseLocationKey)) : null }));
@@ -327,13 +357,17 @@ function sumCounts(options: readonly { count: number }[]): number {
 }
 
 /** 分类面板按大类分开（同盘点页）；只有一个大类时不写大类的小标题 */
-function categorySections(categories: readonly ReminderCategoryOption[]) {
+function categorySections(categories: readonly ReminderCategoryOption[], t: TFunction) {
   const sections = STOCKTAKE_KINDS.map((kind) => ({
     key: kind,
     title: STOCKTAKE_KIND_LABEL[kind] as string | undefined,
     options: categories
       .filter((option) => option.kind === kind)
-      .map((option) => ({ key: option.key, label: categoryLabel(option.category), detail: `${option.count} 样` })),
+      .map((option) => ({
+        key: option.key,
+        label: categoryLabel(option.category, option.kind),
+        detail: t('stocktake.start.itemCount', { count: option.count }),
+      })),
   })).filter((section) => section.options.length > 0);
   return sections.length > 1 ? sections : sections.map((section) => ({ ...section, title: undefined }));
 }

@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "Thiết bị sắp hết bảo hành"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "Hết hạn {{date}}",
+    "threshold": "Tối thiểu {{qty}} {{unit}}",
+    "remaining": "Còn {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "Còn {{count}} ngày"
+  },
+  "list": {
+    "viewAll_other": "Xem tất cả {{count}} món",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "Tìm theo tên, danh mục, vị trí, mã vạch",
+    "scanSearch": "Quét để tìm",
+    "filtered_other": "Lọc ra {{number}} món",
+    "noFilterMatch": "Không có mặt hàng nào khớp bộ lọc",
+    "emptyExpired": "Hiện không có mặt hàng nào đã hết hạn",
+    "emptyExpiring": "Hiện không có mặt hàng nào sắp hết hạn",
+    "emptyLowStock": "Hiện không có mặt hàng nào sắp hết hàng",
+    "emptyWarranty": "Hiện không có thiết bị nào sắp hết bảo hành"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} mặt hàng sắp hết hạn",
+    "expiredCount_other": "{{count}} mặt hàng đã hết hạn",
+    "lowStockCount_other": "{{count}} mặt hàng sắp hết hàng",
+    "warrantyCount_other": "{{count}} thiết bị sắp hết bảo hành",
+    "expiryLine": "{{name}}: {{days}}",
+    "lowStockItem": "{{name}} (còn {{qty}} {{unit}})",
+    "lowStockLine": "Sắp hết hàng: {{names}}",
+    "warrantyLine_other": "Hết bảo hành sau {{count}} ngày: {{names}}. Có lỗi thì nên mang đi sửa khi còn bảo hành",
+    "lineSeparator": "; "
+  }
+}

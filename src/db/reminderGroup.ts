@@ -1,4 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { officeDisplayName } from '../i18n/builtins/offices';
+import { currentLanguage } from '../i18n/current';
 
 import { epochDay } from '../lib/dates';
 import type { ExpiryEntry, LowStockEntry, PlanProduct, ReminderSettings } from '../lib/reminderPlan';
@@ -49,11 +51,12 @@ function officeWhere(officeId: number | null, params: Params): string {
   return ' AND p.office_id = ?';
 }
 
-/** 名称前面要不要加办公点：看全部办公点、又不止一个办公点时加（同 loadPlanProducts） */
+/** 名称前面要不要加办公点：看全部办公点、又不止一个办公点时加（同 loadPlanProducts；默认办公点的名字按语言翻） */
 async function officePrefixes(db: SQLiteDatabase, officeId: number | null): Promise<Map<number, string> | null> {
   if (officeId !== null) return null;
   const offices = await db.getAllAsync<{ id: number; name: string }>('SELECT id, name FROM office');
-  return offices.length > 1 ? new Map(offices.map((office) => [office.id, office.name])) : null;
+  const lang = currentLanguage();
+  return offices.length > 1 ? new Map(offices.map((office) => [office.id, officeDisplayName(office.name, lang)])) : null;
 }
 
 /** 行 → 提醒用的物品（同 loadPlanProducts：名称按需加办公点，批次这里用不到，搜索用原名） */

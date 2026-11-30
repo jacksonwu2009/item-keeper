@@ -13,8 +13,12 @@
  *   同一天同一时刻两边都有提醒就合成一条，分别用「家里：」「公司：」开头；时间不同各发各的；只有一个场景有就不加前缀。
  */
 
+import { unitLabel } from '../i18n/builtins/stock';
+import { currentLanguage } from '../i18n/current';
+import { i18n } from '../i18n/i18n';
 import { addDays, dateStrToLocalDate, describeDaysLeft, epochDay, todayStr } from './dates';
 import type { StockSearchFields } from './listSearch';
+import { displayQty } from './stock';
 import { SCENE_REMINDER_PREFIX, SCENES, type Scene } from './terms';
 import { WARRANTY_SOON_DAYS } from './warranty';
 
@@ -253,30 +257,53 @@ function createDayPlanner(products: PlanProduct[], settings: ReminderSettings) {
   return { isDue, status, statusSteps };
 }
 
-function formatQty(qty: number): string {
-  return Number.isInteger(qty) ? String(qty) : String(Math.round(qty * 100) / 100);
+/**
+ * 把几段用 separator 接起来；接出来的超过 limit 个字以后，后面的不再拼（正文最后只留前 BODY_LIMIT 个字），截出来的和全部拼完再截一样。
+ * parts 是一段一段现拼的：一天的名单可能有几千样，后面那些不用按语言拼字
+ */
+function joinUpTo(parts: Iterable<string>, separator: string, limit: number): string {
+  let text = '';
+  let first = true;
+  for (const part of parts) {
+    text = first ? part : `${text}${separator}${part}`;
+    first = false;
+    if (text.length > limit) break;
+  }
+  return text;
 }
 
+/** 通知的标题和正文：按调用时（排通知时）的语言写（docs/i18n.md「通知」） */
 export function buildMessage(status: DayStatus, warrantyNames: readonly string[] = []): { title: string; body: string } {
+  const lang = currentLanguage();
   const titleParts: string[] = [];
-  if (status.expiring.length) titleParts.push(`${status.expiring.length} 样快到期`);
-  if (status.expired.length) titleParts.push(`${status.expired.length} 样已过期`);
-  if (status.lowStock.length) titleParts.push(`${status.lowStock.length} 样库存不足`);
-  if (warrantyNames.length) titleParts.push(`${warrantyNames.length} 件设备保修快到期`);
+  if (status.expiring.length) titleParts.push(i18n.t('reminders.notification.expiringCount', { count: status.expiring.length }));
+  if (status.expired.length) titleParts.push(i18n.t('reminders.notification.expiredCount', { count: status.expired.length }));
+  if (status.lowStock.length) titleParts.push(i18n.t('reminders.notification.lowStockCount', { count: status.lowStock.length }));
+  if (warrantyNames.length) titleParts.push(i18n.t('reminders.notification.warrantyCount', { count: warrantyNames.length }));
 
-  const lines: string[] = [];
-  for (const entry of [...status.expired, ...status.expiring]) {
-    lines.push(`${entry.name} ${describeDaysLeft(entry.daysLeft)}`);
+  const listSeparator = i18n.t('format.listSeparator');
+  function* expiryLines(entries: readonly ExpiryEntry[]): Generator<string> {
+    for (const entry of entries) yield i18n.t('reminders.notification.expiryLine', { name: entry.name, days: describeDaysLeft(entry.daysLeft) });
   }
-  if (status.lowStock.length) {
-    const names = status.lowStock.map((entry) => `${entry.name}（剩 ${formatQty(entry.qty)} ${entry.unit}）`);
-    lines.push(`库存不足：${names.join('、')}`);
+  function* lowStockNames(): Generator<string> {
+    for (const entry of status.lowStock) {
+      yield i18n.t('reminders.notification.lowStockItem', { name: entry.name, qty: displayQty(entry.qty, lang), unit: unitLabel(entry.unit, lang) });
+    }
   }
-  if (warrantyNames.length) lines.push(`保修 ${WARRANTY_SOON_DAYS} 天后到期：${warrantyNames.join('、')}，有问题趁保修期内报修`);
+  function* lines(): Generator<string> {
+    yield* expiryLines(status.expired);
+    yield* expiryLines(status.expiring);
+    if (status.lowStock.length) {
+      yield i18n.t('reminders.notification.lowStockLine', { names: joinUpTo(lowStockNames(), listSeparator, BODY_LIMIT) });
+    }
+    if (warrantyNames.length) {
+      yield i18n.t('reminders.notification.warrantyLine', { count: WARRANTY_SOON_DAYS, names: joinUpTo(warrantyNames, listSeparator, BODY_LIMIT) });
+    }
+  }
 
-  let body = lines.join('；');
+  let body = joinUpTo(lines(), i18n.t('reminders.notification.lineSeparator'), BODY_LIMIT);
   if (body.length > BODY_LIMIT) body = `${body.slice(0, BODY_LIMIT - 1)}…`;
-  return { title: titleParts.join('，'), body };
+  return { title: titleParts.join(i18n.t('common.phraseSeparator')), body };
 }
 
 /**
@@ -375,7 +402,7 @@ function prefixed(entries: readonly Tagged[]): PlannedReminder {
   return {
     day: first.reminder.day,
     at: first.reminder.at,
-    title: entries.map((entry) => `${SCENE_REMINDER_PREFIX[entry.scene]}${entry.reminder.title}`).join('；'),
+    title: entries.map((entry) => `${SCENE_REMINDER_PREFIX[entry.scene]}${entry.reminder.title}`).join(i18n.t('reminders.notification.lineSeparator')),
     body: entries.map((entry) => `${SCENE_REMINDER_PREFIX[entry.scene]}${entry.reminder.body}`).join('\n'),
   };
 }

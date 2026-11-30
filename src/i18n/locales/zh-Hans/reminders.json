@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "保修快到期的设备"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "{{date}}到期",
+    "threshold": "下限 {{qty}} {{unit}}",
+    "remaining": "剩 {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "剩 {{count}} 天"
+  },
+  "list": {
+    "viewAll_other": "查看全部 {{count}} 样",
+    "titleCount": "{{title}}（{{total}}）",
+    "titleMatched": "{{title}}（{{matched}}/{{total}}）",
+    "search": "搜索名称、分类、位置或条码",
+    "scanSearch": "扫码搜索",
+    "filtered_other": "筛出 {{number}} 样",
+    "noFilterMatch": "没有符合筛选的",
+    "emptyExpired": "现在没有已过期的",
+    "emptyExpiring": "现在没有快到期的",
+    "emptyLowStock": "现在没有库存不足的",
+    "emptyWarranty": "现在没有保修快到期的设备"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} 样快到期",
+    "expiredCount_other": "{{count}} 样已过期",
+    "lowStockCount_other": "{{count}} 样库存不足",
+    "warrantyCount_other": "{{count}} 件设备保修快到期",
+    "expiryLine": "{{name}} {{days}}",
+    "lowStockItem": "{{name}}（剩 {{qty}} {{unit}}）",
+    "lowStockLine": "库存不足：{{names}}",
+    "warrantyLine_other": "保修 {{count}} 天后到期：{{names}}，有问题趁保修期内报修",
+    "lineSeparator": "；"
+  }
+}

@@ -221,7 +221,20 @@
       "src/db/report.ts",
       "src/db/reportOverview.web.ts"
     ],
-    "reminders": [],
+    "reminders": [
+      "src/app/reminders/[group].tsx",
+      "src/components/ReminderRows.tsx",
+      "src/db/reminderGroup.ts",
+      "src/db/reminderSummary.ts",
+      "src/lib/notifications.ts",
+      "src/lib/reminderFilter.ts",
+      "src/lib/reminderGroupOpen.ts",
+      "src/lib/reminderList.ts",
+      "src/lib/reminderPlan.ts",
+      "src/lib/reminderSource.shared.ts",
+      "src/lib/reminderSource.ts",
+      "src/lib/reminderSource.web.ts"
+    ],
     "auth": [
       "src/components/AccountControls.tsx",
       "src/components/AccountSecurity.tsx",

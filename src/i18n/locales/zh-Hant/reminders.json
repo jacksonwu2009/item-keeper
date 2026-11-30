@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "保固快到期的設備"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "{{date}}到期",
+    "threshold": "下限 {{qty}} {{unit}}",
+    "remaining": "剩 {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "剩 {{count}} 天"
+  },
+  "list": {
+    "viewAll_other": "查看全部 {{count}} 樣",
+    "titleCount": "{{title}}（{{total}}）",
+    "titleMatched": "{{title}}（{{matched}}/{{total}}）",
+    "search": "搜尋名稱、分類、位置或條碼",
+    "scanSearch": "掃碼搜尋",
+    "filtered_other": "篩出 {{number}} 樣",
+    "noFilterMatch": "沒有符合篩選的",
+    "emptyExpired": "現在沒有已過期的",
+    "emptyExpiring": "現在沒有快到期的",
+    "emptyLowStock": "現在沒有庫存不足的",
+    "emptyWarranty": "現在沒有保固快到期的設備"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} 樣快到期",
+    "expiredCount_other": "{{count}} 樣已過期",
+    "lowStockCount_other": "{{count}} 樣庫存不足",
+    "warrantyCount_other": "{{count}} 件設備保固快到期",
+    "expiryLine": "{{name}} {{days}}",
+    "lowStockItem": "{{name}}（剩 {{qty}} {{unit}}）",
+    "lowStockLine": "庫存不足：{{names}}",
+    "warrantyLine_other": "保固 {{count}} 天後到期：{{names}}，有問題趁保固期內送修",
+    "lineSeparator": "；"
+  }
+}

@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "อุปกรณ์ที่ประกันใกล้หมด"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "หมดอายุ {{date}}",
+    "threshold": "ขั้นต่ำ {{qty}} {{unit}}",
+    "remaining": "เหลือ {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "เหลือ {{count}} วัน"
+  },
+  "list": {
+    "viewAll_other": "ดูทั้งหมด {{count}} รายการ",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "ค้นหาตามชื่อ หมวดหมู่ ที่เก็บ หรือบาร์โค้ด",
+    "scanSearch": "สแกนเพื่อค้นหา",
+    "filtered_other": "กรองได้ {{number}} รายการ",
+    "noFilterMatch": "ไม่มีรายการที่ตรงกับตัวกรอง",
+    "emptyExpired": "ตอนนี้ไม่มีสิ่งของที่หมดอายุ",
+    "emptyExpiring": "ตอนนี้ไม่มีสิ่งของที่ใกล้หมดอายุ",
+    "emptyLowStock": "ตอนนี้ไม่มีสิ่งของที่สต็อกต่ำ",
+    "emptyWarranty": "ตอนนี้ไม่มีอุปกรณ์ที่ประกันใกล้หมด"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} รายการใกล้หมดอายุ",
+    "expiredCount_other": "{{count}} รายการหมดอายุแล้ว",
+    "lowStockCount_other": "{{count}} รายการสต็อกต่ำ",
+    "warrantyCount_other": "อุปกรณ์ {{count}} รายการประกันใกล้หมด",
+    "expiryLine": "{{name}} {{days}}",
+    "lowStockItem": "{{name}} (เหลือ {{qty}} {{unit}})",
+    "lowStockLine": "สต็อกต่ำ: {{names}}",
+    "warrantyLine_other": "ประกันหมดในอีก {{count}} วัน: {{names}} หากมีปัญหาควรส่งซ่อมก่อนหมดประกัน",
+    "lineSeparator": "; "
+  }
+}

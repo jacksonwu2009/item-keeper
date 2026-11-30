@@ -5,14 +5,15 @@ import { listDevices } from '../db/devices';
 import { listOffices } from '../db/offices';
 import { loadExpiryGroupSlice, loadLowStockGroupSlice } from '../db/reminderGroup';
 import { getSettings, type AppSettings } from '../db/settings';
+import { formatSignature } from '../i18n/current';
 import { todayStr } from './dates';
 import { deviceSearchText, stockSearchText } from './listSearch';
 import { peekPage, prefetchPage, readPage, refreshPage } from './pageReads';
 import {
   expiryRowText,
   lowStockRowText,
-  shortDateIn,
   warrantyChipText,
+  warrantyRowSubtitle,
   warrantySoonDevices,
   type ReminderGroup,
 } from './reminderList';
@@ -162,13 +163,7 @@ async function loadWarranty(db: SQLiteDatabase, open: ReminderGroupOpen, today: 
   return warrantySoonDevices(devices, today).map(({ device, daysLeft }) => ({
     key: String(device.id),
     title: device.name,
-    subtitle: [
-      officeNames && (officeNames.get(device.officeId) ?? ''),
-      device.category,
-      device.warrantyUntil && `保修到 ${shortDateIn(device.warrantyUntil, today)}`,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    subtitle: warrantyRowSubtitle(device, today, officeNames && (officeNames.get(device.officeId) ?? null)),
     chip: { text: warrantyChipText(daysLeft), tone: 'warn' },
     open: { pathname: '/device/[id]', id: device.id },
     searchText: deviceSearchText(device),
@@ -178,12 +173,13 @@ async function loadWarranty(db: SQLiteDatabase, open: ReminderGroupOpen, today: 
   }));
 }
 
+// 读好的行里的字是按语言写好的（日期、标签、默认分类和单位、办公点名），语言、币种变了不能接着用：键里带上 formatSignature()
 function groupKey(open: ReminderGroupOpen): string {
-  return `提醒明细|${open.group}|${open.officeId ?? 'all'}|${open.homeScene ? '家用' : '办公'}|${open.showOffice ? 1 : 0}|${todayStr()}`;
+  return `提醒明细|${open.group}|${open.officeId ?? 'all'}|${open.homeScene ? '家用' : '办公'}|${open.showOffice ? 1 : 0}|${todayStr()}|${formatSignature()}`; // i18n-allow: 缓存的键
 }
 
 function firstKey(open: ReminderGroupOpen): string {
-  return `提醒明细第一段|${open.group}|${open.officeId ?? 'all'}|${open.homeScene ? '家用' : '办公'}|${open.showOffice ? 1 : 0}|${todayStr()}`;
+  return `提醒明细第一段|${open.group}|${open.officeId ?? 'all'}|${open.homeScene ? '家用' : '办公'}|${open.showOffice ? 1 : 0}|${todayStr()}|${formatSignature()}`; // i18n-allow: 缓存的键
 }
 
 /** 第一段：数据没变过、同样条件读过（或正在读）的就用那一份 */

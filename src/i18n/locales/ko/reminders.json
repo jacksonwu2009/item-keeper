@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "보증 만료 임박 기기"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "{{date}} 만료",
+    "threshold": "최소 {{qty}} {{unit}}",
+    "remaining": "{{qty}} {{unit}} 남음",
+    "warrantyDaysLeft_other": "{{count}}일 남음"
+  },
+  "list": {
+    "viewAll_other": "전체 보기 ({{count}}개)",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "이름·분류·보관 위치·바코드로 검색",
+    "scanSearch": "스캔해서 검색",
+    "filtered_other": "{{number}}개 표시",
+    "noFilterMatch": "필터에 맞는 품목이 없습니다",
+    "emptyExpired": "기한이 지난 품목이 없습니다",
+    "emptyExpiring": "기한 임박 품목이 없습니다",
+    "emptyLowStock": "재고 부족 품목이 없습니다",
+    "emptyWarranty": "보증 만료가 임박한 기기가 없습니다"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}}개 기한 임박",
+    "expiredCount_other": "{{count}}개 기한 지남",
+    "lowStockCount_other": "{{count}}개 재고 부족",
+    "warrantyCount_other": "기기 {{count}}대 보증 만료 임박",
+    "expiryLine": "{{name}} {{days}}",
+    "lowStockItem": "{{name}}({{qty}} {{unit}} 남음)",
+    "lowStockLine": "재고 부족: {{names}}",
+    "warrantyLine_other": "{{count}}일 후 보증 만료: {{names}}. 문제가 있으면 보증 기간 안에 수리를 맡기세요",
+    "lineSeparator": "; "
+  }
+}

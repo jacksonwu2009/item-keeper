@@ -1,1 +1,36 @@
-{}
+{
+  "groups": {
+    "warrantyDevices": "Perangkat yang garansinya segera habis"
+  },
+  "row": {
+    "separator": " · ",
+    "expiresOn": "Kedaluwarsa {{date}}",
+    "threshold": "Min. {{qty}} {{unit}}",
+    "remaining": "Sisa {{qty}} {{unit}}",
+    "warrantyDaysLeft_other": "Sisa {{count}} hari"
+  },
+  "list": {
+    "viewAll_other": "Lihat semua {{count}} item",
+    "titleCount": "{{title}} ({{total}})",
+    "titleMatched": "{{title}} ({{matched}}/{{total}})",
+    "search": "Cari berdasarkan nama, kategori, lokasi, atau barcode",
+    "scanSearch": "Pindai untuk mencari",
+    "filtered_other": "{{number}} item tersaring",
+    "noFilterMatch": "Tidak ada yang cocok dengan filter",
+    "emptyExpired": "Saat ini tidak ada barang kedaluwarsa",
+    "emptyExpiring": "Saat ini tidak ada barang yang segera kedaluwarsa",
+    "emptyLowStock": "Saat ini tidak ada barang yang stoknya menipis",
+    "emptyWarranty": "Saat ini tidak ada perangkat yang garansinya segera habis"
+  },
+  "notification": {
+    "expiringCount_other": "{{count}} barang segera kedaluwarsa",
+    "expiredCount_other": "{{count}} barang kedaluwarsa",
+    "lowStockCount_other": "{{count}} barang stoknya menipis",
+    "warrantyCount_other": "Garansi {{count}} perangkat segera habis",
+    "expiryLine": "{{name}}: {{days}}",
+    "lowStockItem": "{{name}} (sisa {{qty}} {{unit}})",
+    "lowStockLine": "Stok menipis: {{names}}",
+    "warrantyLine_other": "Garansi habis {{count}} hari lagi: {{names}}. Ajukan perbaikan selagi masih bergaransi",
+    "lineSeparator": "; "
+  }
+}

@@ -2,10 +2,16 @@
  * 提醒页的列表：每组只显示前几样，其余点「查看全部」；每行的文字尽量短，手机上一行放得下。纯函数，有单测。
  * 鸿蒙版提醒页用同一套规则。
  */
+import { deviceCategoryLabel } from '../i18n/builtins/devices';
+import { categoryLabel, unitLabel } from '../i18n/builtins/stock';
+import { currentLanguage } from '../i18n/current';
+import { formatDate, formatNumber } from '../i18n/format';
+import { i18n } from '../i18n/i18n';
+import type { Language } from '../i18n/languages';
 import { describeDaysLeft } from './dates';
 import { searchKeyword } from './listSearch';
 import type { ExpiryEntry, LowStockEntry } from './reminderPlan';
-import { formatQty } from './stock';
+import { displayQty } from './stock';
 import { warrantyStatus } from './warranty';
 import { compareDefault } from './collate';
 
@@ -17,11 +23,20 @@ export type ReminderGroup = 'expired' | 'expiring' | 'lowStock' | 'warranty';
 
 export const REMINDER_GROUPS: readonly ReminderGroup[] = ['expired', 'expiring', 'lowStock', 'warranty'];
 
-export const REMINDER_GROUP_TITLES: Record<ReminderGroup, string> = {
-  expired: '已过期',
-  expiring: '快到期',
-  lowStock: '库存不足',
-  warranty: '保修快到期的设备',
+/** 各组的标题：按当前语言，读的时候取 */
+export const REMINDER_GROUP_TITLES: Readonly<Record<ReminderGroup, string>> = {
+  get expired() {
+    return i18n.t('common.status.expired');
+  },
+  get expiring() {
+    return i18n.t('common.status.expiring');
+  },
+  get lowStock() {
+    return i18n.t('common.status.lowStock');
+  },
+  get warranty() {
+    return i18n.t('reminders.groups.warrantyDevices');
+  },
 };
 
 export function isReminderGroup(value: unknown): value is ReminderGroup {
@@ -35,14 +50,14 @@ export function previewOf<T>(items: readonly T[], limit: number = REMINDER_PREVI
 
 /** 「查看全部 12 样」 */
 export function moreText(total: number): string {
-  return `查看全部 ${total} 样`;
+  return i18n.t('reminders.list.viewAll', { count: total });
 }
 
-/** 日期：和今天同一年只写月日（11月18日），不同年写全（2027年1月3日） */
-export function shortDateIn(date: string, today: string): string {
+/** 日期：和今天同一年只写月日（11月18日），不同年写全（2027年1月3日）；写法按语言 */
+export function shortDateIn(date: string, today: string, lang: Language = currentLanguage()): string {
   const [year, month, day] = date.split('-').map(Number);
   if (!year || !month || !day) return date;
-  return date.slice(0, 4) === today.slice(0, 4) ? `${month}月${day}日` : `${year}年${month}月${day}日`;
+  return formatDate({ year, month, day }, date.slice(0, 4) === today.slice(0, 4) ? 'monthDay' : 'full', lang);
 }
 
 /** 这一组里食品、日用品都有（明细页显示大类切换）；只有一种就不显示 */
@@ -52,25 +67,37 @@ export function showKindFor(entries: readonly { product: { kind?: string } }[]):
 
 export type RowText = { subtitle: string; chip: string };
 
-/** 下面一行开头写分类、存放位置（没有的不写）；不写大类（明细页上面有大类切换，看分类也知道） */
-function placeOf(product: { category?: string | null; location?: string | null }): (string | null)[] {
-  return [product.category ?? null, product.location ?? null];
+/** 下面一行开头写分类、存放位置（没有的不写；默认分类按语言翻，用户自己填的原样）；不写大类（明细页上面有大类切换，看分类也知道） */
+function placeOf(product: { category?: string | null; location?: string | null }, lang: Language): (string | null)[] {
+  return [product.category ? categoryLabel(product.category, lang) : null, product.location ?? null];
+}
+
+/** 一行的几段用「 · 」连起来（没有的不写） */
+function joinRowParts(parts: readonly (string | null | undefined | false)[]): string {
+  return parts.filter(Boolean).join(i18n.t('reminders.row.separator'));
+}
+
+/** 数量和单位：「2 盒」（默认单位按语言翻） */
+function qtyText(qty: number, unit: string, lang: Language): string {
+  return `${displayQty(qty, lang)} ${unitLabel(unit, lang)}`;
 }
 
 /** 已过期、快到期的一行（提醒首页、明细页）：下面一行写分类、位置、哪天到期，右边标签写还有几天和这批剩多少 */
 export function expiryRowText(entry: ExpiryEntry, today: string): RowText {
-  const subtitle = [...placeOf(entry.product), `${shortDateIn(entry.expiryDate, today)}到期`]
-    .filter(Boolean)
-    .join(' · ');
-  return { subtitle, chip: `${describeDaysLeft(entry.daysLeft)} · ${formatQty(entry.quantity)} ${entry.product.unit}` };
+  const lang = currentLanguage();
+  const subtitle = joinRowParts([...placeOf(entry.product, lang), i18n.t('reminders.row.expiresOn', { date: shortDateIn(entry.expiryDate, today, lang) })]);
+  return { subtitle, chip: joinRowParts([describeDaysLeft(entry.daysLeft), qtyText(entry.quantity, entry.product.unit, lang)]) };
 }
 
 /** 库存不足的一行（提醒首页、明细页）：下面一行写分类、位置、下限，右边标签写剩多少 */
 export function lowStockRowText(entry: LowStockEntry): RowText {
-  const subtitle = [...placeOf(entry.product), `下限 ${formatQty(entry.product.lowStockThreshold ?? 0)} ${entry.unit}`]
-    .filter(Boolean)
-    .join(' · ');
-  return { subtitle, chip: `剩 ${formatQty(entry.qty)} ${entry.unit}` };
+  const lang = currentLanguage();
+  const unit = unitLabel(entry.unit, lang);
+  const threshold = i18n.t('reminders.row.threshold', { qty: displayQty(entry.product.lowStockThreshold ?? 0, lang), unit });
+  return {
+    subtitle: joinRowParts([...placeOf(entry.product, lang), threshold]),
+    chip: i18n.t('reminders.row.remaining', { qty: displayQty(entry.qty, lang), unit }),
+  };
 }
 
 /** 库存不足按缺得多少排：一点没有的在前，再按剩下的占下限的比例从小到大 */
@@ -94,9 +121,22 @@ export function warrantySoonDevices<T extends { warrantyUntil: string | null }>(
     .sort((left, right) => left.daysLeft - right.daysLeft);
 }
 
+/**
+ * 保修快到期那一行的说明（提醒首页、明细页）：办公点名（全部办公点、不止一个办公点时写，调用方给已经按语言写好的名字，不写给 null）、
+ * 类别（默认类别按语言翻，用户自己填的原样）、保修到哪天
+ */
+export function warrantyRowSubtitle(device: { category: string | null; warrantyUntil: string | null }, today: string, officeName: string | null): string {
+  const lang = currentLanguage();
+  return joinRowParts([
+    officeName,
+    device.category && deviceCategoryLabel(device.category, lang),
+    device.warrantyUntil && i18n.t('common.warrantyUntil', { date: shortDateIn(device.warrantyUntil, today, lang) }),
+  ]);
+}
+
 /** 保修快到期那一行的标签：「剩 12 天」/「今天到期」 */
 export function warrantyChipText(daysLeft: number): string {
-  return daysLeft > 0 ? `剩 ${daysLeft} 天` : '今天到期';
+  return daysLeft > 0 ? i18n.t('reminders.row.warrantyDaysLeft', { count: daysLeft }) : i18n.t('common.dates.dueToday');
 }
 
 /**
@@ -111,10 +151,14 @@ export function filterReminderItems<T extends { searchText: string | null }>(ite
 
 /** 明细页标题：没在搜时「已过期（208）」，搜的时候「已过期（3/208）」（搜到几条/一共几条）；matched 为 null 是没在搜 */
 export function reminderGroupTitle(title: string, total: number, matched: number | null): string {
-  return matched === null ? `${title}（${total}）` : `${title}（${matched}/${total}）`;
+  const lang = currentLanguage();
+  const totalText = formatNumber(total, lang);
+  return matched === null
+    ? i18n.t('reminders.list.titleCount', { title, total: totalText })
+    : i18n.t('reminders.list.titleMatched', { title, matched: formatNumber(matched, lang), total: totalText });
 }
 
 /** 搜不到时的提示：「没有找到「可乐」」 */
 export function noMatchTitle(query: string): string {
-  return `没有找到「${query.trim()}」`;
+  return i18n.t('common.noMatch', { keyword: query.trim() });
 }
