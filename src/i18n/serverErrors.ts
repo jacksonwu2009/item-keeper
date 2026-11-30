@@ -1,5 +1,5 @@
 import { hasText, textIn } from './i18n';
-import type { Language } from './languages';
+import { SOURCE_LANGUAGE, type Language } from './languages';
 
 /**
  * 服务端回的错误、提醒怎么写给用户看（docs/i18n.md「服务端的错误」）。纯函数，有单测。
@@ -16,7 +16,8 @@ import type { Language } from './languages';
  * 翻译：locales/<语言>/errors.json 里按编号放（common.line_rejected → errors.common.line_rejected，JSON 里套两层），
  * 插值写成 {{line}}、{{inner}}。先翻 inner，再填进外层的 {{inner}}。
  * 任何一层没有编号、或者编号在文案里找不到（服务端新加的、App 还没翻），整句用中文原文；原文也没有写 errors.unknown。
- * 插值里有 field（字段的英文名）、errors.json 的 fields 下有这个字段的译名时，用译名替换服务端给的中文 label。
+ * 插值里有 field（字段的英文名）、errors.json 的 fields 下有这个字段的译名时，用译名替换服务端给的中文 label；
+ * 简体中文不换，照用服务端的 label（比译名具体）。
  */
 
 /** 编号、插值、里面一层：推送被拒的结果、接口错误（messageCode 换成 code 以后）、导入预览的 messageCodes[j] 都是这个样子 */
@@ -58,8 +59,9 @@ function plainParams(params: Record<string, unknown> | null | undefined, languag
     if (typeof value === 'string' || typeof value === 'number') out[key] = value;
     else if (typeof value === 'boolean') out[key] = String(value);
   }
-  // 字段名：服务端的 label 是中文，有译名就换成译名
-  if (typeof out.field === 'string' && hasText(`errors.fields.${out.field}`, language)) {
+  // 字段名：服务端的 label 是中文，有译名就换成译名。简体中文照用 label：一个 field 可能对应好几个 label
+  // （id 有部门编号、设备编号……），译名只能写通用的说法，服务端的更具体
+  if (language !== SOURCE_LANGUAGE && typeof out.field === 'string' && hasText(`errors.fields.${out.field}`, language)) {
     out.label = textIn(language, `errors.fields.${out.field}`);
   }
   return out;
