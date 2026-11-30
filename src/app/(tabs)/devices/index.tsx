@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams, useScrollToTop } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, SectionList, View, type SectionListRenderItem } from 'react-native';
 import { Text } from '../../../components/Text';
 
@@ -10,6 +11,7 @@ import { SwipeRow, UndoBar } from '../../../components/SwipeRow';
 import { Chip, ChoiceChips, Empty, LARGE_TITLE_SCROLL_INSET, LIST_PRESS_DELAY, ListActions, SearchField, Segmented } from '../../../components/ui';
 import {
   deleteDevice,
+  HOLDER_SEPARATOR,
   listActiveAssignments,
   listDevices,
   type ActiveAssignment,
@@ -19,7 +21,10 @@ import { useFocusData } from '../../../hooks/useFocusData';
 import { usePendingDelete } from '../../../hooks/usePendingDelete';
 import { useOffice } from '../../../hooks/useOffice';
 import { useScene } from '../../../hooks/useScene';
-import { diffDays, formatDate, todayStr } from '../../../lib/dates';
+import { deviceCategoryLabel } from '../../../i18n/builtins/devices';
+import { formatDate } from '../../../i18n/format';
+import { useFormat } from '../../../i18n/locale';
+import { diffDays, todayStr } from '../../../lib/dates';
 import { describeConfig } from '../../../lib/devicePresets';
 import { deviceSearchText, searchKeyword } from '../../../lib/listSearch';
 import { rescheduleReminders } from '../../../lib/notifications';
@@ -39,6 +44,8 @@ type PersonSection = { title: string; data: ActiveAssignment[] };
 
 export default function DevicesScreen() {
   const deviceStyles = useDeviceStyles();
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const db = useSQLiteContext();
   const office = useOffice();
   // 已经在这个标签时再点一下底部标签，列表回到顶部。按设备看、按人看是两个列表，同一时间只显示一个，滚正在显示的那个
@@ -114,7 +121,12 @@ export default function DevicesScreen() {
       if (filter === 'in' && device.quantity - device.outQty <= 0) return false;
       if (filter === 'warrantySoon' && warrantyStatus(device.warrantyUntil, today)?.level !== 'soon') return false;
       if (filter === 'warrantyExpired' && warrantyStatus(device.warrantyUntil, today)?.level !== 'expired') return false;
-      return !keyword || deviceSearchText(device).includes(keyword);
+      // 类别按存的原值和显示的译名都能搜到
+      return (
+        !keyword ||
+        deviceSearchText(device).includes(keyword) ||
+        deviceCategoryLabel(device.category, lang).toLowerCase().includes(keyword)
+      );
     });
     const groups = new Map<string, DeviceSummary[]>();
     for (const device of matched) {
@@ -122,8 +134,9 @@ export default function DevicesScreen() {
       list.push(device);
       groups.set(device.category, list);
     }
-    return Array.from(groups, ([title, data]) => ({ title, data }));
-  }, [devices, filter, keyword, today]);
+    // 分组按存的类别原值，标题显示译名
+    return Array.from(groups, ([category, data]) => ({ title: deviceCategoryLabel(category, lang), data }));
+  }, [devices, filter, keyword, today, lang]);
 
   const personSections = useMemo(() => {
     const groups = new Map<string, ActiveAssignment[]>();
@@ -139,6 +152,7 @@ export default function DevicesScreen() {
 
   const removeDevice = deletion.remove;
   const officeName = office.officeName;
+  const separator = t('format.listSeparator');
   const renderDevice = useCallback<SectionListRenderItem<DeviceSummary, DeviceSection>>(
     ({ item }) => (
       <DeviceRow
@@ -146,10 +160,11 @@ export default function DevicesScreen() {
         home={home}
         today={today}
         officeName={showOffice ? officeName(item.officeId) : null}
+        holders={item.holders ? item.holders.split(HOLDER_SEPARATOR).join(separator) : null}
         onDelete={removeDevice}
       />
     ),
-    [home, today, showOffice, officeName, removeDevice],
+    [home, today, showOffice, officeName, separator, removeDevice],
   );
   const renderPerson = useCallback<SectionListRenderItem<ActiveAssignment, PersonSection>>(
     ({ item }) => <PersonRow item={item} today={today} officeName={showOffice ? officeName(item.officeId) : null} />,
@@ -163,7 +178,7 @@ export default function DevicesScreen() {
   const header = (
     <View style={deviceStyles.header}>
       <ListActions
-        scanTitle="扫码录入"
+        scanTitle={t('devices.list.scanToAdd')}
         onScan={() => router.push({ pathname: '/scan', params: { mode: 'device' } })}
         onAdd={() => router.push('/device/new')}
       />
@@ -171,7 +186,13 @@ export default function DevicesScreen() {
         <>
           {/* 照鸿蒙版的顺序：搜索框、按设备 / 按使用人、筛选，统计数字贴着下面的列表 */}
           <SearchField
-            placeholder={home ? '搜索名称、型号、序列号或谁在用' : mode === 'device' ? '搜索名称、型号、序列号或使用人' : '搜索使用人或设备'}
+            placeholder={
+              home
+                ? t('devices.list.searchDevicesHome')
+                : mode === 'device'
+                  ? t('devices.list.searchDevices')
+                  : t('devices.list.searchPeople')
+            }
             value={query}
             onChangeText={setQuery}
             clearButtonMode="while-editing"
@@ -179,8 +200,8 @@ export default function DevicesScreen() {
           {home ? null : (
             <Segmented
               options={[
-                { value: 'device', label: '按设备' },
-                { value: 'person', label: '按使用人' },
+                { value: 'device', label: t('devices.list.byDevice') },
+                { value: 'person', label: t('devices.list.byPerson') },
               ]}
               value={mode}
               onChange={setMode}
@@ -189,9 +210,9 @@ export default function DevicesScreen() {
           {home ? (
             <ChoiceChips
               options={[
-                { value: 'all', label: '全部' },
-                { value: 'warrantySoon', label: '保修快到期' },
-                { value: 'warrantyExpired', label: '已过保' },
+                { value: 'all', label: t('devices.list.filterAll') },
+                { value: 'warrantySoon', label: t('devices.list.filterWarrantySoon') },
+                { value: 'warrantyExpired', label: t('devices.list.filterWarrantyExpired') },
               ]}
               value={filter}
               onChange={setFilter}
@@ -199,9 +220,9 @@ export default function DevicesScreen() {
           ) : mode === 'device' ? (
             <ChoiceChips
               options={[
-                { value: 'all', label: '全部' },
-                { value: 'out', label: '有借出' },
-                { value: 'in', label: '有在库' },
+                { value: 'all', label: t('devices.list.filterAll') },
+                { value: 'out', label: t('devices.list.filterOut') },
+                { value: 'in', label: t('devices.list.filterIn') },
               ]}
               value={filter}
               onChange={setFilter}
@@ -209,10 +230,17 @@ export default function DevicesScreen() {
           ) : null}
           <Text style={deviceStyles.summary}>
             {home
-              ? `共 ${devices.length} 种设备，${totalQty} 件${warrantySoon ? `；${warrantySoon} 种保修 30 天内到期` : ''}`
-              : `共 ${devices.length} 种设备，${totalQty} 件；借出 ${totalOut} 件`}
+              ? t('devices.list.summaryHome', {
+                  kinds: t('devices.list.kinds', { count: devices.length }),
+                  pieces: t('devices.pieces', { count: totalQty }),
+                }) + (warrantySoon ? t('devices.list.warrantySoonCount', { count: warrantySoon }) : '')
+              : t('devices.list.summary', {
+                  kinds: t('devices.list.kinds', { count: devices.length }),
+                  pieces: t('devices.pieces', { count: totalQty }),
+                  out: t('devices.list.out', { count: totalOut }),
+                })}
           </Text>
-          {mode === 'device' ? <Text style={deviceStyles.gestureHint}>点开看详情，长按编辑，向左滑删除</Text> : null}
+          {mode === 'device' ? <Text style={deviceStyles.gestureHint}>{t('devices.list.gestureHint')}</Text> : null}
         </>
       ) : null}
     </View>
@@ -221,23 +249,23 @@ export default function DevicesScreen() {
   const empty = !loaded ? undefined : devices.length === 0 ? (
     <Empty
       icon="laptop-outline"
-      title="还没有设备"
-      text={
-        home
-          ? '把电视、冰箱、手机、电脑这些登记进来，记下哪天买的、保修到哪天；保修快到期时会提醒。'
-          : '把电脑、显示器、键鼠这些登记进来，记下型号和数量；谁领走、哪天领、哪天还，都在设备详情里登记。'
-      }
+      title={t('devices.list.emptyTitle')}
+      text={home ? t('devices.list.emptyTextHome') : t('devices.list.emptyText')}
     />
   ) : (
     <Empty
       icon={mode === 'person' ? 'people-outline' : 'search-outline'}
-      title={mode === 'person' && !keyword ? '现在没有人借着设备' : '没有符合条件的'}
+      title={mode === 'person' && !keyword ? t('devices.list.nobodyBorrowing') : t('devices.list.noMatch')}
     />
   );
 
   const undoBar = deletion.pending ? (
     <UndoBar
-      text={home ? `已删除「${deletion.pending.label}」` : `已删除「${deletion.pending.label}」和它的领用记录`}
+      text={
+        home
+          ? t('devices.list.deletedHome', { name: deletion.pending.label })
+          : t('devices.list.deleted', { name: deletion.pending.label })
+      }
       onUndo={deletion.undo}
     />
   ) : null;
@@ -306,7 +334,14 @@ function renderDeviceHeader({ section }: { section: DeviceSection }) {
 }
 
 function renderPersonHeader({ section }: { section: PersonSection }) {
-  return <SectionHeader title={`${section.title} · ${section.data.reduce((sum, item) => sum + item.quantity, 0)} 件`} />;
+  return <PersonSectionHeader section={section} />;
+}
+
+/** 按使用人看的分组标题：「李雷 · 2 件」 */
+function PersonSectionHeader({ section }: { section: PersonSection }) {
+  const { t } = useTranslation();
+  const pieces = t('devices.pieces', { count: section.data.reduce((sum, item) => sum + item.quantity, 0) });
+  return <SectionHeader title={t('devices.list.personHeader', { name: section.title, pieces })} />;
 }
 
 function SectionHeader({ title }: { title: string }) {
@@ -334,6 +369,7 @@ const DeviceRow = memo(function DeviceRow({
   home,
   today,
   officeName,
+  holders,
   onDelete,
 }: {
   item: DeviceSummary;
@@ -341,16 +377,24 @@ const DeviceRow = memo(function DeviceRow({
   today: string;
   /** 看全部办公点、又有不止一个办公点时写上是哪个办公点的；否则 null */
   officeName: string | null;
+  /** 使用人（用当前语言的分隔符连好）；没人用时 null */
+  holders: string | null;
   onDelete: (id: number, name: string) => void;
 }) {
   const colors = useColors();
   const deviceStyles = useDeviceStyles();
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   const available = item.quantity - item.outQty;
   const warranty = warrantyStatus(item.warrantyUntil, today);
   const config = describeConfig(item);
   return (
     <SwipeRow
-      accessibilityLabel={home ? `${item.name}，共 ${item.quantity} 件` : `${item.name}，在库 ${available} 件，共 ${item.quantity} 件`}
+      accessibilityLabel={
+        home
+          ? t('devices.list.rowLabelHome', { name: item.name, total: item.quantity })
+          : t('devices.list.rowLabel', { name: item.name, available, total: item.quantity })
+      }
       onPress={() => openDevice(item.id)}
       onLongPress={() => router.push({ pathname: '/device/edit/[id]', params: { id: String(item.id) } })}
       onDelete={() => onDelete(item.id, item.name)}
@@ -367,14 +411,14 @@ const DeviceRow = memo(function DeviceRow({
             {[officeName, config, item.model, item.serialNo && `SN ${item.serialNo}`].filter(Boolean).join(' · ')}
           </Text>
         ) : null}
-        {item.holders ? (
+        {holders ? (
           <Text style={deviceStyles.holders} numberOfLines={1}>
-            {home ? '谁在用' : '使用人'}：{item.holders}
+            {home ? t('devices.list.holdersHome', { names: holders }) : t('devices.list.holders', { names: holders })}
           </Text>
         ) : null}
         {home && item.purchaseDate ? (
           <Text style={deviceStyles.meta} numberOfLines={1}>
-            {formatDate(item.purchaseDate)} 买的
+            {t('devices.list.purchasedOn', { date: formatDate(item.purchaseDate, 'full', lang) })}
           </Text>
         ) : null}
         {/* 家庭场景保修是重点：没过保的也写保修到哪天 */}
@@ -390,13 +434,13 @@ const DeviceRow = memo(function DeviceRow({
       {home ? (
         item.quantity > 1 ? (
           <View style={deviceStyles.countBox}>
-            <Text style={deviceStyles.meta}>共 {item.quantity}</Text>
+            <Text style={deviceStyles.meta}>{t('devices.list.totalCount', { total: item.quantity })}</Text>
           </View>
         ) : null
       ) : (
         <View style={deviceStyles.countBox}>
-          <Chip text={`在库 ${available}`} tone={available > 0 ? 'ok' : 'neutral'} />
-          <Text style={deviceStyles.meta}>共 {item.quantity}</Text>
+          <Chip text={t('devices.list.inStockChip', { available })} tone={available > 0 ? 'ok' : 'neutral'} />
+          <Text style={deviceStyles.meta}>{t('devices.list.totalCount', { total: item.quantity })}</Text>
         </View>
       )}
       <Ionicons name="chevron-forward" size={18} color={colors.faint} />
@@ -415,6 +459,8 @@ const PersonRow = memo(function PersonRow({
   officeName: string | null;
 }) {
   const deviceStyles = useDeviceStyles();
+  const { t } = useTranslation();
+  const { lang } = useFormat();
   return (
     <Pressable
       onPress={() => openDevice(item.deviceId)}
@@ -427,12 +473,16 @@ const PersonRow = memo(function PersonRow({
           {item.quantity > 1 ? ` ×${item.quantity}` : ''}
         </Text>
         <Text style={deviceStyles.meta} numberOfLines={1}>
-          {[officeName, item.category, item.deviceModel].filter(Boolean).join(' · ')}
+          {[officeName, deviceCategoryLabel(item.category, lang), item.deviceModel].filter(Boolean).join(' · ')}
         </Text>
       </View>
       <View style={deviceStyles.dateBox}>
-        <Text style={deviceStyles.dateText}>{formatDate(item.issuedOn)} 领取</Text>
-        <Text style={deviceStyles.meta}>已用 {Math.max(0, diffDays(today, item.issuedOn))} 天</Text>
+        <Text style={deviceStyles.dateText}>
+          {t('devices.assignment.issuedOnDate', { date: formatDate(item.issuedOn, 'full', lang) })}
+        </Text>
+        <Text style={deviceStyles.meta}>
+          {t('devices.assignment.daysUsed', { count: Math.max(0, diffDays(today, item.issuedOn)) })}
+        </Text>
       </View>
     </Pressable>
   );

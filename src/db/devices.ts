@@ -1,9 +1,17 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { i18n } from '../i18n/i18n';
 import { todayStr } from '../lib/dates';
 import type { Accessory } from '../lib/warranty';
 
-export const DEVICE_CATEGORIES = ['笔记本', '台式机', '显示器', '键盘', '鼠标', '耳机', '扩展坞', '充电器', '手机', '平板', '其他'];
+/** 内置类别（办公场景）：存的是简体中文原值，显示时按语言翻（i18n/builtins/devices） */
+export const DEVICE_CATEGORIES = ['笔记本', '台式机', '显示器', '键盘', '鼠标', '耳机', '扩展坞', '充电器', '手机', '平板', '其他']; // i18n-allow: 存库的值
+
+/** 没填类别时存的类别 */
+export const DEFAULT_DEVICE_CATEGORY = '其他'; // i18n-allow: 存库的值
+
+/** holders 里拼使用人名字用的分隔符；显示时按 HOLDER_SEPARATOR 拆开，再用当前语言的分隔符连 */
+export const HOLDER_SEPARATOR = '、'; // i18n-allow: 数据里的分隔符，不是界面文案
 
 export type Device = {
   id: number;
@@ -29,7 +37,7 @@ export type Device = {
 export type DeviceSummary = Device & {
   /** 正在被领用（还没退还）的数量 */
   outQty: number;
-  /** 当前使用人，用「、」连接 */
+  /** 当前使用人，用 HOLDER_SEPARATOR 连接 */
   holders: string | null;
 };
 
@@ -101,7 +109,7 @@ export async function listDevices(db: SQLiteDatabase, officeId: number | null = 
   return db.getAllAsync<DeviceSummary>(
     `SELECT ${DEVICE_COLUMNS},
             COALESCE(SUM(CASE WHEN a.returned_on IS NULL THEN a.quantity END), 0) AS outQty,
-            GROUP_CONCAT(CASE WHEN a.returned_on IS NULL THEN a.person END, '、') AS holders
+            GROUP_CONCAT(CASE WHEN a.returned_on IS NULL THEN a.person END, '${HOLDER_SEPARATOR}') AS holders
        FROM device d
        LEFT JOIN device_assignment a ON a.device_id = d.id
       WHERE ? IS NULL OR d.office_id = ?
@@ -153,7 +161,7 @@ export async function listPeople(db: SQLiteDatabase): Promise<string[]> {
 function deviceParams(input: DeviceInput) {
   return [
     input.officeId,
-    input.category.trim() || '其他',
+    input.category.trim() || DEFAULT_DEVICE_CATEGORY,
     input.name.trim(),
     emptyToNull(input.model),
     emptyToNull(input.serialNo),
@@ -286,9 +294,9 @@ export async function outQuantity(db: SQLiteDatabase, deviceId: number, excludeA
 /** 领用。超出在库数量时抛错，错误信息直接给用户看。 */
 export async function issueDevice(db: SQLiteDatabase, deviceId: number, input: AssignmentInput): Promise<void> {
   const device = await getDevice(db, deviceId);
-  if (!device) throw new Error('设备不存在');
+  if (!device) throw new Error(i18n.t('devices.error.notFound'));
   const available = device.quantity - (await outQuantity(db, deviceId));
-  if (input.quantity > available) throw new Error(`在库只剩 ${available} 件，不能领用 ${input.quantity} 件`);
+  if (input.quantity > available) throw new Error(i18n.t('devices.error.notEnoughInStock', { available, quantity: input.quantity }));
   await db.runAsync(
     `INSERT INTO device_assignment (device_id, person, quantity, issued_on, returned_on, note)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -305,11 +313,13 @@ export async function returnDevice(
   quantity?: number,
 ): Promise<void> {
   const assignment = await getAssignment(db, assignmentId);
-  if (!assignment) throw new Error('领用记录不存在');
+  if (!assignment) throw new Error(i18n.t('devices.error.assignmentNotFound'));
   if (assignment.returnedOn) return;
-  if (returnedOn < assignment.issuedOn) throw new Error('退还日期不能早于领取日期');
+  if (returnedOn < assignment.issuedOn) throw new Error(i18n.t('devices.error.returnBeforeIssue'));
   const returnQty = quantity === undefined ? assignment.quantity : Math.floor(quantity);
-  if (returnQty < 1 || returnQty > assignment.quantity) throw new Error(`退还数量应在 1 到 ${assignment.quantity} 之间`);
+  if (returnQty < 1 || returnQty > assignment.quantity) {
+    throw new Error(i18n.t('devices.error.returnQuantityRange', { max: assignment.quantity }));
+  }
 
   await db.withTransactionAsync(async () => {
     if (returnQty === assignment.quantity) {
@@ -350,7 +360,7 @@ export async function setDeviceHolder(
   if (name && open.length === 1 && open[0].person === name) return;
   if (!name && open.length === 0) return;
   // 办公场景记的使用人没限长；只在要新记一条时查
-  if (name && name.length > HOLDER_NAME_MAX) throw new Error(`名字最多 ${HOLDER_NAME_MAX} 个字`);
+  if (name && name.length > HOLDER_NAME_MAX) throw new Error(i18n.t('devices.error.holderNameTooLong', { max: HOLDER_NAME_MAX }));
   await db.withTransactionAsync(async () => {
     for (const row of open) {
       await db.runAsync('UPDATE device_assignment SET returned_on = ? WHERE id = ?', [
@@ -370,12 +380,12 @@ export async function setDeviceHolder(
 
 export async function updateAssignment(db: SQLiteDatabase, id: number, input: AssignmentInput): Promise<void> {
   const assignment = await getAssignment(db, id);
-  if (!assignment) throw new Error('领用记录不存在');
-  if (input.returnedOn && input.returnedOn < input.issuedOn) throw new Error('退还日期不能早于领取日期');
+  if (!assignment) throw new Error(i18n.t('devices.error.assignmentNotFound'));
+  if (input.returnedOn && input.returnedOn < input.issuedOn) throw new Error(i18n.t('devices.error.returnBeforeIssue'));
   if (!input.returnedOn) {
     const device = await getDevice(db, assignment.deviceId);
     const available = (device?.quantity ?? 0) - (await outQuantity(db, assignment.deviceId, id));
-    if (input.quantity > available) throw new Error(`在库只剩 ${available} 件，不能领用 ${input.quantity} 件`);
+    if (input.quantity > available) throw new Error(i18n.t('devices.error.notEnoughInStock', { available, quantity: input.quantity }));
   }
   await db.runAsync(
     `UPDATE device_assignment SET person = ?, quantity = ?, issued_on = ?, returned_on = ?, note = ? WHERE id = ?`,

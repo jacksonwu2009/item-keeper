@@ -2,8 +2,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { ALL_OFFICES, getCurrentOfficeId, listOffices, setCurrentOfficeId, type Office } from '../db/offices';
+import { officeDisplayName } from '../i18n/builtins/offices';
+import { useFormat } from '../i18n/locale';
 
 type OfficeState = {
+  /** 办公点列表；name 是存的原名（「默认办公点」也是中文原值），显示用 officeName(id) */
   offices: Office[];
   /** 当前选中的办公点 id，ALL_OFFICES（0）表示全部 */
   currentId: number;
@@ -11,10 +14,11 @@ type OfficeState = {
   filterId: number | null;
   /** 新建物品、设备时默认放进哪个办公点 */
   defaultId: number;
-  /** 当前选中的办公点名称；全部时为 null */
+  /** 当前选中的办公点显示名（按当前语言）；全部时为 null */
   currentName: string | null;
   /** 不止一个办公点时才需要显示办公点相关的界面 */
   multiple: boolean;
+  /** 办公点的显示名：库里建的「默认办公点」按当前语言翻，改过名的原样（i18n/builtins/offices） */
   officeName: (id: number) => string;
   select: (id: number) => Promise<void>;
   reload: () => Promise<void>;
@@ -42,6 +46,7 @@ function keepIfSame(previous: Office[], next: Office[]): Office[] {
  */
 export function OfficeProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
+  const { lang } = useFormat();
   const [offices, setOffices] = useState<Office[]>([]);
   const [currentId, setCurrentId] = useState(ALL_OFFICES);
   const [ready, setReady] = useState(false);
@@ -84,19 +89,22 @@ export function OfficeProvider({ children }: { children: ReactNode }) {
       currentId,
       filterId: current ? current.id : null,
       defaultId: current?.id ?? offices[0]?.id ?? 1,
-      currentName: current?.name ?? null,
+      currentName: current ? officeDisplayName(current.name, lang) : null,
       multiple: offices.length > 1,
-      officeName: (id: number) => offices.find((office) => office.id === id)?.name ?? '',
+      officeName: (id: number) => {
+        const name = offices.find((office) => office.id === id)?.name;
+        return name ? officeDisplayName(name, lang) : '';
+      },
       select,
       reload,
     };
-  }, [offices, currentId, select, reload]);
+  }, [offices, currentId, select, reload, lang]);
 
   return <OfficeContext.Provider value={value}>{ready ? children : null}</OfficeContext.Provider>;
 }
 
 export function useOffice(): OfficeState {
   const value = useContext(OfficeContext);
-  if (!value) throw new Error('useOffice 必须在 OfficeProvider 里用');
+  if (!value) throw new Error('useOffice 必须在 OfficeProvider 里用'); // i18n-allow: 开发用的报错
   return value;
 }

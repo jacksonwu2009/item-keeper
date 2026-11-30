@@ -11,7 +11,8 @@
       "personNotePlaceholder": "メモ（任意）",
       "assignmentRecords": "貸出記録",
       "placeField": "拠点",
-      "allPlaces": "すべての拠点"
+      "allPlaces": "すべての拠点",
+      "placeLabel": "拠点"
     },
     "home": {
       "place": "場所",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "メモ（任意、例：続柄）",
       "assignmentRecords": "「使用者」の記録",
       "placeField": "場所",
-      "allPlaces": "すべての場所"
+      "allPlaces": "すべての場所",
+      "placeLabel": "場所"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "{{date}}より前にはできません",
     "timeHint": "時刻は 09:30 のように入力してください",
     "noSuchTime": "存在しない時刻です。時刻は 09:30 のように入力してください"
-  }
+  },
+  "cancel": "キャンセル",
+  "delete": "削除",
+  "save": "保存",
+  "edit": "編集",
+  "add": "追加",
+  "saveFailed": "保存できませんでした。もう一度お試しください",
+  "addFailed": "追加できませんでした。もう一度お試しください",
+  "deleteFailed": "削除できませんでした。もう一度お試しください"
 }

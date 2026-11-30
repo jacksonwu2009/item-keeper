@@ -11,7 +11,8 @@
       "personNotePlaceholder": "Note (optional)",
       "assignmentRecords": "checkout records",
       "placeField": "Office",
-      "allPlaces": "All offices"
+      "allPlaces": "All offices",
+      "placeLabel": "Office"
     },
     "home": {
       "place": "Places",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "Note (optional), e.g. relationship",
       "assignmentRecords": "who's-using records",
       "placeField": "Place",
-      "allPlaces": "All places"
+      "allPlaces": "All places",
+      "placeLabel": "Place"
     }
   },
   "scene": {
@@ -175,5 +177,13 @@
     "notBefore": "Can't be earlier than {{date}}",
     "timeHint": "Enter times like 09:30",
     "noSuchTime": "There's no such time. Enter times like 09:30"
-  }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "edit": "Edit",
+  "add": "Add",
+  "saveFailed": "Couldn’t save. Try again",
+  "addFailed": "Couldn’t add. Try again",
+  "deleteFailed": "Couldn’t delete. Try again"
 }

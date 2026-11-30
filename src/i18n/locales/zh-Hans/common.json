@@ -11,7 +11,8 @@
       "personNotePlaceholder": "备注（选填）",
       "assignmentRecords": "领用记录",
       "placeField": "办公点",
-      "allPlaces": "全部办公点"
+      "allPlaces": "全部办公点",
+      "placeLabel": "办公点"
     },
     "home": {
       "place": "地点",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "备注（选填），如 关系",
       "assignmentRecords": "「谁在用」记录",
       "placeField": "地点",
-      "allPlaces": "全部地点"
+      "allPlaces": "全部地点",
+      "placeLabel": "地点"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "不能早于{{date}}",
     "timeHint": "时间写成 09:30 这样",
     "noSuchTime": "没有这个时间，时间写成 09:30 这样"
-  }
+  },
+  "cancel": "取消",
+  "delete": "删除",
+  "save": "保存",
+  "edit": "编辑",
+  "add": "添加",
+  "saveFailed": "保存失败，请重试",
+  "addFailed": "添加失败，请重试",
+  "deleteFailed": "删除失败，请重试"
 }

@@ -11,7 +11,8 @@
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ)",
       "assignmentRecords": "บันทึกการเบิกใช้",
       "placeField": "สำนักงาน",
-      "allPlaces": "ทุกสำนักงาน"
+      "allPlaces": "ทุกสำนักงาน",
+      "placeLabel": "สำนักงาน"
     },
     "home": {
       "place": "สถานที่",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "หมายเหตุ (ไม่บังคับ) เช่น ความสัมพันธ์",
       "assignmentRecords": "บันทึก \"ใครกำลังใช้\"",
       "placeField": "สถานที่",
-      "allPlaces": "ทุกสถานที่"
+      "allPlaces": "ทุกสถานที่",
+      "placeLabel": "สถานที่"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "ต้องไม่ก่อน {{date}}",
     "timeHint": "กรอกเวลาแบบ 09:30",
     "noSuchTime": "ไม่มีเวลานี้ กรอกเวลาแบบ 09:30"
-  }
+  },
+  "cancel": "ยกเลิก",
+  "delete": "ลบ",
+  "save": "บันทึก",
+  "edit": "แก้ไข",
+  "add": "เพิ่ม",
+  "saveFailed": "บันทึกไม่สำเร็จ ลองอีกครั้ง",
+  "addFailed": "เพิ่มไม่สำเร็จ ลองอีกครั้ง",
+  "deleteFailed": "ลบไม่สำเร็จ ลองอีกครั้ง"
 }

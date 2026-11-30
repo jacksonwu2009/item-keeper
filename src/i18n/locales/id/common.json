@@ -11,7 +11,8 @@
       "personNotePlaceholder": "Catatan (opsional)",
       "assignmentRecords": "catatan peminjaman",
       "placeField": "Kantor",
-      "allPlaces": "Semua kantor"
+      "allPlaces": "Semua kantor",
+      "placeLabel": "Kantor"
     },
     "home": {
       "place": "Lokasi",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "Catatan (opsional), mis. hubungan",
       "assignmentRecords": "catatan \"siapa yang memakai\"",
       "placeField": "Lokasi",
-      "allPlaces": "Semua lokasi"
+      "allPlaces": "Semua lokasi",
+      "placeLabel": "Lokasi"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "Tidak boleh sebelum {{date}}",
     "timeHint": "Tulis waktu seperti 09:30",
     "noSuchTime": "Waktu ini tidak ada. Tulis waktu seperti 09:30"
-  }
+  },
+  "cancel": "Batal",
+  "delete": "Hapus",
+  "save": "Simpan",
+  "edit": "Ubah",
+  "add": "Tambah",
+  "saveFailed": "Gagal menyimpan, coba lagi",
+  "addFailed": "Gagal menambah, coba lagi",
+  "deleteFailed": "Gagal menghapus, coba lagi"
 }

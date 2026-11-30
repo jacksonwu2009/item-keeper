@@ -6,6 +6,9 @@
  * 纯函数，有单测。
  */
 
+import { builtinLabel, defineBuiltins } from '../i18n/builtins';
+import { i18n, fixedT } from '../i18n/i18n';
+import type { Language } from '../i18n/languages';
 import type { Accessory } from './warranty';
 
 export type DevicePreset = {
@@ -18,45 +21,98 @@ export type DevicePreset = {
   accessories: Accessory[];
 };
 
+// 存库的类别原值（显示时按 i18n/builtins/devices 翻）
+const LAPTOP = '笔记本'; // i18n-allow: 存库的值
+const DESKTOP = '台式机'; // i18n-allow: 存库的值
+const COMPUTER = '电脑'; // i18n-allow: 存库的值
+const MONITOR = '显示器'; // i18n-allow: 存库的值
+const KEYBOARD = '键盘'; // i18n-allow: 存库的值
+const MOUSE = '鼠标'; // i18n-allow: 存库的值
+
 /** 这些类别显示芯片、内存、硬盘 */
-export const CONFIG_CATEGORIES = ['笔记本', '台式机', '电脑'];
+export const CONFIG_CATEGORIES = [LAPTOP, DESKTOP, COMPUTER];
 
-/** 家庭场景的设备类别（办公场景是 db/devices 的 DEVICE_CATEGORIES）。「电脑」显示芯片、内存、硬盘 */
-export const HOME_DEVICE_CATEGORIES = ['电视', '冰箱', '洗衣机', '空调', '热水器', '厨房电器', '手机', '平板', '电脑', '相机', '路由器', '其他'];
+/** 家庭场景的设备类别（办公场景是 db/devices 的 DEVICE_CATEGORIES）。存的是简体中文原值，显示时按语言翻。「电脑」显示芯片、内存、硬盘 */
+export const HOME_DEVICE_CATEGORIES = ['电视', '冰箱', '洗衣机', '空调', '热水器', '厨房电器', '手机', '平板', '电脑', '相机', '路由器', '其他']; // i18n-allow: 存库的值
 
-/** 家庭场景配件的常用名（办公场景见 DeviceForm 的 ACCESSORY_SUGGESTIONS） */
-export const HOME_ACCESSORY_SUGGESTIONS = ['遥控器', '充电器', '电源线', '数据线', '说明书', '保修卡', '包装盒'];
+/** 家庭场景配件的常用名（文案键；办公场景见 DeviceForm 的 ACCESSORY_SUGGESTIONS）：点了按当前语言填进配件名称框 */
+export const HOME_ACCESSORY_SUGGESTIONS = [
+  'devices.accessory.remoteControl',
+  'devices.category.charger',
+  'devices.accessory.powerCord',
+  'devices.accessory.dataCable',
+  'devices.accessory.manual',
+  'devices.accessory.warrantyCard',
+  'devices.accessory.box',
+] as const;
 
 export function hasComputerConfig(category: string): boolean {
   return CONFIG_CATEGORIES.includes(category);
 }
 
+// 内置常用设备的名称、配件名，写的是简体中文原文；填进表单前按语言换（localizePreset）
+const INCH = '英寸'; // i18n-allow: 内置预设的原文，按语言换见 localizePreset
+const POWER_ADAPTER = '电源适配器'; // i18n-allow: 内置预设的原文
+const CHARGING_CABLE = '充电线'; // i18n-allow: 内置预设的原文
+const POWER_CORD = '电源线'; // i18n-allow: 内置预设的原文
+const THUNDERBOLT_CABLE = '雷雳线'; // i18n-allow: 内置预设的原文
+const MAGIC_KEYBOARD = '妙控键盘'; // i18n-allow: 内置预设的原文
+const MAGIC_MOUSE = '妙控鼠标'; // i18n-allow: 内置预设的原文
+const MAGIC_TRACKPAD = '妙控板'; // i18n-allow: 内置预设的原文
+
 const MAC_CHARGER: Accessory[] = [
-  { name: '电源适配器', quantity: 1 },
-  { name: '充电线', quantity: 1 },
+  { name: POWER_ADAPTER, quantity: 1 },
+  { name: CHARGING_CABLE, quantity: 1 },
 ];
 
+/** 内置常用设备（简体中文原文）。给用户看、填进表单前用 localizePreset 换成当前语言 */
 export const BUILTIN_DEVICE_PRESETS: DevicePreset[] = [
-  { category: '笔记本', name: 'MacBook Air 13 英寸', accessories: MAC_CHARGER },
-  { category: '笔记本', name: 'MacBook Air 15 英寸', accessories: MAC_CHARGER },
-  { category: '笔记本', name: 'MacBook Pro 14 英寸', accessories: MAC_CHARGER },
-  { category: '笔记本', name: 'MacBook Pro 16 英寸', accessories: MAC_CHARGER },
-  { category: '台式机', name: 'Mac mini', accessories: [{ name: '电源线', quantity: 1 }] },
-  { category: '台式机', name: 'Mac Studio', accessories: [{ name: '电源线', quantity: 1 }] },
+  { category: LAPTOP, name: `MacBook Air 13 ${INCH}`, accessories: MAC_CHARGER },
+  { category: LAPTOP, name: `MacBook Air 15 ${INCH}`, accessories: MAC_CHARGER },
+  { category: LAPTOP, name: `MacBook Pro 14 ${INCH}`, accessories: MAC_CHARGER },
+  { category: LAPTOP, name: `MacBook Pro 16 ${INCH}`, accessories: MAC_CHARGER },
+  { category: DESKTOP, name: 'Mac mini', accessories: [{ name: POWER_CORD, quantity: 1 }] },
+  { category: DESKTOP, name: 'Mac Studio', accessories: [{ name: POWER_CORD, quantity: 1 }] },
   {
-    category: '台式机',
-    name: 'iMac 24 英寸',
+    category: DESKTOP,
+    name: `iMac 24 ${INCH}`,
     accessories: [
-      { name: '电源适配器', quantity: 1 },
-      { name: '妙控键盘', quantity: 1 },
-      { name: '妙控鼠标', quantity: 1 },
+      { name: POWER_ADAPTER, quantity: 1 },
+      { name: MAGIC_KEYBOARD, quantity: 1 },
+      { name: MAGIC_MOUSE, quantity: 1 },
     ],
   },
-  { category: '显示器', name: 'Studio Display', accessories: [{ name: '雷雳线', quantity: 1 }] },
-  { category: '键盘', name: '妙控键盘', accessories: [{ name: '充电线', quantity: 1 }] },
-  { category: '鼠标', name: '妙控鼠标', accessories: [{ name: '充电线', quantity: 1 }] },
-  { category: '鼠标', name: '妙控板', accessories: [{ name: '充电线', quantity: 1 }] },
+  { category: MONITOR, name: 'Studio Display', accessories: [{ name: THUNDERBOLT_CABLE, quantity: 1 }] },
+  { category: KEYBOARD, name: MAGIC_KEYBOARD, accessories: [{ name: CHARGING_CABLE, quantity: 1 }] },
+  { category: MOUSE, name: MAGIC_MOUSE, accessories: [{ name: CHARGING_CABLE, quantity: 1 }] },
+  { category: MOUSE, name: MAGIC_TRACKPAD, accessories: [{ name: CHARGING_CABLE, quantity: 1 }] },
 ];
+
+/** 内置预设里的名称、配件名 → 文案键 */
+const PRESET_TEXT = defineBuiltins({
+  [POWER_ADAPTER]: 'devices.accessory.powerAdapter',
+  [CHARGING_CABLE]: 'devices.accessory.chargingCable',
+  [POWER_CORD]: 'devices.accessory.powerCord',
+  [THUNDERBOLT_CABLE]: 'devices.accessory.thunderboltCable',
+  [MAGIC_KEYBOARD]: 'devices.product.magicKeyboard',
+  [MAGIC_MOUSE]: 'devices.product.magicMouse',
+  [MAGIC_TRACKPAD]: 'devices.product.magicTrackpad',
+});
+
+/** 「MacBook Air 13 英寸」这种：型号名 + 尺寸 */
+const INCH_NAME = new RegExp(`^(.+) (\\d+) ${INCH}$`);
+
+/**
+ * 内置预设换成某种语言：名称、配件名是填进表单的文字（填进去以后就是用户填的内容，按填的存），类别是存库的原值不换。
+ * 简体中文原样返回；自己登记过的组合（不是内置的）名称、配件名不在表里，也原样返回。
+ */
+export function localizePreset(preset: DevicePreset, language: Language): DevicePreset {
+  const t = fixedT(language);
+  const inch = preset.name.match(INCH_NAME);
+  const name = inch ? t('devices.product.inchName', { name: inch[1], size: inch[2] }) : builtinLabel(PRESET_TEXT, preset.name, language);
+  const accessories = preset.accessories.map((item) => ({ ...item, name: builtinLabel(PRESET_TEXT, item.name, language) }));
+  return { ...preset, name, accessories };
+}
 
 /** 电脑配置连起来显示：M3 Pro 18G/512G */
 export function describeConfig(config: { chip?: string | null; memory?: string | null; storage?: string | null }): string {
@@ -175,10 +231,10 @@ const PRODUCT_BARCODE_TYPES = new Set(['ean13', 'ean8', 'upc_a', 'upc_e', 'itf14
 export function parseDeviceCode(raw: string, barcodeType?: string | null): DeviceCodeResult {
   const text = raw.trim().toUpperCase();
   if (barcodeType && PRODUCT_BARCODE_TYPES.has(barcodeType.toLowerCase())) {
-    return { kind: 'notSerial', reason: '这是商品条码，同款设备都一样。请扫标着 Serial No. 的条码' };
+    return { kind: 'notSerial', reason: i18n.t('devices.scan.productBarcode') };
   }
   if (/^1P[A-Z0-9]+(\/[A-Z])?$/.test(text)) {
-    return { kind: 'notSerial', reason: '这是型号编号（Part No.），请扫标着 Serial No. 的条码' };
+    return { kind: 'notSerial', reason: i18n.t('devices.scan.partNumber') };
   }
   if (/^S[A-Z0-9]{10}$/.test(text) || /^S[A-Z0-9]{12}$/.test(text)) {
     return { kind: 'serial', serial: text.slice(1) };

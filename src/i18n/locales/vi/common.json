@@ -11,7 +11,8 @@
       "personNotePlaceholder": "Ghi chú (không bắt buộc)",
       "assignmentRecords": "hồ sơ cấp phát",
       "placeField": "Văn phòng",
-      "allPlaces": "Tất cả văn phòng"
+      "allPlaces": "Tất cả văn phòng",
+      "placeLabel": "Văn phòng"
     },
     "home": {
       "place": "Địa điểm",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "Ghi chú (không bắt buộc), VD: quan hệ",
       "assignmentRecords": "hồ sơ \"ai đang dùng\"",
       "placeField": "Địa điểm",
-      "allPlaces": "Tất cả địa điểm"
+      "allPlaces": "Tất cả địa điểm",
+      "placeLabel": "Địa điểm"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "Không được sớm hơn {{date}}",
     "timeHint": "Nhập giờ theo dạng 09:30",
     "noSuchTime": "Không có giờ này. Nhập giờ theo dạng 09:30"
-  }
+  },
+  "cancel": "Hủy",
+  "delete": "Xóa",
+  "save": "Lưu",
+  "edit": "Sửa",
+  "add": "Thêm",
+  "saveFailed": "Lưu không thành công, hãy thử lại",
+  "addFailed": "Thêm không thành công, hãy thử lại",
+  "deleteFailed": "Xóa không thành công, hãy thử lại"
 }

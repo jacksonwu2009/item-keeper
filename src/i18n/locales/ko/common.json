@@ -11,7 +11,8 @@
       "personNotePlaceholder": "메모(선택)",
       "assignmentRecords": "대여 기록",
       "placeField": "사무실",
-      "allPlaces": "전체 사무실"
+      "allPlaces": "전체 사무실",
+      "placeLabel": "사무실"
     },
     "home": {
       "place": "장소",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "메모(선택, 예: 관계)",
       "assignmentRecords": "'사용자' 기록",
       "placeField": "장소",
-      "allPlaces": "전체 장소"
+      "allPlaces": "전체 장소",
+      "placeLabel": "장소"
     }
   },
   "scene": {
@@ -168,5 +170,13 @@
     "notBefore": "{{date}}보다 이전일 수 없습니다",
     "timeHint": "시간은 09:30처럼 입력하세요",
     "noSuchTime": "없는 시간입니다. 시간은 09:30처럼 입력하세요"
-  }
+  },
+  "cancel": "취소",
+  "delete": "삭제",
+  "save": "저장",
+  "edit": "편집",
+  "add": "추가",
+  "saveFailed": "저장하지 못했습니다. 다시 시도하세요",
+  "addFailed": "추가하지 못했습니다. 다시 시도하세요",
+  "deleteFailed": "삭제하지 못했습니다. 다시 시도하세요"
 }

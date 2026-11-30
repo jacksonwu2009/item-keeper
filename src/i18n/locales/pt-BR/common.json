@@ -11,7 +11,8 @@
       "personNotePlaceholder": "Observação (opcional)",
       "assignmentRecords": "registros de retirada",
       "placeField": "Escritório",
-      "allPlaces": "Todos os escritórios"
+      "allPlaces": "Todos os escritórios",
+      "placeLabel": "Escritório"
     },
     "home": {
       "place": "Locais",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "Observação (opcional), ex.: parentesco",
       "assignmentRecords": "registros de \"quem está usando\"",
       "placeField": "Local",
-      "allPlaces": "Todos os locais"
+      "allPlaces": "Todos os locais",
+      "placeLabel": "Local"
     }
   },
   "scene": {
@@ -175,5 +177,13 @@
     "notBefore": "Não pode ser antes de {{date}}",
     "timeHint": "Escreva a hora assim: 09:30",
     "noSuchTime": "Este horário não existe. Escreva a hora assim: 09:30"
-  }
+  },
+  "cancel": "Cancelar",
+  "delete": "Excluir",
+  "save": "Salvar",
+  "edit": "Editar",
+  "add": "Adicionar",
+  "saveFailed": "Não foi possível salvar. Tente de novo",
+  "addFailed": "Não foi possível adicionar. Tente de novo",
+  "deleteFailed": "Não foi possível excluir. Tente de novo"
 }

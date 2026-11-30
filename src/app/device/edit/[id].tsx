@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { DeviceForm } from '../../../components/DeviceForm';
 import { Empty, Screen } from '../../../components/ui';
@@ -19,6 +20,7 @@ import type { Accessory } from '../../../lib/warranty';
 export default function EditDeviceScreen() {
   const db = useSQLiteContext();
   const home = useScene().scene === 'home';
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const deviceId = Number(id);
   const [state, setState] = useState<{ device: Device | null; out: number; accessories: Accessory[] } | null>(null);
@@ -33,7 +35,7 @@ export default function EditDeviceScreen() {
   if (!state.device) {
     return (
       <Screen>
-        <Empty icon="help-circle-outline" title="找不到这台设备" text="可能已经被删除了。" />
+        <Empty icon="help-circle-outline" title={t('devices.detail.notFoundTitle')} text={t('devices.detail.notFoundText')} />
       </Screen>
     );
   }
@@ -42,14 +44,18 @@ export default function EditDeviceScreen() {
     <DeviceForm
       initial={{ ...state.device, accessories: state.accessories }}
       minQuantity={state.out}
-      submitLabel="保存修改"
+      submitLabel={t('devices.edit.saveChanges')}
       onSubmit={async (input) => {
         if (input.quantity < state.out) {
-          throw new Error(home ? `目前有 ${state.out} 件在用，数量不能比这个少` : `目前借出 ${state.out} 件，数量不能比这个少`);
+          throw new Error(
+            home
+              ? t('devices.form.quantityBelowInUse', { count: state.out })
+              : t('devices.edit.quantityBelowOut', { count: state.out }),
+          );
         }
         const sameSerial = input.serialNo ? await findDeviceBySerial(db, input.serialNo) : null;
         if (sameSerial && sameSerial.id !== deviceId) {
-          throw new Error(`序列号 ${input.serialNo} 已经登记过：「${sameSerial.name}」`);
+          throw new Error(t('devices.new.serialTaken', { serial: input.serialNo, name: sameSerial.name }));
         }
         await updateDevice(db, deviceId, input);
         // 保修日期可能改了（家庭场景有保修提醒）

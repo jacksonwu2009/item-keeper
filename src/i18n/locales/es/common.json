@@ -11,7 +11,8 @@
       "personNotePlaceholder": "Nota (opcional)",
       "assignmentRecords": "registros de préstamo",
       "placeField": "Oficina",
-      "allPlaces": "Todas las oficinas"
+      "allPlaces": "Todas las oficinas",
+      "placeLabel": "Oficina"
     },
     "home": {
       "place": "Lugares",
@@ -23,7 +24,8 @@
       "personNotePlaceholder": "Nota (opcional), p. ej., parentesco",
       "assignmentRecords": "registros de \"quién lo usa\"",
       "placeField": "Lugar",
-      "allPlaces": "Todos los lugares"
+      "allPlaces": "Todos los lugares",
+      "placeLabel": "Lugar"
     }
   },
   "scene": {
@@ -175,5 +177,13 @@
     "notBefore": "No puede ser anterior al {{date}}",
     "timeHint": "Escribe la hora así: 09:30",
     "noSuchTime": "Esa hora no existe. Escribe la hora así: 09:30"
-  }
+  },
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "save": "Guardar",
+  "edit": "Editar",
+  "add": "Añadir",
+  "saveFailed": "No se pudo guardar. Inténtalo de nuevo",
+  "addFailed": "No se pudo añadir. Inténtalo de nuevo",
+  "deleteFailed": "No se pudo eliminar. Inténtalo de nuevo"
 }
