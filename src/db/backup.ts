@@ -12,6 +12,7 @@ import {
   type KeptProduct,
 } from '../lib/backup';
 import type { ShelfLifeUnit } from '../lib/dates';
+import { i18n } from '../i18n/i18n';
 import { currentScene, DEFAULT_PLACE_NAMES } from '../lib/terms';
 import { ensureOfficeByName } from './offices';
 import { listDepartments, listPersons, mergeRoster, replaceRoster } from './people';
@@ -365,7 +366,7 @@ export async function replaceData(db: SQLiteDatabase, data: BackupData, choice: 
   const withDevices = selected.includes('devices');
   const officeNames = data.offices.filter((name) => choice.offices.includes(name));
   const hasData = kinds.length > 0 || withDevices;
-  if (!selected.length || (hasData && !officeNames.length)) throw new Error('没有选要导入的内容');
+  if (!selected.length || (hasData && !officeNames.length)) throw new Error(i18n.t('backup.import.nothingSelected'));
 
   // 事务前先查冲突：只涉及本机已有的办公点（新建的办公点里没有东西，不会冲突）
   if (kinds.length) {
@@ -374,7 +375,7 @@ export async function replaceData(db: SQLiteDatabase, data: BackupData, choice: 
       if (!existing) continue;
       const incoming = data.products.filter((product) => product.office === name && kinds.includes(product.kind));
       const conflict = findBarcodeConflict(incoming, await keptProducts(db, existing.id, kinds));
-      if (conflict) throw new Error(`「${name}」：${conflict}`);
+      if (conflict) throw new Error(i18n.t('backup.import.officeConflict', { office: name, message: conflict }));
     }
   }
 
@@ -437,7 +438,7 @@ export async function restoreAll(db: SQLiteDatabase, data: BackupData): Promise<
       DELETE FROM office;
       DELETE FROM setting WHERE key = 'ui.currentOfficeId';
     `);
-    const names = data.offices.length ? data.offices : ['默认办公点'];
+    const names = data.offices.length ? data.offices : ['默认办公点']; // i18n-allow: 存库的值
     const ids = new Map<string, number>();
     let sort = 0;
     for (const name of names) {

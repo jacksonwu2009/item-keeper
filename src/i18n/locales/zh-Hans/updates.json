@@ -1,1 +1,64 @@
-{}
+{
+  "versionWithBuild": "{{version}}（安装包 {{build}}）",
+  "webVersion": "网页版 {{version}}",
+  "webBar": "网页版有更新，点这里刷新",
+  "error": {
+    "badReply": "版本接口返回的格式不对",
+    "notConfigured": "没有配置服务端地址或更新渠道",
+    "status": "版本接口出错（{{status}}）"
+  },
+  "download": {
+    "badUrl": "安装包的下载地址不对，没有下载。请联系管理员。",
+    "otherServer": "安装包的下载地址不是本 App 连的服务器，没有下载。请联系管理员。",
+    "hashMismatch": "安装包的下载地址和它的校验值对不上，没有下载。请联系管理员。",
+    "failed": "下载失败，请重试",
+    "interrupted": "下载没完成：{{reason}}",
+    "interruptedOffline": "下载没完成，请连上网络后再试",
+    "httpStatus": "下载失败（{{status}}），请稍后再试",
+    "noResponse": "下载失败（没有返回），请稍后再试",
+    "badDigest": "下载的安装包校验不对（不完整或被改过），已经删掉，请重新下载",
+    "button": "下载更新（{{size}}）",
+    "progress": "正在下载 {{percent}}%",
+    "installing": "正在打开安装界面…"
+  },
+  "mustUpdate": {
+    "title": "需要更新到 {{version}} 才能继续使用",
+    "pending_other": "还有 {{count}} 条改动没推送。更新不会丢掉它们，连上公司 VPN 后会自动推送。",
+    "hint": "装好后数据和登录都还在。第一次安装时安卓会问是否允许「物品管家」安装应用，选允许。"
+  },
+  "critical": {
+    "title": "需要重启",
+    "message": "这次更新修了重要问题，重启后生效。",
+    "messageWithNote": "这次更新修了重要问题：{{note}}",
+    "restart": "重启"
+  },
+  "check": {
+    "disabled": "这个安装包不检查更新（开发预览或没配更新渠道）。",
+    "downloaded": "新版本已下载，重启后生效",
+    "newRelease": "有新安装包 {{version}}",
+    "newReleaseUnnamed": "有新安装包",
+    "separator": "；",
+    "summary": "{{parts}}。",
+    "offline": "连不上服务器（要连公司网络或 VPN），稍后再试。",
+    "upToDate": "已经是最新版本。",
+    "webAlwaysLatest": "网页版每次打开都是最新的。"
+  },
+  "running": {
+    "embedded": "用的是安装包自带的版本",
+    "updated": "更新于 {{time}}",
+    "updatedWithNote": "更新于 {{time}}：{{message}}"
+  },
+  "notice": {
+    "title": "有新安装包 {{version}}，点这里下载更新",
+    "dismiss": "关掉新安装包提示"
+  },
+  "section": {
+    "title": "版本",
+    "current": "当前版本",
+    "rollback": "点这里重启，退回安装包自带的版本",
+    "restart": "新版本已下载，点这里重启生效",
+    "rolledBack": "之前的更新已经撤回",
+    "newRelease": "有新安装包 {{version}}，点这里下载安装",
+    "check": "检查更新"
+  }
+}

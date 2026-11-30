@@ -45,6 +45,7 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
   if (currentVersion >= DATABASE_VERSION) return;
 
   if (currentVersion === 0) {
+    // i18n-allow: 建表 SQL 里的默认单位「件」是存库的值
     await db.execAsync(`
       CREATE TABLE stock_product (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -159,6 +160,7 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase): Promise<void> {
     // 已有数据全部归到 1 号「默认办公点」，用户可以改名。
     // office_id 不加 REFERENCES：SQLite 在开着外键时不允许给已有表加带非空默认值的外键列，删办公点前由应用检查是否为空。
     // 包装条码原来全局唯一，改成普通索引，唯一性由应用按办公点检查。
+    // i18n-allow: 建的第一个办公点叫「默认办公点」，是存库的值
     await db.execAsync(`
       CREATE TABLE office (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

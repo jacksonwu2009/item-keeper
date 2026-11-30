@@ -1,1 +1,126 @@
-{}
+{
+  "connection": {
+    "offline": "连不上服务器（要连公司网络或 VPN）",
+    "serverError": "服务器出错了，稍后再试"
+  },
+  "error": {
+    "accountSwitched": "同步途中账号已切换，这次同步已停止。到设置页确认后再同步。",
+    "unreachable": "连不上同步服务（要连公司 VPN 或在办公室网络里）",
+    "temporarilyDown": "同步服务暂时连不上（{{status}}），稍后会自动再试",
+    "serverStatus": "同步服务出错（{{status}}）",
+    "tooManyOps": "一次最多推送 {{max}} 个操作",
+    "notAccepted": "服务端没有接受这个改动",
+    "notConfigured": "没有配置同步服务"
+  },
+  "engine": {
+    "gaveUp": "服务端多次处理失败，已放弃这条改动",
+    "rejected": "服务端拒绝了这个操作",
+    "accountChanged": "换了账号登录：这台手机上的数据属于「{{name}}」。到设置页确认要不要换账号，确认前不会同步。",
+    "uploadFailed": "上传没有完成，已关掉同步，本机数据保留。服务端拒绝了：",
+    "moreReasons_other": "……还有 {{count}} 条",
+    "uploadFailedHint": "服务端可能已经收下了一部分。处理好后请选「以服务端为准」开启同步，需要的话先导出备份。",
+    "uploadPending": "本机数据还没上传完，稍后会接着上传",
+    "uploadPendingReason": "本机数据还没上传完，稍后会接着上传（{{reason}}）",
+    "failed": "同步失败"
+  },
+  "upload": {
+    "blocked": "没有上传，本机数据没动。先处理这些问题：",
+    "moreProblems_other": "……还有 {{count}} 处",
+    "missingUids_other": "本机有 {{count}} 条数据还没有同步编号（{{table}}），请重试上传",
+    "labeled": "{{label}}：{{message}}",
+    "outOfRange": "超出范围",
+    "officeLabel": "办公点「{{name}}」",
+    "productLabel": "物品「{{name}}」",
+    "deviceLabel": "设备「{{name}}」",
+    "assignmentLabel": "「{{device}}」的领用（{{person}}）",
+    "alreadyOnServer": "{{label}}已经在服务端了（这台手机可能以前开过同步）",
+    "badBarcode": "{{label}}：{{error}}（现在是「{{value}}」）",
+    "badPackBarcode": "{{label}}：{{unit}}的{{error}}（现在是「{{value}}」）",
+    "packBarcode": "{{unit}}的条码",
+    "packOwner": "{{name}}（{{unit}}）",
+    "barcodeTaken": "「{{office}}」条码 {{code}}：服务端已经给「{{owner}}」用了，本机是「{{name}}」",
+    "serialOnServer": "{{label}}：序列号 {{serial}} 在服务端已经登记过（「{{owner}}」）",
+    "serialDuplicate": "{{label}}：序列号 {{serial}} 和本机的「{{owner}}」重复",
+    "warrantyBeforePurchase": "{{label}}：保修到期（{{warranty}}）早于购买日期（{{purchase}}），服务端不收",
+    "assignmentQuantity": "领用数量",
+    "adminOnly": "只有管理员能上传本机数据，请选「以服务端为准」",
+    "everLinked": "这台手机开过同步，本机数据可能已经在服务端了，再上传会重复入库。请选「以服务端为准」"
+  },
+  "reversalFailed": {
+    "title": "冲正没有成功",
+    "message": "{{reasons}}\n本机已经按服务端撤回。"
+  },
+  "switch": {
+    "title": "这台手机上是别人的数据",
+    "owner": "这台手机上的数据属于「{{owner}}」，现在登录的是 {{current}}。",
+    "ownerWithEmail": "这台手机上的数据属于「{{owner}}」（{{email}}），现在登录的是 {{current}}。",
+    "previousUser": "上一位用户",
+    "anotherAccount": "另一个账号",
+    "pending_other": "上一位用户还有 {{count}} 条改动没上传，换账号会丢掉这些改动。",
+    "hint": "换成这个账号：清空这台手机上的数据，换成新账号能看到的（以服务端为准）。不换的话退出这个账号，手机上的数据留给原来的人，他用自己的账号登录后接着同步。",
+    "confirm": "换成这个账号",
+    "cancel": "退出这个账号"
+  },
+  "link": {
+    "exported": "备份已导出。存好后再选一次怎么处理本机数据。",
+    "fromServerTitle": "以服务端为准？",
+    "fromServerMessage": "会清空这台手机上的办公点、物品、设备、出入库记录和盘点，然后从服务端拉回你能看到的办公点的数据。清空后找不回来，建议先导出一份备份。",
+    "exportFirst": "先导出",
+    "clearAndSync": "清空并同步",
+    "uploadTitle": "上传本机数据？",
+    "uploadMessage": "本机的办公点按名字对上服务端的（没有就新建），物品按现有库存入库、设备和领用记录都传上去。上传前会先检查条码、序列号有没有和服务端重复，有问题就不传、本机不动。全部传完后，本机原来的出入库记录换成「开启同步时的库存」；中途被服务端拒绝就停下，本机数据保留。每台手机只能上传一次，建议先导出一份备份。",
+    "upload": "上传",
+    "pulling": "正在从服务端拉取数据…",
+    "question": "这台手机上已经记过东西，怎么处理？",
+    "fromServer": "以服务端为准",
+    "fromServerHint": "清空本机，拉回服务端的数据。数据已经在服务端的，选这个。",
+    "uploadAction": "上传本机数据",
+    "uploadHint": "只有管理员能选：把这台手机上已经记的东西传到服务端。每台手机只能上传一次。",
+    "everLinkedHint": "这台手机开过同步，本机数据可能已经在服务端了，只能选「以服务端为准」（再上传会重复入库）。"
+  },
+  "outcome": {
+    "uploadInterrupted": "上传到一半连不上服务端了。本机数据没动，连上公司 VPN 后会自动接着上传，传完才换成服务端的记录。",
+    "counts": "推送 {{pushed}} 条，拉回 {{pulled}} 条",
+    "rejected_other": "{{count}} 条被服务端拒绝、已撤回（{{reasons}}）",
+    "dropped_other": "{{count}} 条找不到所属的物品或设备，没写进本机",
+    "synced": "已同步：{{parts}}。",
+    "partSeparator": "，",
+    "reasonSeparator": "；"
+  },
+  "progress": {
+    "rows": "正在下载，已下载 {{rows}} 条",
+    "percentRows": "正在下载 {{percent}}%，已下载 {{rows}} 条",
+    "gate": "{{progress}}，请不要关闭 App。",
+    "home": "{{progress}}。下载完之前，列表里的东西可能不全。"
+  },
+  "section": {
+    "title": "同步",
+    "lastSync": "上次同步",
+    "never": "还没同步过",
+    "pending": "待推送",
+    "pendingValue_other": "{{count}} 条",
+    "nonePending": "没有",
+    "syncNow": "立即同步",
+    "notSynced_other": "未同步：连不上服务端，待推送 {{count}} 条，连上公司 VPN 后会自动推送。"
+  },
+  "signOut": {
+    "title": "退出登录？",
+    "message": "手机上的数据保留，下次用同一个账号登录后接着同步。{{pendingNote}}",
+    "pendingNote_other": "还有 {{count}} 条改动没推送到服务端，用同一个账号登录后接着推送；换别的账号登录会丢掉这些改动。",
+    "messageWeb": "退出后要重新登录才能用。数据都在服务端，不会丢。",
+    "confirm": "退出",
+    "failed": "退出失败，请重试"
+  },
+  "web": {
+    "timeout": "等服务端回复超时了",
+    "noServer": "没有配置服务端地址",
+    "requestFailed": "请求没有成功（{{status}}）",
+    "keyCollision": "编号冲突：{{uid}} 和 {{other}} 在网页版里算出了同一个编号，请联系管理员",
+    "badKey": "不是有效的编号：{{uid}}",
+    "allOffices": "「全部办公点」",
+    "dataTitle": "数据",
+    "refresh": "刷新",
+    "refreshFailed": "刷新失败，请重试",
+    "hint": "网页版直接读写服务端，浏览器里不存数据，可以同时开几个标签页；要连公司网络或 VPN 才能用。别人刚改的，切回页面或点「刷新」就能看到。"
+  }
+}

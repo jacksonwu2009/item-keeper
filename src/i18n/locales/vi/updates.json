@@ -1,1 +1,64 @@
-{}
+{
+  "versionWithBuild": "{{version}} (bản dựng {{build}})",
+  "webVersion": "Bản web {{version}}",
+  "webBar": "Bản web có cập nhật, bấm vào đây để làm mới",
+  "error": {
+    "badReply": "Dữ liệu phiên bản trả về sai định dạng",
+    "notConfigured": "Chưa cấu hình địa chỉ máy chủ hoặc kênh cập nhật",
+    "status": "Lỗi dịch vụ phiên bản ({{status}})"
+  },
+  "download": {
+    "badUrl": "Địa chỉ tải bản cài đặt không đúng nên chưa tải. Hãy liên hệ quản trị viên.",
+    "otherServer": "Địa chỉ tải bản cài đặt không thuộc máy chủ ứng dụng đang kết nối nên chưa tải. Hãy liên hệ quản trị viên.",
+    "hashMismatch": "Địa chỉ tải bản cài đặt không khớp mã kiểm tra nên chưa tải. Hãy liên hệ quản trị viên.",
+    "failed": "Tải xuống thất bại, hãy thử lại",
+    "interrupted": "Tải xuống chưa xong: {{reason}}",
+    "interruptedOffline": "Tải xuống chưa xong, hãy kết nối mạng rồi thử lại",
+    "httpStatus": "Tải xuống thất bại ({{status}}), hãy thử lại sau",
+    "noResponse": "Tải xuống thất bại (không có phản hồi), hãy thử lại sau",
+    "badDigest": "Bản cài đặt tải về không qua được kiểm tra (thiếu hoặc bị sửa), đã xóa, hãy tải lại",
+    "button": "Tải bản cập nhật ({{size}})",
+    "progress": "Đang tải {{percent}}%",
+    "installing": "Đang mở màn hình cài đặt…"
+  },
+  "mustUpdate": {
+    "title": "Cần cập nhật lên {{version}} để tiếp tục sử dụng",
+    "pending_other": "Còn {{count}} thay đổi chưa gửi. Cập nhật không làm mất chúng, kết nối VPN công ty sẽ tự gửi.",
+    "hint": "Cài xong dữ liệu và đăng nhập vẫn còn. Lần đầu cài, Android sẽ hỏi có cho phép ứng dụng này cài ứng dụng không, hãy chọn Cho phép."
+  },
+  "critical": {
+    "title": "Cần khởi động lại",
+    "message": "Bản cập nhật này sửa lỗi quan trọng, có hiệu lực sau khi khởi động lại.",
+    "messageWithNote": "Bản cập nhật này sửa lỗi quan trọng: {{note}}",
+    "restart": "Khởi động lại"
+  },
+  "check": {
+    "disabled": "Bản dựng này không kiểm tra cập nhật (bản xem trước để phát triển hoặc chưa có kênh cập nhật).",
+    "downloaded": "Đã tải phiên bản mới, có hiệu lực sau khi khởi động lại",
+    "newRelease": "Có bản cài đặt mới {{version}}",
+    "newReleaseUnnamed": "Có bản cài đặt mới",
+    "separator": "; ",
+    "summary": "{{parts}}.",
+    "offline": "Không kết nối được máy chủ (cần mạng công ty hoặc VPN), hãy thử lại sau.",
+    "upToDate": "Đã là phiên bản mới nhất.",
+    "webAlwaysLatest": "Bản web mỗi lần mở đều là mới nhất."
+  },
+  "running": {
+    "embedded": "Đang dùng phiên bản đi kèm bản cài đặt",
+    "updated": "Cập nhật lúc {{time}}",
+    "updatedWithNote": "Cập nhật lúc {{time}}: {{message}}"
+  },
+  "notice": {
+    "title": "Có bản cài đặt mới {{version}}, bấm vào đây để tải cập nhật",
+    "dismiss": "Đóng thông báo bản cài đặt mới"
+  },
+  "section": {
+    "title": "Phiên bản",
+    "current": "Phiên bản hiện tại",
+    "rollback": "Bấm vào đây để khởi động lại, quay về phiên bản đi kèm",
+    "restart": "Đã tải phiên bản mới, bấm vào đây để khởi động lại",
+    "rolledBack": "Bản cập nhật trước đã bị thu hồi",
+    "newRelease": "Có bản cài đặt mới {{version}}, bấm vào đây để tải và cài",
+    "check": "Kiểm tra cập nhật"
+  }
+}

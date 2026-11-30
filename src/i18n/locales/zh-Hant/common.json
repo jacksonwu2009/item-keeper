@@ -29,5 +29,7 @@
     "officeDescription": "地點叫「辦公點」，比如台北辦公室；設備按領用、歸還登記。",
     "reminderPrefixHome": "家裡：",
     "reminderPrefixOffice": "公司："
-  }
+  },
+  "cancel": "取消",
+  "retry": "重試"
 }

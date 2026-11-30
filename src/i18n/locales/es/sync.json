@@ -1,1 +1,135 @@
-{}
+{
+  "connection": {
+    "offline": "No se puede conectar con el servidor (conéctate a la red de la empresa o a la VPN)",
+    "serverError": "Error del servidor. Inténtalo más tarde"
+  },
+  "error": {
+    "accountSwitched": "La cuenta cambió durante la sincronización y se detuvo. Confírmalo en Ajustes y vuelve a sincronizar.",
+    "unreachable": "No se puede conectar con el servicio de sincronización (conéctate a la VPN o a la red de la oficina)",
+    "temporarilyDown": "El servicio de sincronización no está disponible por ahora ({{status}}); se reintentará solo",
+    "serverStatus": "Error del servicio de sincronización ({{status}})",
+    "tooManyOps": "Se pueden enviar como máximo {{max}} cambios a la vez",
+    "notAccepted": "El servidor no aceptó este cambio",
+    "notConfigured": "No hay servicio de sincronización configurado"
+  },
+  "engine": {
+    "gaveUp": "El servidor falló varias veces al procesar este cambio y se descartó",
+    "rejected": "El servidor rechazó este cambio",
+    "accountChanged": "Iniciaste sesión con otra cuenta: los datos de este teléfono son de «{{name}}». Confirma en Ajustes si quieres cambiar de cuenta; hasta entonces no se sincroniza nada.",
+    "uploadFailed": "La subida no terminó. Se desactivó la sincronización y se conservaron los datos del teléfono. El servidor rechazó:",
+    "moreReasons_one": "…y {{count}} más",
+    "moreReasons_other": "…y {{count}} más",
+    "uploadFailedHint": "Puede que el servidor ya haya recibido una parte. Cuando lo resuelvas, elige «Usar datos del servidor» para activar la sincronización; si hace falta, exporta antes una copia.",
+    "uploadPending": "Los datos de este teléfono aún no se han subido del todo; se seguirá más tarde",
+    "uploadPendingReason": "Los datos de este teléfono aún no se han subido del todo; se seguirá más tarde ({{reason}})",
+    "failed": "No se pudo sincronizar"
+  },
+  "upload": {
+    "blocked": "No se subió nada y los datos del teléfono no cambiaron. Resuelve primero estos problemas:",
+    "moreProblems_one": "…y {{count}} más",
+    "moreProblems_other": "…y {{count}} más",
+    "missingUids_one": "{{count}} dato de este teléfono aún no tiene ID de sincronización ({{table}}). Vuelve a intentar la subida",
+    "missingUids_other": "{{count}} datos de este teléfono aún no tienen ID de sincronización ({{table}}). Vuelve a intentar la subida",
+    "labeled": "{{label}}: {{message}}",
+    "outOfRange": "Fuera de rango",
+    "officeLabel": "Oficina «{{name}}»",
+    "productLabel": "Artículo «{{name}}»",
+    "deviceLabel": "Dispositivo «{{name}}»",
+    "assignmentLabel": "Préstamo de «{{device}}» ({{person}})",
+    "alreadyOnServer": "{{label}} ya está en el servidor (puede que este teléfono ya usara la sincronización)",
+    "badBarcode": "{{label}}: {{error}} (ahora es «{{value}}»)",
+    "badPackBarcode": "{{label}}, {{unit}}: {{error}} (ahora es «{{value}}»)",
+    "packBarcode": "Código de barras de {{unit}}",
+    "packOwner": "{{name}} ({{unit}})",
+    "barcodeTaken": "«{{office}}», código {{code}}: en el servidor ya lo usa «{{owner}}» y en este teléfono «{{name}}»",
+    "serialOnServer": "{{label}}: el número de serie {{serial}} ya está registrado en el servidor («{{owner}}»)",
+    "serialDuplicate": "{{label}}: el número de serie {{serial}} coincide con «{{owner}}» de este teléfono",
+    "warrantyBeforePurchase": "{{label}}: el fin de la garantía ({{warranty}}) es anterior a la fecha de compra ({{purchase}}); el servidor no lo acepta",
+    "assignmentQuantity": "Cantidad prestada",
+    "adminOnly": "Solo los administradores pueden subir los datos de este teléfono. Elige «Usar datos del servidor»",
+    "everLinked": "Este teléfono ya usó la sincronización; sus datos pueden estar ya en el servidor y volver a subirlos duplicaría el stock. Elige «Usar datos del servidor»"
+  },
+  "reversalFailed": {
+    "title": "La reversión no se completó",
+    "message": "{{reasons}}\nEste teléfono se revirtió según el servidor."
+  },
+  "switch": {
+    "title": "Este teléfono tiene datos de otra persona",
+    "owner": "Los datos de este teléfono son de «{{owner}}», pero ha iniciado sesión {{current}}.",
+    "ownerWithEmail": "Los datos de este teléfono son de «{{owner}}» ({{email}}), pero ha iniciado sesión {{current}}.",
+    "previousUser": "el usuario anterior",
+    "anotherAccount": "otra cuenta",
+    "pending_one": "El usuario anterior tiene {{count}} cambio sin subir; si cambias de cuenta, se perderá.",
+    "pending_other": "El usuario anterior tiene {{count}} cambios sin subir; si cambias de cuenta, se perderán.",
+    "hint": "Cambiar a esta cuenta: se borran los datos del teléfono y se cargan los que ve la nueva cuenta (usando datos del servidor). Si no, cierra la sesión de esta cuenta y los datos quedan para la persona anterior, que seguirá sincronizando al entrar con su cuenta.",
+    "confirm": "Cambiar a esta cuenta",
+    "cancel": "Cerrar sesión de esta cuenta"
+  },
+  "link": {
+    "exported": "Copia exportada. Cuando la guardes, vuelve a elegir qué hacer con los datos del teléfono.",
+    "fromServerTitle": "¿Usar datos del servidor?",
+    "fromServerMessage": "Se borrarán las oficinas, artículos, dispositivos, movimientos e inventarios de este teléfono y se descargarán del servidor los datos de las oficinas que puedes ver. Lo borrado no se recupera; conviene exportar antes una copia.",
+    "exportFirst": "Exportar antes",
+    "clearAndSync": "Borrar y sincronizar",
+    "uploadTitle": "¿Subir los datos de este teléfono?",
+    "uploadMessage": "Las oficinas del teléfono se emparejan por nombre con las del servidor (las que falten se crean); los artículos entran con su stock actual y se suben los dispositivos y sus préstamos. Antes se comprueba que los códigos de barras y números de serie no estén repetidos en el servidor; si hay algún problema no se sube nada y el teléfono no cambia. Al terminar, los movimientos del teléfono se sustituyen por «Stock al activar la sincronización»; si el servidor rechaza algo a mitad, se detiene y los datos del teléfono se conservan. Cada teléfono solo puede subir una vez; conviene exportar antes una copia.",
+    "upload": "Subir",
+    "pulling": "Descargando datos del servidor…",
+    "question": "Este teléfono ya tiene datos. ¿Qué quieres hacer con ellos?",
+    "fromServer": "Usar datos del servidor",
+    "fromServerHint": "Borra este teléfono y descarga los datos del servidor. Elige esta opción si tus datos ya están en el servidor.",
+    "uploadAction": "Subir datos de este teléfono",
+    "uploadHint": "Solo administradores: envía al servidor lo registrado en este teléfono. Cada teléfono solo puede subir una vez.",
+    "everLinkedHint": "Este teléfono ya usó la sincronización y sus datos pueden estar ya en el servidor; solo puedes elegir «Usar datos del servidor» (volver a subir duplicaría el stock)."
+  },
+  "outcome": {
+    "uploadInterrupted": "Se perdió la conexión con el servidor a mitad de la subida. Los datos del teléfono no cambiaron; al conectarte a la VPN de la empresa la subida seguirá sola y, al terminar, se cambiará a los registros del servidor.",
+    "counts": "{{pushed}} enviados, {{pulled}} recibidos",
+    "rejected_one": "{{count}} rechazado por el servidor y deshecho ({{reasons}})",
+    "rejected_other": "{{count}} rechazados por el servidor y deshechos ({{reasons}})",
+    "dropped_one": "{{count}} registro sin artículo o dispositivo correspondiente no se guardó",
+    "dropped_other": "{{count}} registros sin artículo o dispositivo correspondiente no se guardaron",
+    "synced": "Sincronizado: {{parts}}.",
+    "partSeparator": "; ",
+    "reasonSeparator": "; "
+  },
+  "progress": {
+    "rows": "Descargando… {{rows}} registros por ahora",
+    "percentRows": "Descargando {{percent}} % · {{rows}} registros por ahora",
+    "gate": "{{progress}}. No cierres la app.",
+    "home": "{{progress}}. Hasta que termine, puede que las listas estén incompletas."
+  },
+  "section": {
+    "title": "Sincronización",
+    "lastSync": "Última sincronización",
+    "never": "Nunca",
+    "pending": "Pendientes de enviar",
+    "pendingValue_one": "{{count}} cambio",
+    "pendingValue_other": "{{count}} cambios",
+    "nonePending": "Ninguno",
+    "syncNow": "Sincronizar ahora",
+    "notSynced_one": "Sin sincronizar: no se puede conectar con el servidor. Hay {{count}} cambio pendiente que se enviará solo al conectarte a la VPN de la empresa.",
+    "notSynced_other": "Sin sincronizar: no se puede conectar con el servidor. Hay {{count}} cambios pendientes que se enviarán solos al conectarte a la VPN de la empresa."
+  },
+  "signOut": {
+    "title": "¿Cerrar sesión?",
+    "message": "Los datos del teléfono se conservan; al volver a entrar con la misma cuenta se seguirá sincronizando.{{pendingNote}}",
+    "pendingNote_one": " Hay {{count}} cambio sin enviar al servidor; se enviará al entrar con la misma cuenta. Si entras con otra cuenta, se perderá.",
+    "pendingNote_other": " Hay {{count}} cambios sin enviar al servidor; se enviarán al entrar con la misma cuenta. Si entras con otra cuenta, se perderán.",
+    "messageWeb": "Tendrás que volver a iniciar sesión para usarla. Todos los datos están en el servidor; no se pierde nada.",
+    "confirm": "Cerrar sesión",
+    "failed": "No se pudo cerrar sesión. Inténtalo de nuevo"
+  },
+  "web": {
+    "timeout": "El servidor tardó demasiado en responder",
+    "noServer": "No hay dirección de servidor configurada",
+    "requestFailed": "La solicitud falló ({{status}})",
+    "keyCollision": "Conflicto de ID: {{uid}} y {{other}} dan el mismo ID en la web. Contacta con el administrador",
+    "badKey": "ID no válido: {{uid}}",
+    "allOffices": "«Todas las oficinas»",
+    "dataTitle": "Datos",
+    "refresh": "Actualizar",
+    "refreshFailed": "No se pudo actualizar. Inténtalo de nuevo",
+    "hint": "La versión web lee y escribe directamente en el servidor y no guarda datos en el navegador, así que puedes abrir varias pestañas; necesita la red de la empresa o la VPN. Para ver lo que otros acaban de cambiar, vuelve a la página o pulsa Actualizar."
+  }
+}

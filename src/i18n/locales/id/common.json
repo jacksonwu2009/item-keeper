@@ -29,5 +29,7 @@
     "officeDescription": "Tempat disebut \"kantor\", misalnya Kantor Jakarta. Peralatan dicatat saat dipinjam dan dikembalikan.",
     "reminderPrefixHome": "Rumah: ",
     "reminderPrefixOffice": "Kantor: "
-  }
+  },
+  "cancel": "Batal",
+  "retry": "Coba lagi"
 }

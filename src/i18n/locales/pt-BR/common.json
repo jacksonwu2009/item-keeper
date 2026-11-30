@@ -29,5 +29,7 @@
     "officeDescription": "Os locais se chamam escritórios, como Escritório São Paulo. Os equipamentos são registrados na retirada e na devolução.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Escritório: "
-  }
+  },
+  "cancel": "Cancelar",
+  "retry": "Tentar de novo"
 }

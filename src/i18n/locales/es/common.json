@@ -29,5 +29,7 @@
     "officeDescription": "Los sitios se llaman oficinas, como Oficina Madrid. Los equipos se registran al prestarlos y devolverlos.",
     "reminderPrefixHome": "Casa: ",
     "reminderPrefixOffice": "Oficina: "
-  }
+  },
+  "cancel": "Cancelar",
+  "retry": "Reintentar"
 }

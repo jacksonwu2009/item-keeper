@@ -10,6 +10,8 @@
 
 import { looksLikeEmail, type PersonEntry } from '../db/people';
 import { DEFAULT_SETTINGS, type AppSettings } from '../db/settings';
+import { currentLanguage } from '../i18n/current';
+import { i18n, textIn } from '../i18n/i18n';
 import { isValidDateStr, todayStr, type ShelfLifeUnit } from './dates';
 import { validatePacks, type PackUnit } from './packs';
 import { roundQty } from './stock';
@@ -32,12 +34,17 @@ export const DEPARTMENT_NAME_LIMIT = 20;
 
 export type BackupScope = 'food' | 'daily' | 'devices' | 'settings';
 export const ALL_SCOPES: BackupScope[] = ['food', 'daily', 'devices', 'settings'];
-export const SCOPE_LABEL: Record<BackupScope, string> = {
-  food: '食品',
-  daily: '日用品',
-  devices: '设备',
-  settings: '设置',
-};
+const SCOPE_KEYS = {
+  food: 'backup.scope.food',
+  daily: 'backup.scope.daily',
+  devices: 'backup.scope.devices',
+  settings: 'backup.scope.settings',
+} as const;
+
+/** 分类的名字（按当前语言） */
+export function scopeLabel(scope: BackupScope): string {
+  return i18n.t(SCOPE_KEYS[scope]);
+}
 
 /** 去重并按固定顺序排列。 */
 export function normalizeScope(scope: readonly BackupScope[]): BackupScope[] {
@@ -384,7 +391,7 @@ export function findBarcodeConflict(incoming: BackupProduct[], kept: KeptProduct
     for (const code of codes) {
       const existing = owner.get(code);
       if (existing) {
-        return `条码 ${code} 在备份的「${product.name}」和手机上${SCOPE_LABEL[existing.kind]}里的「${existing.name}」重复，没法导入；可以先改掉其中一个的条码`;
+        return i18n.t('backup.invalid.barcodeKept', { code, name: product.name, scope: scopeLabel(existing.kind), existing: existing.name });
       }
     }
   }
@@ -401,39 +408,53 @@ function isObj(value: unknown): value is Obj {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function fail(where: string, message: string): never {
-  throw new BackupError(where ? `${where}：${message}` : message);
+/** 校验出错时说的字段名：locales 里 backup.field 下的键 */
+type Field =
+  | 'name' | 'office' | 'batches' | 'quantity' | 'expiryDate' | 'addedOn' | 'note' | 'movements' | 'delta'
+  | 'inputQty' | 'inputUnit' | 'unitPrice' | 'totalPrice' | 'productionDate' | 'unit' | 'packs' | 'packUnit'
+  | 'packSize' | 'barcode' | 'category' | 'spec' | 'location' | 'lowStockThreshold' | 'expiryLeadDays'
+  | 'shelfLife' | 'assignments' | 'issuedOn' | 'returnedOn' | 'person' | 'accessories' | 'purchaseDate'
+  | 'deviceCategory' | 'model' | 'chip' | 'memory' | 'storage' | 'warrantyUntil' | 'serialNo' | 'invoiceNo'
+  | 'people' | 'personName' | 'email' | 'department' | 'departments'
+  | 'scope' | 'offices' | 'products' | 'devices';
+
+function fieldName(field: Field): string {
+  return textIn(currentLanguage(), `backup.field.${field}`);
 }
 
-function optText(value: unknown, where: string, field: string): string | null {
+function fail(where: string, message: string): never {
+  throw new BackupError(where ? i18n.t('backup.invalid.at', { where, message }) : message);
+}
+
+function optText(value: unknown, where: string, field: Field): string | null {
   if (value === undefined || value === null) return null;
-  if (typeof value !== 'string') fail(where, `${field}应该是文字`);
+  if (typeof value !== 'string') fail(where, i18n.t('backup.invalid.notText', { field: fieldName(field) }));
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
 }
 
-function reqText(value: unknown, where: string, field: string): string {
+function reqText(value: unknown, where: string, field: Field): string {
   const text = optText(value, where, field);
-  if (!text) fail(where, `缺少${field}`);
+  if (!text) fail(where, i18n.t('backup.invalid.missing', { field: fieldName(field) }));
   return text;
 }
 
-function optDate(value: unknown, where: string, field: string): string | null {
+function optDate(value: unknown, where: string, field: Field): string | null {
   if (value === undefined || value === null || value === '') return null;
-  if (!isValidDateStr(value as string)) fail(where, `${field}「${String(value)}」不是有效日期（应为 2026-01-31 这种格式）`);
+  if (!isValidDateStr(value as string)) fail(where, i18n.t('backup.invalid.badDate', { field: fieldName(field), value: String(value) }));
   return value as string;
 }
 
-function reqDate(value: unknown, where: string, field: string): string {
+function reqDate(value: unknown, where: string, field: Field): string {
   const date = optDate(value, where, field);
-  if (!date) fail(where, `缺少${field}`);
+  if (!date) fail(where, i18n.t('backup.invalid.missing', { field: fieldName(field) }));
   return date;
 }
 
-function optNumber(value: unknown, where: string, field: string, min: number, max: number, integer = false): number | null {
+function optNumber(value: unknown, where: string, field: Field, min: number, max: number, integer = false): number | null {
   if (value === undefined || value === null || value === '') return null;
   if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (integer && !Number.isInteger(value))) {
-    fail(where, `${field}「${String(value)}」不对`);
+    fail(where, i18n.t('backup.invalid.badValue', { field: fieldName(field), value: String(value) }));
   }
   return value;
 }
@@ -443,9 +464,9 @@ function timestamp(value: unknown, fallback: string): string {
   return fallback;
 }
 
-function list(value: unknown, where: string, field: string): unknown[] {
+function list(value: unknown, where: string, field: Field): unknown[] {
   if (value === undefined || value === null) return [];
-  if (!Array.isArray(value)) fail(where, `${field}应该是列表`);
+  if (!Array.isArray(value)) fail(where, i18n.t('backup.invalid.notList', { field: fieldName(field) }));
   return value;
 }
 
@@ -461,65 +482,67 @@ function parseSettings(value: unknown): AppSettings {
 
 /** 每项都要写办公点，且必须在文件的办公点名单里。 */
 function parseOffice(raw: Obj, where: string, offices: string[]): string {
-  const office = reqText(raw.office, where, '办公点');
-  if (!offices.includes(office)) fail(where, `办公点「${office}」不在文件的办公点名单里`);
+  const office = reqText(raw.office, where, 'office');
+  if (!offices.includes(office)) fail(where, i18n.t('backup.invalid.officeNotListed', { office }));
   return office;
 }
 
 function parseProduct(raw: unknown, index: number, exportedAt: string, offices: string[]): BackupProduct {
-  let where = `第 ${index + 1} 个物品`;
-  if (!isObj(raw)) fail(where, '格式不对');
-  const name = reqText(raw.name, where, '名称');
-  where = `${where}「${name}」`;
+  let where = i18n.t('backup.where.product', { index: index + 1 });
+  if (!isObj(raw)) fail(where, i18n.t('backup.invalid.badFormat'));
+  const name = reqText(raw.name, where, 'name');
+  where = i18n.t('backup.where.named', { where, name });
   const office = parseOffice(raw, where, offices);
-  if (raw.kind !== 'food' && raw.kind !== 'daily') fail(where, `类别「${String(raw.kind)}」应为 food 或 daily`);
+  if (raw.kind !== 'food' && raw.kind !== 'daily') fail(where, i18n.t('backup.invalid.badKind', { value: String(raw.kind) }));
 
   const batches: BackupBatch[] = [];
-  list(raw.batches, where, '批次').forEach((batch, batchIndex) => {
-    const at = `${where}的第 ${batchIndex + 1} 批`;
-    if (!isObj(batch)) fail(at, '格式不对');
-    const quantity = optNumber(batch.quantity, at, '数量', 0, 1e9) ?? fail(at, '缺少数量');
+  list(raw.batches, where, 'batches').forEach((batch, batchIndex) => {
+    const at = i18n.t('backup.where.batch', { where, index: batchIndex + 1 });
+    if (!isObj(batch)) fail(at, i18n.t('backup.invalid.badFormat'));
+    const quantity =
+      optNumber(batch.quantity, at, 'quantity', 0, 1e9) ?? fail(at, i18n.t('backup.invalid.missing', { field: fieldName('quantity') }));
     if (quantity <= 0) return;
     batches.push({
       quantity: roundQty(quantity),
-      expiryDate: optDate(batch.expiryDate, at, '过期日期'),
-      addedOn: optDate(batch.addedOn, at, '入库日期') ?? exportedAt.slice(0, 10),
-      note: optText(batch.note, at, '备注'),
+      expiryDate: optDate(batch.expiryDate, at, 'expiryDate'),
+      addedOn: optDate(batch.addedOn, at, 'addedOn') ?? exportedAt.slice(0, 10),
+      note: optText(batch.note, at, 'note'),
     });
   });
 
-  const movements: BackupMovement[] = list(raw.movements, where, '出入库记录').map((movement, movementIndex) => {
-    const at = `${where}的第 ${movementIndex + 1} 条出入库记录`;
-    if (!isObj(movement)) fail(at, '格式不对');
+  const movements: BackupMovement[] = list(raw.movements, where, 'movements').map((movement, movementIndex) => {
+    const at = i18n.t('backup.where.movement', { where, index: movementIndex + 1 });
+    if (!isObj(movement)) fail(at, i18n.t('backup.invalid.badFormat'));
     if (movement.type !== 'in' && movement.type !== 'out' && movement.type !== 'adjust') {
-      fail(at, `类型「${String(movement.type)}」不对`);
+      fail(at, i18n.t('backup.invalid.badMovementType', { value: String(movement.type) }));
     }
-    const delta = optNumber(movement.delta, at, '数量变化', -1e9, 1e9) ?? fail(at, '缺少数量变化');
+    const delta =
+      optNumber(movement.delta, at, 'delta', -1e9, 1e9) ?? fail(at, i18n.t('backup.invalid.missing', { field: fieldName('delta') }));
     if (typeof movement.happenedAt !== 'string' || Number.isNaN(Date.parse(movement.happenedAt))) {
-      fail(at, '时间不对');
+      fail(at, i18n.t('backup.invalid.badTime'));
     }
     return {
       type: movement.type,
       delta: roundQty(delta),
-      expiryDate: optDate(movement.expiryDate, at, '过期日期'),
+      expiryDate: optDate(movement.expiryDate, at, 'expiryDate'),
       happenedAt: movement.happenedAt,
-      note: optText(movement.note, at, '备注'),
-      inputQty: optNumber(movement.inputQty, at, '输入数量', 0, 1e9),
-      inputUnit: optText(movement.inputUnit, at, '输入单位'),
-      unitPrice: optNumber(movement.unitPrice, at, '单价', 0, 1e9),
-      totalPrice: optNumber(movement.totalPrice, at, '总价', 0, 1e12),
-      ...(movement.productionDate != null ? { productionDate: optDate(movement.productionDate, at, '生产日期') } : {}),
+      note: optText(movement.note, at, 'note'),
+      inputQty: optNumber(movement.inputQty, at, 'inputQty', 0, 1e9),
+      inputUnit: optText(movement.inputUnit, at, 'inputUnit'),
+      unitPrice: optNumber(movement.unitPrice, at, 'unitPrice', 0, 1e9),
+      totalPrice: optNumber(movement.totalPrice, at, 'totalPrice', 0, 1e12),
+      ...(movement.productionDate != null ? { productionDate: optDate(movement.productionDate, at, 'productionDate') } : {}),
     };
   });
 
-  const unit = optText(raw.unit, where, '单位') ?? '件';
-  const packs: PackUnit[] = list(raw.packs, where, '包装规格').map((pack, packIndex) => {
-    const at = `${where}的第 ${packIndex + 1} 个包装规格`;
-    if (!isObj(pack)) fail(at, '格式不对');
+  const unit = optText(raw.unit, where, 'unit') ?? '件'; // i18n-allow: 存库的值（默认单位）
+  const packs: PackUnit[] = list(raw.packs, where, 'packs').map((pack, packIndex) => {
+    const at = i18n.t('backup.where.pack', { where, index: packIndex + 1 });
+    if (!isObj(pack)) fail(at, i18n.t('backup.invalid.badFormat'));
     return {
-      unit: reqText(pack.unit, at, '包装单位'),
-      size: optNumber(pack.size, at, '换算数量', 0, 1e9) ?? fail(at, '缺少换算数量'),
-      barcode: optText(pack.barcode, at, '条码'),
+      unit: reqText(pack.unit, at, 'packUnit'),
+      size: optNumber(pack.size, at, 'packSize', 0, 1e9) ?? fail(at, i18n.t('backup.invalid.missing', { field: fieldName('packSize') })),
+      barcode: optText(pack.barcode, at, 'barcode'),
     };
   });
   const packError = validatePacks(unit, packs);
@@ -528,16 +551,16 @@ function parseProduct(raw: unknown, index: number, exportedAt: string, offices: 
   return {
     office,
     kind: raw.kind,
-    barcode: optText(raw.barcode, where, '条码'),
+    barcode: optText(raw.barcode, where, 'barcode'),
     name,
-    category: optText(raw.category, where, '分类'),
-    spec: optText(raw.spec, where, '规格'),
+    category: optText(raw.category, where, 'category'),
+    spec: optText(raw.spec, where, 'spec'),
     unit,
-    location: optText(raw.location, where, '存放位置'),
-    lowStockThreshold: optNumber(raw.lowStockThreshold, where, '库存下限', 0, 1e9),
-    expiryLeadDays: optNumber(raw.expiryLeadDays, where, '到期提前天数', 0, 365, true),
+    location: optText(raw.location, where, 'location'),
+    lowStockThreshold: optNumber(raw.lowStockThreshold, where, 'lowStockThreshold', 0, 1e9),
+    expiryLeadDays: optNumber(raw.expiryLeadDays, where, 'expiryLeadDays', 0, 365, true),
     ...parseShelfLife(raw, where),
-    note: optText(raw.note, where, '备注'),
+    note: optText(raw.note, where, 'note'),
     createdAt: timestamp(raw.createdAt, exportedAt),
     updatedAt: timestamp(raw.updatedAt, exportedAt),
     packs,
@@ -548,71 +571,71 @@ function parseProduct(raw: unknown, index: number, exportedAt: string, offices: 
 
 /** 保质期：数量和单位要么都有要么都没有 */
 function parseShelfLife(raw: Record<string, unknown>, where: string): Pick<BackupProduct, 'shelfLifeAmount' | 'shelfLifeUnit'> {
-  const amount = optNumber(raw.shelfLifeAmount, where, '保质期', 1, 9999, true);
+  const amount = optNumber(raw.shelfLifeAmount, where, 'shelfLife', 1, 9999, true);
   const unit = raw.shelfLifeUnit;
   if (amount === null && (unit === undefined || unit === null)) return {};
-  if (amount === null || (unit !== 'day' && unit !== 'month' && unit !== 'year')) fail(where, '保质期不对');
+  if (amount === null || (unit !== 'day' && unit !== 'month' && unit !== 'year')) fail(where, i18n.t('backup.invalid.badShelfLife'));
   return { shelfLifeAmount: amount, shelfLifeUnit: unit };
 }
 
 function parseDevice(raw: unknown, index: number, exportedAt: string, offices: string[]): BackupDevice {
-  let where = `第 ${index + 1} 台设备`;
-  if (!isObj(raw)) fail(where, '格式不对');
-  const name = reqText(raw.name, where, '名称');
-  where = `${where}「${name}」`;
+  let where = i18n.t('backup.where.device', { index: index + 1 });
+  if (!isObj(raw)) fail(where, i18n.t('backup.invalid.badFormat'));
+  const name = reqText(raw.name, where, 'name');
+  where = i18n.t('backup.where.named', { where, name });
   const office = parseOffice(raw, where, offices);
-  const quantity = optNumber(raw.quantity, where, '数量', 1, 1e6, true) ?? 1;
+  const quantity = optNumber(raw.quantity, where, 'quantity', 1, 1e6, true) ?? 1;
 
-  const assignments: BackupAssignment[] = list(raw.assignments, where, '领用记录').map((assignment, assignmentIndex) => {
-    const at = `${where}的第 ${assignmentIndex + 1} 条领用记录`;
-    if (!isObj(assignment)) fail(at, '格式不对');
-    const issuedOn = reqDate(assignment.issuedOn, at, '领取日期');
-    const returnedOn = optDate(assignment.returnedOn, at, '退还日期');
-    if (returnedOn && returnedOn < issuedOn) fail(at, '退还日期早于领取日期');
+  const assignments: BackupAssignment[] = list(raw.assignments, where, 'assignments').map((assignment, assignmentIndex) => {
+    const at = i18n.t('backup.where.assignment', { where, index: assignmentIndex + 1 });
+    if (!isObj(assignment)) fail(at, i18n.t('backup.invalid.badFormat'));
+    const issuedOn = reqDate(assignment.issuedOn, at, 'issuedOn');
+    const returnedOn = optDate(assignment.returnedOn, at, 'returnedOn');
+    if (returnedOn && returnedOn < issuedOn) fail(at, i18n.t('backup.invalid.returnedBeforeIssued'));
     return {
-      person: reqText(assignment.person, at, '使用人'),
-      quantity: optNumber(assignment.quantity, at, '数量', 1, 1e6, true) ?? 1,
+      person: reqText(assignment.person, at, 'person'),
+      quantity: optNumber(assignment.quantity, at, 'quantity', 1, 1e6, true) ?? 1,
       issuedOn,
       returnedOn,
-      note: optText(assignment.note, at, '备注'),
+      note: optText(assignment.note, at, 'note'),
     };
   });
 
   const outQty = assignments
     .filter((assignment) => !assignment.returnedOn)
     .reduce((sum, assignment) => sum + assignment.quantity, 0);
-  if (outQty > quantity) fail(where, `借出 ${outQty} 件，比总数 ${quantity} 件还多`);
+  if (outQty > quantity) fail(where, i18n.t('backup.invalid.overLent', { out: outQty, total: quantity }));
 
-  const accessories: Accessory[] = list(raw.accessories, where, '配件').map((accessory, accessoryIndex) => {
-    const at = `${where}的第 ${accessoryIndex + 1} 个配件`;
-    if (!isObj(accessory)) fail(at, '格式不对');
+  const accessories: Accessory[] = list(raw.accessories, where, 'accessories').map((accessory, accessoryIndex) => {
+    const at = i18n.t('backup.where.accessory', { where, index: accessoryIndex + 1 });
+    if (!isObj(accessory)) fail(at, i18n.t('backup.invalid.badFormat'));
     return {
-      name: reqText(accessory.name, at, '名称'),
-      quantity: optNumber(accessory.quantity, at, '数量', 1, 9999, true) ?? 1,
+      name: reqText(accessory.name, at, 'name'),
+      quantity: optNumber(accessory.quantity, at, 'quantity', 1, 9999, true) ?? 1,
     };
   });
   const accessoryError = validateAccessories(accessories);
   if (accessoryError) fail(where, accessoryError);
-  const purchaseDate = optDate(raw.purchaseDate, where, '购买日期');
-  const category = optText(raw.category, where, '类别') ?? '其他';
+  const purchaseDate = optDate(raw.purchaseDate, where, 'purchaseDate');
+  const category = optText(raw.category, where, 'deviceCategory') ?? '其他'; // i18n-allow: 存库的值（默认设备类别）
   const deviceConfig = {
-    model: optText(raw.model, where, '型号'),
-    chip: optText(raw.chip, where, '芯片'),
-    memory: optText(raw.memory, where, '内存'),
-    storage: optText(raw.storage, where, '硬盘'),
+    model: optText(raw.model, where, 'model'),
+    chip: optText(raw.chip, where, 'chip'),
+    memory: optText(raw.memory, where, 'memory'),
+    storage: optText(raw.storage, where, 'storage'),
   };
-  const warrantyUntil = optDate(raw.warrantyUntil, where, '保修到期日');
+  const warrantyUntil = optDate(raw.warrantyUntil, where, 'warrantyUntil');
 
   return {
     office,
     category,
     name,
-    serialNo: optText(raw.serialNo, where, '序列号'),
+    serialNo: optText(raw.serialNo, where, 'serialNo'),
     quantity,
-    note: optText(raw.note, where, '备注'),
+    note: optText(raw.note, where, 'note'),
     purchaseDate,
     warrantyUntil,
-    invoiceNo: optText(raw.invoiceNo, where, '发票号'),
+    invoiceNo: optText(raw.invoiceNo, where, 'invoiceNo'),
     ...deviceConfig,
     accessories,
     createdAt: timestamp(raw.createdAt, exportedAt),
@@ -628,30 +651,32 @@ function parseDevice(raw: unknown, index: number, exportedAt: string, offices: s
  */
 function parsePeople(value: unknown): PersonEntry[] {
   const seen = new Set<string>();
-  return list(value, '', '人员名单').map((raw, index) => {
-    let where = `人员名单第 ${index + 1} 个`;
-    if (!isObj(raw)) fail(where, '格式不对');
-    const name = reqText(raw.name, where, '姓名');
-    if (name.length > PERSON_NAME_LIMIT) fail(where, `姓名「${name}」超过 ${PERSON_NAME_LIMIT} 个字`);
-    where = `${where}「${name}」`;
+  return list(value, '', 'people').map((raw, index) => {
+    let where = i18n.t('backup.where.person', { index: index + 1 });
+    if (!isObj(raw)) fail(where, i18n.t('backup.invalid.badFormat'));
+    const name = reqText(raw.name, where, 'personName');
+    if (name.length > PERSON_NAME_LIMIT) fail(where, i18n.t('backup.invalid.personNameTooLong', { name, limit: PERSON_NAME_LIMIT }));
+    where = i18n.t('backup.where.named', { where, name });
     const key = name.toLowerCase();
-    if (seen.has(key)) fail('', `人员名单里「${name}」重复了`);
+    if (seen.has(key)) fail('', i18n.t('backup.invalid.duplicatePerson', { name }));
     seen.add(key);
     const entry: PersonEntry = { name };
     if (raw.email !== undefined) {
-      const email = optText(raw.email, where, '邮箱')?.toLowerCase() ?? null;
-      if (email && email.length > PERSON_EMAIL_LIMIT) fail(where, `邮箱超过 ${PERSON_EMAIL_LIMIT} 个字`);
-      if (email && !looksLikeEmail(email)) fail(where, `邮箱「${email}」格式不对`);
+      const email = optText(raw.email, where, 'email')?.toLowerCase() ?? null;
+      if (email && email.length > PERSON_EMAIL_LIMIT) fail(where, i18n.t('backup.invalid.emailTooLong', { limit: PERSON_EMAIL_LIMIT }));
+      if (email && !looksLikeEmail(email)) fail(where, i18n.t('backup.invalid.badEmail', { email }));
       entry.email = email;
     }
     if (raw.department !== undefined) {
-      const department = optText(raw.department, where, '部门');
-      if (department && department.length > DEPARTMENT_NAME_LIMIT) fail(where, `部门「${department}」超过 ${DEPARTMENT_NAME_LIMIT} 个字`);
+      const department = optText(raw.department, where, 'department');
+      if (department && department.length > DEPARTMENT_NAME_LIMIT) {
+        fail(where, i18n.t('backup.invalid.departmentTooLong', { name: department, limit: DEPARTMENT_NAME_LIMIT }));
+      }
       entry.department = department;
     }
     if (raw.note !== undefined) {
-      const note = optText(raw.note, where, '备注');
-      if (note && note.length > PERSON_NOTE_LIMIT) fail(where, `备注超过 ${PERSON_NOTE_LIMIT} 个字`);
+      const note = optText(raw.note, where, 'note');
+      if (note && note.length > PERSON_NOTE_LIMIT) fail(where, i18n.t('backup.invalid.noteTooLong', { limit: PERSON_NOTE_LIMIT }));
       entry.note = note;
     }
     return entry;
@@ -661,11 +686,13 @@ function parsePeople(value: unknown): PersonEntry[] {
 /** 部门：名称必填、最多 20 个字，不分大小写不能重复 */
 function parseDepartments(value: unknown): string[] {
   const seen = new Set<string>();
-  return list(value, '', '部门').map((raw, index) => {
-    const name = reqText(raw, `第 ${index + 1} 个部门`, '名称');
-    if (name.length > DEPARTMENT_NAME_LIMIT) fail('', `部门名称「${name}」超过 ${DEPARTMENT_NAME_LIMIT} 个字`);
+  return list(value, '', 'departments').map((raw, index) => {
+    const name = reqText(raw, i18n.t('backup.where.department', { index: index + 1 }), 'name');
+    if (name.length > DEPARTMENT_NAME_LIMIT) {
+      fail('', i18n.t('backup.invalid.departmentNameTooLong', { name, limit: DEPARTMENT_NAME_LIMIT }));
+    }
     const key = name.toLowerCase();
-    if (seen.has(key)) fail('', `部门「${name}」重复了`);
+    if (seen.has(key)) fail('', i18n.t('backup.invalid.duplicateDepartment', { name }));
     seen.add(key);
     return name;
   });
@@ -675,56 +702,61 @@ export type ParseResult = { ok: true; data: BackupData; summary: BackupSummary }
 
 export function parseBackup(text: string): ParseResult {
   try {
-    if (text.length > MAX_BACKUP_CHARS) fail('', '文件太大，不像是物品管家的备份');
+    if (text.length > MAX_BACKUP_CHARS) fail('', i18n.t('backup.invalid.tooLarge'));
     let root: unknown;
     try {
       root = JSON.parse(text.replace(/^﻿/, ''));
     } catch {
-      fail('', '文件内容不是 JSON，不是物品管家的备份文件');
+      fail('', i18n.t('backup.invalid.notJson'));
     }
-    if (!isObj(root) || root.app !== BACKUP_APP) fail('', '这不是物品管家的备份文件');
+    if (!isObj(root) || root.app !== BACKUP_APP) fail('', i18n.t('backup.invalid.notBackup'));
     const format = typeof root.format === 'number' ? root.format : 0;
-    if (format < 1) fail('', '备份文件缺少版本号，可能已损坏');
-    if (format > BACKUP_FORMAT) fail('', '这个备份来自更新版本的 App，请先升级 App 再导入');
-    if (format < BACKUP_FORMAT) fail('', '这是旧版本 App 导出的备份，现在不支持了，请对方升级 App 后重新导出');
+    if (format < 1) fail('', i18n.t('backup.invalid.noVersion'));
+    if (format > BACKUP_FORMAT) fail('', i18n.t('backup.invalid.newerVersion'));
+    if (format < BACKUP_FORMAT) fail('', i18n.t('backup.invalid.olderVersion'));
     const exportedAt = timestamp(root.exportedAt, `${todayStr()}T00:00:00.000Z`);
 
-    const rawScope = list(root.scope, '', '分类');
-    if (!rawScope.length) fail('', '备份没写包含哪些分类，可能已损坏');
+    const rawScope = list(root.scope, '', 'scope');
+    if (!rawScope.length) fail('', i18n.t('backup.invalid.noScope'));
     for (const item of rawScope) {
-      if (!ALL_SCOPES.includes(item as BackupScope)) fail('', `不认识的分类「${String(item)}」`);
+      if (!ALL_SCOPES.includes(item as BackupScope)) fail('', i18n.t('backup.invalid.unknownScope', { value: String(item) }));
     }
     const scope = normalizeScope(rawScope as BackupScope[]);
 
-    const offices = list(root.offices, '', '办公点').map((raw, index) => {
-      const name = reqText(raw, `第 ${index + 1} 个办公点`, '名称');
-      if (name.length > OFFICE_NAME_LIMIT) fail('', `办公点名称「${name}」超过 ${OFFICE_NAME_LIMIT} 个字`);
+    const offices = list(root.offices, '', 'offices').map((raw, index) => {
+      const name = reqText(raw, i18n.t('backup.where.office', { index: index + 1 }), 'name');
+      if (name.length > OFFICE_NAME_LIMIT) fail('', i18n.t('backup.invalid.officeNameTooLong', { name, limit: OFFICE_NAME_LIMIT }));
       return name;
     });
-    if (!offices.length) fail('', '备份没写包含哪些办公点，可能已损坏');
-    if (new Set(offices).size !== offices.length) fail('', '备份里的办公点名称有重复');
+    if (!offices.length) fail('', i18n.t('backup.invalid.noOffices'));
+    if (new Set(offices).size !== offices.length) fail('', i18n.t('backup.invalid.duplicateOffices'));
 
-    const products = list(root.products, '', '物品').map((raw, index) => parseProduct(raw, index, exportedAt, offices));
-    const devices = list(root.devices, '', '设备').map((raw, index) => parseDevice(raw, index, exportedAt, offices));
+    const products = list(root.products, '', 'products').map((raw, index) => parseProduct(raw, index, exportedAt, offices));
+    const devices = list(root.devices, '', 'devices').map((raw, index) => parseDevice(raw, index, exportedAt, offices));
     for (const product of products) {
-      if (!scope.includes(product.kind)) fail('', `备份标明不含${SCOPE_LABEL[product.kind]}，里面却有「${product.name}」，文件可能被改坏了`);
+      if (!scope.includes(product.kind)) {
+        fail('', i18n.t('backup.invalid.scopeMismatch', { scope: scopeLabel(product.kind), name: product.name }));
+      }
     }
-    if (devices.length && !scope.includes('devices')) fail('', '备份标明不含设备，里面却有设备，文件可能被改坏了');
+    if (devices.length && !scope.includes('devices')) fail('', i18n.t('backup.invalid.devicesMismatch'));
 
     // 物品条码和包装条码在同一个办公点里不能重复
     const barcodeOwner = new Map<string, string>();
     for (const product of products) {
-      const place = `${product.office}的`;
+      const label = i18n.t('backup.where.productIn', { office: product.office, name: product.name });
       const codes: [string | null, string][] = [
-        [product.barcode, `${place}「${product.name}」`],
-        ...product.packs.map((pack): [string | null, string] => [pack.barcode, `${place}「${product.name}」的${pack.unit}`]),
+        [product.barcode, label],
+        ...product.packs.map((pack): [string | null, string] => [
+          pack.barcode,
+          i18n.t('backup.where.packOf', { product: label, unit: pack.unit }),
+        ]),
       ];
-      for (const [code, label] of codes) {
+      for (const [code, where] of codes) {
         if (!code) continue;
         const key = `${product.office}\u0000${code}`;
         const owner = barcodeOwner.get(key);
-        if (owner) fail('', `条码 ${code} 同时出现在${owner}和${label}`);
-        barcodeOwner.set(key, label);
+        if (owner) fail('', i18n.t('backup.invalid.duplicateBarcode', { code, first: owner, second: where }));
+        barcodeOwner.set(key, where);
       }
     }
 
@@ -749,6 +781,6 @@ export function parseBackup(text: string): ParseResult {
     return { ok: true, data, summary: summarizeBackup(data) };
   } catch (error) {
     if (error instanceof BackupError) return { ok: false, error: error.message };
-    return { ok: false, error: '读备份文件时出错了，文件可能已损坏' };
+    return { ok: false, error: i18n.t('backup.invalid.readFailed') };
   }
 }

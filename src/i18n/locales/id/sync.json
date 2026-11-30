@@ -1,1 +1,126 @@
-{}
+{
+  "connection": {
+    "offline": "Tidak bisa terhubung ke server (sambungkan ke jaringan kantor atau VPN)",
+    "serverError": "Server bermasalah, coba lagi nanti"
+  },
+  "error": {
+    "accountSwitched": "Akun berganti saat sinkronisasi, jadi sinkronisasi ini dihentikan. Konfirmasi di Pengaturan, lalu sinkronkan lagi.",
+    "unreachable": "Tidak bisa terhubung ke layanan sinkronisasi (sambungkan ke VPN kantor atau jaringan kantor)",
+    "temporarilyDown": "Layanan sinkronisasi sementara tidak tersedia ({{status}}), akan dicoba lagi otomatis",
+    "serverStatus": "Layanan sinkronisasi bermasalah ({{status}})",
+    "tooManyOps": "Maksimal {{max}} perubahan sekali kirim",
+    "notAccepted": "Server tidak menerima perubahan ini",
+    "notConfigured": "Layanan sinkronisasi belum diatur"
+  },
+  "engine": {
+    "gaveUp": "Server gagal memproses perubahan ini berkali-kali, jadi dibatalkan",
+    "rejected": "Server menolak perubahan ini",
+    "accountChanged": "Masuk dengan akun lain: data di ponsel ini milik “{{name}}”. Konfirmasi di Pengaturan apakah akan ganti akun; sebelum itu tidak ada sinkronisasi.",
+    "uploadFailed": "Unggahan tidak selesai. Sinkronisasi dimatikan dan data di ponsel tetap ada. Server menolak:",
+    "moreReasons_other": "…dan {{count}} lainnya",
+    "uploadFailedHint": "Server mungkin sudah menerima sebagian. Setelah beres, pilih “Pakai data server” untuk mengaktifkan sinkronisasi; ekspor cadangan dulu jika perlu.",
+    "uploadPending": "Data ponsel ini belum selesai diunggah, akan dilanjutkan nanti",
+    "uploadPendingReason": "Data ponsel ini belum selesai diunggah, akan dilanjutkan nanti ({{reason}})",
+    "failed": "Sinkronisasi gagal"
+  },
+  "upload": {
+    "blocked": "Tidak ada yang diunggah dan data di ponsel tidak berubah. Perbaiki masalah ini dulu:",
+    "moreProblems_other": "…dan {{count}} lainnya",
+    "missingUids_other": "Ada {{count}} data di ponsel ini tanpa ID sinkronisasi ({{table}}). Coba unggah lagi",
+    "labeled": "{{label}}: {{message}}",
+    "outOfRange": "Di luar batas",
+    "officeLabel": "Kantor “{{name}}”",
+    "productLabel": "Barang “{{name}}”",
+    "deviceLabel": "Perangkat “{{name}}”",
+    "assignmentLabel": "Peminjaman “{{device}}” ({{person}})",
+    "alreadyOnServer": "{{label}} sudah ada di server (ponsel ini mungkin pernah memakai sinkronisasi)",
+    "badBarcode": "{{label}}: {{error}} (saat ini “{{value}}”)",
+    "badPackBarcode": "{{label}}, {{unit}}: {{error}} (saat ini “{{value}}”)",
+    "packBarcode": "Barcode {{unit}}",
+    "packOwner": "{{name}} ({{unit}})",
+    "barcodeTaken": "“{{office}}” barcode {{code}}: di server sudah dipakai “{{owner}}”, di ponsel ini dipakai “{{name}}”",
+    "serialOnServer": "{{label}}: nomor seri {{serial}} sudah terdaftar di server (“{{owner}}”)",
+    "serialDuplicate": "{{label}}: nomor seri {{serial}} sama dengan “{{owner}}” di ponsel ini",
+    "warrantyBeforePurchase": "{{label}}: akhir garansi ({{warranty}}) lebih awal dari tanggal beli ({{purchase}}), server tidak menerima",
+    "assignmentQuantity": "Jumlah dipinjam",
+    "adminOnly": "Hanya admin yang bisa mengunggah data ponsel ini. Pilih “Pakai data server”",
+    "everLinked": "Ponsel ini pernah memakai sinkronisasi, jadi datanya mungkin sudah ada di server dan unggah ulang akan menggandakan stok. Pilih “Pakai data server”"
+  },
+  "reversalFailed": {
+    "title": "Pembatalan gagal",
+    "message": "{{reasons}}\nPonsel ini sudah dikembalikan sesuai server."
+  },
+  "switch": {
+    "title": "Ponsel ini berisi data orang lain",
+    "owner": "Data di ponsel ini milik “{{owner}}”, tetapi yang masuk sekarang {{current}}.",
+    "ownerWithEmail": "Data di ponsel ini milik “{{owner}}” ({{email}}), tetapi yang masuk sekarang {{current}}.",
+    "previousUser": "pengguna sebelumnya",
+    "anotherAccount": "akun lain",
+    "pending_other": "Pengguna sebelumnya masih punya {{count}} perubahan yang belum diunggah; ganti akun akan menghapusnya.",
+    "hint": "Ganti ke akun ini: data di ponsel dihapus dan diganti dengan yang bisa dilihat akun baru (pakai data server). Jika tidak, keluar dari akun ini; data di ponsel tetap untuk pengguna sebelumnya, yang bisa lanjut sinkronisasi setelah masuk dengan akunnya.",
+    "confirm": "Ganti ke akun ini",
+    "cancel": "Keluar dari akun ini"
+  },
+  "link": {
+    "exported": "Cadangan sudah diekspor. Setelah disimpan, pilih lagi cara menangani data ponsel ini.",
+    "fromServerTitle": "Pakai data server?",
+    "fromServerMessage": "Kantor, barang, perangkat, riwayat stok, dan stok opname di ponsel ini akan dihapus, lalu data kantor yang bisa Anda lihat diunduh dari server. Data yang dihapus tidak bisa kembali, jadi ekspor cadangan dulu.",
+    "exportFirst": "Ekspor dulu",
+    "clearAndSync": "Hapus & sinkronkan",
+    "uploadTitle": "Unggah data ponsel ini?",
+    "uploadMessage": "Kantor di ponsel ini dicocokkan dengan server menurut nama (yang belum ada dibuat baru), barang dimasukkan sesuai stok saat ini, serta perangkat dan catatan peminjaman ikut diunggah. Sebelum mengunggah, barcode dan nomor seri dicek apakah sama dengan di server; jika ada masalah tidak diunggah dan ponsel tidak berubah. Setelah semua terunggah, riwayat stok di ponsel diganti dengan “Stok saat sinkronisasi diaktifkan”; jika server menolak di tengah jalan, proses berhenti dan data di ponsel tetap ada. Tiap ponsel hanya bisa mengunggah sekali, jadi ekspor cadangan dulu.",
+    "upload": "Unggah",
+    "pulling": "Mengunduh data dari server…",
+    "question": "Ponsel ini sudah berisi data. Mau diapakan?",
+    "fromServer": "Pakai data server",
+    "fromServerHint": "Menghapus data ponsel lalu mengunduh data server. Pilih ini jika data sudah ada di server.",
+    "uploadAction": "Unggah data ponsel ini",
+    "uploadHint": "Khusus admin: mengirim data yang tercatat di ponsel ini ke server. Tiap ponsel hanya bisa mengunggah sekali.",
+    "everLinkedHint": "Ponsel ini pernah memakai sinkronisasi, jadi datanya mungkin sudah ada di server. Hanya bisa memilih “Pakai data server” (unggah ulang akan menggandakan stok)."
+  },
+  "outcome": {
+    "uploadInterrupted": "Koneksi ke server terputus di tengah unggahan. Data ponsel tidak berubah; unggahan berlanjut otomatis saat terhubung ke VPN kantor, dan baru beralih ke catatan server setelah selesai.",
+    "counts": "{{pushed}} terkirim, {{pulled}} diterima",
+    "rejected_other": "{{count}} ditolak server dan dibatalkan ({{reasons}})",
+    "dropped_other": "{{count}} data tidak menemukan barang atau perangkatnya, jadi tidak disimpan",
+    "synced": "Tersinkron: {{parts}}.",
+    "partSeparator": "; ",
+    "reasonSeparator": "; "
+  },
+  "progress": {
+    "rows": "Mengunduh, sudah {{rows}} data",
+    "percentRows": "Mengunduh {{percent}}%, sudah {{rows}} data",
+    "gate": "{{progress}}. Jangan tutup aplikasi.",
+    "home": "{{progress}}. Sebelum selesai, daftar mungkin belum lengkap."
+  },
+  "section": {
+    "title": "Sinkronisasi",
+    "lastSync": "Sinkronisasi terakhir",
+    "never": "Belum pernah",
+    "pending": "Menunggu dikirim",
+    "pendingValue_other": "{{count}} perubahan",
+    "nonePending": "Tidak ada",
+    "syncNow": "Sinkronkan sekarang",
+    "notSynced_other": "Belum tersinkron: tidak bisa terhubung ke server. {{count}} perubahan menunggu dan akan dikirim otomatis saat terhubung ke VPN kantor."
+  },
+  "signOut": {
+    "title": "Keluar?",
+    "message": "Data di ponsel tetap ada; masuk lagi dengan akun yang sama untuk lanjut sinkronisasi.{{pendingNote}}",
+    "pendingNote_other": " Masih ada {{count}} perubahan yang belum dikirim ke server; akan dikirim setelah masuk dengan akun yang sama. Masuk dengan akun lain akan menghapusnya.",
+    "messageWeb": "Setelah keluar, Anda perlu masuk lagi untuk memakainya. Semua data ada di server, jadi tidak hilang.",
+    "confirm": "Keluar",
+    "failed": "Gagal keluar, coba lagi"
+  },
+  "web": {
+    "timeout": "Server terlalu lama membalas",
+    "noServer": "Alamat server belum diatur",
+    "requestFailed": "Permintaan gagal ({{status}})",
+    "keyCollision": "ID bentrok: {{uid}} dan {{other}} menjadi ID yang sama di versi web. Hubungi admin",
+    "badKey": "Bukan ID yang valid: {{uid}}",
+    "allOffices": "“Semua kantor”",
+    "dataTitle": "Data",
+    "refresh": "Muat ulang",
+    "refreshFailed": "Gagal memuat ulang, coba lagi",
+    "hint": "Versi web membaca dan menulis langsung ke server tanpa menyimpan data di browser, jadi bisa membuka beberapa tab sekaligus; perlu jaringan kantor atau VPN. Untuk melihat perubahan terbaru orang lain, kembali ke halaman atau ketuk Muat ulang."
+  }
+}
