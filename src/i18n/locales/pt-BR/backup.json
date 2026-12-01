@@ -23,7 +23,7 @@
   "notes": {
     "syncOnIos": "A sincronização está ativada: vale o que está no servidor e não dá para importar arquivos. Exportar serve só de backup: cria um arquivo (.json) para salvar no iCloud Drive ou enviar para você mesmo.",
     "syncOn": "A sincronização está ativada: vale o que está no servidor e não dá para importar arquivos. Exportar serve só de backup: cria um arquivo (.json) para salvar na nuvem ou enviar para você mesmo.",
-    "localOnlyTypex": "Os dados ficam só neste celular. Exportar cria um arquivo (.json) que você envia para outro celular por WeChat, TypeX, AirDrop etc. e importa lá. Também serve para trocar de celular ou fazer backup.",
+    "localOnlyChat": "Os dados ficam só neste celular. Exportar cria um arquivo (.json) que você envia para outro celular por WeChat, AirDrop etc. e importa lá. Também serve para trocar de celular ou fazer backup.",
     "localOnly": "Os dados ficam só neste celular. Exportar cria um arquivo (.json) que você envia para outro celular por WeChat, AirDrop etc. e importa lá. Também serve para trocar de celular ou fazer backup.",
     "perPlace": " Cada {{place}} é registrado em um só celular. Exporte o seu {{place}} regularmente e envie para quem junta os dados; ao importar, só esse {{place}} é substituído.",
     "sceneOnly": " Exportar, importar e desfazer valem só para o modo atual “{{scene}}”; os dados do outro modo não mudam."

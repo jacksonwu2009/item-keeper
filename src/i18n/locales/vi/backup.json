@@ -23,7 +23,7 @@
   "notes": {
     "syncOnIos": "Đã bật đồng bộ nên dữ liệu theo máy chủ, không nhập được tệp. Xuất chỉ để sao lưu: tạo một tệp (.json) để lưu vào iCloud Drive hoặc gửi cho chính mình.",
     "syncOn": "Đã bật đồng bộ nên dữ liệu theo máy chủ, không nhập được tệp. Xuất chỉ để sao lưu: tạo một tệp (.json) để lưu lên bộ nhớ đám mây hoặc gửi cho chính mình.",
-    "localOnlyTypex": "Dữ liệu chỉ lưu trên điện thoại này. Xuất sẽ tạo một tệp (.json), gửi sang điện thoại khác qua WeChat, TypeX, AirDrop… rồi nhập ở đó; đổi máy hay sao lưu cũng dùng cách này.",
+    "localOnlyChat": "Dữ liệu chỉ lưu trên điện thoại này. Xuất sẽ tạo một tệp (.json), gửi sang điện thoại khác qua WeChat, AirDrop… rồi nhập ở đó; đổi máy hay sao lưu cũng dùng cách này.",
     "localOnly": "Dữ liệu chỉ lưu trên điện thoại này. Xuất sẽ tạo một tệp (.json), gửi sang điện thoại khác qua WeChat, AirDrop… rồi nhập ở đó; đổi máy hay sao lưu cũng dùng cách này.",
     "perPlace": " Mỗi {{place}} do một điện thoại ghi chép; định kỳ xuất {{place}} của mình gửi cho người tổng hợp, khi nhập chỉ thay {{place}} đó.",
     "sceneOnly": " Xuất, nhập và hoàn tác chỉ áp dụng cho chế độ “{{scene}}” hiện tại; dữ liệu của chế độ kia không đổi."

@@ -23,7 +23,7 @@
   "notes": {
     "syncOnIos": "Sinkronisasi aktif, jadi data mengikuti server dan file tidak bisa diimpor. Ekspor hanya untuk cadangan: membuat file (.json) untuk disimpan di iCloud Drive atau dikirim ke diri sendiri.",
     "syncOn": "Sinkronisasi aktif, jadi data mengikuti server dan file tidak bisa diimpor. Ekspor hanya untuk cadangan: membuat file (.json) untuk disimpan di penyimpanan cloud atau dikirim ke diri sendiri.",
-    "localOnlyTypex": "Data hanya tersimpan di ponsel ini. Ekspor membuat file (.json); kirim ke ponsel lain lewat WeChat, TypeX, AirDrop, dll., lalu impor di sana. Juga dipakai saat ganti ponsel atau mencadangkan.",
+    "localOnlyChat": "Data hanya tersimpan di ponsel ini. Ekspor membuat file (.json); kirim ke ponsel lain lewat WeChat, AirDrop, dll., lalu impor di sana. Juga dipakai saat ganti ponsel atau mencadangkan.",
     "localOnly": "Data hanya tersimpan di ponsel ini. Ekspor membuat file (.json); kirim ke ponsel lain lewat WeChat, AirDrop, dll., lalu impor di sana. Juga dipakai saat ganti ponsel atau mencadangkan.",
     "perPlace": " Setiap {{place}} dicatat oleh satu ponsel; ekspor {{place}} Anda secara berkala dan kirim ke orang yang merekap. Saat diimpor, hanya {{place}} itu yang diganti.",
     "sceneOnly": " Ekspor, impor, dan urungkan hanya berlaku untuk mode “{{scene}}” saat ini; data mode lainnya tidak berubah."

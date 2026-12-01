@@ -23,7 +23,7 @@
   "notes": {
     "syncOnIos": "Sync is on, so the server's data is what counts and files can't be imported. Export is only a backup: it creates a file (.json) to save to iCloud Drive or send to yourself.",
     "syncOn": "Sync is on, so the server's data is what counts and files can't be imported. Export is only a backup: it creates a file (.json) to save to cloud storage or send to yourself.",
-    "localOnlyTypex": "Data is stored only on this phone. Export creates a file (.json): send it to another phone via WeChat, TypeX, AirDrop, etc. and import it there. Use it for switching phones and backups, too.",
+    "localOnlyChat": "Data is stored only on this phone. Export creates a file (.json): send it to another phone via WeChat, AirDrop, etc. and import it there. Use it for switching phones and backups, too.",
     "localOnly": "Data is stored only on this phone. Export creates a file (.json): send it to another phone via WeChat, AirDrop, etc. and import it there. Use it for switching phones and backups, too.",
     "perPlace": " Each {{place}} is kept on one phone: export yours regularly and send it to whoever combines the data; importing it replaces only that {{place}}.",
     "sceneOnly": " Export, import and undo only apply to the current “{{scene}}” mode; the other mode's data isn't touched."
