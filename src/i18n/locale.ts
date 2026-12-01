@@ -11,7 +11,7 @@ import { prefsStorage } from './prefsStorage';
 
 /**
  * 现在用哪种语言、哪种币种：整个 App 一份，存在本机（prefsStorage），不进两个场景的库、不进备份、不同步。
- * 和颜色模式（hooks/useTheme）一样是模块里的一个值加订阅：组件用 useLocale() / useFormat()，
+ * 和外观模式（hooks/useTheme）一样是模块里的一个值加订阅：组件用 useLocale() / useFormat()，
  * 不在组件里的代码（报表算数、排通知）用 currentFormat() / currentLanguage() 在调用时读一次。
  *
  * - 语言：设置里选「跟随系统」或某一种。跟随系统时 App 回到前台再看一次系统语言（在系统设置里改了语言回来就换）。

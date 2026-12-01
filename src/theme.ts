@@ -7,7 +7,7 @@ import { withAlpha, type ColorScheme } from './lib/colorMode';
  * 浅色、深色各一套，名字一样。前 18 个和鸿蒙版 color.json 的 ik_xxx 一一对应（深色值照鸿蒙版 dark/element/color.json），
  * 后面几个是这边自己画的控件要用的（遮罩、开关、滚轮、撤销条、左滑删除）。
  *
- * 页面里不要直接引用这两个对象：颜色跟着「颜色模式」变，用 hooks/useTheme 的 useColors() 和 makeStyles()，写法见那个文件开头。
+ * 页面里不要直接引用这两个对象：颜色跟着「外观模式」变，用 hooks/useTheme 的 useColors() 和 makeStyles()，写法见那个文件开头。
  */
 export const lightColors = {
   bg: '#F2F4F1',
@@ -101,7 +101,7 @@ export function fadeFrom(color: string, direction: 'down' | 'up'): string {
 }
 
 /**
- * 相机取景页（扫码、拍包装）：画面本身是黑的，上面的字、取景框、按钮一直用这一套，不跟颜色模式变。
+ * 相机取景页（扫码、拍包装）：画面本身是黑的，上面的字、取景框、按钮一直用这一套，不跟外观模式变。
  */
 export const cameraColors = {
   bg: '#0B0F0D',

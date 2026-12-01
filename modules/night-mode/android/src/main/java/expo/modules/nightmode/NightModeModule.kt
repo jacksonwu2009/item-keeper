@@ -7,7 +7,7 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 /**
- * 把 App 里选的颜色模式告诉安卓系统并让系统记住（JS 接口见 modules/night-mode/index.ts）。
+ * 把 App 里选的外观模式告诉安卓系统并让系统记住（JS 接口见 modules/night-mode/index.ts）。
  *
  * 为什么要它：开屏是系统在 App 的代码跑起来之前画的，用浅色底还是深色底看的是系统记着的这个 App 的深浅色。
  * 不告诉系统的话，系统是浅色、App 里选了深色时，每次启动都是先一屏浅色的开屏再变深色。

@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 
 /**
- * 原生模块 NightMode（只有安卓）：把 App 里选的颜色模式交给系统记住，下次启动时系统画的开屏就用对应的底色。
+ * 原生模块 NightMode（只有安卓）：把 App 里选的外观模式交给系统记住，下次启动时系统画的开屏就用对应的底色。
  * iOS 的开屏只能跟着系统；网页没有开屏。没有这个模块的地方（iOS、网页、Expo Go）什么也不做。
  */
 type NativeNightMode = {

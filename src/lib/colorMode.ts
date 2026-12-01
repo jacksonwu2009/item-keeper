@@ -1,7 +1,7 @@
 import { i18n } from '../i18n/i18n';
 
 /**
- * 颜色模式（设置 → 通用 →「颜色模式」）：跟随系统 / 浅色 / 深色。整个 App 一份，不分家庭、办公场景，只存在本机。
+ * 外观模式（设置 → 通用 →「外观模式」）：跟随系统 / 浅色 / 深色。整个 App 一份，不分家庭、办公场景，只存在本机。
  * 这里只放算法（存什么、怎么读、最后用哪套颜色），不碰界面和存储，方便单测；存取见 colorModeStorage，界面用 hooks/useTheme。
  */
 export type ColorMode = 'system' | 'light' | 'dark';

@@ -14,7 +14,7 @@ import { colorModeStorage } from '../lib/colorModeStorage';
 import { colorsFor, type Colors } from '../theme';
 
 /**
- * 颜色跟着「颜色模式」（设置 → 通用）变：跟随系统 / 浅色 / 深色。两套颜色在 theme.ts。
+ * 颜色跟着「外观模式」（设置 → 通用）变：跟随系统 / 浅色 / 深色。两套颜色在 theme.ts。
  *
  * 新页面、新组件这样写：
  *

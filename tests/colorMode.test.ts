@@ -1,5 +1,5 @@
 /**
- * 颜色模式：存着的值怎么读、跟随系统 / 浅色 / 深色怎么算出最后用哪套、存取出错怎么办；两套颜色名字要一样、对比度要够。
+ * 外观模式：存着的值怎么读、跟随系统 / 浅色 / 深色怎么算出最后用哪套、存取出错怎么办；两套颜色名字要一样、对比度要够。
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -41,7 +41,7 @@ const brokenStorage: ColorModeStorage = {
   },
 };
 
-describe('颜色模式：算出用哪套颜色', () => {
+describe('外观模式：算出用哪套颜色', () => {
   it('默认跟随系统', () => {
     assert.equal(DEFAULT_COLOR_MODE, 'system');
   });
@@ -72,7 +72,7 @@ describe('颜色模式：算出用哪套颜色', () => {
   });
 });
 
-describe('颜色模式：存取', () => {
+describe('外观模式：存取', () => {
   it('没存过按跟随系统', () => {
     assert.equal(loadColorMode(memoryStorage()), 'system');
   });

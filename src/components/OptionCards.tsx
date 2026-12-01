@@ -10,7 +10,7 @@ export type OptionCard<T extends string> = { value: T; title: string; descriptio
 
 /**
  * 几个大选项里选一个：每项左边圆底图标、中间标题和一句说明、选中的右边打勾。
- * 首次打开时选使用场景、设置里的「使用场景」「颜色模式」面板都用它。
+ * 首次打开时选使用场景、设置里的「使用场景」「外观模式」面板都用它。
  */
 export function OptionCards<T extends string>({
   options,

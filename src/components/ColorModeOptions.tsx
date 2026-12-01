@@ -4,7 +4,7 @@ import { setColorMode, useColorMode } from '../hooks/useTheme';
 import type { ColorMode } from '../lib/colorMode';
 import { OptionCards, type OptionCard } from './OptionCards';
 
-/** 设置里「颜色模式」面板的三个选项：点了马上生效并存到本机。没存上时告诉外面（这次照样生效） */
+/** 设置里「外观模式」面板的三个选项：点了马上生效并存到本机。没存上时告诉外面（这次照样生效） */
 export function ColorModeOptions({ onSaveFailed }: { onSaveFailed?: () => void }) {
   const { t } = useTranslation();
   const mode = useColorMode();

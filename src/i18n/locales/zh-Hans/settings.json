@@ -66,7 +66,7 @@
     "lastBackupAgo_other": "上次备份：{{time}}（{{count}} 天前）。"
   },
   "general": {
-    "colorMode": "颜色模式",
+    "colorMode": "外观模式",
     "language": "语言",
     "currency": "币种",
     "scene": "使用场景",
