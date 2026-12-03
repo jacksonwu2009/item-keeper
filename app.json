@@ -73,7 +73,8 @@
             "backgroundColor": "#101512"
           }
         }
-      ]
+      ],
+      "./plugins/withNativeBuildPathMap.js"
     ],
     "scheme": "itemkeeper",
     "backgroundColor": "#F2F4F1"

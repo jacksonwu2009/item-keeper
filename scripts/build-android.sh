@@ -12,6 +12,7 @@
 #
 # 产物：dist/item-keeper-<版本>.apk。release 包用调试签名，只适合自己装，不能上架。
 # 拍照识别的模型不在 git 里，打包前先下载（已有且校验对的不再下），见 scripts/fetch-ocr-models.sh。
+# 原生代码（C/C++）编译时把本机目录换成相对写法（plugins/withNativeBuildPathMap.js），包里不留打包机器的目录名，在哪个目录打都一样。
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
