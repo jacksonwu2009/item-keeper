@@ -57,15 +57,18 @@ export function ListRow({
 }) {
   const colors = useColors();
   const rowStyles = useRowStyles();
+  // 只有标题和值的一行（登录邮箱、公司这种）：标题按自己的宽度摆（最多半行），值用满剩下的地方；
+  // 带小字说明的行说明可能很长，还是让值最多占 60%，说明换行显示
+  const titleAndValueOnly = !!value && !subtitle;
   const content = (
     <>
-      <View style={rowStyles.text}>
+      <View style={titleAndValueOnly ? rowStyles.textBeforeValue : rowStyles.text}>
         <Text style={[rowStyles.title, tone ? { color: toneColors(colors, tone).fg } : null]}>{title}</Text>
         {subtitle ? <Text style={rowStyles.subtitle}>{subtitle}</Text> : null}
       </View>
       {right}
       {value ? (
-        <Text style={rowStyles.value} numberOfLines={1} selectable={!onPress}>
+        <Text style={[rowStyles.value, titleAndValueOnly && rowStyles.valueFillRest]} numberOfLines={1} selectable={!onPress}>
           {value}
         </Text>
       ) : null}
@@ -125,5 +128,9 @@ const useRowStyles = makeStyles((colors) => ({
   title: { fontSize: font.body, color: colors.ink },
   subtitle: { fontSize: font.small, color: colors.muted, lineHeight: 18 },
   value: { fontSize: font.body, color: colors.muted, flexShrink: 1, maxWidth: '60%', textAlign: 'right' },
+  // 标题不被值挤窄：按标题自己的宽度，超过半行就换行
+  textBeforeValue: { flexShrink: 0, maxWidth: '50%', gap: 2 },
+  // 值占满标题右边剩下的地方，靠右显示。值的框要比文字量出来的宽：红米（澎湃系统）浅色下，系统会把正好等宽的文字判成放不下、截成「09:…」
+  valueFillRest: { flexGrow: 1, maxWidth: '100%' },
   footnote: { fontSize: font.small, color: colors.muted, lineHeight: 18, paddingHorizontal: 4 },
 }));
