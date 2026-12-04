@@ -106,6 +106,7 @@
 
 上传 TestFlight 时注意：
 - 每次上传前把 `app.json` 的 `ios.buildNumber` 加 1（同一个版本号下构建号不能重复）。
+- 桌面图标下的名字是「物品管家个人」（`app.json` 的 `name`），商店里的应用名叫「物品管家 个人版」；联网版叫「物品管家」，包名是 `com.itemkeeper.app.sync`。
 - 包名 `com.itemkeeper.app` 不要改，并且一直用同一个开发者账号上传。这样同事装新版本时是覆盖更新，数据保留；换了包名或账号会变成另一个 App，旧数据带不过去。
 - 版本过期后 App 打不开，但数据还在手机上，装上新上传的版本就能接着用（别让同事先删 App）。
 - 从 Expo Go 换到 TestFlight 版，数据不会自动过去，要在 Expo Go 里导出、TestFlight 版里导入。
