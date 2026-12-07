@@ -16,6 +16,8 @@ export function useMultiSelect<K extends string | number>(selectable: readonly K
   const [stored, setStored] = useState<ReadonlySet<K>>(NOTHING);
   // 筛选换了、行没了：只留还能选的。在渲染时算，不等 effect（免得多画一遍已经不在的选中）
   const selected = useMemo(() => keepSelectable(stored, selectable), [stored, selectable]);
+  // 筛掉的当场从记着的集合里去掉：不然筛选换回来（搜索清空、设备页从「按使用人」切回「按设备」）时，早先选的又自己冒出来
+  if (selected !== stored) setStored(selected);
   const selectableRef = useRef(selectable);
   const anchor = useRef<K | null>(null);
   useEffect(() => {

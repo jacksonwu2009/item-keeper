@@ -365,28 +365,31 @@ export default function DevicesScreen() {
 
   return (
     <View style={deviceStyles.screen}>
-      <SectionList
-        ref={deviceListRef}
-        onScroll={scrollTop.onScroll}
-        style={deviceStyles.list}
-        contentContainerStyle={deviceStyles.content}
-        sections={deviceSections}
-        keyExtractor={itemKey}
-        ListHeaderComponent={header}
-        ListEmptyComponent={empty}
-        keyboardShouldPersistTaps="handled"
-        contentInsetAdjustmentBehavior={LARGE_TITLE_SCROLL_INSET}
-        stickySectionHeadersEnabled={false}
-        renderSectionHeader={renderDeviceHeader}
-        renderItem={renderDevice}
-        // 选中的集合换了，每行都要按新的重画
-        extraData={selectedIds}
-        SectionSeparatorComponent={SectionGap}
-        ItemSeparatorComponent={RowGap}
-        windowSize={11}
-      />
-      {scrollTopButton}
-      {undoBar}
+      {/* 列表、回到顶部、撤销条在同一块里：底部操作栏出来时这一块变矮，撤销条跟着上移，不被操作栏盖住 */}
+      <View style={deviceStyles.body}>
+        <SectionList
+          ref={deviceListRef}
+          onScroll={scrollTop.onScroll}
+          style={deviceStyles.list}
+          contentContainerStyle={deviceStyles.content}
+          sections={deviceSections}
+          keyExtractor={itemKey}
+          ListHeaderComponent={header}
+          ListEmptyComponent={empty}
+          keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior={LARGE_TITLE_SCROLL_INSET}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={renderDeviceHeader}
+          renderItem={renderDevice}
+          // 选中的集合换了，每行都要按新的重画
+          extraData={selectedIds}
+          SectionSeparatorComponent={SectionGap}
+          ItemSeparatorComponent={RowGap}
+          windowSize={11}
+        />
+        {scrollTopButton}
+        {undoBar}
+      </View>
       {selectionBar}
     </View>
   );
@@ -430,6 +433,9 @@ function RowGap() {
 function openDevice(id: number) {
   router.push({ pathname: '/device/[id]', params: { id: String(id) } });
 }
+
+/** 点在不能选的灰圆圈上：什么都不做 */
+function ignorePress() {}
 
 /** 行的左边距（和 row 样式的 paddingLeft 一样）：用鼠标时点在「左边距 + 圆圈」再宽一点以内算点圆圈 */
 const ROW_PADDING_LEFT = 16;
@@ -489,7 +495,8 @@ const DeviceRow = memo(function DeviceRow({
       onPress={tapSelects ? (canSelect ? select : () => undefined) : () => openDevice(item.id)}
       onLongPress={selecting ? undefined : canSelect ? select : edit}
       longPressLabel={canSelect ? t('common.select.longPress') : undefined}
-      leadingPress={hoverSelect && canSelect ? { width: MARK_HIT_WIDTH, onPress: select } : undefined}
+      // 圆圈显示着就接住点在圆圈上的那一下：有人在用的（灰圆圈）点了没反应，不当成点这一行去打开详情
+      leadingPress={hoverSelect ? { width: MARK_HIT_WIDTH, onPress: canSelect ? select : ignorePress } : undefined}
       onHoverChange={hoverSelect ? setHovered : undefined}
       onDelete={selecting ? undefined : () => onDelete(item.id, item.name)}
       style={[deviceStyles.row, selected && deviceStyles.rowSelected]}
@@ -588,6 +595,8 @@ const PersonRow = memo(function PersonRow({
 // 分组标题是卡片外面的灰色小字，离上一组远一点、贴着下面的卡片
 const useDeviceStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
+  // 列表和浮在它上面的按钮、撤销条；多选的操作栏在它下面
+  body: { flex: 1 },
   gestureHint: { fontSize: font.small, color: colors.faint, textAlign: 'center' },
   list: { flex: 1, backgroundColor: colors.bg },
   // 底下留出右下角「回到顶部」按钮的位置，滑到最底时最后一行不被挡住

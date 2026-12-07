@@ -186,39 +186,42 @@ export function StockList({ kind }: { kind: StockKind }) {
 
   return (
     <View style={listStyles.screen}>
-      <FlatList
-        ref={listRef}
-        onScroll={scrollTop.onScroll}
-        style={listStyles.list}
-        contentContainerStyle={listStyles.content}
-        data={rows}
-        keyExtractor={rowKey}
-        ListHeaderComponent={header}
-        keyboardShouldPersistTaps="handled"
-        contentInsetAdjustmentBehavior={LARGE_TITLE_SCROLL_INSET}
-        ItemSeparatorComponent={RowSeparator}
-        windowSize={11}
-        ListEmptyComponent={
-          !loaded ? undefined : products.length === 0 ? (
-            <Empty
-              icon={kind === 'food' ? 'nutrition-outline' : 'basket-outline'}
-              title={kind === 'food' ? t('stock.list.emptyFood') : t('stock.list.emptyDaily')}
-              text={
-                kind === 'food'
-                  ? t('stock.list.emptyFoodHint')
-                  : t('stock.list.emptyDailyHint')
-              }
-            />
-          ) : (
-            <Empty icon="search-outline" title={t('common.noResults')} text={t('stock.list.noMatchHint')} />
-          )
-        }
-        renderItem={renderItem}
-        // 选中的集合换了，每行都要按新的重画（行是 memo 的，数据没变也要让列表重新给一遍参数）
-        extraData={selected}
-      />
-      <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null || selecting} />
-      {deletion.pending ? <UndoBar text={stockDeletedText(t, deletion.pending)} onUndo={deletion.undo} /> : null}
+      {/* 列表、回到顶部、撤销条在同一块里：底部操作栏出来时这一块变矮，撤销条跟着上移，不被操作栏盖住 */}
+      <View style={listStyles.body}>
+        <FlatList
+          ref={listRef}
+          onScroll={scrollTop.onScroll}
+          style={listStyles.list}
+          contentContainerStyle={listStyles.content}
+          data={rows}
+          keyExtractor={rowKey}
+          ListHeaderComponent={header}
+          keyboardShouldPersistTaps="handled"
+          contentInsetAdjustmentBehavior={LARGE_TITLE_SCROLL_INSET}
+          ItemSeparatorComponent={RowSeparator}
+          windowSize={11}
+          ListEmptyComponent={
+            !loaded ? undefined : products.length === 0 ? (
+              <Empty
+                icon={kind === 'food' ? 'nutrition-outline' : 'basket-outline'}
+                title={kind === 'food' ? t('stock.list.emptyFood') : t('stock.list.emptyDaily')}
+                text={
+                  kind === 'food'
+                    ? t('stock.list.emptyFoodHint')
+                    : t('stock.list.emptyDailyHint')
+                }
+              />
+            ) : (
+              <Empty icon="search-outline" title={t('common.noResults')} text={t('stock.list.noMatchHint')} />
+            )
+          }
+          renderItem={renderItem}
+          // 选中的集合换了，每行都要按新的重画（行是 memo 的，数据没变也要让列表重新给一遍参数）
+          extraData={selected}
+        />
+        <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null || selecting} />
+        {deletion.pending ? <UndoBar text={stockDeletedText(t, deletion.pending)} onUndo={deletion.undo} /> : null}
+      </View>
       {selection.bar}
     </View>
   );
@@ -331,6 +334,8 @@ const StockRow = memo(function StockRow({
 // 照鸿蒙版 StockTab.ets：每一行是一张白底圆角卡片，左边名称、说明和状态标签，右边大数字和单位
 const useListStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.bg },
+  // 列表和浮在它上面的按钮、撤销条；多选的操作栏在它下面
+  body: { flex: 1 },
   gestureHint: { fontSize: font.small, color: colors.faint, textAlign: 'center' },
   list: { flex: 1, backgroundColor: colors.bg },
   // 底下留出右下角「回到顶部」按钮的位置，滑到最底时最后一行不被挡住
