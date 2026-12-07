@@ -26,6 +26,8 @@ import { displayQty, type StockKind } from '../lib/stock';
 import { makeStyles, useColors } from '../hooks/useTheme';
 import { font, radius } from '../theme';
 import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop } from './ScrollTopButton';
+import { SELECT_MARK_SIZE, SelectMark } from './SelectionBar';
+import { stockDeletedText, useStockSelection } from './StockSelection';
 import { SwipeRow, UndoBar } from './SwipeRow';
 import { Chip, ChoiceChips, Empty, LARGE_TITLE_SCROLL_INSET, ListActions, SearchField, Segmented } from './ui';
 
@@ -104,7 +106,7 @@ export function StockList({ kind }: { kind: StockKind }) {
     const keyword = searchKeyword(query);
     return decorated
       .filter(({ product, expiry, low }) => {
-        if (product.id === deletion.pending?.key) return false;
+        if (deletion.pending?.keys.includes(product.id)) return false;
         if (keyword && !stockSearchText(product).includes(keyword)) return false;
         if (activeCategory && product.category !== activeCategory) return false;
         if (filter === 'attention') return expiry?.level === 'expired' || expiry?.level === 'soon';
@@ -120,6 +122,9 @@ export function StockList({ kind }: { kind: StockKind }) {
   }, [decorated, query, filter, activeCategory, deletion.pending]);
 
   const removeRow = deletion.remove;
+  // 多选批量删除：选中了哪些、底部的操作栏（components/StockSelection）
+  const selection = useStockSelection({ rows, removeMany: deletion.removeMany });
+  const { selected, selecting, hoverSelect, onSelect } = selection;
   const officeName = office.officeName;
   // 手指一碰到某一行就开始读那样东西的详情（lib/stockDetailOpen），点开时多半已经读好
   const openStart = useCallback((id: number) => prefetchStockDetail(db, id), [db]);
@@ -130,9 +135,13 @@ export function StockList({ kind }: { kind: StockKind }) {
         officeName={showOffice ? officeName(item.product.officeId) : null}
         onDelete={removeRow}
         onOpenStart={openStart}
+        selecting={selecting}
+        selected={selected.has(item.product.id)}
+        hoverSelect={hoverSelect}
+        onSelect={onSelect}
       />
     ),
-    [showOffice, officeName, removeRow, openStart],
+    [showOffice, officeName, removeRow, openStart, selecting, selected, hoverSelect, onSelect],
   );
 
   const scan = () => router.push({ pathname: '/scan', params: { kind } });
@@ -169,7 +178,7 @@ export function StockList({ kind }: { kind: StockKind }) {
               />
             </ScrollView>
           ) : null}
-          <Text style={listStyles.gestureHint}>{t('stock.list.gestureHint')}</Text>
+          <Text style={listStyles.gestureHint}>{selection.hint}</Text>
         </>
       ) : null}
     </View>
@@ -205,9 +214,12 @@ export function StockList({ kind }: { kind: StockKind }) {
           )
         }
         renderItem={renderItem}
+        // 选中的集合换了，每行都要按新的重画（行是 memo 的，数据没变也要让列表重新给一遍参数）
+        extraData={selected}
       />
-      <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null} />
-      {deletion.pending ? <UndoBar text={t('stock.list.deleted', { name: deletion.pending.label })} onUndo={deletion.undo} /> : null}
+      <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null || selecting} />
+      {deletion.pending ? <UndoBar text={stockDeletedText(t, deletion.pending)} onUndo={deletion.undo} /> : null}
+      {selection.bar}
     </View>
   );
 }
@@ -226,41 +238,62 @@ function openProduct(id: number) {
   router.push({ pathname: '/stock/[id]', params: { id: String(id) } });
 }
 
-function editProduct(id: number) {
-  router.push({ pathname: '/stock/edit/[id]', params: { id: String(id) } });
-}
+/** 行的左边距（和下面 row 样式的 paddingLeft 一样）：用鼠标时点在「左边距 + 圆圈」以内算点圆圈 */
+const ROW_PADDING_LEFT = 16;
+/** 圆圈和右边文字的间隔的一半也算点圆圈，好点一些 */
+const MARK_HIT_WIDTH = ROW_PADDING_LEFT + SELECT_MARK_SIZE + 8;
 
 /**
  * 列表的一行。memo：数据没变的行（参数还是同一个对象、同样的文字）不重画；
- * 点开、长按编辑是模块里的函数，删除、手指碰到时提前读详情（onOpenStart）是列表里不变的函数，都带着这一行的 id 调。
+ * 点开是模块里的函数，删除、选中（onSelect）、手指碰到时提前读详情（onOpenStart）是列表里不变的函数，都带着这一行的 id 调。
+ *
+ * 多选（批量删除，见 hooks/useMultiSelect）：长按一行是进多选并选中它（编辑在底部操作栏和详情页）；
+ * - selecting：列表里已经有选中的了。这时点一行是选中或取消、不打开详情，也不能左滑删除；
+ * - hoverSelect：用鼠标时。行左边一直留着圆圈的位置，鼠标移上来才显示；点圆圈是选中，点别处照旧打开详情。
  */
 const StockRow = memo(function StockRow({
   row: { product, expiry, low, breakdown },
   officeName,
   onDelete,
   onOpenStart,
+  selecting,
+  selected,
+  hoverSelect,
+  onSelect,
 }: {
   row: StockRowData;
   /** 看全部办公点、又有不止一个办公点时写上是哪个办公点的；否则 null */
   officeName: string | null;
   onDelete: (id: number, name: string) => void;
   onOpenStart: (id: number) => void;
+  selecting: boolean;
+  selected: boolean;
+  hoverSelect: boolean;
+  onSelect: (id: number) => void;
 }) {
   const { t } = useTranslation();
   const { lang } = useFormat();
   const colors = useColors();
   const listStyles = useListStyles();
   const unit = unitLabel(product.unit, lang);
+  const [hovered, setHovered] = useState(false);
+  const select = () => onSelect(product.id);
+  // 正在多选：点一行是选中或取消；用鼠标时点行照旧打开，点圆圈才是选中
+  const tapSelects = selecting && !hoverSelect;
   return (
     <SwipeRow
       accessibilityLabel={t('stock.list.rowA11y', { name: product.name, qty: `${displayQty(product.totalQty, lang)} ${unit}` })}
-      onPress={() => openProduct(product.id)}
-      onLongPress={() => editProduct(product.id)}
-      onDelete={() => onDelete(product.id, product.name)}
-      onTouchStart={() => onOpenStart(product.id)}
-      style={listStyles.row}
+      onPress={tapSelects ? select : () => openProduct(product.id)}
+      onLongPress={selecting ? undefined : select}
+      longPressLabel={t('common.select.longPress')}
+      leadingPress={hoverSelect ? { width: MARK_HIT_WIDTH, onPress: select } : undefined}
+      onHoverChange={hoverSelect ? setHovered : undefined}
+      onDelete={selecting ? undefined : () => onDelete(product.id, product.name)}
+      onTouchStart={tapSelects ? undefined : () => onOpenStart(product.id)}
+      style={[listStyles.row, selected && listStyles.rowSelected]}
       pressedStyle={listStyles.rowPressed}
     >
+      {selecting || hoverSelect ? <SelectMark checked={selected} hidden={!selecting && !hovered} /> : null}
       <View style={listStyles.rowMain}>
         <Text style={listStyles.name} numberOfLines={1}>
           {product.name}
@@ -312,10 +345,12 @@ const useListStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     paddingVertical: 12,
-    paddingLeft: 16,
+    paddingLeft: ROW_PADDING_LEFT,
     paddingRight: 12,
   },
   rowPressed: { backgroundColor: colors.surfaceSunken },
+  // 多选时选中的行
+  rowSelected: { backgroundColor: colors.accentSoft },
   rowMain: { flex: 1, gap: 4, minWidth: 0 },
   name: { fontSize: font.body + 1, fontWeight: '500', color: colors.ink },
   meta: { fontSize: font.small, color: colors.muted },

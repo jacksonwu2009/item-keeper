@@ -437,7 +437,9 @@
     "noMatchHint": "Try other keywords or filters.",
     "deleted": "Deleted \"{{name}}\"",
     "rowA11y": "{{name}}, {{qty}}",
-    "storedAt": "In {{location}}"
+    "storedAt": "In {{location}}",
+    "gestureHintSelect": "Tap for details, long-press to select, swipe left to delete",
+    "gestureHintHover": "Click for details; hover over a row and tick the circle on the left to select several"
   },
   "dateGuess": {
     "gapYear": "about a year",
@@ -450,5 +452,23 @@
     "later": "{{gap}} after the previous date, likely the expiry date",
     "afterToday": "After today, likely the expiry date",
     "first": "Comes first, likely the production date"
+  },
+  "select": {
+    "count_one": "{{count}} item selected",
+    "count_other": "{{count}} items selected",
+    "withStock_one": "{{count}} still has stock",
+    "withStock_other": "{{count}} still have stock",
+    "summaryWithStock": "{{selected}}, {{withStock}}",
+    "confirmTitle_one": "Delete this item?",
+    "confirmTitle_other": "Delete these {{count}} items?",
+    "confirmWithStock_one": "{{count}} of them still has stock ({{names}}).",
+    "confirmWithStock_other": "{{count}} of them still have stock ({{names}}).",
+    "confirmWithStockMore_one": "{{count}} of them still has stock ({{names}} and more).",
+    "confirmWithStockMore_other": "{{count}} of them still have stock ({{names}} and more).",
+    "confirmMessage": "Their batches and all stock-in and stock-out records will be deleted too, and their history will disappear from reports. This cannot be undone.",
+    "deleteButton_one": "Delete {{count}} item",
+    "deleteButton_other": "Delete {{count}} items",
+    "deleted_one": "Deleted {{count}} item",
+    "deleted_other": "Deleted {{count}} items"
   }
 }

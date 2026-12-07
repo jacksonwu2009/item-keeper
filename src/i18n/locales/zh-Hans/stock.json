@@ -431,7 +431,9 @@
     "noMatchHint": "换个关键词或筛选条件试试。",
     "deleted": "已删除「{{name}}」",
     "rowA11y": "{{name}}，{{qty}}",
-    "storedAt": "放在 {{location}}"
+    "storedAt": "放在 {{location}}",
+    "gestureHintSelect": "点开看详情，长按多选，向左滑删除",
+    "gestureHintHover": "点开看详情；鼠标移到一行上，勾左边的圆圈可以多选"
   },
   "dateGuess": {
     "gapYear": "差不多一年",
@@ -443,5 +445,16 @@
     "later": "比前一个晚{{gap}}，像是保质期至",
     "afterToday": "在今天以后，像是到期日",
     "first": "排在前面，像是生产日期"
+  },
+  "select": {
+    "count_other": "已选 {{count}} 样",
+    "withStock_other": "其中 {{count}} 样还有库存",
+    "summaryWithStock": "{{selected}}，{{withStock}}",
+    "confirmTitle_other": "删除这 {{count}} 样东西？",
+    "confirmWithStock_other": "其中 {{count}} 样还有库存（{{names}}）。",
+    "confirmWithStockMore_other": "其中 {{count}} 样还有库存（{{names}} 等）。",
+    "confirmMessage": "它们的批次和全部出入库记录会一起删除，报表里的历史数据也会去掉，不能恢复。",
+    "deleteButton_other": "删除 {{count}} 样",
+    "deleted_other": "已删除 {{count}} 样东西"
   }
 }

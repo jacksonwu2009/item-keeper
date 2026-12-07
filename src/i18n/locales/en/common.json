@@ -283,5 +283,10 @@
   "peopleCount_other": "{{count}} people",
   "reminders": "Reminders",
   "appName": "Item Keeper",
-  "renameTitle": "Rename: {{name}}"
+  "renameTitle": "Rename: {{name}}",
+  "select": {
+    "longPress": "Select",
+    "all": "Select all",
+    "allShown": "Select all shown"
+  }
 }

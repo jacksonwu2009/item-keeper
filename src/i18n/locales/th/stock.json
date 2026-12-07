@@ -431,7 +431,9 @@
     "noMatchHint": "ลองใช้คำค้นหาหรือตัวกรองอื่น",
     "deleted": "ลบ \"{{name}}\" แล้ว",
     "rowA11y": "{{name}} {{qty}}",
-    "storedAt": "อยู่ที่ {{location}}"
+    "storedAt": "อยู่ที่ {{location}}",
+    "gestureHintSelect": "แตะเพื่อดูรายละเอียด กดค้างเพื่อเลือกหลายรายการ ปัดซ้ายเพื่อลบ",
+    "gestureHintHover": "คลิกเพื่อดูรายละเอียด เลื่อนเมาส์ไปบนแถวแล้วติ๊กวงกลมด้านซ้ายเพื่อเลือกหลายรายการ"
   },
   "dateGuess": {
     "gapYear": "ประมาณ 1 ปี",
@@ -443,5 +445,16 @@
     "later": "ช้ากว่าวันก่อนหน้า{{gap}} น่าจะเป็นวันหมดอายุ",
     "afterToday": "หลังวันนี้ น่าจะเป็นวันหมดอายุ",
     "first": "อยู่ก่อน น่าจะเป็นวันผลิต"
+  },
+  "select": {
+    "count_other": "เลือกแล้ว {{count}} รายการ",
+    "withStock_other": "ในนั้น {{count}} รายการยังมีสต็อก",
+    "summaryWithStock": "{{selected}} {{withStock}}",
+    "confirmTitle_other": "ลบ {{count}} รายการนี้หรือไม่",
+    "confirmWithStock_other": "ในนั้น {{count}} รายการยังมีสต็อก ({{names}})",
+    "confirmWithStockMore_other": "ในนั้น {{count}} รายการยังมีสต็อก ({{names}} และอื่น ๆ)",
+    "confirmMessage": "ล็อตและบันทึกการรับเข้า-จ่ายออกทั้งหมดจะถูกลบไปด้วย และข้อมูลย้อนหลังในรายงานจะหายไป ไม่สามารถกู้คืนได้",
+    "deleteButton_other": "ลบ {{count}} รายการ",
+    "deleted_other": "ลบแล้ว {{count}} รายการ"
   }
 }

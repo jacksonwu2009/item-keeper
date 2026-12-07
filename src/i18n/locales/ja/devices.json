@@ -210,7 +210,9 @@
     "purchasedOn": "{{date}} 購入",
     "allMovedOut": "すべて移動済み",
     "inStockChip": "在庫 {{available}}",
-    "totalCount": "全{{total}}"
+    "totalCount": "全{{total}}",
+    "gestureHintSelect": "タップで詳細、長押しで複数選択、左スワイプで削除",
+    "gestureHintHover": "クリックで詳細。行にマウスを合わせ、左の丸にチェックすると複数選択できます"
   },
   "error": {
     "notFound": "この機器は存在しません",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "返却日は貸出日より前にできません",
     "returnQuantityRange": "返却数は1〜{{max}}にしてください",
     "holderNameTooLong": "名前は{{max}}文字までです"
+  },
+  "select": {
+    "count_other": "{{count}} 種類のデバイスを選択中",
+    "confirmTitle_other": "この {{count}} 種類のデバイスを削除しますか？",
+    "confirmMessage": "すべての貸出記録も一緒に削除されます。元に戻せません。",
+    "confirmMessageHome": "削除すると元に戻せません。",
+    "deleteButton_other": "{{count}} 種類を削除",
+    "deleted_other": "{{count}} 種類のデバイスと貸出記録を削除しました",
+    "deletedHome_other": "{{count}} 種類のデバイスを削除しました",
+    "inUse": "貸出中です。返却してから削除してください",
+    "inUseHome": "使用中です。回収してから削除してください"
   }
 }

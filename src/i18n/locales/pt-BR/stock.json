@@ -437,7 +437,9 @@
     "noMatchHint": "Tente outras palavras ou filtros.",
     "deleted": "\"{{name}}\" excluído",
     "rowA11y": "{{name}}, {{qty}}",
-    "storedAt": "Em {{location}}"
+    "storedAt": "Em {{location}}",
+    "gestureHintSelect": "Toque para ver detalhes, segure para selecionar, deslize para a esquerda para excluir",
+    "gestureHintHover": "Clique para ver detalhes; passe o mouse sobre uma linha e marque o círculo à esquerda para selecionar vários"
   },
   "dateGuess": {
     "gapYear": "cerca de um ano",
@@ -450,5 +452,23 @@
     "later": "{{gap}} depois da anterior, parece a data de validade",
     "afterToday": "Depois de hoje, parece a data de validade",
     "first": "Vem primeiro, parece a data de fabricação"
+  },
+  "select": {
+    "count_one": "{{count}} item selecionado",
+    "count_other": "{{count}} itens selecionados",
+    "withStock_one": "{{count}} ainda tem estoque",
+    "withStock_other": "{{count}} ainda têm estoque",
+    "summaryWithStock": "{{selected}}, {{withStock}}",
+    "confirmTitle_one": "Excluir este item?",
+    "confirmTitle_other": "Excluir estes {{count}} itens?",
+    "confirmWithStock_one": "{{count}} ainda tem estoque ({{names}}).",
+    "confirmWithStock_other": "{{count}} ainda têm estoque ({{names}}).",
+    "confirmWithStockMore_one": "{{count}} ainda tem estoque ({{names}} e outros).",
+    "confirmWithStockMore_other": "{{count}} ainda têm estoque ({{names}} e outros).",
+    "confirmMessage": "Os lotes e todos os registros de entrada e saída também serão excluídos, e o histórico sairá dos relatórios. Não é possível desfazer.",
+    "deleteButton_one": "Excluir {{count}} item",
+    "deleteButton_other": "Excluir {{count}} itens",
+    "deleted_one": "{{count}} item excluído",
+    "deleted_other": "{{count}} itens excluídos"
   }
 }

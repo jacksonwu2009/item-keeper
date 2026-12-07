@@ -3,10 +3,11 @@ import { router, useLocalSearchParams, useScrollToTop } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, SectionList, View, type SectionListRenderItem } from 'react-native';
+import { Alert, Pressable, SectionList, View, type SectionListRenderItem } from 'react-native';
 import { Text } from '../../../components/Text';
 
 import { SCROLL_TOP_LIST_SPACE, SCROLL_TOP_MARGIN, ScrollTopButton, useScrollTop, type ScrollableList } from '../../../components/ScrollTopButton';
+import { SELECT_MARK_SIZE, SelectionBar, SelectMark } from '../../../components/SelectionBar';
 import { SwipeRow, UndoBar } from '../../../components/SwipeRow';
 import { Chip, ChoiceChips, Empty, LARGE_TITLE_SCROLL_INSET, LIST_PRESS_DELAY, ListActions, SearchField, Segmented } from '../../../components/ui';
 import {
@@ -18,6 +19,7 @@ import {
   type DeviceSummary,
 } from '../../../db/devices';
 import { useFocusData } from '../../../hooks/useFocusData';
+import { useMultiSelect } from '../../../hooks/useMultiSelect';
 import { usePendingDelete } from '../../../hooks/usePendingDelete';
 import { useOffice } from '../../../hooks/useOffice';
 import { useScene } from '../../../hooks/useScene';
@@ -26,6 +28,7 @@ import { formatDate } from '../../../i18n/format';
 import { useFormat } from '../../../i18n/locale';
 import { diffDays, todayStr } from '../../../lib/dates';
 import { describeConfig } from '../../../lib/devicePresets';
+import { hasHoverPointer } from '../../../lib/hoverPointer';
 import { deviceSearchText, searchKeyword } from '../../../lib/listSearch';
 import { rescheduleReminders } from '../../../lib/notifications';
 import { keepWhileUnchanged } from '../../../lib/sameDataRead';
@@ -110,10 +113,10 @@ export default function DevicesScreen() {
       return reload();
     },
   );
-  // 等撤销的那台设备在两种视图、顶部统计里都先拿掉
-  const pendingId = deletion.pending?.key;
-  const devices = useMemo(() => allDevices.filter((device) => device.id !== pendingId), [allDevices, pendingId]);
-  const active = useMemo(() => allActive.filter((item) => item.deviceId !== pendingId), [allActive, pendingId]);
+  // 等撤销的设备（多选批量删除时不止一台）在两种视图、顶部统计里都先拿掉
+  const pendingIds = deletion.pending?.keys;
+  const devices = useMemo(() => (pendingIds ? allDevices.filter((device) => !pendingIds.includes(device.id)) : allDevices), [allDevices, pendingIds]);
+  const active = useMemo(() => (pendingIds ? allActive.filter((item) => !pendingIds.includes(item.deviceId)) : allActive), [allActive, pendingIds]);
 
   const deviceSections = useMemo(() => {
     const matched = devices.filter((device) => {
@@ -137,6 +140,39 @@ export default function DevicesScreen() {
     // 分组按存的类别原值，标题显示译名
     return Array.from(groups, ([category, data]) => ({ title: deviceCategoryLabel(category, lang), data }));
   }, [devices, filter, keyword, today, lang]);
+
+  // 多选批量删除（只在「按设备」看时）：有人正在用的设备不能选，要先退还
+  const hoverSelect = hasHoverPointer();
+  const shownDevices = useMemo(() => deviceSections.flatMap((section) => section.data), [deviceSections]);
+  const selectableIds = useMemo(
+    () => (mode === 'device' ? shownDevices.filter((device) => device.outQty <= 0).map((device) => device.id) : []),
+    [mode, shownDevices],
+  );
+  const selection = useMultiSelect(selectableIds);
+  const selectedIds = selection.selected;
+  const selecting = selection.active;
+  const selectDevice = selection.toggle;
+
+  function confirmDeleteSelected() {
+    const chosen = shownDevices.filter((device) => selectedIds.has(device.id));
+    if (chosen.length === 0) return;
+    const ids = chosen.map((device) => device.id);
+    Alert.alert(
+      t('devices.select.confirmTitle', { count: ids.length }),
+      home ? t('devices.select.confirmMessageHome') : t('devices.select.confirmMessage'),
+      [
+        { text: t('common.actions.cancel'), style: 'cancel' },
+        {
+          text: t('devices.select.deleteButton', { count: ids.length }),
+          style: 'destructive',
+          onPress: () => {
+            deletion.removeMany(ids, ids.length === 1 ? chosen[0].name : '');
+            selection.clear();
+          },
+        },
+      ],
+    );
+  }
 
   const personSections = useMemo(() => {
     const groups = new Map<string, ActiveAssignment[]>();
@@ -162,9 +198,13 @@ export default function DevicesScreen() {
         officeName={showOffice ? officeName(item.officeId) : null}
         holders={item.holders ? item.holders.split(HOLDER_SEPARATOR).join(separator) : null}
         onDelete={removeDevice}
+        selecting={selecting}
+        selected={selectedIds.has(item.id)}
+        hoverSelect={hoverSelect}
+        onSelect={selectDevice}
       />
     ),
-    [home, today, showOffice, officeName, separator, removeDevice],
+    [home, today, showOffice, officeName, separator, removeDevice, selecting, selectedIds, hoverSelect, selectDevice],
   );
   const renderPerson = useCallback<SectionListRenderItem<ActiveAssignment, PersonSection>>(
     ({ item }) => <PersonRow item={item} today={today} officeName={showOffice ? officeName(item.officeId) : null} />,
@@ -240,7 +280,9 @@ export default function DevicesScreen() {
                   out: t('devices.list.out', { count: totalOut }),
                 })}
           </Text>
-          {mode === 'device' ? <Text style={deviceStyles.gestureHint}>{t('devices.list.gestureHint')}</Text> : null}
+          {mode === 'device' ? (
+            <Text style={deviceStyles.gestureHint}>{hoverSelect ? t('devices.list.gestureHintHover') : t('devices.list.gestureHintSelect')}</Text>
+          ) : null}
         </>
       ) : null}
     </View>
@@ -262,14 +304,37 @@ export default function DevicesScreen() {
   const undoBar = deletion.pending ? (
     <UndoBar
       text={
-        home
-          ? t('devices.list.deletedHome', { name: deletion.pending.label })
-          : t('devices.list.deleted', { name: deletion.pending.label })
+        deletion.pending.keys.length > 1
+          ? home
+            ? t('devices.select.deletedHome', { count: deletion.pending.keys.length })
+            : t('devices.select.deleted', { count: deletion.pending.keys.length })
+          : home
+            ? t('devices.list.deletedHome', { name: deletion.pending.label })
+            : t('devices.list.deleted', { name: deletion.pending.label })
       }
       onUndo={deletion.undo}
     />
   ) : null;
-  const scrollTopButton = <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null} />;
+  const scrollTopButton = <ScrollTopButton control={scrollTop} bottom={SCROLL_TOP_MARGIN} hidden={deletion.pending !== null || selecting} />;
+  const onlySelected = selection.count === 1 ? [...selectedIds][0] : null;
+  const selectionBar = selecting ? (
+    <SelectionBar
+      summary={t('devices.select.count', { count: selection.count })}
+      selectAllTitle={t('common.select.all')}
+      onSelectAll={selection.selectAll}
+      onCancel={selection.clear}
+      onEdit={
+        onlySelected === null
+          ? undefined
+          : () => {
+              selection.clear();
+              router.push({ pathname: '/device/edit/[id]', params: { id: String(onlySelected) } });
+            }
+      }
+      deleteTitle={t('devices.select.deleteButton', { count: selection.count })}
+      onDelete={confirmDeleteSelected}
+    />
+  ) : null;
 
   if (mode === 'person') {
     return (
@@ -314,12 +379,15 @@ export default function DevicesScreen() {
         stickySectionHeadersEnabled={false}
         renderSectionHeader={renderDeviceHeader}
         renderItem={renderDevice}
+        // 选中的集合换了，每行都要按新的重画
+        extraData={selectedIds}
         SectionSeparatorComponent={SectionGap}
         ItemSeparatorComponent={RowGap}
         windowSize={11}
       />
       {scrollTopButton}
       {undoBar}
+      {selectionBar}
     </View>
   );
 }
@@ -363,7 +431,15 @@ function openDevice(id: number) {
   router.push({ pathname: '/device/[id]', params: { id: String(id) } });
 }
 
-/** 按设备看的一行。memo：参数没变的行不重画；删除是列表里不变的函数，带着这台设备的 id 调 */
+/** 行的左边距（和 row 样式的 paddingLeft 一样）：用鼠标时点在「左边距 + 圆圈」再宽一点以内算点圆圈 */
+const ROW_PADDING_LEFT = 16;
+const MARK_HIT_WIDTH = ROW_PADDING_LEFT + SELECT_MARK_SIZE + 8;
+
+/**
+ * 按设备看的一行。memo：参数没变的行不重画；删除、选中是列表里不变的函数，带着这台设备的 id 调。
+ * 多选（批量删除）和物品列表的行一样（components/StockList）：长按是进多选并选中它；
+ * 有人正在用的设备不能选（圆圈是灰的，下面写要先退还），长按它还是编辑。
+ */
 const DeviceRow = memo(function DeviceRow({
   item,
   home,
@@ -371,6 +447,10 @@ const DeviceRow = memo(function DeviceRow({
   officeName,
   holders,
   onDelete,
+  selecting,
+  selected,
+  hoverSelect,
+  onSelect,
 }: {
   item: DeviceSummary;
   home: boolean;
@@ -380,11 +460,22 @@ const DeviceRow = memo(function DeviceRow({
   /** 使用人（用当前语言的分隔符连好）；没人用时 null */
   holders: string | null;
   onDelete: (id: number, name: string) => void;
+  selecting: boolean;
+  selected: boolean;
+  hoverSelect: boolean;
+  onSelect: (id: number) => void;
 }) {
   const colors = useColors();
   const deviceStyles = useDeviceStyles();
   const { t } = useTranslation();
   const { lang } = useFormat();
+  const [hovered, setHovered] = useState(false);
+  const inUse = item.outQty > 0;
+  const canSelect = !inUse;
+  const select = () => onSelect(item.id);
+  // 正在多选：点一行是选中或取消（不能选的行点了没反应）；用鼠标时点行照旧打开，点圆圈才是选中
+  const tapSelects = selecting && !hoverSelect;
+  const edit = () => router.push({ pathname: '/device/edit/[id]', params: { id: String(item.id) } });
   const available = item.quantity - item.outQty;
   const warranty = warrantyStatus(item.warrantyUntil, today);
   const config = describeConfig(item);
@@ -395,13 +486,17 @@ const DeviceRow = memo(function DeviceRow({
           ? t('devices.list.rowLabelHome', { name: item.name, total: item.quantity })
           : t('devices.list.rowLabel', { name: item.name, available, total: item.quantity })
       }
-      onPress={() => openDevice(item.id)}
-      onLongPress={() => router.push({ pathname: '/device/edit/[id]', params: { id: String(item.id) } })}
-      onDelete={() => onDelete(item.id, item.name)}
-      style={deviceStyles.row}
+      onPress={tapSelects ? (canSelect ? select : () => undefined) : () => openDevice(item.id)}
+      onLongPress={selecting ? undefined : canSelect ? select : edit}
+      longPressLabel={canSelect ? t('common.select.longPress') : undefined}
+      leadingPress={hoverSelect && canSelect ? { width: MARK_HIT_WIDTH, onPress: select } : undefined}
+      onHoverChange={hoverSelect ? setHovered : undefined}
+      onDelete={selecting ? undefined : () => onDelete(item.id, item.name)}
+      style={[deviceStyles.row, selected && deviceStyles.rowSelected]}
       pressedStyle={deviceStyles.rowPressed}
       cornerRadius={radius.lg}
     >
+      {selecting || hoverSelect ? <SelectMark checked={selected} disabled={!canSelect} hidden={!selecting && !hovered} /> : null}
       <View style={deviceStyles.rowMain}>
         <Text style={deviceStyles.name} numberOfLines={1}>
           {item.name}
@@ -416,6 +511,7 @@ const DeviceRow = memo(function DeviceRow({
             {home ? t('devices.list.holdersHome', { names: holders }) : t('devices.list.holders', { names: holders })}
           </Text>
         ) : null}
+        {selecting && inUse ? <Text style={deviceStyles.meta}>{home ? t('devices.select.inUseHome') : t('devices.select.inUse')}</Text> : null}
         {home && item.purchaseDate ? (
           <Text style={deviceStyles.meta} numberOfLines={1}>
             {t('devices.list.purchasedOn', { date: formatDate(item.purchaseDate, 'full', lang) })}
@@ -509,12 +605,14 @@ const useDeviceStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
     paddingVertical: 12,
-    paddingLeft: 16,
+    paddingLeft: ROW_PADDING_LEFT,
     paddingRight: 12,
   },
   // 按使用人那一行右边没有箭头，左右一样留 16
   personRow: { paddingRight: 16 },
   rowPressed: { backgroundColor: colors.surfaceSunken },
+  // 多选时选中的行
+  rowSelected: { backgroundColor: colors.accentSoft },
   rowMain: { flex: 1, gap: 3, minWidth: 0 },
   name: { fontSize: font.body, fontWeight: '500', color: colors.ink },
   meta: { fontSize: font.small, color: colors.muted },

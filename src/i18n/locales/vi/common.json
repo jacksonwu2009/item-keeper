@@ -274,5 +274,10 @@
   "peopleCount_other": "{{count}} người",
   "reminders": "Nhắc nhở",
   "appName": "Item Keeper",
-  "renameTitle": "Đổi tên: {{name}}"
+  "renameTitle": "Đổi tên: {{name}}",
+  "select": {
+    "longPress": "Chọn nhiều",
+    "all": "Chọn tất cả",
+    "allShown": "Chọn tất cả đang hiển thị"
+  }
 }

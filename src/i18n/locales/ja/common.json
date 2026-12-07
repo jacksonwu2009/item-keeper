@@ -274,5 +274,10 @@
   "peopleCount_other": "{{count}}人",
   "reminders": "リマインダー",
   "appName": "Item Keeper",
-  "renameTitle": "名前を変更：{{name}}"
+  "renameTitle": "名前を変更：{{name}}",
+  "select": {
+    "longPress": "複数選択",
+    "all": "すべて選択",
+    "allShown": "表示中をすべて選択"
+  }
 }

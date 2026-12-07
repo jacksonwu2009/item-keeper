@@ -210,7 +210,9 @@
     "purchasedOn": "{{date}} 구입",
     "allMovedOut": "모두 이동됨",
     "inStockChip": "재고 {{available}}",
-    "totalCount": "전체 {{total}}"
+    "totalCount": "전체 {{total}}",
+    "gestureHintSelect": "탭하면 상세, 길게 누르면 여러 개 선택, 왼쪽으로 밀면 삭제",
+    "gestureHintHover": "클릭하면 상세. 행에 마우스를 올리고 왼쪽 동그라미를 체크하면 여러 개를 선택할 수 있습니다"
   },
   "error": {
     "notFound": "기기가 없습니다",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "반납일은 대여일보다 빠를 수 없습니다",
     "returnQuantityRange": "반납 수량은 1~{{max}} 사이여야 합니다",
     "holderNameTooLong": "이름은 최대 {{max}}자입니다"
+  },
+  "select": {
+    "count_other": "기기 {{count}}종 선택됨",
+    "confirmTitle_other": "이 기기 {{count}}종을 삭제할까요?",
+    "confirmMessage": "모든 대여 기록도 함께 삭제됩니다. 복구할 수 없습니다.",
+    "confirmMessageHome": "삭제하면 복구할 수 없습니다.",
+    "deleteButton_other": "{{count}}종 삭제",
+    "deleted_other": "기기 {{count}}종과 대여 기록을 삭제했습니다",
+    "deletedHome_other": "기기 {{count}}종을 삭제했습니다",
+    "inUse": "대여 중 — 반납한 뒤 삭제하세요",
+    "inUseHome": "사용 중 — 회수한 뒤 삭제하세요"
   }
 }

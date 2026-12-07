@@ -210,7 +210,9 @@
     "purchasedOn": "Mua ngày {{date}}",
     "allMovedOut": "Đã chuyển đi hết",
     "inStockChip": "Còn {{available}}",
-    "totalCount": "Tổng {{total}}"
+    "totalCount": "Tổng {{total}}",
+    "gestureHintSelect": "Chạm để xem chi tiết, nhấn giữ để chọn nhiều, vuốt sang trái để xóa",
+    "gestureHintHover": "Nhấp để xem chi tiết; rê chuột lên một dòng rồi đánh dấu vòng tròn bên trái để chọn nhiều"
   },
   "error": {
     "notFound": "Thiết bị không tồn tại",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "Ngày trả không thể trước ngày nhận",
     "returnQuantityRange": "Số lượng trả phải từ 1 đến {{max}}",
     "holderNameTooLong": "Tên tối đa {{max}} ký tự"
+  },
+  "select": {
+    "count_other": "Đã chọn {{count}} thiết bị",
+    "confirmTitle_other": "Xóa {{count}} thiết bị này?",
+    "confirmMessage": "Toàn bộ bản ghi cấp phát của chúng cũng bị xóa. Không thể khôi phục.",
+    "confirmMessageHome": "Xóa rồi không thể khôi phục.",
+    "deleteButton_other": "Xóa {{count}} thiết bị",
+    "deleted_other": "Đã xóa {{count}} thiết bị và bản ghi cấp phát của chúng",
+    "deletedHome_other": "Đã xóa {{count}} thiết bị",
+    "inUse": "Đang được cấp phát — trả lại trước khi xóa",
+    "inUseHome": "Đang có người dùng — thu lại trước khi xóa"
   }
 }

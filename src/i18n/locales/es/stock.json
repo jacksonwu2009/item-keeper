@@ -437,7 +437,9 @@
     "noMatchHint": "Prueba con otras palabras o filtros.",
     "deleted": "Se eliminó «{{name}}»",
     "rowA11y": "{{name}}, {{qty}}",
-    "storedAt": "En {{location}}"
+    "storedAt": "En {{location}}",
+    "gestureHintSelect": "Toca para ver detalles, mantén pulsado para seleccionar, desliza a la izquierda para eliminar",
+    "gestureHintHover": "Haz clic para ver detalles; pasa el ratón por una fila y marca el círculo de la izquierda para seleccionar varios"
   },
   "dateGuess": {
     "gapYear": "aproximadamente un año",
@@ -450,5 +452,23 @@
     "later": "{{gap}} después de la anterior, parece la fecha de caducidad",
     "afterToday": "Es posterior a hoy, parece la fecha de caducidad",
     "first": "Va primero, parece la fecha de fabricación"
+  },
+  "select": {
+    "count_one": "{{count}} artículo seleccionado",
+    "count_other": "{{count}} artículos seleccionados",
+    "withStock_one": "{{count}} aún tiene existencias",
+    "withStock_other": "{{count}} aún tienen existencias",
+    "summaryWithStock": "{{selected}}, {{withStock}}",
+    "confirmTitle_one": "¿Eliminar este artículo?",
+    "confirmTitle_other": "¿Eliminar estos {{count}} artículos?",
+    "confirmWithStock_one": "{{count}} aún tiene existencias ({{names}}).",
+    "confirmWithStock_other": "{{count}} aún tienen existencias ({{names}}).",
+    "confirmWithStockMore_one": "{{count}} aún tiene existencias ({{names}} y más).",
+    "confirmWithStockMore_other": "{{count}} aún tienen existencias ({{names}} y más).",
+    "confirmMessage": "Sus lotes y todos los registros de entrada y salida también se eliminarán, y su historial desaparecerá de los informes. No se puede deshacer.",
+    "deleteButton_one": "Eliminar {{count}} artículo",
+    "deleteButton_other": "Eliminar {{count}} artículos",
+    "deleted_one": "{{count}} artículo eliminado",
+    "deleted_other": "{{count}} artículos eliminados"
   }
 }

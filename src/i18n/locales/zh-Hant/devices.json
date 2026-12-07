@@ -210,7 +210,9 @@
     "purchasedOn": "{{date}} 買的",
     "allMovedOut": "已全部調走",
     "inStockChip": "在庫 {{available}}",
-    "totalCount": "共 {{total}}"
+    "totalCount": "共 {{total}}",
+    "gestureHintSelect": "點開看詳情，長按多選，向左滑刪除",
+    "gestureHintHover": "點開看詳情；滑鼠移到一行上，勾左邊的圓圈可以多選"
   },
   "error": {
     "notFound": "設備不存在",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "歸還日期不能早於領用日期",
     "returnQuantityRange": "歸還數量應在 1 到 {{max}} 之間",
     "holderNameTooLong": "名字最多 {{max}} 個字"
+  },
+  "select": {
+    "count_other": "已選 {{count}} 種設備",
+    "confirmTitle_other": "刪除這 {{count}} 種設備？",
+    "confirmMessage": "它們的全部領用記錄會一起刪除，不能恢復。",
+    "confirmMessageHome": "刪除後不能恢復。",
+    "deleteButton_other": "刪除 {{count}} 種",
+    "deleted_other": "已刪除 {{count}} 種設備和它們的領用記錄",
+    "deletedHome_other": "已刪除 {{count}} 種設備",
+    "inUse": "領用中，先退還才能刪除",
+    "inUseHome": "有人在用，先收回才能刪除"
   }
 }

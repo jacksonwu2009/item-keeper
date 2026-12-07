@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './Text';
-import { GestureDetector, Pressable as GesturePressable, usePanGesture } from 'react-native-gesture-handler';
+import { GestureDetector, Pressable as GesturePressable, usePanGesture, type PressableEvent } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -37,11 +37,19 @@ let openRow: { owner: object; close: () => void } | null = null;
  * onTouchStart：手指一碰到这一行就调（点开的页面要读的数据在这时开始读，比如 lib/stockDetailOpen；和 CardListRow 的同名属性一样）。
  * 不用 onPressIn：行上有按下延迟（LIST_PRESS_DELAY），很快点一下时 onPressIn 要到松手才调，和 onPress 差不多同时。
  * 上下滑列表时手指碰到的那一行也会调，所以只放「提前读、读了不用也没关系」的事。
+ *
+ * 列表多选用到的三样（见 hooks/useMultiSelect）：
+ * - longPressLabel：长按做的事叫什么（读屏的「操作」菜单里显示），默认「编辑」；长按改成进多选的行传「多选」；
+ * - leadingPress：网页版点在这一行最左边 width 宽以内时调它，不调 onPress（左边是多选的圆圈，点圆圈是选中，点别处照旧打开）；
+ * - onHoverChange：网页版鼠标移进、移出这一行时调（移进来才显示圆圈）。
  */
 export function SwipeRow({
   children,
   onPress,
   onLongPress,
+  longPressLabel,
+  leadingPress,
+  onHoverChange,
   onDelete,
   onTouchStart,
   style,
@@ -52,7 +60,11 @@ export function SwipeRow({
   children: ReactNode;
   onPress: () => void;
   onLongPress?: () => void;
-  onDelete: () => void;
+  longPressLabel?: string;
+  leadingPress?: { width: number; onPress: () => void };
+  onHoverChange?: (hovered: boolean) => void;
+  /** 不传就不能左滑删除（比如只读权限的办公点、正在多选时） */
+  onDelete?: () => void;
   onTouchStart?: () => void;
   style?: StyleProp<ViewStyle>;
   pressedStyle?: StyleProp<ViewStyle>;
@@ -75,6 +87,7 @@ export function SwipeRow({
   const activatedAt = useSharedValue(0);
 
   const [owner] = useState(() => ({}));
+  const containerRef = useRef<ComponentRef<typeof View>>(null);
 
   const markClosed = useCallback(() => {
     if (openRow?.owner === owner) openRow = null;
@@ -95,6 +108,7 @@ export function SwipeRow({
   useEffect(() => markClosed, [markClosed]);
 
   const pan = usePanGesture({
+    enabled: !!onDelete,
     activeOffsetX: [-12, rightActivation],
     failOffsetY: [-12, 12],
     simultaneousWith: tabSwipe?.gesture,
@@ -143,14 +157,30 @@ export function SwipeRow({
 
   function remove() {
     close();
+    if (!onDelete) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined);
     onDelete();
   }
 
-  function press() {
+  /** 网页版：这一下是不是点在最左边 leadingPress.width 宽以内（按这一行在页面上的位置算，不看点中的是哪个子元素） */
+  function pressedLeading(event: PressableEvent | undefined): boolean {
+    if (!leadingPress || Platform.OS !== 'web' || !event) return false;
+    const element = containerRef.current as unknown as { getBoundingClientRect?: () => { left: number } } | null;
+    const left = element?.getBoundingClientRect?.().left;
+    if (typeof left !== 'number' || typeof event.nativeEvent?.pageX !== 'number') return false;
+    const scrolled = typeof window === 'undefined' ? 0 : window.scrollX;
+    const offset = event.nativeEvent.pageX - scrolled - left;
+    return offset >= 0 && offset <= leadingPress.width;
+  }
+
+  function press(event?: PressableEvent) {
     // 已经滑开时点这一行，是收回，不是打开
     if (reveal.get() > 4) {
       close();
+      return;
+    }
+    if (leadingPress && pressedLeading(event)) {
+      leadingPress.onPress();
       return;
     }
     onPress();
@@ -163,16 +193,22 @@ export function SwipeRow({
   }
 
   return (
-    <View style={[swipeStyles.container, { borderRadius: cornerRadius }]} onTouchStart={onTouchStart}>
+    <View
+      ref={containerRef}
+      style={[swipeStyles.container, { borderRadius: cornerRadius }]}
+      onTouchStart={onTouchStart}
+      onPointerEnter={onHoverChange ? () => onHoverChange(true) : undefined}
+      onPointerLeave={onHoverChange ? () => onHoverChange(false) : undefined}
+    >
       <GestureDetector gesture={pan}>
         <View collapsable={false}>
           <GesturePressable
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
-            accessibilityHint={t('common.swipe.hint')}
+            accessibilityHint={onDelete ? t('common.swipe.hint') : undefined}
             accessibilityActions={[
-              ...(onLongPress ? [{ name: 'longpress', label: t('common.actions.edit') }] : []),
-              { name: 'delete', label: t('common.actions.delete') },
+              ...(onLongPress ? [{ name: 'longpress', label: longPressLabel ?? t('common.actions.edit') }] : []),
+              ...(onDelete ? [{ name: 'delete', label: t('common.actions.delete') }] : []),
             ]}
             onAccessibilityAction={(event) => {
               if (event.nativeEvent.actionName === 'delete') remove();

@@ -210,7 +210,9 @@
     "purchasedOn": "Dibeli {{date}}",
     "allMovedOut": "Semua dipindahkan",
     "inStockChip": "Tersedia {{available}}",
-    "totalCount": "Total {{total}}"
+    "totalCount": "Total {{total}}",
+    "gestureHintSelect": "Ketuk untuk detail, tekan lama untuk memilih, geser ke kiri untuk menghapus",
+    "gestureHintHover": "Klik untuk detail; arahkan mouse ke baris lalu centang lingkaran di kiri untuk memilih beberapa"
   },
   "error": {
     "notFound": "Perangkat tidak ada",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "Tanggal kembali tidak boleh sebelum tanggal pinjam",
     "returnQuantityRange": "Jumlah kembali harus 1 sampai {{max}}",
     "holderNameTooLong": "Nama maksimal {{max}} karakter"
+  },
+  "select": {
+    "count_other": "{{count}} perangkat dipilih",
+    "confirmTitle_other": "Hapus {{count}} perangkat ini?",
+    "confirmMessage": "Semua catatan peminjamannya ikut dihapus. Tidak dapat dipulihkan.",
+    "confirmMessageHome": "Setelah dihapus tidak dapat dipulihkan.",
+    "deleteButton_other": "Hapus {{count}} perangkat",
+    "deleted_other": "{{count}} perangkat dan catatan peminjamannya dihapus",
+    "deletedHome_other": "{{count}} perangkat dihapus",
+    "inUse": "Sedang dipinjam — kembalikan dulu sebelum menghapus",
+    "inUseHome": "Sedang dipakai — ambil kembali dulu sebelum menghapus"
   }
 }

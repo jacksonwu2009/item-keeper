@@ -274,5 +274,10 @@
   "peopleCount_other": "{{count}} 人",
   "reminders": "提醒",
   "appName": "物品管家",
-  "renameTitle": "改名：{{name}}"
+  "renameTitle": "改名：{{name}}",
+  "select": {
+    "longPress": "多選",
+    "all": "全選",
+    "allShown": "全選已顯示的"
+  }
 }

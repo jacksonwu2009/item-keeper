@@ -274,5 +274,10 @@
   "peopleCount_other": "{{count}} orang",
   "reminders": "Pengingat",
   "appName": "Item Keeper",
-  "renameTitle": "Ganti nama: {{name}}"
+  "renameTitle": "Ganti nama: {{name}}",
+  "select": {
+    "longPress": "Pilih beberapa",
+    "all": "Pilih semua",
+    "allShown": "Pilih semua yang ditampilkan"
+  }
 }

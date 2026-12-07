@@ -223,7 +223,9 @@
     "purchasedOn": "Bought {{date}}",
     "allMovedOut": "All transferred out",
     "inStockChip": "{{available}} available",
-    "totalCount": "{{total}} total"
+    "totalCount": "{{total}} total",
+    "gestureHintSelect": "Tap for details, long-press to select, swipe left to delete",
+    "gestureHintHover": "Click for details; hover over a row and tick the circle on the left to select several"
   },
   "error": {
     "notFound": "This device doesn’t exist",
@@ -232,5 +234,21 @@
     "returnBeforeIssue": "The return date can’t be before the checkout date",
     "returnQuantityRange": "The quantity returned must be between 1 and {{max}}",
     "holderNameTooLong": "Names can be at most {{max}} characters"
+  },
+  "select": {
+    "count_one": "{{count}} device selected",
+    "count_other": "{{count}} devices selected",
+    "confirmTitle_one": "Delete this device?",
+    "confirmTitle_other": "Delete these {{count}} devices?",
+    "confirmMessage": "All of their checkout records will be deleted too. This cannot be undone.",
+    "confirmMessageHome": "This cannot be undone.",
+    "deleteButton_one": "Delete {{count}} device",
+    "deleteButton_other": "Delete {{count}} devices",
+    "deleted_one": "Deleted {{count}} device and its checkout records",
+    "deleted_other": "Deleted {{count}} devices and their checkout records",
+    "deletedHome_one": "Deleted {{count}} device",
+    "deletedHome_other": "Deleted {{count}} devices",
+    "inUse": "Checked out — return it before deleting",
+    "inUseHome": "In use — take it back before deleting"
   }
 }

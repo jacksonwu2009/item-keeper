@@ -223,7 +223,9 @@
     "purchasedOn": "Comprado el {{date}}",
     "allMovedOut": "Todo trasladado",
     "inStockChip": "{{available}} disp.",
-    "totalCount": "{{total}} en total"
+    "totalCount": "{{total}} en total",
+    "gestureHintSelect": "Toca para ver detalles, mantén pulsado para seleccionar, desliza a la izquierda para eliminar",
+    "gestureHintHover": "Haz clic para ver detalles; pasa el ratón por una fila y marca el círculo de la izquierda para seleccionar varios"
   },
   "error": {
     "notFound": "El dispositivo no existe",
@@ -232,5 +234,21 @@
     "returnBeforeIssue": "La devolución no puede ser anterior al préstamo",
     "returnQuantityRange": "La cantidad devuelta debe estar entre 1 y {{max}}",
     "holderNameTooLong": "El nombre admite como máximo {{max}} caracteres"
+  },
+  "select": {
+    "count_one": "{{count}} dispositivo seleccionado",
+    "count_other": "{{count}} dispositivos seleccionados",
+    "confirmTitle_one": "¿Eliminar este dispositivo?",
+    "confirmTitle_other": "¿Eliminar estos {{count}} dispositivos?",
+    "confirmMessage": "Todos sus registros de préstamo también se eliminarán. No se puede deshacer.",
+    "confirmMessageHome": "No se puede deshacer.",
+    "deleteButton_one": "Eliminar {{count}} dispositivo",
+    "deleteButton_other": "Eliminar {{count}} dispositivos",
+    "deleted_one": "{{count}} dispositivo eliminado con sus registros de préstamo",
+    "deleted_other": "{{count}} dispositivos eliminados con sus registros de préstamo",
+    "deletedHome_one": "{{count}} dispositivo eliminado",
+    "deletedHome_other": "{{count}} dispositivos eliminados",
+    "inUse": "En préstamo: devuélvelo antes de eliminarlo",
+    "inUseHome": "En uso: recupéralo antes de eliminarlo"
   }
 }

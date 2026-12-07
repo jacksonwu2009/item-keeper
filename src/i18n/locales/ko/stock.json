@@ -431,7 +431,9 @@
     "noMatchHint": "다른 검색어나 필터로 시도해 보세요.",
     "deleted": "\"{{name}}\" 삭제됨",
     "rowA11y": "{{name}}, {{qty}}",
-    "storedAt": "{{location}}에 보관"
+    "storedAt": "{{location}}에 보관",
+    "gestureHintSelect": "탭하면 상세, 길게 누르면 여러 개 선택, 왼쪽으로 밀면 삭제",
+    "gestureHintHover": "클릭하면 상세. 행에 마우스를 올리고 왼쪽 동그라미를 체크하면 여러 개를 선택할 수 있습니다"
   },
   "dateGuess": {
     "gapYear": "약 1년",
@@ -443,5 +445,16 @@
     "later": "앞 날짜보다 {{gap}} 늦어 유통기한으로 보임",
     "afterToday": "오늘 이후라 유통기한으로 보임",
     "first": "앞쪽에 있어 제조일로 보임"
+  },
+  "select": {
+    "count_other": "{{count}}개 선택됨",
+    "withStock_other": "그중 {{count}}개는 재고 있음",
+    "summaryWithStock": "{{selected}}, {{withStock}}",
+    "confirmTitle_other": "이 {{count}}개를 삭제할까요?",
+    "confirmWithStock_other": "그중 {{count}}개는 재고가 있습니다({{names}}).",
+    "confirmWithStockMore_other": "그중 {{count}}개는 재고가 있습니다({{names}} 등).",
+    "confirmMessage": "배치와 모든 입출고 기록도 함께 삭제되고, 보고서의 과거 데이터에서도 빠집니다. 복구할 수 없습니다.",
+    "deleteButton_other": "{{count}}개 삭제",
+    "deleted_other": "{{count}}개를 삭제했습니다"
   }
 }

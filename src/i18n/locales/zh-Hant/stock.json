@@ -431,7 +431,9 @@
     "noMatchHint": "換個關鍵字或篩選條件試試。",
     "deleted": "已刪除「{{name}}」",
     "rowA11y": "{{name}}，{{qty}}",
-    "storedAt": "放在 {{location}}"
+    "storedAt": "放在 {{location}}",
+    "gestureHintSelect": "點開看詳情，長按多選，向左滑刪除",
+    "gestureHintHover": "點開看詳情；滑鼠移到一行上，勾左邊的圓圈可以多選"
   },
   "dateGuess": {
     "gapYear": "差不多一年",
@@ -443,5 +445,16 @@
     "later": "比前一個晚{{gap}}，像是到期日",
     "afterToday": "在今天以後，像是到期日",
     "first": "排在前面，像是製造日期"
+  },
+  "select": {
+    "count_other": "已選 {{count}} 樣",
+    "withStock_other": "其中 {{count}} 樣還有庫存",
+    "summaryWithStock": "{{selected}}，{{withStock}}",
+    "confirmTitle_other": "刪除這 {{count}} 樣東西？",
+    "confirmWithStock_other": "其中 {{count}} 樣還有庫存（{{names}}）。",
+    "confirmWithStockMore_other": "其中 {{count}} 樣還有庫存（{{names}} 等）。",
+    "confirmMessage": "它們的批次和全部出入庫記錄會一起刪除，報表裡的歷史資料也會去掉，不能恢復。",
+    "deleteButton_other": "刪除 {{count}} 樣",
+    "deleted_other": "已刪除 {{count}} 樣東西"
   }
 }

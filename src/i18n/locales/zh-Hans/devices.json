@@ -210,7 +210,9 @@
     "purchasedOn": "{{date}} 买的",
     "allMovedOut": "已全部调走",
     "inStockChip": "在库 {{available}}",
-    "totalCount": "共 {{total}}"
+    "totalCount": "共 {{total}}",
+    "gestureHintSelect": "点开看详情，长按多选，向左滑删除",
+    "gestureHintHover": "点开看详情；鼠标移到一行上，勾左边的圆圈可以多选"
   },
   "error": {
     "notFound": "设备不存在",
@@ -219,5 +221,16 @@
     "returnBeforeIssue": "退还日期不能早于领取日期",
     "returnQuantityRange": "退还数量应在 1 到 {{max}} 之间",
     "holderNameTooLong": "名字最多 {{max}} 个字"
+  },
+  "select": {
+    "count_other": "已选 {{count}} 种设备",
+    "confirmTitle_other": "删除这 {{count}} 种设备？",
+    "confirmMessage": "它们的全部领用记录会一起删除，不能恢复。",
+    "confirmMessageHome": "删除后不能恢复。",
+    "deleteButton_other": "删除 {{count}} 种",
+    "deleted_other": "已删除 {{count}} 种设备和它们的领用记录",
+    "deletedHome_other": "已删除 {{count}} 种设备",
+    "inUse": "领用中，先退还才能删除",
+    "inUseHome": "有人在用，先收回才能删除"
   }
 }

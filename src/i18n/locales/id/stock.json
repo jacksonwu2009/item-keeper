@@ -431,7 +431,9 @@
     "noMatchHint": "Coba kata kunci atau filter lain.",
     "deleted": "\"{{name}}\" dihapus",
     "rowA11y": "{{name}}, {{qty}}",
-    "storedAt": "Di {{location}}"
+    "storedAt": "Di {{location}}",
+    "gestureHintSelect": "Ketuk untuk detail, tekan lama untuk memilih, geser ke kiri untuk menghapus",
+    "gestureHintHover": "Klik untuk detail; arahkan mouse ke baris lalu centang lingkaran di kiri untuk memilih beberapa"
   },
   "dateGuess": {
     "gapYear": "sekitar setahun",
@@ -443,5 +445,16 @@
     "later": "{{gap}} setelah tanggal sebelumnya, sepertinya tanggal kedaluwarsa",
     "afterToday": "Setelah hari ini, sepertinya tanggal kedaluwarsa",
     "first": "Muncul lebih dulu, sepertinya tanggal produksi"
+  },
+  "select": {
+    "count_other": "{{count}} barang dipilih",
+    "withStock_other": "{{count}} di antaranya masih ada stok",
+    "summaryWithStock": "{{selected}}, {{withStock}}",
+    "confirmTitle_other": "Hapus {{count}} barang ini?",
+    "confirmWithStock_other": "{{count}} di antaranya masih ada stok ({{names}}).",
+    "confirmWithStockMore_other": "{{count}} di antaranya masih ada stok ({{names}} dan lainnya).",
+    "confirmMessage": "Batch dan semua catatan keluar-masuknya ikut dihapus, dan riwayatnya hilang dari laporan. Tidak dapat dipulihkan.",
+    "deleteButton_other": "Hapus {{count}} barang",
+    "deleted_other": "{{count}} barang dihapus"
   }
 }
